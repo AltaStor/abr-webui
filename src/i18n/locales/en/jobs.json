@@ -1344,6 +1344,7 @@
         "notBackup": "Not a backup job.",
         "noVm": "Backs up no VM.",
         "severalVms": "Backs up {{count}} VMs: only a backup job of a single VM can be replicated.",
+        "platform": "Backs up a Proxmox VE VM: replicas are kept on VMware and Hyper-V only.",
         "noPoints": "No restore point yet: run the backup first."
       }
     },

@@ -96,7 +96,14 @@ import {
   copyWindowRuleProblem,
 } from "./components/BackupCopyFields";
 import { qk } from "@/lib/query";
-import { defaultReplicaName, replicaCreated, sourceJobProblem, sourcePoints } from "@/lib/replication";
+import {
+  defaultReplicaName,
+  replicaCreated,
+  replicatesOn,
+  sourceJobProblem,
+  sourcePoints,
+  vmPlatformLookup,
+} from "@/lib/replication";
 import { validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
 import { LockedSetting, NetworkMapFields, ReplicationSourcePicker, StartPointSelect } from "./components/ReplicationFields";
 
@@ -726,7 +733,9 @@ function JobWizard({
     () => (replSourceJob ? sourcePoints(replSourceJob, restorePoints) : []),
     [replSourceJob, restorePoints],
   );
-  const replSourceProblem = replSourceJob ? sourceJobProblem(replSourceJob, restorePoints) : null;
+  const replSourceProblem = replSourceJob
+    ? sourceJobProblem(replSourceJob, restorePoints, vmPlatformLookup(vms, environments))
+    : null;
   const replStartPoint = replPoints.find((p) => p.id === form.startPointId) ?? replPoints.at(-1);
   const replRepository = repositories.find((r) => r.id === replStartPoint?.repositoryId);
 
@@ -741,14 +750,14 @@ function JobWizard({
   });
 
   /* The target is the same platform as the source: VMware to VMware,
-   * Hyper-V to Hyper-V. */
+   * Hyper-V to Hyper-V. Proxmox VE keeps no replicas. */
   const sourcePlatform = environments.find((e) => e.id === replVm?.environmentId)?.hypervisor;
   const targetEnvOptions = useMemo(
     () =>
       environments.filter(
         (e) =>
           e.id === form.targetEnvironmentId ||
-          (e.connected && (!sourcePlatform || e.hypervisor === sourcePlatform)),
+          (e.connected && replicatesOn(e.hypervisor) && (!sourcePlatform || e.hypervisor === sourcePlatform)),
       ),
     [environments, sourcePlatform, form.targetEnvironmentId],
   );
@@ -1383,6 +1392,7 @@ function JobWizard({
                       jobs={jobs.filter((j) => j.id !== existingJob?.id)}
                       restorePoints={restorePoints}
                       vms={vms}
+                      environments={environments}
                       value={form.sourceJobId}
                       onChange={(id) =>
                         // A start point belongs to the job it was picked from.
