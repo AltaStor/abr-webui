@@ -16,6 +16,7 @@ import type {
   CopyMode,
   CopyWindowRule,
   Environment,
+  Hypervisor,
   NamedRef,
   RestorePoint,
   RestorePointCopySource,
@@ -251,20 +252,22 @@ export function copySourcesEncrypted(sources: CopySources, vmIds: string[], worl
   );
 }
 
-/** Whether the sources hold Hyper-V VMs (`_hyperv_sources`), whose copies have
- *  to land where the Hyper-V hosts reach them. */
-export function copySourcesHyperV(
+/** Whether the sources hold VMs of `platform`, whose copies have to land where
+ *  that platform's hosts reach them, since they restore from the repository
+ *  themselves: Hyper-V hosts (`_hyperv_sources`) and Proxmox VE nodes. */
+export function copySourcesOnPlatform(
+  platform: Hypervisor,
   sources: CopySources,
   vmIds: string[],
   world: CopyWorld & { environments: Environment[] },
   copyJobId?: string,
 ): boolean {
-  const hyperv = new Set(world.environments.filter((e) => e.hypervisor === "hyperv").map((e) => e.id));
+  const onPlatform = new Set(world.environments.filter((e) => e.hypervisor === platform).map((e) => e.id));
   const vmEnv = new Map(world.vms.map((v) => [v.id, v.environmentId]));
-  const isHyperV = (vmId: string) => hyperv.has(vmEnv.get(vmId) ?? "");
-  if (world.jobs.some((j) => sources.jobIds.includes(j.id) && j.vmIds.some(isHyperV))) return true;
+  const isOnPlatform = (vmId: string) => onPlatform.has(vmEnv.get(vmId) ?? "");
+  if (world.jobs.some((j) => sources.jobIds.includes(j.id) && j.vmIds.some(isOnPlatform))) return true;
   const wanted = new Set(vmIds);
   return copySourcePoints(sources, world.restorePoints, copyJobId).some(
-    (p) => (!wanted.size || wanted.has(p.vmId)) && isHyperV(p.vmId),
+    (p) => (!wanted.size || wanted.has(p.vmId)) && isOnPlatform(p.vmId),
   );
 }

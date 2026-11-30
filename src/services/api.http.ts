@@ -452,7 +452,12 @@ function mapEnvironment(inv: Dict): Environment {
     protocol: conn.protocol === "https" || conn.protocol === "http" ? conn.protocol : undefined,
     insecure: Boolean(conn.insecure),
     connected: str(inv.status) === "available",
-    statusError: strOrNull(discovery.last_scan_error),
+    // Why an unavailable environment is so: the check that marked it (after an
+    // edit, such as a Proxmox VE cluster that could not be set up again), else
+    // the last discovery's failure.
+    statusError:
+      (str(inv.status) !== "available" ? strOrNull(inv.status_error) : null) ??
+      strOrNull(discovery.last_scan_error),
     hostCount: num(inv.host_count),
     vmCount: num(inv.vm_count),
     ...(hypervisor === "vmware" && vsphereApiOf(inv.effective_api) ? { vsphere: mapEnvironmentVsphere(inv) } : {}),
@@ -786,6 +791,12 @@ function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Di
         ? params.hyperv_consistency
         : undefined,
     onQuiesceFailure: params.on_quiesce_failure === "crash_consistent" ? "crash_consistent" : "fail",
+    pveUnchangedStoppedVm:
+      params.pve_unchanged_stopped_vm === "skip" || params.pve_unchanged_stopped_vm === "full"
+        ? params.pve_unchanged_stopped_vm
+        : undefined,
+    // Stored only while set: the appliance keeps no key for "no limit".
+    pveBandwidthLimit: params.pve_bandwidth_limit == null ? undefined : num(params.pve_bandwidth_limit),
   };
 }
 
@@ -981,6 +992,9 @@ function mapRepository(r: Dict): Repository {
     isDefault: r.default === true,
     isInitial: r.initial === true,
     shared: r.support_hyperv === true,
+    ...(str(r.type) === "s3"
+      ? { s3OwnKey: Boolean(str(asDict(r.s3).access_key_masked)) && asDict(r.s3).has_secret_key === true }
+      : {}),
     deleteBlock:
       r.can_delete === false
         ? {
@@ -1629,7 +1643,13 @@ export async function patchEnvironment(id: string, patch: EnvironmentPatch): Pro
   );
 }
 
-export const deleteEnvironment = (id: string) => request<void>(`/inventories/${id}`, { method: "DELETE" });
+/** Removes an environment; resolves with what the appliance could not clean up
+ *  (`warnings`), such as a Proxmox VE cluster that kept AltaStor's API token
+ *  and SSH key because no node answered. */
+export async function deleteEnvironment(id: string): Promise<string[]> {
+  const res = asDict(await request<Dict>(`/inventories/${id}`, { method: "DELETE" }));
+  return (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean);
+}
 
 export async function listHosts(): Promise<Host[]> {
   return (await fetchInventoryTree()).hosts;
@@ -1951,6 +1971,10 @@ function optionsToTaskParams(o: JobOptions): Dict {
   else if (o.encryptionKey) params.encryption_key = o.encryptionKey;
   // Hyper-V policy: only sent once chosen, so a VMware job never grows it.
   if (o.guestConsistency) params.hyperv_consistency = o.guestConsistency;
+  // Proxmox VE policy, likewise only once chosen. A limit of 0 is sent as 0,
+  // which the appliance stores as no limit, so clearing it removes the old one.
+  if (o.pveUnchangedStoppedVm) params.pve_unchanged_stopped_vm = o.pveUnchangedStoppedVm;
+  if (o.pveBandwidthLimit !== undefined) params.pve_bandwidth_limit = o.pveBandwidthLimit;
   return params;
 }
 
@@ -2316,6 +2340,12 @@ export function windowsStorageLocation(path: string): string | null {
   const drive = /^([A-Za-z]:)(?:\\|$)/.exec(value);
   return drive ? drive[1].toUpperCase() : null;
 }
+
+/** A Proxmox VE volume ID, "<storage>:<volume>": a storage name of two
+ *  characters or more, which a Windows drive letter is not. Mirrors
+ *  `_PVE_VOLUME` in abr-core. */
+const PVE_VOLUME = /^([A-Za-z][A-Za-z0-9_.-]*[A-Za-z0-9]):([^/\\:]\S*)$/;
+
 export async function getRestorePlacementOptions(restorePointId: string): Promise<RestorePlacementOptions> {
   const res = asDict(
     await request<Dict>(`/restore/context?restore_point_id=${encodeURIComponent(restorePointId)}`),
@@ -2334,10 +2364,14 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
    * in brackets, which is also the name `datastore_map` takes on the way back
    * (`_source_disk_datastore` parses the same path server-side). A Hyper-V disk
    * is a Windows path instead, and its storage location is the Cluster Shared
-   * Volume, share or drive it is on (`_parse_windows_storage_path`). */
+   * Volume, share or drive it is on (`_parse_windows_storage_path`). A Proxmox
+   * VE disk is a volume ID, "local-lvm:vm-100-disk-0", whose storage is the
+   * part before the colon (`_PVE_VOLUME`). */
   const sourceDatastoreOf = (datastorePath: string): string | null => {
     const match = /^\s*\[([^\]]+)\]/.exec(datastorePath);
     if (match) return match[1].trim() || null;
+    const volume = PVE_VOLUME.exec(datastorePath.trim());
+    if (volume) return volume[1];
     return windowsStorageLocation(datastorePath);
   };
   const disks = Array.isArray(sourceVm.disks) ? (sourceVm.disks as Dict[]) : [];

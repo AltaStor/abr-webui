@@ -444,6 +444,16 @@ export interface JobOptions {
    *  guest through VSS and falls back to crash-consistent when it cannot;
    *  undefined leaves the appliance default (application). */
   guestConsistency?: "application" | "crash";
+  /** Proxmox VE only: a stopped VM that has not run since its previous backup
+   *  (`pve_unchanged_stopped_vm`). "skip" records a restore point without
+   *  changes instead of reading its disks; "full" backs it up with vzdump every
+   *  time, which reads a stopped VM's disks in full. Undefined leaves the
+   *  appliance default (skip). */
+  pveUnchangedStoppedVm?: "skip" | "full";
+  /** Proxmox VE only: the most a backup reads, in MiB/s, split evenly among
+   *  the disks it backs up at a time (`pve_bandwidth_limit`). 0 is no limit;
+   *  undefined leaves the job's limit as it is. */
+  pveBandwidthLimit?: number;
 }
 
 /** One backup chain (job × VM × repository) as a retention pass saw it. */
@@ -1019,6 +1029,12 @@ export interface Repository {
    *  in `share`. The appliance manages both; the password is never sent to
    *  the console. New local repositories are shared right away. */
   shared?: boolean;
+  /** An S3 repository with an access key and secret key of its own
+   *  (`s3.access_key_masked`, `s3.has_secret_key`), rather than the
+   *  appliance's AWS profile. Proxmox VE nodes write and read the backups
+   *  themselves and cannot use that profile. Undefined for other types and for
+   *  a world that doesn't report it. */
+  s3OwnKey?: boolean;
   /** Why the appliance will refuse to delete this repository (`can_delete`
    *  false), so the console can say so before anyone confirms. Null when
    *  nothing stands in the way; absent for a world that doesn't report it. */

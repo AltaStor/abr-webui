@@ -355,6 +355,7 @@
   "removeEnvironment": {
     "title": "Retirer {{name}} ?",
     "description": "Arrête la découverte et retire <1>{{hosts}} et {{vms}}</1> de l'inventaire. Les points de restauration existants sont conservés et restent restaurables.",
+    "proxmoxNote": "AltaStor retire du cluster son jeton d’API et sa clé SSH. L’utilisateur PVE abr@pve, son rôle, le paquet abr-pve-backup et le stockage abr restent, pour d’autres appliances.",
     "jobsBlock_one": "<1>{{count}}</1> tâche cible encore cet environnement — réorientez-la ou supprimez-la d'abord.",
     "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore cet environnement — réorientez-les ou supprimez-les d'abord.",
     "jobsWarning_one": "<1>{{count}}</1> tâche cible actuellement cet environnement. Elle échouera à la prochaine exécution tant qu'elle ne sera pas réorientée vers un autre environnement.",
@@ -366,6 +367,9 @@
         "title": "Environnement retiré",
         "description": "{{name}} a été retiré de l'inventaire."
       },
+      "removedWithWarnings": {
+        "title": "Environnement retiré — nettoyage à terminer"
+      },
       "failed": {
         "description": "L'environnement n'a pas pu être retiré. Réessayez dans un instant."
       }
@@ -373,7 +377,6 @@
   },
   "addEnvironment": {
     "title": "Ajouter un environnement",
-    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, ou un hôte ou cluster Hyper-V pour qu’AltaStor puisse découvrir et protéger ses VMs.",
     "platformLabel": "Plateforme",
     "type": {
       "vcenter": {
@@ -387,6 +390,10 @@
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "Un hôte Hyper-V, ou n’importe quel nœud ou le nom d’un cluster de basculement. AltaStor a besoin de WinRM en HTTPS (5986), ou en HTTP (5985) si vous le choisissez, et de SMB (445) vers chaque nœud, et d’un compte administrateur local sur chacun."
+      },
+      "proxmox": {
+        "label": "Proxmox VE",
+        "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. AltaStor a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
       }
     },
     "nameLabel": "Nom",
@@ -399,6 +406,16 @@
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
     "submit": "Enregistrer et découvrir",
     "error": "L’orchestrateur a rejeté l’enregistrement. Vérifiez l’adresse et les identifiants.",
+    "proxmox": {
+      "settingUp": "Configuration du cluster…",
+      "setup": "Le mot de passe root sert une seule fois, via SSH, à configurer le cluster pour AltaStor ; il n’est pas conservé. La configuration :",
+      "setupAgain": "L’enregistrement reconfigure le cluster avec ce mot de passe, via SSH, et vérifie ou renouvelle ce que la première configuration a créé ; le mot de passe n’est pas conservé :",
+      "setupKey": "installe la clé SSH propre à AltaStor pour root, qui n’exécute que l’assistant de nœud d’AltaStor ;",
+      "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour cette appliance ;",
+      "setupPackage": "installe le paquet abr-pve-backup avec apt sur chaque nœud en marche, ses dépendances venant des dépôts Debian des nœuds ;",
+      "setupStorage": "ajoute le stockage de sauvegarde abr.",
+      "setupNeeds": "Cela peut prendre quelques minutes. Les sauvegardes vont dans un référentiel S3 doté de sa propre clé d’accès, un référentiel SMB ou un référentiel local partagé, que chaque nœud doit atteindre."
+    },
     "toast": {
       "registered": "{{platform}} enregistré",
       "discovering": "Découverte de l’inventaire {{platform}}",
@@ -406,7 +423,8 @@
       "discoveredDesc_one": "{{endpoint}} · {{count}} VM découverte",
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
-    }
+    },
+    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs."
   },
   "editEnvironment": {
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",
@@ -416,6 +434,12 @@
     "portLabel": "Port",
     "usernameLabel": "Nom d’utilisateur",
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
+    "proxmox": {
+      "passwordLabel": "Mot de passe root (root@pam)",
+      "passwordPlaceholder": "Laisser vide pour conserver l’accès d’AltaStor",
+      "passwordHint": "AltaStor accède au cluster avec sa propre clé SSH et son jeton d’API, pas avec un mot de passe. Saisissez le mot de passe root uniquement pour reconfigurer le cluster, par exemple après la suppression de son jeton ou de sa clé.",
+      "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}"
+    },
     "skipTlsLabel": "Ignorer la vérification TLS",
     "description": "Mettez à jour les informations de connexion qu’AltaStor utilise pour joindre cet environnement.",
     "passwordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",

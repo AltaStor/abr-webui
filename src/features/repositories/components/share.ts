@@ -35,6 +35,18 @@ export function reachableFromHyperV(repo: Pick<Repository, "type" | "share">): b
   return repo.type === "object-lock-s3" || Boolean(repo.share);
 }
 
+/** Whether Proxmox VE jobs can back up into this repository and restore from
+ *  it. The nodes write and read the backups themselves: an S3 repository with
+ *  an access key of its own (they cannot use the appliance's AWS profile), an
+ *  SMB repository through its share, or a local repository the appliance
+ *  shares over SMB; never an unshared folder on the appliance. The appliance's
+ *  own rule is `node_repository` in its PVE plugin, checked when a run starts.
+ *  An S3 repository whose key the world doesn't report is given the benefit of
+ *  the doubt. */
+export function reachableFromPve(repo: Pick<Repository, "type" | "share" | "s3OwnKey">): boolean {
+  return (repo.type === "object-lock-s3" && repo.s3OwnKey !== false) || Boolean(repo.share);
+}
+
 export function shareToDraft(share: RepositoryShare | null | undefined): ShareDraft {
   return share ? { unc: formatUnc(share), username: share.username ?? "", password: "" } : EMPTY_SHARE_DRAFT;
 }

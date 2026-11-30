@@ -518,7 +518,10 @@
     "deduplicationHint": "A nivel de bloque",
     "compression": "Compresión",
     "compressionLevel": "Nivel {{level}}",
-    "guestConsistency": "Coherencia del punto de control"
+    "guestConsistency": "Coherencia del punto de control",
+    "pveUnchangedStoppedVm": "VMs detenidas sin cambios",
+    "pveBandwidthLimit": "Límite de ancho de banda",
+    "pveBandwidthLimitValue": "{{limit}} MiB/s"
   },
   "health": {
     "title": "Estado de los archivos de copia de seguridad",
@@ -860,7 +863,10 @@
       "targetEnv": "Elige un entorno de destino para la réplica.",
       "repository": "Elige un repositorio donde guardar las copias de seguridad.",
       "scheduleDays": "Elija al menos un día para la planificación de copias.",
-      "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios."
+      "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "pveS3Key": "{{repository}} no tiene clave de acceso propia. Los nodos de PVE escriben las copias en S3 ellos mismos y no pueden usar el perfil de AWS de este appliance: dé al repositorio una clave de acceso y una clave secreta en Repositorios, o elija otro.",
+      "pveBandwidth": "El límite de ancho de banda debe ser un número entero de MiB/s, de 0 a {{max}}."
     },
     "scope": {
       "filesSummary_one": "{{count}} ruta en {{servers}}",
@@ -1027,6 +1033,17 @@
         "crash": "El invitado nunca interviene: como desenchufarlo en el momento del punto de control."
       }
     },
+    "pve": {
+      "title": "Proxmox VE",
+      "term": "copia de Proxmox VE",
+      "help": "Proxmox VE respalda la VM él mismo, con vzdump en el nodo de la VM en modo instantánea, a través del proveedor de copias de AltaStor. Si el agente invitado de QEMU está activado en las opciones de la VM, PVE congela los sistemas de archivos del invitado para la instantánea; sin él, la copia es coherente ante fallos. PVE solo sigue los bloques cambiados mientras la VM está en marcha: una VM reiniciada, detenida o movida con sus discos a otro almacenamiento desde su copia anterior se respalda entera.",
+      "unchangedStoppedVmHint": {
+        "skip": "Una VM detenida que no se ha ejecutado desde su copia anterior recibe un punto de restauración sin cambios, escrito por el appliance, sin ejecutar vzdump.",
+        "full": "vzdump respalda cada VM detenida y lee sus discos enteros cada vez."
+      },
+      "bandwidthUnit": "MiB/s",
+      "bandwidthHint": "Lo máximo que lee una copia, repartido a partes iguales entre los discos que respalda a la vez. Vacío o 0 para no limitar."
+    },
     "timezone": {
       "label": "Zona horaria",
       "suggested": "Sugeridas",
@@ -1044,6 +1061,12 @@
     "consistency": {
       "application": "Coherente con las aplicaciones",
       "crash": "Coherente ante fallos"
+    }
+  },
+  "pve": {
+    "unchangedStoppedVm": {
+      "skip": "Punto de restauración sin cambios",
+      "full": "Copia completa con vzdump"
     }
   },
   "retentionRun": {

@@ -4,6 +4,28 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Added
+- Proxmox VE support: back up and restore Proxmox VE 9 VMs from the console, through the abr-pve-backup package that
+  abr-core installs on the nodes.
+  - Add environment offers Proxmox VE: the address of one node, port 8006, and root@pam's password, which the appliance
+    uses once over SSH to set the cluster up (its own SSH key and API token, the package on every node, the abr storage)
+    and does not keep. The dialog lists what the setup does, has no Skip TLS verification (the setup pins the cluster's
+    certificates), and says "Setting up the cluster…" while it runs. Editing a cluster takes root's password only to set
+    it up again, and keeps the dialog open with the appliance's reason when that fails. Removing one says what is taken
+    back from the cluster, and warns, until dismissed, when a node did not answer and the token and key are left.
+  - Jobs of Proxmox VE VMs set what happens to an unchanged stopped VM (a restore point without changes, or a full
+    vzdump backup) and a bandwidth limit in MiB/s; the job page shows both. "Crash-consistent backup if quiescing fails"
+    is hidden for them, since PVE freezes the guest through the QEMU guest agent itself. The job form names a repository
+    the nodes cannot reach: they need S3 with an access key of its own, SMB, or a shared local repository. A backup copy
+    of Proxmox VE VMs needs the same of its destination.
+  - Restore Proxmox VE restore points to the storages and bridges of a node, as a new VM (with PVE's name rule checked)
+    or over the VM itself; the wizard speaks of nodes, storages and bridges, and warns that PVE removes the VM's disks
+    before it writes the restored ones.
+  - Proxmox VE backup jobs are not offered as replication sources, and Proxmox VE environments not as replication
+    targets: the appliance keeps replicas on VMware and Hyper-V only.
+  - The setup wizard offers Proxmox VE too. Needs abr-core with Proxmox VE support (`proxmox-ve` inventories,
+    `pve_unchanged_stopped_vm` and `pve_bandwidth_limit`, `warnings` on an inventory's removal).
+
 ## [v26.11] - 2026-11-27
 
 Hyper-V support, backup copy and replication jobs, SMB repositories, users, roles and two-factor sign-in, notifications,

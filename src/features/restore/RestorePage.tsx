@@ -235,10 +235,11 @@ export default function RestorePage() {
     if (destination === "new-location") {
       if (crossHypervisorBlocked) return false;
       if (placementBlocked) return false;
-      return !!targetEnvId && !validateRestoredVmName(newName) && !nameConflict;
+      const targetPlatform = environments.find((e) => e.id === targetEnvId)?.hypervisor;
+      return !!targetEnvId && !validateRestoredVmName(newName, undefined, targetPlatform) && !nameConflict;
     }
     return !originalLocationOverwrite || overwriteConfirmed;
-  }, [vm, point, destination, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked]);
+  }, [vm, point, destination, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked, environments]);
 
   /* One refusal, one toast: a console-owned headline that names what was
    * refused, the console's own explanation, and — only underneath both — the

@@ -362,6 +362,7 @@
   "removeEnvironment": {
     "title": "Remove {{name}}?",
     "description": "Stops discovery and removes <1>{{hosts}} and {{vms}}</1> from Inventory. Existing restore points are kept and stay restorable.",
+    "proxmoxNote": "AltaStor takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other appliances.",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this environment — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this environment — repoint or remove them first.",
     "jobsWarning_one": "<1>{{count}}</1> job currently targets this environment. It will fail on the next run until re-pointed at another environment.",
@@ -373,6 +374,9 @@
         "title": "Environment removed",
         "description": "{{name}} was removed from Inventory."
       },
+      "removedWithWarnings": {
+        "title": "Environment removed — clean-up left to do"
+      },
       "failed": {
         "description": "The environment could not be removed. Try again in a moment."
       }
@@ -380,7 +384,6 @@
   },
   "addEnvironment": {
     "title": "Add environment",
-    "description": "Register a VMware vCenter Server, a standalone ESXi host, or a Hyper-V host or cluster so AltaStor can discover and protect its VMs.",
     "platformLabel": "Platform",
     "type": {
       "vcenter": {
@@ -394,6 +397,10 @@
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "A Hyper-V host, or any node or the name of a failover cluster. AltaStor needs WinRM over HTTPS (5986), or HTTP (5985) if you choose it, and SMB (445) to every node, and an account that is a local administrator on each."
+      },
+      "proxmox": {
+        "label": "Proxmox VE",
+        "hint": "A Proxmox VE 9 cluster, or a node on its own, by the address of one of its nodes. AltaStor needs the PVE API (8006) and SSH (22) to every node. VMs are backed up; containers are not."
       }
     },
     "nameLabel": "Name",
@@ -406,6 +413,16 @@
     "skipTlsHint": "Accept self-signed certificates (typical in labs).",
     "submit": "Register & discover",
     "error": "The orchestrator rejected the registration. Check the address and credentials.",
+    "proxmox": {
+      "settingUp": "Setting up the cluster…",
+      "setup": "Root's password is used once, over SSH, to set the cluster up for AltaStor; it is not kept. The setup:",
+      "setupAgain": "Saving sets the cluster up again with this password, over SSH, and checks or renews what the first setup made; the password is not kept:",
+      "setupKey": "installs AltaStor's own SSH key for root, which runs AltaStor's node helper and nothing else;",
+      "setupToken": "creates the role AltaStorBackup and the PVE user abr@pve, with an API token for this appliance;",
+      "setupPackage": "installs the abr-pve-backup package on every node that is up, with apt, so its dependencies come from the nodes' Debian repositories;",
+      "setupStorage": "adds the backup storage abr.",
+      "setupNeeds": "It can take a few minutes. Backups go to an S3 repository with an access key of its own, an SMB repository or a shared local one, which every node must reach."
+    },
     "toast": {
       "registered": "{{platform}} registered",
       "discovering": "Discovering {{platform}} inventory",
@@ -413,7 +430,8 @@
       "discoveredDesc_one": "{{endpoint}} · {{count}} VM discovered",
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs discovered",
       "discoveryFailed": "{{platform}} registered, but discovery failed"
-    }
+    },
+    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so AltaStor can discover and protect its VMs."
   },
   "editEnvironment": {
     "title": "Edit {{name}}",
@@ -428,6 +446,12 @@
     "passwordPlaceholder": "Leave blank to keep the current password",
     "skipTlsLabel": "Skip TLS verification",
     "skipTlsHint": "Accept self-signed certificates (typical in labs).",
+    "proxmox": {
+      "passwordLabel": "Root password (root@pam)",
+      "passwordPlaceholder": "Leave blank to keep AltaStor's access",
+      "passwordHint": "AltaStor reaches the cluster with its own SSH key and API token, not with a password. Enter root's password only to set the cluster up again, for instance after its token or key was removed.",
+      "setupFailed": "The cluster could not be set up again: {{reason}}"
+    },
     "save": "Save changes",
     "saving": "Saving…",
     "toast": {

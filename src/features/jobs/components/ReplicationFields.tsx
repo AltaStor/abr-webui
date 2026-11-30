@@ -12,8 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/time";
-import { sourceJobProblem, sourcePoints } from "@/lib/replication";
-import type { BackupJob, RestorePoint, VM } from "@/types";
+import { sourceJobProblem, sourcePoints, vmPlatformLookup } from "@/lib/replication";
+import type { BackupJob, Environment, RestorePoint, VM } from "@/types";
 
 /** The select item for "no restore point picked": a select item can't be "". */
 const NEWEST = "newest";
@@ -31,20 +31,27 @@ export function ReplicationSourcePicker({
   jobs,
   restorePoints,
   vms,
+  environments,
   value,
   onChange,
 }: {
   jobs: BackupJob[];
   restorePoints: RestorePoint[];
   vms: VM[];
+  environments: Environment[];
   value: string;
   onChange: (jobId: string) => void;
 }) {
   const { t } = useTranslation("jobs");
   const vmName = new Map(vms.map((v) => [v.id, v.name]));
+  const platformOf = vmPlatformLookup(vms, environments);
   const rows = jobs
     .filter((j) => j.type === "backup")
-    .map((job) => ({ job, problem: sourceJobProblem(job, restorePoints), points: sourcePoints(job, restorePoints) }))
+    .map((job) => ({
+      job,
+      problem: sourceJobProblem(job, restorePoints, platformOf),
+      points: sourcePoints(job, restorePoints),
+    }))
     // The ones that can be picked first; the rest keep their order below them.
     .sort((a, b) => Number(a.problem !== null) - Number(b.problem !== null));
 

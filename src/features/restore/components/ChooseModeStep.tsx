@@ -33,9 +33,10 @@ import { PLATFORM_META } from "@/lib/platform";
 import { crossHypervisorRestoreBlocked } from "../refusals";
 import { useWorldStore } from "@/store/world";
 import { CrossHypervisorBlockCard } from "./ConversionPlanCard";
-import type { RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
+import type { Hypervisor, RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
 import { DatastoreMappingFields } from "./DatastoreMappingFields";
 import { resolveDatastoreMappings, sourceDatastoreGroups, datastoreMappingProblems } from "../datastore-mapping";
+import { restoreTermsOf } from "../terms";
 
 export type RestoreDestination = "original" | "new-location";
 
@@ -60,20 +61,36 @@ export const RESTORED_VM_NAME_MAX_LENGTH = 80;
 const RESTORED_VM_NAME_FORBIDDEN_CHARS = /[\\/:*?"<>|]/;
 const RESTORED_VM_NAME_NON_ASCII = /[^\x20-\x7e]/;
 
-export type RestoredVmNameError = "whitespace" | "tooLong" | "forbiddenChars" | "nonAscii" | "duplicate";
+/** PVE's dns-name format, which a Proxmox VE VM's name must follow: letters,
+ *  digits and hyphens, in parts separated by dots, up to 63 characters
+ *  (`VM_NAME` in abr-core's PVE plugin). */
+const PVE_VM_NAME = /^(?=.{1,63}$)[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/;
 
+export type RestoredVmNameError =
+  | "whitespace"
+  | "tooLong"
+  | "forbiddenChars"
+  | "nonAscii"
+  | "pveName"
+  | "duplicate";
+
+/** `platform` is the target environment's: a Proxmox VE VM's name follows
+ *  PVE's stricter rule on top of the others. */
 export function validateRestoredVmName(
   name: string,
   existingNames?: ReadonlySet<string>,
+  platform?: Hypervisor,
 ): RestoredVmNameError | null {
   if (!name) return null;
   if (name !== name.trim()) return "whitespace";
   if (name.length > RESTORED_VM_NAME_MAX_LENGTH) return "tooLong";
   if (RESTORED_VM_NAME_FORBIDDEN_CHARS.test(name)) return "forbiddenChars";
   if (RESTORED_VM_NAME_NON_ASCII.test(name)) return "nonAscii";
+  if (platform === "proxmox" && !PVE_VM_NAME.test(name)) return "pveName";
   if (existingNames?.has(name.toLowerCase())) return "duplicate";
   return null;
 }
+
 
 interface ChooseModeStepProps {
   vm: VM;
@@ -253,7 +270,11 @@ export function ChooseModeStep({
       ),
     [placement, targetEnvId],
   );
-  const nameError = validateRestoredVmName(newName, existingNamesInEnv);
+  const nameError = validateRestoredVmName(
+    newName,
+    existingNamesInEnv,
+    environments.find((e) => e.id === targetEnvId)?.hypervisor,
+  );
   // A backend rejection only ever appears right after a submit attempt, so it
   // shows regardless of whether the field itself was ever blurred — unlike
   // the live syntax/duplicate check, which only nags once the user leaves it.
@@ -437,15 +458,13 @@ export function ChooseModeStep({
   );
 
   /* Hyper-V calls a datastore a storage location and a network a virtual
-   * switch, and replaces a VM's disks in place rather than the VM itself — the
-   * wording follows the platform the VM lands on (an i18n context: every
-   * "_hyperv" key falls back to the plain one). The "Original location" card
-   * always describes the source VM's own platform. */
-  const sourceTerms = sourcePlatform === "hyperv" ? "hyperv" : undefined;
-  const terms =
-    (destination === "original" || !targetEnv ? sourcePlatform : targetEnv.hypervisor) === "hyperv"
-      ? "hyperv"
-      : undefined;
+   * switch, and replaces a VM's disks in place rather than the VM itself;
+   * Proxmox VE has storages, nodes and bridges, and restores over the VM with
+   * its disks removed first — the wording follows the platform the VM lands on
+   * (an i18n context, `restoreTermsOf`). The "Original location" and "New
+   * location" cards always describe the source VM's own platform. */
+  const sourceTerms = restoreTermsOf(sourcePlatform);
+  const terms = restoreTermsOf(destination === "original" || !targetEnv ? sourcePlatform : targetEnv.hypervisor);
 
   /* A New-location restore onto a target whose platform differs from the
    * source's is refused: nothing here can register the VM on another platform
@@ -522,7 +541,7 @@ export function ChooseModeStep({
               active={destination === "new-location"}
               icon={ServerCog}
               title={t("mode.newLocation.title")}
-              description={t("mode.newLocation.desc")}
+              description={t("mode.newLocation.desc", { context: sourceTerms })}
               onClick={() => onDestinationChange("new-location")}
             />
           </div>
@@ -613,7 +632,7 @@ export function ChooseModeStep({
               <div className="pt-1">
                 <div className="max-w-[320px] space-y-1.5">
                   <label htmlFor="restore-target-host" className="text-xs font-medium text-muted-foreground">
-                    {t("mode.targetHost")}
+                    {t("mode.targetHost", { context: terms })}
                   </label>
                   <Select
                     value={targetHostId}

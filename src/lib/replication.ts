@@ -10,6 +10,8 @@
 import i18n from "@/i18n";
 import type {
   BackupJob,
+  Environment,
+  Hypervisor,
   NamedRef,
   ReplicaNetworkMapping,
   ReplicationInput,
@@ -17,6 +19,7 @@ import type {
   ReplicationSettings,
   RestorePoint,
   Session,
+  VM,
 } from "@/types";
 
 type Dict = Record<string, unknown>;
@@ -125,17 +128,40 @@ export function sourcePoints(job: BackupJob, points: RestorePoint[], vmId = job.
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-export type SourceJobProblem = "notBackup" | "noVm" | "severalVms" | "noPoints";
+export type SourceJobProblem = "notBackup" | "noVm" | "severalVms" | "platform" | "noPoints";
+
+/** Whether the appliance keeps replicas on a platform: vCenter and Hyper-V
+ *  (`replica_update._platform`). Proxmox VE VMs are backed up and restored,
+ *  not replicated. An unknown platform is left to the appliance to judge. */
+export function replicatesOn(platform: Hypervisor | undefined): boolean {
+  return platform !== "proxmox";
+}
+
+/** The platform of each VM, by id, as `sourceJobProblem` asks for it. */
+export function vmPlatformLookup(
+  vms: Pick<VM, "id" | "environmentId">[],
+  environments: Pick<Environment, "id" | "hypervisor">[],
+): (vmId: string) => Hypervisor | undefined {
+  const platform = new Map(environments.map((e) => [e.id, e.hypervisor]));
+  const vmEnv = new Map(vms.map((v) => [v.id, v.environmentId]));
+  return (vmId) => platform.get(vmEnv.get(vmId) ?? "");
+}
 
 /**
  * Why a job cannot be the source of a replication job, or null. The appliance
  * takes a backup job that backs up exactly one VM and holds a restore point of
- * it (`_source_job`, `_source_vm`, `_start_point`).
+ * it (`_source_job`, `_source_vm`, `_start_point`), on a platform it keeps
+ * replicas on; `platformOf` names the VM's platform, when known.
  */
-export function sourceJobProblem(job: BackupJob, points: RestorePoint[]): SourceJobProblem | null {
+export function sourceJobProblem(
+  job: BackupJob,
+  points: RestorePoint[],
+  platformOf?: (vmId: string) => Hypervisor | undefined,
+): SourceJobProblem | null {
   if (job.type !== "backup") return "notBackup";
   if (job.vmIds.length === 0) return "noVm";
   if (job.vmIds.length > 1) return "severalVms";
+  if (platformOf && !replicatesOn(platformOf(job.vmIds[0]))) return "platform";
   return sourcePoints(job, points).length ? null : "noPoints";
 }
 

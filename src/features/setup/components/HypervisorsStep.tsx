@@ -29,19 +29,11 @@ interface HypervisorsStepProps {
 }
 
 /**
- * Only the platforms this appliance can actually back up.
- *
- * The orchestrator will happily *register* a Proxmox inventory and even
- * discover its VMs — but every run against one fails with "unsupported
- * hypervisor kind", so offering it here would let the operator finish the
- * wizard holding a registration that can never produce a backup. It is kept
- * out of the picker (the same call the Inventory "Add environment" dialog
- * makes), and the step says so rather than being quietly short.
- *
- * `HYPERVISOR_LABEL` still covers all four types: it also labels environments
- * that already exist. This list is what the wizard is willing to create.
+ * The platforms this appliance backs up: VMware, Hyper-V and Proxmox VE.
+ * `HYPERVISOR_LABEL` covers the same four types, since it also labels
+ * environments that already exist.
  */
-const TYPES: EnvironmentType[] = ["vcenter", "esxi-standalone", "hyperv"];
+const TYPES: EnvironmentType[] = ["vcenter", "esxi-standalone", "hyperv", "proxmox"];
 
 export function HypervisorsStep({ rows, onChange }: HypervisorsStepProps) {
   const { t } = useTranslation("setup");
@@ -55,7 +47,7 @@ export function HypervisorsStep({ rows, onChange }: HypervisorsStepProps) {
       <StepHeader title={t("hypervisors.title")} description={t("hypervisors.description")} />
 
       <p className="border-l-2 border-border pl-3 text-xs text-muted-foreground">
-        {t("hypervisors.vmwareOnly")}
+        {t("hypervisors.platforms")}
       </p>
 
       <div className="space-y-3">

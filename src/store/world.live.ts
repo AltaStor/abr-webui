@@ -993,7 +993,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     deleteEnvironment: async (id) => {
       try {
-        await api.deleteEnvironment(id);
+        const warnings = await api.deleteEnvironment(id);
         if (!stopped) {
           handle.set((s) => ({
             environments: s.environments.filter((e) => e.id !== id),
@@ -1002,7 +1002,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             revision: s.revision + 1,
           }));
         }
-        return { ok: true } as EnvDeleteResult;
+        return { ok: true, warnings } as EnvDeleteResult;
       } catch (err) {
         if (err instanceof api.ApiError) {
           if (err.status === 409) {
