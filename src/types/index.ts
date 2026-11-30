@@ -1029,6 +1029,12 @@ export interface Repository {
    *  in `share`. The appliance manages both; the password is never sent to
    *  the console. New local repositories are shared right away. */
   shared?: boolean;
+  /** An S3 repository with an access key and secret key of its own
+   *  (`s3.access_key_masked`, `s3.has_secret_key`), rather than the
+   *  appliance's AWS profile. Proxmox VE nodes write and read the backups
+   *  themselves and cannot use that profile. Undefined for other types and for
+   *  a world that doesn't report it. */
+  s3OwnKey?: boolean;
   /** Why the appliance will refuse to delete this repository (`can_delete`
    *  false), so the console can say so before anyone confirms. Null when
    *  nothing stands in the way; absent for a world that doesn't report it. */

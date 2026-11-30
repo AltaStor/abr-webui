@@ -54,7 +54,7 @@ import { useCan } from "@/store/permissions";
 import { useServerClockStore } from "@/store/serverClock";
 import { useWorldStore, type CreateJobInput } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
-import { reachableFromHyperV } from "@/features/repositories/components/share";
+import { reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -71,7 +71,7 @@ import i18n from "@/i18n";
 import {
   COPY_RETRY_DEFAULTS,
   copySourcesEncrypted,
-  copySourcesHyperV,
+  copySourcesOnPlatform,
   copySourceVms,
 } from "@/lib/backup-copy";
 import {
@@ -915,14 +915,29 @@ function JobWizard({
     if (
       repository &&
       !reachableFromHyperV(repository) &&
-      copySourcesHyperV(copySources, copiedVmIds, { jobs, restorePoints, vms, environments }, existingJob?.id)
+      copySourcesOnPlatform("hyperv", copySources, copiedVmIds, { jobs, restorePoints, vms, environments }, existingJob?.id)
     )
       errors.push(t("copy.errors.hypervDestination", { repository: repository.name }));
+    // A Proxmox VE restore reads the copy on the node, likewise.
+    if (
+      repository &&
+      !reachableFromPve(repository) &&
+      copySourcesOnPlatform("proxmox", copySources, copiedVmIds, { jobs, restorePoints, vms, environments }, existingJob?.id)
+    )
+      errors.push(t("copy.errors.pveDestination", { repository: repository.name }));
   }
   // abr-vhdx-tool moves Hyper-V disks on the host itself, which reaches S3 and
   // SMB repositories (through the share they name), never a local folder.
   if (hypervSelected && repository && !reachableFromHyperV(repository))
     errors.push(t("create.errors.hypervRepository", { repository: repository.name }));
+  // The PVE nodes write the backups themselves: S3 with a key of their own, or
+  // SMB. Refused only when a run starts, so named here first.
+  if (pveSelected && repository && !reachableFromPve(repository))
+    errors.push(
+      t(repository.type === "object-lock-s3" ? "create.errors.pveS3Key" : "create.errors.pveRepository", {
+        repository: repository.name,
+      }),
+    );
   if (pveSelected && !bandwidthValid)
     errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));
 

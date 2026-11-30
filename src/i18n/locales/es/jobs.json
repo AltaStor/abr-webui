@@ -864,6 +864,8 @@
       "repository": "Elige un repositorio donde guardar las copias de seguridad.",
       "scheduleDays": "Elija al menos un día para la planificación de copias.",
       "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "pveS3Key": "{{repository}} no tiene clave de acceso propia. Los nodos de PVE escriben las copias en S3 ellos mismos y no pueden usar el perfil de AWS de este appliance: dé al repositorio una clave de acceso y una clave secreta en Repositorios, o elija otro.",
       "pveBandwidth": "El límite de ancho de banda debe ser un número entero de MiB/s, de 0 a {{max}}."
     },
     "scope": {

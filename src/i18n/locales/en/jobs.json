@@ -884,6 +884,8 @@
       "repository": "Pick a repository to store backups in.",
       "scheduleDays": "Pick at least one day for the backup schedule.",
       "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this appliance. Pick another repository, or share this one in its settings under Repositories.",
+      "pveRepository": "Proxmox VE VMs need an S3 repository, an SMB repository or a shared local one: the PVE nodes write the backups themselves and cannot reach {{repository}}, which only this appliance reaches. Pick another repository, or share this one in its settings under Repositories.",
+      "pveS3Key": "{{repository}} has no access key of its own. The PVE nodes write the backups to S3 themselves and cannot use this appliance's AWS profile: give the repository an access key and secret key under Repositories, or pick another.",
       "pveBandwidth": "The bandwidth limit must be a whole number of MiB/s, from 0 to {{max}}."
     },
     "scope": {
@@ -1250,7 +1252,8 @@
       "windowDays": "Pick at least one day for each copy window rule.",
       "windowSameTime": "A copy window rule starts and ends at the same time. Pick another end, or 00:00 to 00:00 for the whole day.",
       "encryptedSources": "The sources hold encrypted restore points. Turn on encryption under Advanced, with a key of this job's own, so the copies stay encrypted.",
-      "hypervDestination": "The sources hold Hyper-V VMs. A Hyper-V restore reads its disks from the Hyper-V host, which can't reach {{repository}}, an unshared folder of this appliance. Copy them to an S3 repository, an SMB repository with its share, or a shared local repository."
+      "hypervDestination": "The sources hold Hyper-V VMs. A Hyper-V restore reads its disks from the Hyper-V host, which can't reach {{repository}}, an unshared folder of this appliance. Copy them to an S3 repository, an SMB repository with its share, or a shared local repository.",
+      "pveDestination": "The sources hold Proxmox VE VMs. A Proxmox VE restore reads its disks on the node, which can't reach {{repository}}. Copy them to an S3 repository with an access key of its own, an SMB repository, or a shared local repository."
     },
     "firstRun": {
       "immediate": "After the next backup of a source",

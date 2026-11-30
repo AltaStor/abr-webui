@@ -992,6 +992,9 @@ function mapRepository(r: Dict): Repository {
     isDefault: r.default === true,
     isInitial: r.initial === true,
     shared: r.support_hyperv === true,
+    ...(str(r.type) === "s3"
+      ? { s3OwnKey: Boolean(str(asDict(r.s3).access_key_masked)) && asDict(r.s3).has_secret_key === true }
+      : {}),
     deleteBlock:
       r.can_delete === false
         ? {
