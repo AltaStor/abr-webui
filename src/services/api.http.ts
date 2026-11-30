@@ -1634,7 +1634,13 @@ export async function patchEnvironment(id: string, patch: EnvironmentPatch): Pro
   );
 }
 
-export const deleteEnvironment = (id: string) => request<void>(`/inventories/${id}`, { method: "DELETE" });
+/** Removes an environment; resolves with what the appliance could not clean up
+ *  (`warnings`), such as a Proxmox VE cluster that kept AltaStor's API token
+ *  and SSH key because no node answered. */
+export async function deleteEnvironment(id: string): Promise<string[]> {
+  const res = asDict(await request<Dict>(`/inventories/${id}`, { method: "DELETE" }));
+  return (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean);
+}
 
 export async function listHosts(): Promise<Host[]> {
   return (await fetchInventoryTree()).hosts;

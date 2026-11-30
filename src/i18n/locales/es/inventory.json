@@ -355,6 +355,7 @@
   "removeEnvironment": {
     "title": "¿Quitar {{name}}?",
     "description": "Detiene la detección y quita <1>{{hosts}} y {{vms}}</1> del inventario. Los puntos de restauración existentes se conservan y siguen siendo restaurables.",
+    "proxmoxNote": "AltaStor retira del clúster su token de API y su clave SSH. El usuario de PVE abr@pve, su rol, el paquete abr-pve-backup y el almacenamiento abr se quedan, para otros appliances.",
     "jobsBlock_one": "<1>{{count}}</1> trabajo aún tiene como destino este entorno — rediríjalo o elimínelo primero.",
     "jobsBlock_other": "<1>{{count}}</1> trabajos aún tienen como destino este entorno — rediríjalos o elimínelos primero.",
     "jobsWarning_one": "<1>{{count}}</1> trabajo tiene actualmente como destino este entorno. Fallará en la próxima ejecución hasta que se redirija a otro entorno.",
@@ -365,6 +366,9 @@
       "removed": {
         "title": "Entorno quitado",
         "description": "{{name}} se quitó del inventario."
+      },
+      "removedWithWarnings": {
+        "title": "Entorno quitado: queda limpieza pendiente"
       },
       "failed": {
         "description": "No se pudo quitar el entorno. Inténtelo de nuevo en un momento."

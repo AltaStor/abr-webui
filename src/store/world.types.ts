@@ -195,7 +195,9 @@ export type RepoDeleteResult =
 export type RescanOutcome = { ok: true; vmCount: number } | { ok: false; reason: string | null };
 
 export type EnvDeleteResult =
-  | { ok: true }
+  /** `warnings`: what the appliance could not clean up, such as a Proxmox VE
+   *  cluster that kept AltaStor's API token and SSH key. */
+  | { ok: true; warnings?: string[] }
   | { ok: false; reason: "jobs"; jobs: BlockingJobRef[] }
   | { ok: false; reason: "error"; message: string };
 

@@ -362,6 +362,7 @@
   "removeEnvironment": {
     "title": "Remove {{name}}?",
     "description": "Stops discovery and removes <1>{{hosts}} and {{vms}}</1> from Inventory. Existing restore points are kept and stay restorable.",
+    "proxmoxNote": "AltaStor takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other appliances.",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this environment — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this environment — repoint or remove them first.",
     "jobsWarning_one": "<1>{{count}}</1> job currently targets this environment. It will fail on the next run until re-pointed at another environment.",
@@ -372,6 +373,9 @@
       "removed": {
         "title": "Environment removed",
         "description": "{{name}} was removed from Inventory."
+      },
+      "removedWithWarnings": {
+        "title": "Environment removed — clean-up left to do"
       },
       "failed": {
         "description": "The environment could not be removed. Try again in a moment."

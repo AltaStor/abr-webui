@@ -65,9 +65,19 @@ export function DeleteEnvironmentDialog({ environment, open, onOpenChange }: Del
     try {
       const res = await deleteEnvironment(environment.id);
       if (res.ok) {
-        toast.success(t("removeEnvironment.toast.removed.title"), {
-          description: t("removeEnvironment.toast.removed.description", { name: environment.name }),
-        });
+        // Removed, but something stayed behind on the platform (a Proxmox VE
+        // cluster that did not answer keeps AltaStor's token and key): the
+        // appliance names it, and the operator has to remove it by hand.
+        if (res.warnings?.length) {
+          toast.warning(t("removeEnvironment.toast.removedWithWarnings.title"), {
+            description: res.warnings.join(" "),
+            duration: Infinity,
+          });
+        } else {
+          toast.success(t("removeEnvironment.toast.removed.title"), {
+            description: t("removeEnvironment.toast.removed.description", { name: environment.name }),
+          });
+        }
         onOpenChange(false);
         return;
       }
@@ -100,6 +110,12 @@ export function DeleteEnvironmentDialog({ environment, open, onOpenChange }: Del
             />
           </DialogDescription>
         </DialogHeader>
+
+        {environment.hypervisor === "proxmox" && (
+          <p className="border-l-2 border-border pl-3 text-xs text-muted-foreground">
+            {t("removeEnvironment.proxmoxNote")}
+          </p>
+        )}
 
         {blockingJobs && blockingJobs.length > 0 && (
           <div className="flex items-start gap-2.5 border border-danger/30 bg-danger-subtle px-3 py-2.5">
