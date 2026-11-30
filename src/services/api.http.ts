@@ -452,7 +452,12 @@ function mapEnvironment(inv: Dict): Environment {
     protocol: conn.protocol === "https" || conn.protocol === "http" ? conn.protocol : undefined,
     insecure: Boolean(conn.insecure),
     connected: str(inv.status) === "available",
-    statusError: strOrNull(discovery.last_scan_error),
+    // Why an unavailable environment is so: the check that marked it (after an
+    // edit, such as a Proxmox VE cluster that could not be set up again), else
+    // the last discovery's failure.
+    statusError:
+      (str(inv.status) !== "available" ? strOrNull(inv.status_error) : null) ??
+      strOrNull(discovery.last_scan_error),
     hostCount: num(inv.host_count),
     vmCount: num(inv.vm_count),
     ...(hypervisor === "vmware" && vsphereApiOf(inv.effective_api) ? { vsphere: mapEnvironmentVsphere(inv) } : {}),

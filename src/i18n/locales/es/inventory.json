@@ -430,6 +430,12 @@
     "portLabel": "Puerto",
     "usernameLabel": "Nombre de usuario",
     "skipTlsHint": "Acepta certificados autofirmados (habitual en laboratorios).",
+    "proxmox": {
+      "passwordLabel": "Contraseña de root (root@pam)",
+      "passwordPlaceholder": "Déjelo en blanco para conservar el acceso de AltaStor",
+      "passwordHint": "AltaStor llega al clúster con su propia clave SSH y su token de API, no con una contraseña. Escriba la contraseña de root solo para volver a configurar el clúster, por ejemplo después de que se quitaran su token o su clave.",
+      "setupFailed": "No se pudo volver a configurar el clúster: {{reason}}"
+    },
     "skipTlsLabel": "Omitir la verificación TLS",
     "description": "Actualice los datos de conexión que AltaStor usa para acceder a este entorno.",
     "passwordPlaceholder": "Déjelo en blanco para conservar la contraseña actual",

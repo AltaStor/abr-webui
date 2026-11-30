@@ -430,6 +430,12 @@
     "portLabel": "Port",
     "usernameLabel": "Nom d’utilisateur",
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
+    "proxmox": {
+      "passwordLabel": "Mot de passe root (root@pam)",
+      "passwordPlaceholder": "Laisser vide pour conserver l’accès d’AltaStor",
+      "passwordHint": "AltaStor accède au cluster avec sa propre clé SSH et son jeton d’API, pas avec un mot de passe. Saisissez le mot de passe root uniquement pour reconfigurer le cluster, par exemple après la suppression de son jeton ou de sa clé.",
+      "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}"
+    },
     "skipTlsLabel": "Ignorer la vérification TLS",
     "description": "Mettez à jour les informations de connexion qu’AltaStor utilise pour joindre cet environnement.",
     "passwordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",

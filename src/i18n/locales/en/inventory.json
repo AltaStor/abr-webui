@@ -442,6 +442,12 @@
     "passwordPlaceholder": "Leave blank to keep the current password",
     "skipTlsLabel": "Skip TLS verification",
     "skipTlsHint": "Accept self-signed certificates (typical in labs).",
+    "proxmox": {
+      "passwordLabel": "Root password (root@pam)",
+      "passwordPlaceholder": "Leave blank to keep AltaStor's access",
+      "passwordHint": "AltaStor reaches the cluster with its own SSH key and API token, not with a password. Enter root's password only to set the cluster up again, for instance after its token or key was removed.",
+      "setupFailed": "The cluster could not be set up again: {{reason}}"
+    },
     "save": "Save changes",
     "saving": "Saving…",
     "toast": {

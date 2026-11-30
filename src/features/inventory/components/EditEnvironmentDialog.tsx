@@ -31,7 +31,7 @@ import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentEdit } from "@/store/world.types";
 import type { Environment, WinrmProtocol } from "@/types";
-import { isValidEnvironmentAddress } from "./AddEnvironmentDialog";
+import { isValidEnvironmentAddress, PVE_API_PORT, PveSetupNote } from "./AddEnvironmentDialog";
 import {
   DEFAULT_WINRM_PROTOCOL,
   WINRM_PORTS,
@@ -66,9 +66,14 @@ export function EditEnvironmentDialog({ environment, open, onOpenChange }: EditE
 }
 
 /** The port an environment answers on when its record doesn't say: its WinRM
- *  protocol's port for Hyper-V, the vSphere API otherwise. */
+ *  protocol's port for Hyper-V, the PVE API for Proxmox VE, the vSphere API
+ *  otherwise. */
 const defaultPort = (environment: Environment) =>
-  environment.hypervisor === "hyperv" ? WINRM_PORTS[environment.protocol ?? DEFAULT_WINRM_PROTOCOL] : 443;
+  environment.hypervisor === "hyperv"
+    ? WINRM_PORTS[environment.protocol ?? DEFAULT_WINRM_PROTOCOL]
+    : environment.hypervisor === "proxmox"
+      ? PVE_API_PORT
+      : 443;
 
 function EditEnvironmentForm({ environment, onClose }: { environment: Environment; onClose: () => void }) {
   const { t } = useTranslation("inventory");
@@ -123,6 +128,11 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
   const portValid = port.trim() !== "" && Number.isInteger(portNum) && portNum >= 1 && portNum <= 65535;
   const canSubmit = nameProblem === null && endpointTrimmed !== "" && endpointValid && portValid && !saving;
   const isHyperV = environment.hypervisor === "hyperv";
+  /* A Proxmox VE cluster keeps no password: the appliance works with the SSH
+   * key and API token its setup made. Root's password here sets the cluster up
+   * again, so there is no account to change and no TLS check to turn off (the
+   * setup pins the cluster's certificates). */
+  const isPve = environment.hypervisor === "proxmox";
 
   const onProtocolChange = (next: WinrmProtocol) => {
     setProtocol(next);
@@ -156,6 +166,15 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
     setLibraryError(null);
     try {
       await editEnvironment(environment.id, patch);
+      // The appliance saves the edit even when the setup it ran fails, and marks
+      // the cluster unavailable with the reason: say so here instead of "Saved".
+      const saved = useWorldStore.getState().environments.find((e) => e.id === environment.id);
+      if (isPve && patch.password !== undefined && saved && !saved.connected) {
+        setPassword("");
+        setError(t("editEnvironment.proxmox.setupFailed", { reason: saved.statusError ?? "" }).trim());
+        setSaving(false);
+        return;
+      }
       if (patch.vsphereApi !== undefined || patch.vddkLibrary !== undefined) {
         void queryClient.invalidateQueries({ queryKey: qk.vsphereSettings });
       }
@@ -234,31 +253,49 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
         </div>
         {isHyperV && <WinrmProtocolNote protocol={protocol} />}
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        {isPve ? (
           <div className="space-y-1.5">
-            <Label htmlFor="edit-env-user">{t("editEnvironment.usernameLabel")}</Label>
-            <Input
-              id="edit-env-user"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder={t("editEnvironment.usernamePlaceholder")}
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="edit-env-pass">{t("editEnvironment.passwordLabel")}</Label>
+            <Label htmlFor="edit-env-pass">{t("editEnvironment.proxmox.passwordLabel")}</Label>
             <PasswordInput
               id="edit-env-pass"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("editEnvironment.passwordPlaceholder")}
+              placeholder={t("editEnvironment.proxmox.passwordPlaceholder")}
               autoComplete="off"
             />
+            {password === "" ? (
+              <p className="text-xs text-muted-foreground">{t("editEnvironment.proxmox.passwordHint")}</p>
+            ) : (
+              <PveSetupNote again />
+            )}
           </div>
-        </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-env-user">{t("editEnvironment.usernameLabel")}</Label>
+              <Input
+                id="edit-env-user"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t("editEnvironment.usernamePlaceholder")}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-env-pass">{t("editEnvironment.passwordLabel")}</Label>
+              <PasswordInput
+                id="edit-env-pass"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("editEnvironment.passwordPlaceholder")}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+        )}
 
-        {!(isHyperV && protocol === "http") && (
+        {!(isHyperV && protocol === "http") && !isPve && (
           <label className="flex items-center justify-between gap-3 border border-border bg-muted/20 px-3 py-2 text-sm">
             <span className="flex flex-col">
               <span className="font-medium text-foreground">{t("editEnvironment.skipTlsLabel")}</span>
@@ -288,7 +325,11 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
         </Button>
         <Button onClick={() => void handleSubmit()} disabled={!canSubmit}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
-          {saving ? t("editEnvironment.saving") : t("editEnvironment.save")}
+          {saving
+            ? isPve && password !== ""
+              ? t("addEnvironment.proxmox.settingUp")
+              : t("editEnvironment.saving")
+            : t("editEnvironment.save")}
         </Button>
       </DialogFooter>
     </>

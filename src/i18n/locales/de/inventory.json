@@ -430,6 +430,12 @@
     "portLabel": "Port",
     "usernameLabel": "Benutzername",
     "skipTlsHint": "Selbstsignierte Zertifikate akzeptieren (in Laborumgebungen üblich).",
+    "proxmox": {
+      "passwordLabel": "Root-Passwort (root@pam)",
+      "passwordPlaceholder": "Leer lassen, um AltaStors Zugang zu behalten",
+      "passwordHint": "AltaStor erreicht den Cluster mit eigenem SSH-Schlüssel und API-Token, nicht mit einem Passwort. Geben Sie das Root-Passwort nur ein, um den Cluster erneut einzurichten, etwa nachdem sein Token oder Schlüssel entfernt wurde.",
+      "setupFailed": "Der Cluster konnte nicht erneut eingerichtet werden: {{reason}}"
+    },
     "skipTlsLabel": "TLS-Überprüfung überspringen",
     "description": "Aktualisieren Sie die Verbindungsdaten, mit denen AltaStor diese Umgebung erreicht.",
     "passwordPlaceholder": "Leer lassen, um das aktuelle Passwort zu behalten",
