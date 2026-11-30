@@ -31,6 +31,7 @@
 
 import i18n from "@/i18n";
 import { segmentChainPoints } from "@/lib/restore-points";
+import { repositoryIsDown } from "@/lib/status";
 import type { BackupJob, FullBackupSchedule, Repository, RestorePoint, Session } from "@/types";
 
 /**
@@ -217,7 +218,7 @@ export function validateSyntheticFull(
       values: { repository: sourceRepository?.name ?? chain.repositoryId },
     };
   }
-  if (sourceRepository?.status === "offline") {
+  if (sourceRepository && repositoryIsDown(sourceRepository.status)) {
     return { code: "source-repository-offline", values: { repository: sourceRepository.name } };
   }
 
@@ -236,7 +237,7 @@ export function validateSyntheticFull(
         values: { repository: target?.name ?? targetRepositoryId },
       };
     }
-    if (target?.status === "offline") {
+    if (target && repositoryIsDown(target.status)) {
       return { code: "target-repository-offline", values: { repository: target.name } };
     }
   }
@@ -262,7 +263,7 @@ export function syntheticFullTargetRepositories(
   return repositories.filter(
     (repository) =>
       repository.id === chain.repositoryId ||
-      (repositorySupportsSyntheticFull(repository) && repository.status !== "offline"),
+      (repositorySupportsSyntheticFull(repository) && !repositoryIsDown(repository.status)),
   );
 }
 

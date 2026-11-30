@@ -44,11 +44,13 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
         collapsed && "justify-center px-0",
       )}
     >
+      {/* 20 px in muted-foreground at full strength, as the UI kit's
+          Sidebar icons are drawn (ABR-674). */}
       <Icon
         aria-hidden
         className={cn(
-          "h-[18px] w-[18px] shrink-0 transition-colors duration-250",
-          active ? "text-foreground" : "text-muted-foreground/80 group-hover:text-foreground",
+          "h-5 w-5 shrink-0 transition-colors duration-250",
+          active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
         )}
       />
       {!collapsed && <span className="flex flex-1 items-center gap-2">{label}</span>}

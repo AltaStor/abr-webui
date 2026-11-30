@@ -46,7 +46,8 @@
   "status": {
     "healthy": "Healthy",
     "warning": "Warning",
-    "offline": "Offline"
+    "critical": "Critical",
+    "unavailable": "Unavailable"
   },
   "integrity": {
     "verified": {

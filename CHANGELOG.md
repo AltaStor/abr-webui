@@ -26,6 +26,15 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - The setup wizard offers Proxmox VE too. Needs abr-core with Proxmox VE support (`proxmox-ve` inventories,
     `pve_unchanged_stopped_vm` and `pve_bandwidth_limit`, `warnings` on an inventory's removal).
 
+### Changed
+- The sidebar's icons are drawn as the UI kit has them: 20 px and in full muted-foreground (they were 18 px at 80%).
+  Activity is a pulse of straight runs with sharp peaks, and the repository mark's two lights sit a little further
+  right; both change wherever the console draws them, the command palette and page tiles included.
+- A repository's status tag shows one of four states, each with the design's mark: Healthy, Warning, Critical (the
+  storage answers, but its last Verify failed) and Unavailable (the appliance cannot reach the storage). They replace
+  Offline, which covered the last two. The restore points of a Critical or Unavailable repository stay out of reach, as
+  an Offline one's were.
+
 ## [v26.11] - 2026-11-27
 
 Hyper-V support, backup copy and replication jobs, SMB repositories, users, roles and two-factor sign-in, notifications,

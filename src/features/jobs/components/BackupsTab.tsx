@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/EmptyState";
 import { formatStorage } from "@/lib/format";
+import { repositoryIsDown } from "@/lib/status";
 import type { RestorePoint, Session } from "@/types";
 import {
   compressionRatioLabel,
@@ -97,7 +98,7 @@ export function BackupsTab() {
 
   const jobById = useMemo(() => new Map(jobs.map((j) => [j.id, j])), [jobs]);
   const offlineRepoIds = useMemo(
-    () => new Set(repositories.filter((r) => r.status === "offline").map((r) => r.id)),
+    () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
     [repositories],
   );
 

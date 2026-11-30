@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
+import { repositoryIsDown } from "@/lib/status";
 import type { RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
 import { RestoreStepper, type StepDef } from "./components/RestoreStepper";
 import { ChooseVmStep } from "./components/ChooseVmStep";
@@ -56,7 +57,7 @@ export default function RestorePage() {
   const mayRestore = useCan("restore.start");
 
   const offlineRepoIds = useMemo(
-    () => new Set(repositories.filter((r) => r.status === "offline").map((r) => r.id)),
+    () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
     [repositories],
   );
   /** Newest restore point for a VM whose repository is reachable — so we never

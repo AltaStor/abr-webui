@@ -46,7 +46,7 @@ import { formatStorage, formatDuration } from "@/lib/format";
 import { TimeStamp } from "@/components/TimeStamp";
 import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
-import { SESSION_META, toneFg } from "@/lib/status";
+import { repositoryIsDown, SESSION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import { accentColor, jobScheduleLabel, jobTypeMeta } from "@/features/jobs/lib";
 import { copyJobVmIds } from "@/lib/backup-copy";
@@ -99,7 +99,7 @@ export default function VmDetailPage() {
   /** Repositories whose backing storage is currently unreachable — their restore
    *  points still exist but can't be read (or safely deleted) until they return. */
   const offlineRepoIds = useMemo(
-    () => new Set(repositories.filter((r) => r.status === "offline").map((r) => r.id)),
+    () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
     [repositories],
   );
 

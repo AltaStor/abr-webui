@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
 import { compressionRatioLabel, pointTypeTooltip } from "@/lib/restore-points";
+import { repositoryIsDown } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import i18n from "@/i18n";
 import type { RestorePoint, VM } from "@/types";
@@ -43,7 +44,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
   const repositories = useWorldStore((s) => s.repositories);
 
   const offlineRepoIds = useMemo(
-    () => new Set(repositories.filter((r) => r.status === "offline").map((r) => r.id)),
+    () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
     [repositories],
   );
 

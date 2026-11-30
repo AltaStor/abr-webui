@@ -15,7 +15,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "@/lib/icons";
-import type { ProtectionStatus, SessionStatus } from "@/types";
+import type { ProtectionStatus, RepositoryStatus, SessionStatus } from "@/types";
 import i18n from "@/i18n";
 
 /**
@@ -128,6 +128,12 @@ export const JOB_NEVER_RUN_META: StatusMeta = {
 /** The pill for a job's LAST RUN — its outcome only, never its enablement. */
 export function lastRunMeta(lastStatus: SessionStatus | null | undefined): StatusMeta {
   return lastStatus ? SESSION_META[lastStatus] : JOB_NEVER_RUN_META;
+}
+
+/** Whether the console treats a repository's restore points as out of reach:
+ *  Critical or Unavailable (ABR-673), the two states that used to be one Offline. */
+export function repositoryIsDown(status: RepositoryStatus | undefined): boolean {
+  return status === "critical" || status === "unavailable";
 }
 
 /** Tailwind classes for a soft "chip" of a given tone.

@@ -84,7 +84,6 @@ function els(list: Array<[string, Record<string, string | number>]>): ReactEleme
 }
 
 /* ----- app name → Lucide glyph (rendered straight) ----- */
-export const Activity = makeLucide([{"t":"path","d":"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"}], "Activity"); // lucide: activity
 export const AlertCircle = makeLucide([{"t":"circle","cx":"12","cy":"12","r":"10"},{"t":"line","x1":"12","x2":"12","y1":"8","y2":"12"},{"t":"line","x1":"12","x2":"12.01","y1":"16","y2":"16"}], "AlertCircle"); // lucide: alert-circle
 export const AlertOctagon = makeLucide([{"t":"path","d":"M12 16h.01"},{"t":"path","d":"M12 8v4"},{"t":"path","d":"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"}], "AlertOctagon"); // lucide: alert-octagon
 export const AlertTriangle = makeLucide([{"t":"path","d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"},{"t":"path","d":"M12 9v4"},{"t":"path","d":"M12 17h.01"}], "AlertTriangle"); // lucide: alert-triangle
@@ -563,14 +562,16 @@ export const IconActivity = makeGlyph([
    the file, not redrawn. */
 
 /** A drive: a sloped top over a box with two lights. The repository mark,
- *  in the sidebar and on local and S3 repositories. Figma: `Used`. */
+ *  in the sidebar and on local and S3 repositories. Figma: `Used`; the lights
+ *  sit where the sidebar's `Icon=Repositories` (UI kit, node 527:37, ABR-674)
+ *  puts them. */
 export const RepositoryDrive = makeSvg(
   "RepositoryDrive",
   els([
     ["path", { d: "M21.36 12.67L18.28 3.47H5.73L2.64 12.69" }],
     ["path", { d: "M21.59 14.13H2.4V20.53H21.59V14.13Z" }],
-    ["path", { d: "M8.86 17.39H8.87" }],
-    ["path", { d: "M4.86 17.39H4.87" }],
+    ["path", { d: "M9.97 17.39H9.98" }],
+    ["path", { d: "M5.96 17.39H5.97" }],
   ]),
 );
 
@@ -593,6 +594,48 @@ export const RestorePoint = makeSvg(
   els([
     ["path", { d: "M3 12C3 13.78 3.53 15.52 4.52 17C5.51 18.48 6.91 19.63 8.56 20.31C10.2 21 12.01 21.17 13.76 20.83C15.5 20.48 17.11 19.62 18.36 18.36C19.62 17.11 20.48 15.5 20.83 13.76C21.17 12.01 21 10.2 20.31 8.56C19.63 6.91 18.48 5.51 17 4.52C15.52 3.53 13.78 3 12 3C9.48 3.01 7.07 3.99 5.26 5.74L3 8M8 8H3V3" }],
     ["circle", { cx: 12, cy: 12, r: 1.77, fill: "currentColor", stroke: "none" }],
+  ]),
+);
+
+/* ----- Sidebar glyphs (ABR-674) -----
+   The sidebar's section marks. Drawn on a 20 px frame with a 1.5 stroke,
+   which is this set's 1.8 on 24; Dashboard, Backup, Restore, Inventory and
+   Logs are LayoutDashboard, DatabaseBackup, RotateCcw, Server and Terminal as
+   they are, and Repositories is RepositoryDrive.
+   Figma: Altastore-UI, UI kit → Sidebar (node 528:32) — geometry exported
+   from the file, not redrawn. */
+
+/** A pulse drawn as straight runs with sharp peaks, a little lighter than its
+ *  neighbours (1.35 on 20), as in the file. Figma: `Icon=Activity`. */
+export const Activity = makeSvg(
+  "Activity",
+  els([["path", { d: "M21 12H17.4L14.7 21L9.3 3L6.33 12H3", strokeWidth: 1.62 }]]),
+);
+
+/* ----- Status glyphs (ABR-673) -----
+   The marks of the repository state tags. Drawn on a 12 px frame with a 0.9
+   stroke, which is this set's 1.8 on 24; Healthy and Critical are
+   CheckCircle2 and XCircle as they are.
+   Figma: Altastore-UI, UI kit → Status (node 531:52) — geometry exported from
+   the file, not redrawn. */
+
+/** A sharp-cornered warning triangle. Figma: `Status=warning`. */
+export const StatusWarning = makeSvg(
+  "StatusWarning",
+  els([
+    ["path", { d: "M11.99 2.99L22 21H1.98L11.99 2.99Z" }],
+    ["path", { d: "M12 10.35V14.07" }],
+    ["path", { d: "M12 17.61H12.01" }],
+  ]),
+);
+
+/** A circle struck through, the slash rising left to right and stopping
+ *  short of the ring. Figma: `Status=unavailable`. */
+export const StatusUnavailable = makeSvg(
+  "StatusUnavailable",
+  els([
+    ["circle", { cx: 12, cy: 12, r: 10 }],
+    ["path", { d: "M18.83 5.17L5.17 18.83" }],
   ]),
 );
 

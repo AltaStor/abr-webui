@@ -960,6 +960,11 @@ export type RepositoryType =
   | "smb"
   | "nfs";
 
+/** The four repository states (ABR-673). Critical: the storage answers but
+ *  its last Verify failed. Unavailable: the appliance cannot reach the storage.
+ *  The console keeps the restore points of either out of reach. */
+export type RepositoryStatus = "healthy" | "warning" | "critical" | "unavailable";
+
 export interface Repository {
   id: string;
   name: string;
@@ -968,7 +973,7 @@ export interface Repository {
   capacityGB: number;
   usedGB: number;
   dedupRatio: number;
-  status: "healthy" | "warning" | "offline";
+  status: RepositoryStatus;
   /** What the appliance warns about a reachable repository (`warnings`), e.g.
    *  a world-writable path or one the service account cannot write. Any of
    *  them makes the status "warning". Absent for a world that doesn't report it. */

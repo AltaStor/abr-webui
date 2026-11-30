@@ -11,10 +11,12 @@ import {
   Server,
   ShieldCheck,
   SmbShare,
+  StatusUnavailable,
+  StatusWarning,
   XCircle,
   type LucideIcon,
 } from "@/lib/icons";
-import type { Repository, RepositoryType } from "@/types";
+import type { Repository, RepositoryStatus, RepositoryType } from "@/types";
 import type { Tone } from "@/lib/status";
 import i18n from "@/i18n";
 import { countOf } from "@/lib/count";
@@ -56,15 +58,16 @@ export const REPO_TYPE_META: Record<
   },
 };
 
-/** Map repo health → status pill tone + label + icon: the same check / warning
- *  triangle / cross the job-run pills use for success / warning / failed. */
+/** Map repo state → status tag tone + label + icon: the four states and
+ *  Status marks of the Repository states design (ABR-673). */
 export const REPO_STATUS_META: Record<
-  "healthy" | "warning" | "offline",
+  RepositoryStatus,
   { label: string; tone: Tone; icon: LucideIcon }
 > = {
   healthy: { get label() { return i18n.t("repositories:status.healthy"); }, tone: "success", icon: CheckCircle2 },
-  warning: { get label() { return i18n.t("repositories:status.warning"); }, tone: "warning", icon: AlertTriangle },
-  offline: { get label() { return i18n.t("repositories:status.offline"); }, tone: "danger", icon: XCircle },
+  warning: { get label() { return i18n.t("repositories:status.warning"); }, tone: "warning", icon: StatusWarning },
+  critical: { get label() { return i18n.t("repositories:status.critical"); }, tone: "danger", icon: XCircle },
+  unavailable: { get label() { return i18n.t("repositories:status.unavailable"); }, tone: "muted", icon: StatusUnavailable },
 };
 
 type IntegrityStatus = NonNullable<Repository["integrityStatus"]>;

@@ -955,6 +955,23 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   };
 }
 
+/** The appliance's repository `status` as one of the four console states.
+ *  It says `unavailable` both when it cannot reach the storage and when the
+ *  storage answers but the last Verify failed. A file repository it reached
+ *  still carries its capacity, and an S3 one is never probed when listed, so a
+ *  failed Verify on either is Critical and anything else Unavailable. Down
+ *  wins over warnings; a reachable one with warnings is a Warning. */
+function repositoryStatusOf(r: Dict, status: string, warnings: string[]): Repository["status"] {
+  if (status === "error") return "critical";
+  if (status === "unavailable") {
+    const lastVerify = asDict(r.last_verify);
+    const verifyFailed = Object.keys(lastVerify).length > 0 && str(lastVerify.status) !== "success";
+    const reached = str(r.type) === "s3" || asDict(r.storage).capacity_bytes != null;
+    return verifyFailed && reached ? "critical" : "unavailable";
+  }
+  return status === "available" && warnings.length === 0 ? "healthy" : "warning";
+}
+
 function mapRepository(r: Dict): Repository {
   const storage = asDict(r.storage);
   const capacityGB = num(storage.capacity_bytes) / GB;
@@ -971,14 +988,7 @@ function mapRepository(r: Dict): Repository {
     capacityGB,
     usedGB,
     dedupRatio: 1,
-    // Offline wins: an unreachable repository is offline whatever it warns
-    // about. A reachable one with warnings is a Warning, not Healthy.
-    status:
-      status === "unavailable" || status === "error"
-        ? "offline"
-        : status === "available" && warnings.length === 0
-          ? "healthy"
-          : "warning",
+    status: repositoryStatusOf(r, status, warnings),
     warnings,
     usageTrend: [usedGB, usedGB],
     lastScanAt: strOrNull(r.last_scan_at),
