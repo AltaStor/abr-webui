@@ -117,7 +117,7 @@
     "credentialHint": "e.g. vault:secret/hv-lab — secrets never live in the manifest.",
     "partialWarning": "Fill every field or clear the row — partial rows aren't applied.",
     "addAnother": "Add another",
-    "vmwareOnly": "VMware vCenter, standalone ESXi and Hyper-V can be added here. This appliance can register Proxmox environments, but no run against one would succeed yet."
+    "platforms": "VMware vCenter, standalone ESXi, Hyper-V and Proxmox VE can be added here."
   },
   "review": {
     "title": "Review",
