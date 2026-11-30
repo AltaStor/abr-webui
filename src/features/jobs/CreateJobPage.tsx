@@ -105,6 +105,9 @@ import { LockedSetting, NetworkMapFields, ReplicationSourcePicker, StartPointSel
 type Preset = "hourly" | "every4h" | "daily" | "weekly" | "manual";
 type JobTypeChoice = "backup" | "replication" | "backup-copy";
 const RETENTION_PRESETS = [7, 14, 30, 90];
+/** The appliance's ceiling on a Proxmox VE bandwidth limit, 1 TiB/s
+ *  (`MAX_BANDWIDTH_LIMIT_MIB`). */
+const PVE_MAX_BANDWIDTH_LIMIT_MIB = 1 << 20;
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 /** Saturday, as an index into DAY_KEYS — the default day for both full backup
@@ -561,6 +564,25 @@ function JobWizard({
     vms.some(
       (v) => selected.has(v.id) && environments.find((e) => e.id === v.environmentId)?.hypervisor === "hyperv",
     );
+  /* Proxmox VE likewise has a policy of its own (unchanged stopped VMs, a
+   * bandwidth limit) and a repository rule of its own. PVE freezes a running
+   * guest through the QEMU guest agent by itself and goes on crash-consistent
+   * when it cannot, so the quiescing fallback says nothing for its VMs. */
+  const selectedPlatforms = new Set(
+    vms
+      .filter((v) => selected.has(v.id))
+      .map((v) => environments.find((e) => e.id === v.environmentId)?.hypervisor),
+  );
+  const pveSelected = !isReplication && !isCopy && selectedPlatforms.has("proxmox");
+  const onlyPveSelected = pveSelected && selectedPlatforms.size === 1;
+  /* The bandwidth limit as typed: whole MiB/s, empty for none. The job's
+   * options take it only once it is a valid number. */
+  const [bandwidthDraft, setBandwidthDraft] = useState(() =>
+    existingJob?.options.pveBandwidthLimit ? String(existingJob.options.pveBandwidthLimit) : "",
+  );
+  const bandwidthValue = bandwidthDraft.trim() === "" ? 0 : Number(bandwidthDraft);
+  const bandwidthValid =
+    Number.isInteger(bandwidthValue) && bandwidthValue >= 0 && bandwidthValue <= PVE_MAX_BANDWIDTH_LIMIT_MIB;
 
   const setOption = <K extends keyof JobOptions>(key: K, value: JobOptions[K]) =>
     setForm((f) => ({ ...f, options: { ...f.options, [key]: value } }));
@@ -901,6 +923,8 @@ function JobWizard({
   // SMB repositories (through the share they name), never a local folder.
   if (hypervSelected && repository && !reachableFromHyperV(repository))
     errors.push(t("create.errors.hypervRepository", { repository: repository.name }));
+  if (pveSelected && !bandwidthValid)
+    errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));
 
   // Full backup schedules belong to backup and backup copy jobs: a copy job's
   // active full copies the newest state from the source again, its synthetic
@@ -1100,9 +1124,14 @@ function JobWizard({
       // The key rides with the options only when the operator entered one — see
       // `optionsToTaskParams`, where omitting it is what carries a job's stored
       // key through an edit untouched.
-      options: keyEntered
-        ? { ...form.options, onQuiesceFailure: quiesceFailure, encryptionKey }
-        : { ...form.options, onQuiesceFailure: quiesceFailure },
+      options: {
+        ...form.options,
+        onQuiesceFailure: quiesceFailure,
+        ...(keyEntered ? { encryptionKey } : {}),
+        // Proxmox VE policy goes only with Proxmox VE VMs, so one set and then
+        // left behind by a change of scope never reaches another platform's job.
+        ...(pveSelected ? {} : { pveUnchangedStoppedVm: undefined, pveBandwidthLimit: undefined }),
+      },
       accent: existingJob?.accent ?? pickAccent(jobCount),
       runNow,
       copy: copySettings,
@@ -2031,7 +2060,7 @@ function JobWizard({
                     </div>
 
                     {/* A copy reads stored backups and never quiesces anything. */}
-                    {!isCopy && (!hypervSelected || (form.options.guestConsistency ?? "application") === "application") && (
+                    {!isCopy && !onlyPveSelected && (!hypervSelected || (form.options.guestConsistency ?? "application") === "application") && (
                       <ToggleRow
                         label={t("create.opt.quiesceFallback")}
                         hint={t("create.opt.quiesceFallbackHint")}
@@ -2081,6 +2110,61 @@ function JobWizard({
                             <p className="text-[11px] text-muted-foreground">
                               {t(`create.hyperv.consistencyHint.${form.options.guestConsistency ?? "application"}`)}
                             </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {pveSelected && (
+                      <div className="space-y-3">
+                        <p className="flex items-center gap-1.5 text-sm font-medium">
+                          {t("create.pve.title")}
+                          <HelpHint term={t("create.pve.term")} label={t("create.pve.help")} />
+                        </p>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="pve-unchanged-stopped">{t("settings.pveUnchangedStoppedVm")}</Label>
+                            <Select
+                              value={form.options.pveUnchangedStoppedVm ?? "skip"}
+                              onValueChange={(v) => setOption("pveUnchangedStoppedVm", v as "skip" | "full")}
+                            >
+                              <SelectTrigger id="pve-unchanged-stopped">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="skip">{t("pve.unchangedStoppedVm.skip")}</SelectItem>
+                                <SelectItem value="full">{t("pve.unchangedStoppedVm.full")}</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <p className="text-[11px] text-muted-foreground">
+                              {t(`create.pve.unchangedStoppedVmHint.${form.options.pveUnchangedStoppedVm ?? "skip"}`)}
+                            </p>
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="pve-bandwidth">{t("settings.pveBandwidthLimit")}</Label>
+                            <div className="flex items-center gap-2">
+                              <Input
+                                id="pve-bandwidth"
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                max={PVE_MAX_BANDWIDTH_LIMIT_MIB}
+                                step={1}
+                                value={bandwidthDraft}
+                                onChange={(e) => {
+                                  const draft = e.target.value;
+                                  setBandwidthDraft(draft);
+                                  const value = draft.trim() === "" ? 0 : Number(draft);
+                                  if (Number.isInteger(value) && value >= 0 && value <= PVE_MAX_BANDWIDTH_LIMIT_MIB)
+                                    setOption("pveBandwidthLimit", value);
+                                }}
+                                placeholder={t("settings.unlimited")}
+                                aria-invalid={!bandwidthValid}
+                                className={cn("w-32", !bandwidthValid && "border-danger")}
+                              />
+                              <span className="text-xs text-muted-foreground">{t("create.pve.bandwidthUnit")}</span>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground">{t("create.pve.bandwidthHint")}</p>
                           </div>
                         </div>
                       </div>

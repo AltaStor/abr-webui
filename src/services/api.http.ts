@@ -791,6 +791,12 @@ function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Di
         ? params.hyperv_consistency
         : undefined,
     onQuiesceFailure: params.on_quiesce_failure === "crash_consistent" ? "crash_consistent" : "fail",
+    pveUnchangedStoppedVm:
+      params.pve_unchanged_stopped_vm === "skip" || params.pve_unchanged_stopped_vm === "full"
+        ? params.pve_unchanged_stopped_vm
+        : undefined,
+    // Stored only while set: the appliance keeps no key for "no limit".
+    pveBandwidthLimit: params.pve_bandwidth_limit == null ? undefined : num(params.pve_bandwidth_limit),
   };
 }
 
@@ -1962,6 +1968,10 @@ function optionsToTaskParams(o: JobOptions): Dict {
   else if (o.encryptionKey) params.encryption_key = o.encryptionKey;
   // Hyper-V policy: only sent once chosen, so a VMware job never grows it.
   if (o.guestConsistency) params.hyperv_consistency = o.guestConsistency;
+  // Proxmox VE policy, likewise only once chosen. A limit of 0 is sent as 0,
+  // which the appliance stores as no limit, so clearing it removes the old one.
+  if (o.pveUnchangedStoppedVm) params.pve_unchanged_stopped_vm = o.pveUnchangedStoppedVm;
+  if (o.pveBandwidthLimit !== undefined) params.pve_bandwidth_limit = o.pveBandwidthLimit;
   return params;
 }
 

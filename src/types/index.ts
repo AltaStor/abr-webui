@@ -444,6 +444,16 @@ export interface JobOptions {
    *  guest through VSS and falls back to crash-consistent when it cannot;
    *  undefined leaves the appliance default (application). */
   guestConsistency?: "application" | "crash";
+  /** Proxmox VE only: a stopped VM that has not run since its previous backup
+   *  (`pve_unchanged_stopped_vm`). "skip" records a restore point without
+   *  changes instead of reading its disks; "full" backs it up with vzdump every
+   *  time, which reads a stopped VM's disks in full. Undefined leaves the
+   *  appliance default (skip). */
+  pveUnchangedStoppedVm?: "skip" | "full";
+  /** Proxmox VE only: the most a backup reads, in MiB/s, split evenly among
+   *  the disks it backs up at a time (`pve_bandwidth_limit`). 0 is no limit;
+   *  undefined leaves the job's limit as it is. */
+  pveBandwidthLimit?: number;
 }
 
 /** One backup chain (job × VM × repository) as a retention pass saw it. */

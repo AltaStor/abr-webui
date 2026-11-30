@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import { formatFullDateTime, formatStorage, usagePercent } from "@/lib/format";
-import type { BackupCopySettings, BackupJob, Repository } from "@/types";
+import type { BackupCopySettings, BackupJob, Environment, Repository, VM } from "@/types";
 import { copyWindowState } from "@/lib/backup-copy";
 import { copyModeLabel, copyWindowRuleLabel, fullScheduleLabel, jobScheduleLabel, retentionLabel } from "../lib";
 import { isDisplayZone, scheduleZoneName, utcTitle } from "@/lib/time";
@@ -48,6 +48,14 @@ export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
       return s.environments.find((e) => e.id === vm?.environmentId)?.hypervisor === "hyperv";
     }),
   );
+  // Whether the job backs up Proxmox VE VMs, and only those: PVE has policies
+  // of its own and quiesces through the guest agent by itself.
+  const onPve = (s: { vms: VM[]; environments: Environment[] }, vmId: string) => {
+    const vm = s.vms.find((v) => v.id === vmId);
+    return s.environments.find((e) => e.id === vm?.environmentId)?.hypervisor === "proxmox";
+  };
+  const pve = useWorldStore((s) => job.vmIds.some((vmId) => onPve(s, vmId)));
+  const onlyPve = useWorldStore((s) => job.vmIds.length > 0 && job.vmIds.every((vmId) => onPve(s, vmId)));
 
   return (
     <div className="space-y-4">
@@ -199,7 +207,23 @@ export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
               value={t(`hyperv.consistency.${options.guestConsistency ?? "application"}`)}
             />
           )}
-          {job.type === "backup" && (!hyperv || (options.guestConsistency ?? "application") === "application") && (
+          {pve && job.type === "backup" && (
+            <>
+              <Value
+                label={t("settings.pveUnchangedStoppedVm")}
+                value={t(`pve.unchangedStoppedVm.${options.pveUnchangedStoppedVm ?? "skip"}`)}
+              />
+              <Value
+                label={t("settings.pveBandwidthLimit")}
+                value={
+                  options.pveBandwidthLimit
+                    ? t("settings.pveBandwidthLimitValue", { limit: options.pveBandwidthLimit })
+                    : t("settings.unlimited")
+                }
+              />
+            </>
+          )}
+          {job.type === "backup" && !onlyPve && (!hyperv || (options.guestConsistency ?? "application") === "application") && (
             <Value
               label={t("settings.onQuiesceFailure")}
               value={

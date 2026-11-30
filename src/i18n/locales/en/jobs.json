@@ -532,7 +532,10 @@
     "guestConsistency": "Checkpoint consistency",
     "onQuiesceFailure": "If quiescing fails",
     "onQuiesceFailureFail": "The VM's backup fails",
-    "onQuiesceFailureCrashConsistent": "Crash-consistent backup, with a warning"
+    "onQuiesceFailureCrashConsistent": "Crash-consistent backup, with a warning",
+    "pveUnchangedStoppedVm": "Unchanged stopped VMs",
+    "pveBandwidthLimit": "Bandwidth limit",
+    "pveBandwidthLimitValue": "{{limit}} MiB/s"
   },
   "health": {
     "title": "Backup-file health",
@@ -880,7 +883,8 @@
       "targetEnv": "Pick a target environment for the replica.",
       "repository": "Pick a repository to store backups in.",
       "scheduleDays": "Pick at least one day for the backup schedule.",
-      "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this appliance. Pick another repository, or share this one in its settings under Repositories."
+      "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this appliance. Pick another repository, or share this one in its settings under Repositories.",
+      "pveBandwidth": "The bandwidth limit must be a whole number of MiB/s, from 0 to {{max}}."
     },
     "scope": {
       "filesSummary_one": "{{count}} path on {{servers}}",
@@ -1035,6 +1039,17 @@
         "crash": "The guest is never involved — like pulling the plug at the moment of the checkpoint."
       }
     },
+    "pve": {
+      "title": "Proxmox VE",
+      "term": "Proxmox VE backup",
+      "help": "Proxmox VE backs a VM up itself, with vzdump on the VM's node in snapshot mode, through AltaStor's backup provider. When the QEMU guest agent is enabled in the VM's options, PVE freezes the guest's file systems for the snapshot; without it the backup is crash-consistent. PVE tracks changed blocks only while a VM runs: a VM restarted, stopped, or moved with its disks to other storage since its previous backup is backed up in full.",
+      "unchangedStoppedVmHint": {
+        "skip": "A stopped VM that has not run since its previous backup gets a restore point without changes, written by the appliance, with no vzdump run.",
+        "full": "vzdump backs up every stopped VM, and reads its disks in full each time."
+      },
+      "bandwidthUnit": "MiB/s",
+      "bandwidthHint": "The most a backup reads, split evenly among the disks it backs up at a time. Empty or 0 for no limit."
+    },
     "zone": {
       "serverTime": "(server time)",
       "otherZone": "This schedule runs on {{zone}}, not server time, so its runs move against server time when the two zones change to or from daylight saving time.",
@@ -1047,6 +1062,12 @@
     "consistency": {
       "application": "Application-consistent",
       "crash": "Crash-consistent"
+    }
+  },
+  "pve": {
+    "unchangedStoppedVm": {
+      "skip": "Restore point without changes",
+      "full": "Full backup with vzdump"
     }
   },
   "retentionRun": {

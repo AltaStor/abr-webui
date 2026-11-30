@@ -518,7 +518,10 @@
     "deduplicationHint": "Blockbasiert",
     "compression": "Komprimierung",
     "compressionLevel": "Stufe {{level}}",
-    "guestConsistency": "Prüfpunkt-Konsistenz"
+    "guestConsistency": "Prüfpunkt-Konsistenz",
+    "pveUnchangedStoppedVm": "Unveränderte angehaltene VMs",
+    "pveBandwidthLimit": "Bandbreitenbegrenzung",
+    "pveBandwidthLimitValue": "{{limit}} MiB/s"
   },
   "health": {
     "title": "Backup-Datei-Zustand",
@@ -860,7 +863,8 @@
       "targetEnv": "Wählen Sie eine Zielumgebung für das Replikat.",
       "repository": "Wählen Sie ein Repository für die Backups aus.",
       "scheduleDays": "Wählen Sie mindestens einen Tag für den Sicherungsplan.",
-      "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieser Appliance, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei."
+      "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieser Appliance, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
+      "pveBandwidth": "Die Bandbreitenbegrenzung muss eine ganze Zahl von MiB/s zwischen 0 und {{max}} sein."
     },
     "scope": {
       "filesSummary_one": "{{count}} Pfad auf {{servers}}",
@@ -1027,6 +1031,17 @@
         "crash": "Der Gast wird nie einbezogen — als würde im Moment des Prüfpunkts der Stecker gezogen."
       }
     },
+    "pve": {
+      "title": "Proxmox VE",
+      "term": "Proxmox-VE-Backup",
+      "help": "Proxmox VE sichert eine VM selbst, mit vzdump auf ihrem Knoten im Snapshot-Modus, über AltaStors Backup-Provider. Ist der QEMU-Gastagent in den Optionen der VM aktiviert, friert PVE die Dateisysteme des Gasts für den Snapshot ein; ohne ihn ist das Backup absturzkonsistent. PVE verfolgt geänderte Blöcke nur, solange eine VM läuft: Eine VM, die seit ihrem vorigen Backup neu gestartet, angehalten oder mit ihren Datenträgern auf anderen Speicher verschoben wurde, wird vollständig gesichert.",
+      "unchangedStoppedVmHint": {
+        "skip": "Eine angehaltene VM, die seit ihrem vorigen Backup nicht gelaufen ist, erhält einen Wiederherstellungspunkt ohne Änderungen, den die Appliance ohne vzdump-Lauf schreibt.",
+        "full": "vzdump sichert jede angehaltene VM und liest ihre Datenträger dabei jedes Mal vollständig."
+      },
+      "bandwidthUnit": "MiB/s",
+      "bandwidthHint": "Wie viel ein Backup höchstens liest, gleichmäßig auf die gleichzeitig gesicherten Datenträger verteilt. Leer oder 0 für keine Begrenzung."
+    },
     "timezone": {
       "label": "Zeitzone",
       "suggested": "Vorschläge",
@@ -1044,6 +1059,12 @@
     "consistency": {
       "application": "Anwendungskonsistent",
       "crash": "Absturzkonsistent"
+    }
+  },
+  "pve": {
+    "unchangedStoppedVm": {
+      "skip": "Wiederherstellungspunkt ohne Änderungen",
+      "full": "Vollständiges Backup mit vzdump"
     }
   },
   "retentionRun": {
