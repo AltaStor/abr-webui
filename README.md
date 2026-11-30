@@ -1,6 +1,6 @@
 # AltaStor Web Console
 
-The web UI for **AltaStor** — free, open-source VMware and Hyper-V backup & replication.
+The web UI for **AltaStor** — free, open-source VMware, Hyper-V and Proxmox VE backup & replication.
 Sealed in stone: immutable, recoverable, and run on your own servers.
 
 This is a React + TypeScript single-page app that acts as a pure client of
@@ -16,8 +16,8 @@ API and renders no data of its own.
   jobs that keep a replica of a VM on a target host
 - **Activity** — running and historical runs of every job
 - **Restore** — restoring VMs from restore points, in place or to a new location
-- **Inventory** — VMware vCenter/ESXi and Hyper-V hosts and failover clusters,
-  and the VMs they run
+- **Inventory** — VMware vCenter/ESXi, Hyper-V hosts and failover clusters,
+  and Proxmox VE clusters, and the VMs they run
 - **Repositories** — local, SMB and S3 repositories (with Object Lock), and the
   default one new backup jobs start on
 - **Logs** — the appliance's system log and audit log, and the support bundle
