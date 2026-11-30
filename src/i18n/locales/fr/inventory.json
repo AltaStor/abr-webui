@@ -373,7 +373,6 @@
   },
   "addEnvironment": {
     "title": "Ajouter un environnement",
-    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, ou un hôte ou cluster Hyper-V pour qu’AltaStor puisse découvrir et protéger ses VMs.",
     "platformLabel": "Plateforme",
     "type": {
       "vcenter": {
@@ -387,6 +386,10 @@
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "Un hôte Hyper-V, ou n’importe quel nœud ou le nom d’un cluster de basculement. AltaStor a besoin de WinRM en HTTPS (5986), ou en HTTP (5985) si vous le choisissez, et de SMB (445) vers chaque nœud, et d’un compte administrateur local sur chacun."
+      },
+      "proxmox": {
+        "label": "Proxmox VE",
+        "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. AltaStor a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
       }
     },
     "nameLabel": "Nom",
@@ -399,6 +402,16 @@
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
     "submit": "Enregistrer et découvrir",
     "error": "L’orchestrateur a rejeté l’enregistrement. Vérifiez l’adresse et les identifiants.",
+    "proxmox": {
+      "settingUp": "Configuration du cluster…",
+      "setup": "Le mot de passe root sert une seule fois, via SSH, à configurer le cluster pour AltaStor ; il n’est pas conservé. La configuration :",
+      "setupAgain": "L’enregistrement reconfigure le cluster avec ce mot de passe, via SSH, et vérifie ou renouvelle ce que la première configuration a créé ; le mot de passe n’est pas conservé :",
+      "setupKey": "installe la clé SSH propre à AltaStor pour root, qui n’exécute que l’assistant de nœud d’AltaStor ;",
+      "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour cette appliance ;",
+      "setupPackage": "installe le paquet abr-pve-backup avec apt sur chaque nœud en marche, ses dépendances venant des dépôts Debian des nœuds ;",
+      "setupStorage": "ajoute le stockage de sauvegarde abr.",
+      "setupNeeds": "Cela peut prendre quelques minutes. Les sauvegardes vont dans un référentiel S3 doté de sa propre clé d’accès, un référentiel SMB ou un référentiel local partagé, que chaque nœud doit atteindre."
+    },
     "toast": {
       "registered": "{{platform}} enregistré",
       "discovering": "Découverte de l’inventaire {{platform}}",
@@ -406,7 +419,8 @@
       "discoveredDesc_one": "{{endpoint}} · {{count}} VM découverte",
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
-    }
+    },
+    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs."
   },
   "editEnvironment": {
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",

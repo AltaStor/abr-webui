@@ -2,14 +2,16 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 /**
- * Register a hypervisor environment — VMware vCenter, standalone ESXi, or a
- * Hyper-V host or failover cluster — as an inventory the orchestrator can
- * discover and back up.
+ * Register a hypervisor environment — VMware vCenter, standalone ESXi, a
+ * Hyper-V host or failover cluster, or a Proxmox VE cluster — as an inventory
+ * the orchestrator can discover and back up.
  *
  * This POSTs `/api/v1/inventories` and triggers discovery (matching
- * `abr inventory add --type`). Proxmox isn't wired end-to-end (backup execution
- * isn't real for it yet), so it's kept out of the creation flow rather than
- * registering an environment the console can't actually protect.
+ * `abr inventory add --type`). A Proxmox VE cluster is added with root@pam's
+ * password, which the appliance uses once, over SSH, to set the cluster up for
+ * itself (its own SSH key and API token, the abr-pve-backup package on every
+ * node, the "abr" storage) and does not keep; that POST takes as long as the
+ * setup does.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -46,6 +48,12 @@ import {
   WinrmProtocolSelect,
   portAfterProtocolChange,
 } from "./WinrmProtocolSelect";
+
+/** The Proxmox VE API's port, and the one account a cluster is added with:
+ *  the appliance accepts root's password only, used once to set the cluster up
+ *  (`check_root_user` in abr-core). */
+export const PVE_API_PORT = 8006;
+export const PVE_ROOT_USER = "root@pam";
 
 interface TypeOption {
   value: EnvironmentType;
@@ -85,6 +93,15 @@ const TYPE_OPTIONS: TypeOption[] = [
     namePlaceholder: "lab-hyperv",
     addressPlaceholder: "hv01.corp.local",
     usernamePlaceholder: "CORP\\administrator",
+  },
+  {
+    value: "proxmox",
+    get label() { return i18n.t("inventory:addEnvironment.type.proxmox.label"); },
+    defaultPort: PVE_API_PORT,
+    get hint() { return i18n.t("inventory:addEnvironment.type.proxmox.hint"); },
+    namePlaceholder: "pve-cluster",
+    addressPlaceholder: "pve1.corp.local",
+    usernamePlaceholder: PVE_ROOT_USER,
   },
 ];
 
@@ -172,13 +189,22 @@ export function AddEnvironmentDialog({
   const onTypeChange = (value: string) => {
     const opt = TYPE_OPTIONS.find((o) => o.value === value);
     if (!opt) return;
-    setForm((f) => ({ ...f, type: opt.value, port: String(opt.defaultPort), protocol: DEFAULT_WINRM_PROTOCOL }));
+    setForm((f) => ({
+      ...f,
+      type: opt.value,
+      port: String(opt.defaultPort),
+      protocol: DEFAULT_WINRM_PROTOCOL,
+      // Proxmox VE takes root@pam and nothing else; leaving it, the field goes
+      // back to empty rather than keeping an account another platform lacks.
+      username: opt.value === "proxmox" ? PVE_ROOT_USER : f.username === PVE_ROOT_USER ? "" : f.username,
+    }));
   };
 
   const onProtocolChange = (protocol: WinrmProtocol) =>
     setForm((f) => ({ ...f, protocol, port: portAfterProtocolChange(f.port, protocol) }));
 
   const isHyperV = form.type === "hyperv";
+  const isPve = form.type === "proxmox";
   const defaultPort = isHyperV ? WINRM_PORTS[form.protocol] : option.defaultPort;
 
   const portNum = Number(form.port);
@@ -245,7 +271,9 @@ export function AddEnvironmentDialog({
         protocol: isHyperV ? form.protocol : undefined,
         username: form.username.trim(),
         password: form.password,
-        insecure: form.insecure,
+        // The setup pins the cluster's own certificates, so a Proxmox VE
+        // cluster is always verified.
+        insecure: isPve ? false : form.insecure,
       });
       if (!env) {
         if (openRef.current) setError(t("addEnvironment.error"));
@@ -362,6 +390,8 @@ export function AddEnvironmentDialog({
                 placeholder={option.usernamePlaceholder}
                 autoComplete="off"
                 spellCheck={false}
+                readOnly={isPve}
+                className={cn(isPve && "bg-muted/40 text-muted-foreground")}
               />
             </div>
             <div className="space-y-1.5">
@@ -376,7 +406,9 @@ export function AddEnvironmentDialog({
             </div>
           </div>
 
-          {!(isHyperV && form.protocol === "http") && (
+          {isPve && <PveSetupNote />}
+
+          {!(isHyperV && form.protocol === "http") && !isPve && (
             <label className="flex items-center justify-between gap-3 border border-border bg-muted/20 px-3 py-2 text-sm">
               <span className="flex flex-col">
                 <span className="font-medium text-foreground">{t("addEnvironment.skipTlsLabel")}</span>
@@ -396,10 +428,32 @@ export function AddEnvironmentDialog({
           </Button>
           <Button onClick={() => void submit()} disabled={!canSubmit}>
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Server className="h-4 w-4" />}
-            {t("addEnvironment.submit")}
+            {submitting && isPve ? t("addEnvironment.proxmox.settingUp") : t("addEnvironment.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * What adding a Proxmox VE cluster does to it, said before it happens: the
+ * root password goes no further than this setup, and everything the appliance
+ * leaves on the cluster is named. Shared with the edit dialog, where the same
+ * password sets the cluster up again.
+ */
+export function PveSetupNote({ again = false }: { again?: boolean }) {
+  const { t } = useTranslation("inventory");
+  return (
+    <div className="space-y-1.5 border-l-2 border-primary/40 pl-3 text-xs text-muted-foreground">
+      <p>{again ? t("addEnvironment.proxmox.setupAgain") : t("addEnvironment.proxmox.setup")}</p>
+      <ul className="list-inside list-disc space-y-0.5">
+        <li>{t("addEnvironment.proxmox.setupKey")}</li>
+        <li>{t("addEnvironment.proxmox.setupToken")}</li>
+        <li>{t("addEnvironment.proxmox.setupPackage")}</li>
+        <li>{t("addEnvironment.proxmox.setupStorage")}</li>
+      </ul>
+      <p>{t("addEnvironment.proxmox.setupNeeds")}</p>
+    </div>
   );
 }

@@ -373,7 +373,6 @@
   },
   "addEnvironment": {
     "title": "Agregar entorno",
-    "description": "Registre un VMware vCenter Server, un host ESXi independiente o un host o clúster de Hyper-V para que AltaStor pueda detectar y proteger sus VMs.",
     "platformLabel": "Plataforma",
     "type": {
       "vcenter": {
@@ -387,6 +386,10 @@
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "Un host de Hyper-V, o cualquier nodo o el nombre de un clúster de conmutación por error. AltaStor necesita WinRM por HTTPS (5986), o HTTP (5985) si lo elige, y SMB (445) hacia cada nodo, y una cuenta que sea administrador local en cada uno."
+      },
+      "proxmox": {
+        "label": "Proxmox VE",
+        "hint": "Un clúster de Proxmox VE 9, o un nodo por sí solo, por la dirección de uno de sus nodos. AltaStor necesita la API de PVE (8006) y SSH (22) hacia cada nodo. Se respaldan las VMs, no los contenedores."
       }
     },
     "nameLabel": "Nombre",
@@ -399,6 +402,16 @@
     "skipTlsHint": "Acepta certificados autofirmados (habitual en laboratorios).",
     "submit": "Registrar y detectar",
     "error": "El orquestador rechazó el registro. Compruebe la dirección y las credenciales.",
+    "proxmox": {
+      "settingUp": "Configurando el clúster…",
+      "setup": "La contraseña de root se usa una vez, por SSH, para configurar el clúster para AltaStor; no se guarda. La configuración:",
+      "setupAgain": "Al guardar, el clúster se vuelve a configurar con esta contraseña, por SSH, y se comprueba o renueva lo que hizo la primera configuración; la contraseña no se guarda:",
+      "setupKey": "instala la clave SSH propia de AltaStor para root, que solo ejecuta el asistente de nodo de AltaStor;",
+      "setupToken": "crea el rol AltaStorBackup y el usuario de PVE abr@pve, con un token de API para este appliance;",
+      "setupPackage": "instala el paquete abr-pve-backup con apt en cada nodo activo, de modo que sus dependencias vienen de los repositorios de Debian de los nodos;",
+      "setupStorage": "añade el almacenamiento de copias abr.",
+      "setupNeeds": "Puede tardar unos minutos. Las copias van a un repositorio S3 con clave de acceso propia, a un repositorio SMB o a uno local compartido, al que debe llegar cada nodo."
+    },
     "toast": {
       "registered": "{{platform}} registrado",
       "discovering": "Detectando el inventario de {{platform}}",
@@ -406,7 +419,8 @@
       "discoveredDesc_one": "{{endpoint}} · {{count}} VM detectada",
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs detectadas",
       "discoveryFailed": "{{platform}} registrado, pero la detección falló"
-    }
+    },
+    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que AltaStor pueda detectar y proteger sus VMs."
   },
   "editEnvironment": {
     "addressInvalid": "Introduzca un FQDN o una dirección IP válidos — sin protocolo, ruta ni espacios.",
