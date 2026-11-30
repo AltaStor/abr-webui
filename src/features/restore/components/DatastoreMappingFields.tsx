@@ -30,6 +30,7 @@ import {
 import { formatStorage } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { RestoreDatastoreMapping, RestoreDatastoreOption } from "@/types";
+import type { RestoreTerms } from "../terms";
 import {
   datastoreMappingProblems,
   targetDatastoreLoads,
@@ -63,8 +64,9 @@ export function DatastoreMappingFields({
   /** The target host mounts nothing — a different problem from an unmapped
    *  row, and one the operator fixes by changing host, not by picking here. */
   noHostDatastores: boolean;
-  /** "hyperv" words a datastore as a storage location (an i18n context). */
-  terms?: "hyperv";
+  /** "hyperv" words a datastore as a storage location, "proxmox" as a
+   *  storage (an i18n context, `restoreTermsOf`). */
+  terms?: RestoreTerms;
 }) {
   const { t: translate } = useTranslation("restore");
   const t = (key: string, options: Record<string, unknown> = {}) => translate(key, { ...options, context: terms });

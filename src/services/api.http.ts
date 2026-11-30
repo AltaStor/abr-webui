@@ -2340,6 +2340,12 @@ export function windowsStorageLocation(path: string): string | null {
   const drive = /^([A-Za-z]:)(?:\\|$)/.exec(value);
   return drive ? drive[1].toUpperCase() : null;
 }
+
+/** A Proxmox VE volume ID, "<storage>:<volume>": a storage name of two
+ *  characters or more, which a Windows drive letter is not. Mirrors
+ *  `_PVE_VOLUME` in abr-core. */
+const PVE_VOLUME = /^([A-Za-z][A-Za-z0-9_.-]*[A-Za-z0-9]):([^/\\:]\S*)$/;
+
 export async function getRestorePlacementOptions(restorePointId: string): Promise<RestorePlacementOptions> {
   const res = asDict(
     await request<Dict>(`/restore/context?restore_point_id=${encodeURIComponent(restorePointId)}`),
@@ -2358,10 +2364,14 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
    * in brackets, which is also the name `datastore_map` takes on the way back
    * (`_source_disk_datastore` parses the same path server-side). A Hyper-V disk
    * is a Windows path instead, and its storage location is the Cluster Shared
-   * Volume, share or drive it is on (`_parse_windows_storage_path`). */
+   * Volume, share or drive it is on (`_parse_windows_storage_path`). A Proxmox
+   * VE disk is a volume ID, "local-lvm:vm-100-disk-0", whose storage is the
+   * part before the colon (`_PVE_VOLUME`). */
   const sourceDatastoreOf = (datastorePath: string): string | null => {
     const match = /^\s*\[([^\]]+)\]/.exec(datastorePath);
     if (match) return match[1].trim() || null;
+    const volume = PVE_VOLUME.exec(datastorePath.trim());
+    if (volume) return volume[1];
     return windowsStorageLocation(datastorePath);
   };
   const disks = Array.isArray(sourceVm.disks) ? (sourceVm.disks as Dict[]) : [];
