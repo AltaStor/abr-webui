@@ -27,16 +27,50 @@ export const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = "DialogOverlay";
 
+// Controls whose activation changes a form without firing an input event
+// (Radix switches, checkboxes, radios and select options are buttons/divs).
+const EDIT_CONTROL = '[role="switch"],[role="checkbox"],[role="radio"],[role="option"],[role="menuitemradio"]';
+
 export const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { hideClose?: boolean }
->(({ className, children, hideClose, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    hideClose?: boolean;
+    /** Close on a click outside and on Escape, whatever was typed: for menus
+     *  and pickers (command palette, mobile navigation), never for forms. */
+    lightDismiss?: boolean;
+  }
+>(({ className, children, hideClose, lightDismiss, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ...props }, ref) => {
   const { t } = useTranslation("common");
+  // A dialog closes only through its own buttons once something in it was
+  // changed: a click beside it never closes it (a mouse slip would drop a
+  // half-typed S3 or environment form), and Escape closes it only while
+  // nothing was typed, toggled or picked since it opened.
+  const edited = React.useRef(false);
+  const markEdited = () => {
+    edited.current = true;
+  };
   return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      onOpenAutoFocus={(event) => {
+        edited.current = false;
+        onOpenAutoFocus?.(event);
+      }}
+      onEscapeKeyDown={(event) => {
+        onEscapeKeyDown?.(event);
+        if (!lightDismiss && edited.current) event.preventDefault();
+      }}
+      onInteractOutside={(event) => {
+        onInteractOutside?.(event);
+        if (!lightDismiss) event.preventDefault();
+      }}
+      onInputCapture={markEdited}
+      onChangeCapture={markEdited}
+      onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest(EDIT_CONTROL)) markEdited();
+      }}
       className={cn(
         // w-[calc(100%-2rem)] keeps a 1rem gutter on narrow screens (never edge-to-edge);
         // max-h + overflow-y-auto stop tall dialogs from pushing their footer off-screen —

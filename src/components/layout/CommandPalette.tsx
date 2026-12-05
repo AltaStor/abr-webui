@@ -132,7 +132,7 @@ export function CommandPalette() {
 
   return (
     <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
-      <DialogContent className="max-w-xl gap-0 overflow-hidden p-0" hideClose>
+      <DialogContent className="max-w-xl gap-0 overflow-hidden p-0" hideClose lightDismiss>
         <DialogTitle className="sr-only">{t("cmdPalette.title")}</DialogTitle>
         <DialogDescription className="sr-only">{t("cmdPalette.description")}</DialogDescription>
         <Command

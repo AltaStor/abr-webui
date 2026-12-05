@@ -204,6 +204,7 @@ export function Topbar() {
         <DialogContent
           className="left-0 top-0 h-full max-w-[280px] translate-x-0 translate-y-0 border-l-0 p-0 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left"
           hideClose
+          lightDismiss
         >
           <DialogTitle className="sr-only">{t("topbar.navigation")}</DialogTitle>
           <DialogDescription className="sr-only">{t("topbar.navigationMenu")}</DialogDescription>
