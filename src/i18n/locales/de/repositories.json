@@ -235,6 +235,19 @@
     "hypervShareAccount": "als {{account}}",
     "hypervShareHostAccount": "Hosts als {{account}}",
     "hypervShareNoAccount": "kein Konto · nur VMware-Jobs",
+    "sessionLock": {
+      "label": "Sicherungssitzungen",
+      "on": "Nach jeder Sicherung gesperrt",
+      "off": "Nicht gesperrt",
+      "locked": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto behält auf jeder Sicherung nur Lesen, sobald sie geschrieben ist, sodass ein kompromittierter Host die zuvor geschriebenen Sicherungen weder ändern noch löschen kann.",
+      "noAccount": "Hyper-V- und Proxmox-VE-Jobs können dieses Repository nicht nutzen: Es hat kein Konto, mit dem die Hosts die Freigabe öffnen. Geben Sie ihm eines unter Einstellungen bearbeiten.",
+      "notLockedSmb": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto darf jede Sicherung darin ändern und löschen. Ein Host-Konto unter Einstellungen bearbeiten sperrt jede Sitzung nach ihrer Sicherung.",
+      "notLockedShared": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto darf jede Sicherung darin ändern und löschen. „Sicherungssitzungen sperren“ unter Einstellungen bearbeiten sperrt jede Sitzung nach ihrer Sicherung.",
+      "countLocked": "{{count}} gesperrt",
+      "countPending": "{{count}} noch nicht gesperrt",
+      "countFailed": "{{count}} Sperre fehlgeschlagen",
+      "background": "die Appliance sperrt sie im Hintergrund"
+    },
     "immutability": "Unveränderlichkeit",
     "immutabilityOff": "Aus — Backups bleiben löschbar",
     "immutabilityConfiguredNote_zero": "Dies ist die konfigurierte Einstellung. Führen Sie „Repository überprüfen“ aus, um zu bestätigen, dass der Bucket sie wirklich durchsetzt.",
@@ -393,11 +406,23 @@
     "description": {
       "name": "Ändern Sie den Namen dieses Repositorys.",
       "smb": "Ändern Sie den Namen dieses Repositorys, den Freigabepfad, über den die Hosts es erreichen, das Konto, mit dem sie die Freigabe öffnen, und sein Host-Konto.",
+      "sharedLocal": "Ändern Sie den Namen dieses Repositorys und ob seine Sicherungssitzungen gegen die Hosts gesperrt werden.",
       "s3": "Ändern Sie den Namen dieses Repositorys und seine Object-Lock-Einstellung."
     },
     "saving": "Wird gespeichert…",
     "saveSettings": "Einstellungen speichern",
     "savedStaysOpen": "Gespeichert. Die hier bereits gespeicherten Wiederherstellungspunkte ({{count}}) sind nicht erfasst — stellen Sie sie unten unter die Sperre oder schließen Sie."
+  },
+  "protect": {
+    "label": "Sicherungssitzungen sperren",
+    "hint": "Die Hosts öffnen die Freigabe dieses Repositorys als {{account}}. Gesperrt behält dieses Konto auf jeder Sicherung nur Lesen, darf nur in die Sitzung einer laufenden Sicherung schreiben, und jede Sitzung wird gesperrt, sobald ihre Sicherung geschrieben ist.",
+    "turningOn": "Beim Speichern werden alle hier bereits gespeicherten Sitzungen gesperrt, und die Freigabe wird mit einer Probesitzung geprüft; eine Freigabe, die das nicht besteht, wird zurückgesetzt. Das Dateisystem des Ordners muss POSIX-ACLs unterstützen (ext4, XFS). Abgelehnt, solange eine Sicherung oder Wiederherstellung das Repository nutzt.",
+    "turningOff": "Nach dem Speichern darf {{account}} wieder jede Sicherung in diesem Repository ändern und löschen. Abgelehnt, solange eine Sicherung oder Wiederherstellung das Repository nutzt.",
+    "toast": {
+      "on": "{{name}}: Sicherungssitzungen sind gesperrt",
+      "off": "{{name}}: Sicherungssitzungen sind nicht mehr gesperrt",
+      "failed": "Die Sitzungssperre konnte nicht geändert werden"
+    }
   },
   "share": {
     "label": "Freigabepfad (UNC)",

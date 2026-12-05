@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Lock, ShieldCheck, Wrench } from "@/lib/icons";
+import { AlertTriangle, Loader2, Lock, LockKeyhole, ShieldCheck, Wrench } from "@/lib/icons";
 import {
   Dialog,
   DialogClose,
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { useWorldStore } from "@/store/world";
@@ -69,8 +70,9 @@ interface EditRepositoryDialogProps {
 
 /**
  * Edit an existing repository — its name, (for object storage) its Object
- * Lock configuration, and (for an SMB repository) the share Hyper-V hosts
- * reach it by and its host account.
+ * Lock configuration, (for an SMB repository) the share Hyper-V hosts reach it
+ * by and its host account, and (for a local repository this appliance shares)
+ * whether its backup sessions are locked against the hosts.
  *
  * Immutability used to be write-once: it could be set while creating a
  * repository and never seen again, so a lock that was too short, too long or
@@ -114,6 +116,7 @@ function EditRepositoryForm({
   const { t } = useTranslation("repositories");
   const { t: tCommon } = useTranslation("common");
   const editRepository = useWorldStore((s) => s.editRepository);
+  const setRepositoryShareProtected = useWorldStore((s) => s.setRepositoryShareProtected);
   const verifyRepositoryImmutability = useWorldStore((s) => s.verifyRepositoryImmutability);
   const applyRepositoryImmutability = useWorldStore((s) => s.applyRepositoryImmutability);
   const canValidateLock = useCan("repository.verify");
@@ -122,6 +125,10 @@ function EditRepositoryForm({
   const [name, setName] = useState(repo.name);
   const [lock, setLock] = useState<ImmutabilityDraft>(() => immutabilityToDraft(repo.immutability));
   const [shareDraft, setShareDraft] = useState<ShareDraft>(() => shareToDraft(repo.share));
+  // A local repository's share is protected while its sessions are locked.
+  const isSharedLocal = repo.type === "local" && Boolean(repo.shared);
+  const savedProtected = isSharedLocal && Boolean(repo.sessionLock?.enabled);
+  const [protect, setProtect] = useState(savedProtected);
   const [saving, setSaving] = useState(false);
   const [validating, setValidating] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -153,7 +160,8 @@ function EditRepositoryForm({
   const shareDirty = isSmb && shareDraftChanged(shareDraft, repo.share);
   const hostDirty = isSmb && hostAccountChanged(shareDraft, repo.share);
   const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share) === null;
-  const dirty = nameDirty || lockDirty || shareDirty || hostDirty;
+  const protectDirty = isSharedLocal && protect !== savedProtected;
+  const dirty = nameDirty || lockDirty || shareDirty || hostDirty || protectDirty;
   const canSave = dirty && lockValid && shareValid && nameProblem === null && !saving;
   /* Placing stored backups under the lock only makes sense once the lock is
    * saved: the appliance reads the repository's persisted setting, not the
@@ -238,6 +246,29 @@ function EditRepositoryForm({
         savedName = result.repository.name;
         effectReport = result.immutabilityEffect;
       }
+      // Its own call: the share moves to or from the protected mode, which the
+      // appliance proves with a probe session and refuses while a session uses
+      // the repository. What it found, or warns about, goes with the toast.
+      if (protectDirty) {
+        const result = await setRepositoryShareProtected(repo.id, protect);
+        if (!result.ok) {
+          setSaveError({ message: result.message, checks: result.checks });
+          toast.error(t("protect.toast.failed"), { description: result.message });
+          return;
+        }
+        const description = [result.message, ...result.warnings].filter(Boolean).join(" ") || undefined;
+        if (protect) {
+          toast.success(t("protect.toast.on", { name: savedName }), { description });
+        } else {
+          // Turning it off leaves every backup open to the hosts again: the
+          // appliance's warning stays up long enough to be read.
+          toast.warning(t("protect.toast.off", { name: savedName }), { description, duration: 12000 });
+        }
+        if (!nameDirty) {
+          onClose();
+          return;
+        }
+      }
       toast.success(t("edit.toast.saved.title"), {
         description: t("edit.toast.saved.descriptionGeneric", { name: savedName }),
       });
@@ -282,7 +313,9 @@ function EditRepositoryForm({
               ? "edit.description.smb"
               : supportsLock
                 ? "edit.description.s3"
-                : "edit.description.name",
+                : isSharedLocal
+                  ? "edit.description.sharedLocal"
+                  : "edit.description.name",
           )}
         </DialogDescription>
       </DialogHeader>
@@ -314,6 +347,44 @@ function EditRepositoryForm({
               saved={repo.share}
               disabled={saving}
             />
+          )}
+
+          {/* A shared local repository's sessions are locked by protecting its
+              share; an SMB repository's by its host account, above. */}
+          {isSharedLocal && (
+            <div className="space-y-3 border border-border bg-muted/30 p-3" data-testid="share-protection">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Label htmlFor="edit-repo-protect" className="flex items-center gap-1.5 text-xs font-medium">
+                    <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" />
+                    {t("protect.label")}
+                  </Label>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    {t("protect.hint", { account: repo.share?.username ?? "" })}
+                  </p>
+                </div>
+                <Switch
+                  id="edit-repo-protect"
+                  checked={protect}
+                  onCheckedChange={(next) => {
+                    setProtect(next);
+                    setSaveError(null);
+                  }}
+                  disabled={saving}
+                />
+              </div>
+              {protectDirty &&
+                (protect ? (
+                  <p className="bg-info-subtle px-3 py-2 text-[11px] leading-relaxed text-info-text">
+                    {t("protect.turningOn")}
+                  </p>
+                ) : (
+                  <p className="flex items-start gap-1.5 bg-warning-subtle px-3 py-2 text-[11px] leading-relaxed text-warning-text">
+                    <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+                    {t("protect.turningOff", { account: repo.share?.username ?? "" })}
+                  </p>
+                ))}
+            </div>
           )}
 
           {/* Object Lock — only where the backend has the concept, so a local

@@ -596,5 +596,13 @@
       "passThrough": "Disque pass-through, non sauvegardé",
       "vhdSet": "Ensemble VHD partagé, non sauvegardé"
     }
+  },
+  "sessionLock": {
+    "locked": "Verrouillée",
+    "failed": "Échec du verrouillage",
+    "lockedTip": "Verrouillée contre les hôtes : les hôtes Hyper-V et les nœuds Proxmox VE peuvent lire cette sauvegarde, mais plus la modifier ni la supprimer.",
+    "lockedAt": "Verrouillée {{when}}.",
+    "failedTip": "La sauvegarde est conservée, mais n’a pas pu être verrouillée contre les hôtes, qui peuvent donc encore la modifier. L’appliance réessaie en arrière-plan.",
+    "failedAt": "Dernière tentative {{when}}."
   }
 }

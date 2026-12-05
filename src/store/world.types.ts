@@ -184,6 +184,13 @@ export type RepositoryWriteResult =
     }
   | { ok: false; message: string; checks: S3ConnectionCheck[] };
 
+/** Outcome of protecting a local repository's share, or of taking the
+ *  protection off: the repository read back, what the appliance found when it
+ *  proved the share, and what it warns about (turning it off). */
+export type ShareProtectionResult =
+  | { ok: true; repository: Repository; message: string | null; warnings: string[] }
+  | { ok: false; message: string; checks: S3ConnectionCheck[] };
+
 /** Outcome of a repository delete — the guard reasons are surfaced to the UI. */
 export type RepoDeleteResult =
   | { ok: true }
@@ -361,6 +368,9 @@ export interface WorldState extends WorldData {
   setDefaultRepository(id: string): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Share a local repository over SMB from the appliance, or stop sharing it. */
   setRepositoryShared(id: string, shared: boolean): Promise<RepositoryWriteResult>;
+  /** Lock the backup sessions of a local repository's share against the
+   *  hosts (protected mode), or stop locking them. */
+  setRepositoryShareProtected(id: string, protectedShare: boolean): Promise<ShareProtectionResult>;
   editRepository(id: string, patch: RepositoryEdit): Promise<RepositoryWriteResult>;
   deleteRepository(id: string): Promise<RepoDeleteResult>;
   rescanRepository(id: string): Promise<void>;
@@ -414,6 +424,7 @@ export type WorldActions = Pick<
   | "createRepository"
   | "setDefaultRepository"
   | "setRepositoryShared"
+  | "setRepositoryShareProtected"
   | "editRepository"
   | "deleteRepository"
   | "rescanRepository"

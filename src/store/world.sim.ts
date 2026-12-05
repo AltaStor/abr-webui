@@ -38,6 +38,7 @@ import type {
   ReplicationSettings,
   Repository,
   RepositoryImmutability,
+  RepositorySessionLock,
   RepositoryValidationResult,
   RestoreDatastoreOption,
   RestoreExistingVmOption,
@@ -60,6 +61,7 @@ import type {
   RescanOutcome,
   RepoDeleteResult,
   RepositoryWriteResult,
+  ShareProtectionResult,
   RestorePointDeleteResult,
   SyntheticFullStartResult,
   VerifyBackupResult,
@@ -79,6 +81,40 @@ const simToken = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 /** The hidden share and account the appliance makes for a shared local repository. */
 const simShare = () => ({ server: "abr-appliance.local", share: `abr-${simToken()}$`, username: `abr-smb-${simToken()}` });
 const nowIso = () => new Date().toISOString();
+
+/**
+ * The demo world's `session_lock` of a repository, worked out the way the
+ * appliance's `protection_view` does: a local repository's share is locked
+ * while it is protected, an SMB repository while it has a host account, and
+ * the hosts open the share with the host account, else the repository's own.
+ * Null for a repository the hosts reach through no share.
+ */
+function simSessionLock(
+  repo: Repository,
+  points: readonly RestorePoint[],
+  protectedShare = false,
+): RepositorySessionLock | null {
+  if (!repo.share) return null;
+  const enabled = repo.shared ? protectedShare : Boolean(repo.share.hostUsername);
+  const hostsAccount = (repo.shared ? null : repo.share.hostUsername) || repo.share.username || null;
+  if (!enabled) return { enabled, hostsAccount, sessions: null, message: null };
+  const sessions = { locked: 0, pending: 0, failed: 0 };
+  for (const p of points) {
+    if (p.repositoryId !== repo.id) continue;
+    sessions[p.sessionLock?.state === "locked" ? "locked" : p.sessionLock?.state === "failed" ? "failed" : "pending"]++;
+  }
+  return { enabled, hostsAccount, sessions, message: null };
+}
+
+/** The appliance locks the sessions a repository already holds in the
+ *  background once it is locked; the demo world does it at once. */
+function simLockStoredSessions(points: RestorePoint[], repositoryId: string): RestorePoint[] {
+  return points.map((p) =>
+    p.repositoryId === repositoryId && p.sessionLock?.state !== "locked"
+      ? { ...p, sessionLock: { state: "locked" as const, at: nowIso(), error: null } }
+      : p,
+  );
+}
 const TICK_MS = 1200;
 const TICK_SECONDS = TICK_MS / 1000;
 
@@ -510,6 +546,11 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
                 encrypted: job.options.encryption,
                 gfsProtected: false,
                 synthetic: Boolean(s.synthetic),
+                // Locked once the manifest is written, in a repository that
+                // locks its sessions against the hosts.
+                sessionLock: state.repositories.find((repo) => repo.id === job.repositoryId)?.sessionLock?.enabled
+                  ? { state: "locked", at: nowIso(), error: null }
+                  : null,
               });
             }
           }
@@ -644,12 +685,20 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       }
     }
 
+    // The lock counts of a locked repository take in the sessions just written.
+    const repositories = finishedAny
+      ? state.repositories.map((repo) =>
+          repo.sessionLock?.enabled ? { ...repo, sessionLock: simSessionLock(repo, restorePoints, true) } : repo,
+        )
+      : state.repositories;
+
     handle.set({
       sessions,
       liveLogs,
       vms,
       jobs,
       restorePoints,
+      repositories,
       alerts,
       replicas,
       tickCount: state.tickCount + 1,
@@ -1172,8 +1221,15 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         if (hostRefusal) return Promise.resolve<RepositoryWriteResult>({ ok: false, message: hostRefusal, checks: [] });
         updated.share = { ...updated.share!, hostUsername: patch.hostAccount.username };
       }
+      const wasLocked = Boolean(before.sessionLock?.enabled);
+      let points = handle.get().restorePoints;
+      if (updated.share && !updated.shared) {
+        if (!wasLocked && updated.share.hostUsername) points = simLockStoredSessions(points, id);
+        updated.sessionLock = simSessionLock(updated, points);
+      }
       handle.set((state) => ({
         repositories: state.repositories.map((r) => (r.id === id ? updated : r)),
+        restorePoints: points,
         revision: state.revision + 1,
       }));
       return Promise.resolve<RepositoryWriteResult>({
@@ -1516,6 +1572,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
               : null,
         shared: input.type === "local",
       };
+      repo.sessionLock = simSessionLock(repo, []);
       handle.set((s) => ({
         repositories: [...s.repositories, repo],
         revision: s.revision + 1,
@@ -1558,6 +1615,43 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         revision: s.revision + 1,
       }));
       return Promise.resolve<RepositoryWriteResult>({ ok: true, repository, immutabilityEffect: null });
+    },
+
+    setRepositoryShareProtected: (id, protectedShare) => {
+      const state = handle.get();
+      const before = state.repositories.find((r) => r.id === id);
+      if (!before || before.type !== "local" || !before.shared) {
+        return Promise.resolve<ShareProtectionResult>({
+          ok: false,
+          message: `${before?.name ?? "The repository"} is not shared; share it first`,
+          checks: [],
+        });
+      }
+      const points = protectedShare ? simLockStoredSessions(state.restorePoints, id) : state.restorePoints;
+      const repository: Repository = { ...before, sessionLock: simSessionLock(before, points, protectedShare) };
+      handle.set((s) => ({
+        repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
+        restorePoints: points,
+        revision: s.revision + 1,
+      }));
+      const account = before.share?.username ?? "its account";
+      return Promise.resolve<ShareProtectionResult>(
+        protectedShare
+          ? {
+              ok: true,
+              repository,
+              message: `The share is protected: ${account} keeps Read on every backup in it, may write only into the session of a running backup, and each session is locked once its backup is written.`,
+              warnings: [],
+            }
+          : {
+              ok: true,
+              repository,
+              message: null,
+              warnings: [
+                `The sessions of ${before.name} are no longer protected: the hosts open the share as ${account}, which may change and delete every backup in it.`,
+              ],
+            },
+      );
     },
 
     deleteRepository: (id) => {

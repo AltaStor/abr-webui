@@ -829,6 +829,8 @@ export interface RestorePoint {
   /** Set on a copy a backup copy job made: where it was copied from. Its
    *  `jobId` is the copy job's own, and the copy restores like any point. */
   copySource?: RestorePointCopySource | null;
+  /** Whether its backup session is locked against the hosts. */
+  sessionLock?: RestorePointSessionLock | null;
 }
 
 /** A target-environment datastore, scoped to the hosts it's actually mounted on. */
@@ -1034,6 +1036,10 @@ export interface Repository {
    *  in `share`. The appliance manages both; the password is never sent to
    *  the console. New local repositories are shared right away. */
   shared?: boolean;
+  /** Whether its backup sessions are locked against the hosts. Null (or
+   *  absent) for a repository the hosts do not write to through a share: S3,
+   *  NFS, an unshared local folder, or a world that doesn't report it. */
+  sessionLock?: RepositorySessionLock | null;
   /** An S3 repository with an access key and secret key of its own
    *  (`s3.access_key_masked`, `s3.has_secret_key`), rather than the
    *  appliance's AWS profile. Proxmox VE nodes write and read the backups
@@ -1084,6 +1090,50 @@ export interface RepositoryShareInput extends Omit<RepositoryShare, "hostUsernam
 export interface RepositoryHostAccountInput {
   username: string | null;
   password?: string;
+}
+
+/** How many of a repository's backup sessions are locked against the hosts,
+ *  wait for their first lock (written before the repository was locked, or
+ *  just finished), and failed their last attempt (tried again in the
+ *  background). */
+export interface SessionLockCounts {
+  locked: number;
+  pending: number;
+  failed: number;
+}
+
+/**
+ * Whether a repository's backup sessions are locked against the Hyper-V hosts
+ * and Proxmox VE nodes (`session_lock`). Locked means: once a backup is
+ * written, the account the hosts open the share with keeps only Read on it,
+ * so a compromised hypervisor cannot change or delete the backups written
+ * before. An SMB repository is locked by giving it a host account; a local
+ * repository this appliance shares, by protecting its share.
+ */
+export interface RepositorySessionLock {
+  enabled: boolean;
+  /** The account the hosts open the share with; null when the repository has
+   *  none (a share mounted by hand without an account). */
+  hostsAccount: string | null;
+  /** With `enabled`: the sessions of its restore points by lock state. */
+  sessions: SessionLockCounts | null;
+  /** The appliance's own sentence about it. It names CLI commands, so the
+   *  console words its own from the fields above and keeps this for a tooltip. */
+  message: string | null;
+}
+
+/** A restore point's backup session as the lock left it (`session_lock`).
+ *  Absent for a session that is not locked yet: in a repository without
+ *  locks, or one written before the repository was locked, which the
+ *  appliance locks in the background. */
+export interface RestorePointSessionLock {
+  /** "locked": the hosts can no longer change the session's files.
+   *  "failed": the last attempt failed; the appliance tries again. */
+  state: "locked" | "failed";
+  /** When it was locked, or when the attempt failed. */
+  at: string | null;
+  /** Why the last attempt failed. */
+  error: string | null;
 }
 
 /**

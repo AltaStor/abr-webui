@@ -235,6 +235,19 @@
     "hypervShareAccount": "como {{account}}",
     "hypervShareHostAccount": "hosts como {{account}}",
     "hypervShareNoAccount": "sin cuenta · solo trabajos de VMware",
+    "sessionLock": {
+      "label": "Sesiones de copia",
+      "on": "Bloqueadas tras cada copia",
+      "off": "Sin bloquear",
+      "locked": "Los hosts abren el recurso como {{account}}, que conserva solo Lectura sobre cada copia una vez escrita, así que un host comprometido no puede cambiar ni borrar las copias escritas antes.",
+      "noAccount": "Los trabajos de Hyper-V y Proxmox VE no pueden usar este repositorio: no tiene cuenta con la que los hosts abran el recurso. Dele una en Editar ajustes.",
+      "notLockedSmb": "Los hosts abren el recurso como {{account}}, que puede cambiar y borrar todas las copias que contiene. Una cuenta de host, en Editar ajustes, bloquea cada sesión tras su copia.",
+      "notLockedShared": "Los hosts abren el recurso como {{account}}, que puede cambiar y borrar todas las copias que contiene. Bloquear sesiones de copia, en Editar ajustes, bloquea cada sesión tras su copia.",
+      "countLocked": "{{count}} bloqueadas",
+      "countPending": "{{count}} aún sin bloquear",
+      "countFailed": "{{count}} con bloqueo fallido",
+      "background": "el appliance las bloquea en segundo plano"
+    },
     "immutability": "Inmutabilidad",
     "immutabilityOff": "Desactivada: las copias siguen siendo eliminables",
     "immutabilityConfiguredNote_zero": "Esta es la configuración establecida. Ejecuta «Verificar repositorio» para confirmar que el bucket realmente la aplica.",
@@ -393,11 +406,23 @@
     "description": {
       "name": "Cambie el nombre de este repositorio.",
       "smb": "Cambie el nombre de este repositorio, la ruta del recurso compartido por la que lo alcanzan los hosts, la cuenta con la que lo abren y su cuenta de host.",
+      "sharedLocal": "Cambie el nombre de este repositorio y si sus sesiones de copia se bloquean frente a los hosts.",
       "s3": "Cambie el nombre de este repositorio y su configuración de Object Lock."
     },
     "saving": "Guardando…",
     "saveSettings": "Guardar ajustes",
     "savedStaysOpen": "Guardado. Los puntos de restauración ya almacenados aquí ({{count}}) no quedan cubiertos: póngalos bajo el bloqueo más abajo o cierre."
+  },
+  "protect": {
+    "label": "Bloquear sesiones de copia",
+    "hint": "Los hosts abren el recurso de este repositorio como {{account}}. Con el bloqueo, esa cuenta conserva solo Lectura sobre cada copia, solo puede escribir en la sesión de una copia en curso y cada sesión se bloquea en cuanto se escribe su copia.",
+    "turningOn": "Al guardar se bloquean todas las sesiones ya guardadas aquí y se comprueba el recurso con una sesión de prueba; un recurso que no la supera se deja como estaba. El sistema de archivos de la carpeta debe admitir ACL POSIX (ext4, XFS). Se rechaza mientras una copia o restauración usa el repositorio.",
+    "turningOff": "Una vez guardado, {{account}} puede volver a cambiar y borrar todas las copias de este repositorio. Se rechaza mientras una copia o restauración usa el repositorio.",
+    "toast": {
+      "on": "{{name}}: las sesiones de copia están bloqueadas",
+      "off": "{{name}}: las sesiones de copia ya no están bloqueadas",
+      "failed": "No se pudo cambiar el bloqueo de sesiones"
+    }
   },
   "share": {
     "label": "Ruta del recurso compartido (UNC)",

@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Loader2,
   Lock,
+  LockKeyhole,
   RefreshCw,
   RestorePoint,
   ServerCog,
@@ -223,6 +224,8 @@ function RepositoryDetailBody({
             </Field>
           )}
 
+          {repo.sessionLock && <SessionLockField repo={repo} />}
+
           {/* Object Lock — shown only where the backend has the concept, so a
               local repository isn't told it has immutability "off" when the
               setting does not exist for it at all. */}
@@ -411,6 +414,63 @@ function RepositoryDetailBody({
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Whether the repository's backup sessions are locked against the Hyper-V
+ * hosts and Proxmox VE nodes, which account they open the share with, and how
+ * far the appliance has got with locking the sessions stored here. Worded by
+ * the console from the appliance's fields: its own sentence names CLI
+ * commands, and stays in the tooltip.
+ */
+function SessionLockField({ repo }: { repo: Repository }) {
+  const { t } = useTranslation("repositories");
+  const lock = repo.sessionLock;
+  if (!lock) return null;
+  const account = lock.hostsAccount ?? "";
+  const explanation = lock.enabled
+    ? t("detail.sessionLock.locked", { account })
+    : !lock.hostsAccount
+      ? t("detail.sessionLock.noAccount")
+      : repo.shared
+        ? t("detail.sessionLock.notLockedShared", { account })
+        : t("detail.sessionLock.notLockedSmb", { account });
+  const sessions = lock.enabled ? lock.sessions : null;
+  const counts = sessions
+    ? [
+        t("detail.sessionLock.countLocked", { count: sessions.locked }),
+        sessions.pending > 0 && t("detail.sessionLock.countPending", { count: sessions.pending }),
+        sessions.failed > 0 && t("detail.sessionLock.countFailed", { count: sessions.failed }),
+      ].filter(Boolean)
+    : [];
+  return (
+    <div className="space-y-1.5" data-testid="repository-session-lock">
+      <Field icon={LockKeyhole} label={t("detail.sessionLock.label")}>
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium",
+            lock.enabled ? "bg-success-subtle text-success-text" : "bg-warning-subtle text-warning-text",
+          )}
+          title={lock.message ?? undefined}
+        >
+          {lock.enabled ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+          {lock.enabled ? t("detail.sessionLock.on") : t("detail.sessionLock.off")}
+        </span>
+      </Field>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">{explanation}</p>
+      {counts.length > 0 && (
+        <p
+          className={cn(
+            "nums text-[11px] leading-relaxed",
+            sessions && sessions.failed > 0 ? "text-warning-text" : "text-muted-foreground",
+          )}
+        >
+          {counts.join(" · ")}
+          {sessions && sessions.pending + sessions.failed > 0 && ` — ${t("detail.sessionLock.background")}`}
+        </p>
+      )}
+    </div>
   );
 }
 

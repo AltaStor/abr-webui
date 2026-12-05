@@ -596,5 +596,13 @@
       "passThrough": "Disco de paso directo, no se copia",
       "vhdSet": "Conjunto VHD compartido, no se copia"
     }
+  },
+  "sessionLock": {
+    "locked": "Bloqueada",
+    "failed": "Bloqueo fallido",
+    "lockedTip": "Bloqueada frente a los hosts: los hosts Hyper-V y los nodos de Proxmox VE pueden leer esta copia, pero ya no cambiarla ni borrarla.",
+    "lockedAt": "Bloqueada {{when}}.",
+    "failedTip": "La copia se conserva, pero no se pudo bloquear frente a los hosts, que aún pueden cambiarla. El appliance lo vuelve a intentar en segundo plano.",
+    "failedAt": "Último intento {{when}}."
   }
 }

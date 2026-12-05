@@ -26,6 +26,7 @@ import type { RestorePoint } from "@/types";
 import { SyntheticFullBadge } from "@/components/SyntheticFullBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { ConsistencyBadge } from "@/components/ConsistencyBadge";
+import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { PointEncryptionBadge, VmEncryptionBadge } from "./EncryptionBadge";
 import { utcTitle } from "@/lib/time";
 import { DateTime } from "@/components/DateTime";
@@ -313,6 +314,7 @@ function BackupPointRow({
           )}
           <PointEncryptionBadge encrypted={point.encrypted} mixedChain={mixedEncryption} />
           <ConsistencyBadge consistency={point.consistency} reason={point.consistencyReason} />
+          <SessionLockBadge lock={point.sessionLock} />
         </div>
         <p className="text-xs text-muted-foreground">
           {formatRelative(point.createdAt)}

@@ -72,11 +72,13 @@ import type {
   Repository,
   RepositoryHostAccountInput,
   RepositoryImmutability,
+  RepositorySessionLock,
   RepositoryShareInput,
   RepositoryType,
   RepositoryValidationResult,
   RestorePlacementOptions,
   RestorePoint,
+  RestorePointSessionLock,
   RetentionRunResult,
   SystemClockStatus,
   Retention,
@@ -1009,6 +1011,7 @@ function mapRepository(r: Dict): Repository {
     isDefault: r.default === true,
     isInitial: r.initial === true,
     shared: r.support_hyperv === true,
+    sessionLock: mapRepositorySessionLock(r.session_lock),
     ...(str(r.type) === "s3"
       ? { s3OwnKey: Boolean(str(asDict(r.s3).access_key_masked)) && asDict(r.s3).has_secret_key === true }
       : {}),
@@ -1024,6 +1027,34 @@ function mapRepository(r: Dict): Repository {
           }
         : null,
   };
+}
+
+/** Wire `session_lock` of a repository → the console shape. Null for a
+ *  repository the hosts do not write to through a share, and for an appliance
+ *  from before locked sessions, which sends none. */
+function mapRepositorySessionLock(raw: unknown): RepositorySessionLock | null {
+  if (!raw || typeof raw !== "object") return null;
+  const lock = asDict(raw);
+  const sessions = lock.sessions && typeof lock.sessions === "object" ? asDict(lock.sessions) : null;
+  return {
+    enabled: lock.enabled === true,
+    hostsAccount: strOrNull(lock.hosts_account),
+    sessions: sessions
+      ? { locked: num(sessions.locked), pending: num(sessions.pending), failed: num(sessions.failed) }
+      : null,
+    message: strOrNull(lock.message),
+  };
+}
+
+/** Wire `session_lock` of a restore point → the console shape: locked, or a
+ *  failed attempt the appliance repeats. Anything else is a session not
+ *  locked yet, which says nothing. */
+function mapPointSessionLock(raw: unknown): RestorePointSessionLock | null {
+  const lock = asDict(raw);
+  const state = str(lock.state);
+  if (state === "locked") return { state, at: strOrNull(lock.locked_at), error: null };
+  if (state === "failed") return { state, at: strOrNull(lock.failed_at), error: strOrNull(lock.error) };
+  return null;
 }
 
 function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
@@ -1053,6 +1084,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     // as one) that was merged from the chain rather than read off the VM.
     synthetic: /synthetic/i.test(execType),
     copySource: mapCopySource(point.copy_source),
+    sessionLock: mapPointSessionLock(point.session_lock),
   };
 }
 
@@ -2700,6 +2732,30 @@ export async function createRepository(
 export async function setRepositoryShared(id: string, shared: boolean): Promise<Repository> {
   await request(`/repositories/${id}/share`, shared ? { method: "POST", body: "{}" } : { method: "DELETE" });
   return mapRepository(asDict(await request<Dict>(`/repositories/${id}`)));
+}
+
+/** Lock the backup sessions of a local repository's share against the hosts,
+ *  or stop locking them (`PUT /repositories/{id}/share/protection`). In the
+ *  protected mode the hosts open the share as its own account, which keeps
+ *  only Read on every backup and may write only into the session of a running
+ *  one. The appliance proves the share with a probe session first and puts it
+ *  back when that fails, which is refused with the reason. The answer is the
+ *  share's summary with what was found, so the repository is read back. */
+export async function setRepositoryShareProtected(
+  id: string,
+  protectedShare: boolean,
+): Promise<{ repository: Repository; message: string | null; warnings: string[] }> {
+  const res = asDict(
+    await request<Dict>(`/repositories/${id}/share/protection`, {
+      method: "PUT",
+      body: JSON.stringify({ protected: protectedShare }),
+    }),
+  );
+  return {
+    repository: mapRepository(asDict(await request<Dict>(`/repositories/${id}`))),
+    message: strOrNull(res.message),
+    warnings: (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean),
+  };
 }
 
 /** Make a repository the default, where a new backup job stores unless

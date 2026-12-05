@@ -128,6 +128,9 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.setDefaultRepository(id) ?? Promise.resolve({ ok: false, message: "world not started" } as const),
   setRepositoryShared: (id, shared) =>
     driver?.actions.setRepositoryShared(id, shared) ?? Promise.resolve(NO_WORLD_WRITE),
+  setRepositoryShareProtected: (id, protectedShare) =>
+    driver?.actions.setRepositoryShareProtected(id, protectedShare) ??
+    Promise.resolve({ ok: false as const, message: "world not started", checks: [] }),
   editRepository: (id, patch) =>
     driver?.actions.editRepository(id, patch) ?? Promise.resolve(NO_WORLD_WRITE),
   deleteRepository: (id) =>

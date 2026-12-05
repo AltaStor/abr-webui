@@ -1311,6 +1311,23 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }
     },
 
+    setRepositoryShareProtected: async (id, protectedShare) => {
+      try {
+        const { repository, message, warnings } = await api.setRepositoryShareProtected(id, protectedShare);
+        if (!stopped) {
+          handle.set((s) => ({
+            repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
+            revision: s.revision + 1,
+          }));
+        }
+        return { ok: true, repository, message, warnings };
+      } catch (err) {
+        // A failed protect puts the share back as it was; read that back.
+        if (!stopped) await refreshRepositories();
+        return { ok: false, message: apiFailureMessage(err), checks: api.apiErrorChecks(err) };
+      }
+    },
+
     deleteRepository: async (id) => {
       try {
         await api.deleteRepository(id);

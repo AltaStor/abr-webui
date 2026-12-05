@@ -610,5 +610,13 @@
     "badgeTipJobOnly": "Copied by backup copy job {{job}}. It restores like any other.",
     "unknownJob": "an unknown job",
     "unknownRepository": "an unknown repository"
+  },
+  "sessionLock": {
+    "locked": "Locked",
+    "failed": "Lock failed",
+    "lockedTip": "Locked against the hosts: the Hyper-V hosts and Proxmox VE nodes can read this backup but no longer change or delete it.",
+    "lockedAt": "Locked {{when}}.",
+    "failedTip": "The backup is kept, but it could not be locked against the hosts, which may still change it. This appliance tries again in the background.",
+    "failedAt": "Last attempt {{when}}."
   }
 }

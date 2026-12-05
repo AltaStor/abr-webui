@@ -235,6 +235,19 @@
     "hypervShareAccount": "as {{account}}",
     "hypervShareHostAccount": "hosts as {{account}}",
     "hypervShareNoAccount": "no account · VMware jobs only",
+    "sessionLock": {
+      "label": "Backup sessions",
+      "on": "Locked after each backup",
+      "off": "Not locked",
+      "locked": "The hosts open the share as {{account}}, which keeps only Read on each backup once it is written, so a compromised host cannot change or delete the backups written before.",
+      "noAccount": "Hyper-V and Proxmox VE jobs cannot use this repository: it has no account for the hosts to open the share with. Give it one in Edit settings.",
+      "notLockedSmb": "The hosts open the share as {{account}}, which may change and delete every backup in it. A host account, in Edit settings, locks each session after its backup.",
+      "notLockedShared": "The hosts open the share as {{account}}, which may change and delete every backup in it. Lock backup sessions, in Edit settings, locks each session after its backup.",
+      "countLocked": "{{count}} locked",
+      "countPending": "{{count}} not locked yet",
+      "countFailed": "{{count}} failed to lock",
+      "background": "this appliance locks them in the background"
+    },
     "immutability": "Immutability",
     "immutabilityOff": "Off — backups stay deletable",
     "immutabilityConfiguredNote_zero": "This is the configured setting. Run Verify repository to confirm the bucket really enforces it.",
@@ -393,11 +406,23 @@
     "description": {
       "name": "Change this repository's name.",
       "smb": "Change this repository's name, the share path the hosts reach it by, the account they open it with, and its host account.",
+      "sharedLocal": "Change this repository's name, and whether its backup sessions are locked against the hosts.",
       "s3": "Change this repository's name and its Object Lock setting."
     },
     "saving": "Saving…",
     "saveSettings": "Save settings",
     "savedStaysOpen": "Saved. The restore points already stored here ({{count}}) are not covered by it — put them under the lock below, or close."
+  },
+  "protect": {
+    "label": "Lock backup sessions",
+    "hint": "The hosts open this repository's share as {{account}}. Locked, that account keeps only Read on every backup, may write only into the session of a running backup, and each session is locked once its backup is written.",
+    "turningOn": "Saving locks every session already stored here and proves the share with a probe session; a share that fails is put back as it was. The folder's file system must keep POSIX ACLs (ext4, XFS). Refused while a backup or restore uses the repository.",
+    "turningOff": "Once saved, {{account}} may change and delete every backup in this repository again. Refused while a backup or restore uses the repository.",
+    "toast": {
+      "on": "{{name}}: backup sessions are locked",
+      "off": "{{name}}: backup sessions are no longer locked",
+      "failed": "Couldn't change the session lock"
+    }
   },
   "share": {
     "label": "Share path (UNC)",

@@ -596,5 +596,13 @@
       "passThrough": "Pass-Through-Datenträger, nicht gesichert",
       "vhdSet": "Freigegebener VHD-Satz, nicht gesichert"
     }
+  },
+  "sessionLock": {
+    "locked": "Gesperrt",
+    "failed": "Sperre fehlgeschlagen",
+    "lockedTip": "Gegen die Hosts gesperrt: Die Hyper-V-Hosts und Proxmox-VE-Knoten können diese Sicherung lesen, aber nicht mehr ändern oder löschen.",
+    "lockedAt": "Gesperrt {{when}}.",
+    "failedTip": "Die Sicherung bleibt erhalten, konnte aber nicht gegen die Hosts gesperrt werden, die sie also noch ändern können. Die Appliance versucht es im Hintergrund erneut.",
+    "failedAt": "Letzter Versuch {{when}}."
   }
 }

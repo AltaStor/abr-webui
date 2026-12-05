@@ -26,13 +26,19 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - The setup wizard offers Proxmox VE too. Needs abr-core with Proxmox VE support (`proxmox-ve` inventories,
     `pve_unchanged_stopped_vm` and `pve_bandwidth_limit`, `warnings` on an inventory's removal).
 - Locked backup sessions, so a compromised Hyper-V host or Proxmox VE node cannot change or delete the backups written
-  before it. Needs abr-core with locked sessions (`host_username`).
+  before it. Needs abr-core with locked sessions (`host_username`, `session_lock`, `PUT
+  /repositories/{id}/share/protection`).
   - Add and Edit repository take an optional host account for an SMB repository: the only account the hosts then get,
     while the repository account stays on the appliance. The form refuses what the appliance refuses (a host account
     without its password, without the repository account, or naming that account again), keeps a stored password when
     the field is left empty, and says what clearing a saved host account does.
-  - The repository details name the host account in the SMB share row, or say that a share without an account serves
-    VMware jobs only.
+  - Edit repository of a local repository the appliance shares has a "Lock backup sessions" switch (the share's
+    protected mode), applied on Save; turning it off warns that the share account may change every backup again.
+  - The repository details show a Backup sessions row: locked after each backup or not, the account the hosts open the
+    share with, and how many sessions are locked, not locked yet, or failed. The SMB share row names the host account,
+    or says that a share without an account serves VMware jobs only.
+  - Restore points in a locked repository carry a Locked badge, or Lock failed with the reason, on the VM page, the
+    job's backups and the restore wizard.
   - Add repository has Test connection for SMB repositories (`POST /repositories/test-smb`), which runs the add's own
     check, the locked-session probe included, without adding anything. Validation results show checks that passed
     with a warning, and name the locked-session check.
