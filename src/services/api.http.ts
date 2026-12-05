@@ -96,6 +96,11 @@ import type {
   VsphereSettingSource,
   VsphereSettings,
   VsphereSettingsPatch,
+  HistoryCollection,
+  HistoryLimits,
+  HistoryLimitsPatch,
+  HistorySettings,
+  HistoryUpdateResult,
   WinrmProtocol,
 } from "@/types";
 
@@ -541,6 +546,77 @@ function mapVsphereSettings(res: Dict): VsphereSettings {
         file: strOrNull(lib.file),
       })),
   };
+}
+
+/* ----------------------------- history limits ------------------------------ */
+
+const HISTORY_FIELDS = {
+  sessionDays: "session_days",
+  sessionCount: "session_count",
+  auditDays: "audit_days",
+  auditCount: "audit_count",
+} as const satisfies Record<keyof HistoryLimits, string>;
+
+function mapHistoryLimits(raw: Dict): HistoryLimits {
+  return {
+    sessionDays: num(raw.session_days),
+    sessionCount: num(raw.session_count),
+    auditDays: num(raw.audit_days),
+    auditCount: num(raw.audit_count),
+  };
+}
+
+function mapHistoryCollection(raw: unknown): HistoryCollection {
+  const d = asDict(raw);
+  return {
+    records: num(d.records),
+    oldestAt: strOrNull(d.oldest_at),
+    lastSweepAt: strOrNull(d.last_sweep_at),
+    lastRemoved: typeof d.last_removed === "number" ? d.last_removed : null,
+  };
+}
+
+function mapHistorySettings(raw: Dict): HistorySettings {
+  const collections = asDict(raw.collections);
+  return {
+    ...mapHistoryLimits(raw),
+    defaults: mapHistoryLimits(asDict(raw.defaults)),
+    isDefault: raw.is_default === true,
+    updatedAt: strOrNull(raw.updated_at),
+    updatedBy: strOrNull(raw.updated_by),
+    sessions: mapHistoryCollection(collections.sessions),
+    audit: mapHistoryCollection(collections.audit),
+  };
+}
+
+export async function getHistorySettings(): Promise<HistorySettings> {
+  return mapHistorySettings(asDict(await request<Dict>("/system/history")));
+}
+
+/** Saves new limits, or with `dryRun` only says how many records they remove
+ *  now. A value out of range rejects with 422 `invalid_history_settings`,
+ *  whose fields `historyErrorFields` names. */
+export async function updateHistorySettings(patch: HistoryLimitsPatch, dryRun = false): Promise<HistoryUpdateResult> {
+  const body: Dict = {};
+  if ("useDefaults" in patch) body.use_defaults = true;
+  else
+    for (const [key, field] of Object.entries(HISTORY_FIELDS))
+      if (patch[key as keyof HistoryLimits] !== undefined) body[field] = patch[key as keyof HistoryLimits];
+  const res = asDict(
+    await request<Dict>(`/system/history${dryRun ? "?dry_run=true" : ""}`, { method: "PUT", body: JSON.stringify(body) }),
+  );
+  const toRemove = asDict(res.to_remove);
+  return { settings: mapHistorySettings(res), toRemove: { sessions: num(toRemove.sessions), audit: num(toRemove.audit) } };
+}
+
+/** The limits a refused change named (`error.details.fields` of 422
+ *  `invalid_history_settings`), as the console calls them. */
+export function historyErrorFields(err: unknown): (keyof HistoryLimits)[] {
+  if (!(err instanceof ApiError)) return [];
+  const fields = asDict(asDict(asDict(asDict(err.body).error).details).fields);
+  return (Object.entries(HISTORY_FIELDS) as [keyof HistoryLimits, string][])
+    .filter(([, field]) => field in fields)
+    .map(([key]) => key);
 }
 
 export async function getVsphereSettings(): Promise<VsphereSettings> {

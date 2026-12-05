@@ -18,6 +18,7 @@ import { AppearanceSection } from "./components/sections/AppearanceSection";
 import { NotificationsSection } from "./components/sections/NotificationsSection";
 import { SecuritySection } from "./components/sections/SecuritySection";
 import { VmwareSection } from "./components/sections/VmwareSection";
+import { HistorySection } from "./components/sections/HistorySection";
 import { AboutSection } from "./components/sections/AboutSection";
 import { UsersSection } from "./components/sections/UsersSection";
 import { NotPermitted } from "@/components/FeatureUnavailable";
@@ -28,6 +29,7 @@ const SECTION_VIEW: Record<SectionKey, React.ComponentType> = {
   notifications: NotificationsSection,
   security: SecuritySection,
   vmware: VmwareSection,
+  history: HistorySection,
   users: UsersSection,
   about: AboutSection,
 };

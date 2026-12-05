@@ -32,6 +32,10 @@
       "label": "VMware",
       "blurb": "LibreVDDK, VDDK oder SOAP"
     },
+    "history": {
+      "label": "Verlauf",
+      "blurb": "Wie lange Läufe und Audit-Einträge aufbewahrt werden"
+    },
     "users": {
       "label": "Benutzer",
       "blurb": "Benutzer, Rollen & Berechtigungen"
@@ -410,6 +414,95 @@
     "updated_one": "{{count}} Umgebung verwendet jetzt diese Werte: {{names}}",
     "updated_other": "{{count}} Umgebungen verwenden jetzt diese Werte: {{names}}",
     "saveFailed": "VMware-Zugriff wurde nicht gespeichert"
+  },
+  "history": {
+    "title": "Verlauf",
+    "description": "Wie lange die Appliance beendete Sitzungen und Audit-Einträge aufbewahrt.",
+    "loading": "Verlaufsgrenzen werden gelesen…",
+    "loadFailed": "Die Verlaufsgrenzen konnten nicht gelesen werden.",
+    "sessions": {
+      "title": "Sitzungsverlauf",
+      "description": "Beendete Sicherungen, Wiederherstellungen und die anderen Läufe unter Aktivität. Ältere Sitzungen werden automatisch entfernt; eine Sitzung, die noch gebraucht wird, etwa weil ein Wiederherstellungspunkt sie nennt, bleibt unabhängig von ihrem Alter erhalten.",
+      "oneStaysOn": "Eine der beiden Grenzen bleibt aktiv: Die Appliance hält ihre Sitzungen im Arbeitsspeicher."
+    },
+    "audit": {
+      "title": "Audit-Protokoll",
+      "description": "Jeder Befehl aus der Konsole, der CLI und der API, mit Benutzer und Ergebnis.",
+      "forever": "Unbegrenzt aufbewahrt",
+      "foreverHint": "Sind beide Grenzen aus, wird das Audit-Protokoll dauerhaft aufbewahrt und wächst weiter."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Aufbewahren für"
+      },
+      "sessionCount": {
+        "label": "Höchstens aufbewahren"
+      },
+      "auditDays": {
+        "label": "Aufbewahren für"
+      },
+      "auditCount": {
+        "label": "Höchstens aufbewahren"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} Tag",
+      "days_other": "{{n}} Tage",
+      "sessions_one": "{{n}} Sitzung",
+      "sessions_other": "{{n}} Sitzungen",
+      "records_one": "{{n}} Eintrag",
+      "records_other": "{{n}} Einträge",
+      "daysShort": "Tage",
+      "sessionsShort": "Sitzungen",
+      "recordsShort": "Einträge"
+    },
+    "defaultHint": "Standard: {{value}}.",
+    "noLimit": "Keine Grenze",
+    "rangeError": "Eine ganze Zahl von {{low}} bis {{high}} oder Keine Grenze.",
+    "count": {
+      "sessions_one": "{{n}} Sitzung",
+      "sessions_other": "{{n}} Sitzungen",
+      "audit_one": "{{n}} Audit-Eintrag",
+      "audit_other": "{{n}} Audit-Einträge"
+    },
+    "stats": {
+      "keptNow": "derzeit aufbewahrt",
+      "oldest": "ältester vom <1></1>",
+      "lastCleanup": "letzte Bereinigung <1></1>, {{removed}} entfernt",
+      "noCleanup": "noch keine Bereinigung gelaufen"
+    },
+    "updated": "Zuletzt geändert <1></1>.",
+    "updatedBy": "Zuletzt geändert <1></1> von {{user}}.",
+    "resetDefaults": "Auf Standard zurücksetzen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Verlaufsgrenzen gespeichert",
+    "savedRemoved": "Die Bereinigung hat {{sessions}} und {{audit}} entfernt.",
+    "saveFailed": "Die Verlaufsgrenzen konnten nicht gespeichert werden",
+    "readOnly": "Ihre Rolle kann diese Grenzen sehen, aber nicht ändern.",
+    "confirm": {
+      "title": "Verlauf jetzt löschen?",
+      "description": "{{records}} werden jetzt gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "and": " und ",
+      "action": "Speichern und löschen"
+    },
+    "note": {
+      "sessions": {
+        "both": "Sitzungen, die älter als {{days}} Tage sind, und alle außer den neuesten {{n}} werden automatisch entfernt.",
+        "days_one": "Sitzungen, die älter als {{count}} Tag sind, werden automatisch entfernt.",
+        "days_other": "Sitzungen, die älter als {{count}} Tage sind, werden automatisch entfernt.",
+        "count": "Nur die neuesten {{n}} Sitzungen werden aufbewahrt; ältere werden automatisch entfernt.",
+        "forever": "Sitzungen werden dauerhaft aufbewahrt."
+      },
+      "audit": {
+        "both": "Audit-Einträge, die älter als {{days}} Tage sind, und alle außer den neuesten {{n}} werden automatisch entfernt.",
+        "days_one": "Audit-Einträge, die älter als {{count}} Tag sind, werden automatisch entfernt.",
+        "days_other": "Audit-Einträge, die älter als {{count}} Tage sind, werden automatisch entfernt.",
+        "count": "Nur die neuesten {{n}} Audit-Einträge werden aufbewahrt; ältere werden automatisch entfernt.",
+        "forever": "Das Audit-Protokoll wird dauerhaft aufbewahrt."
+      },
+      "link": "Verlaufseinstellungen"
+    }
   },
   "about": {
     "brand": {

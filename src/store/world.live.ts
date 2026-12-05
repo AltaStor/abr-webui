@@ -1037,6 +1037,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
      * page, so this is how a screen reaches past it: one page further back,
      * merged in and then kept there by every later hydrate. Offsets shift when
      * a run starts mid-walk, which the id-keyed merge absorbs. */
+    getHistorySettings: () => api.getHistorySettings(),
+    updateHistorySettings: (patch, opts) => api.updateHistorySettings(patch, opts?.dryRun ?? false),
+
     loadOlderSessions: async () => {
       const { sessions, sessionsHasMore, sessionsLoadingMore } = handle.get();
       if (!sessionsHasMore || sessionsLoadingMore) return;

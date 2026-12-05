@@ -34,7 +34,7 @@ import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { DateTime } from "@/components/DateTime";
 import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
-import { getSessionLog } from "@/services/api.http";
+import { ApiError, getSession, getSessionLog } from "@/services/api.http";
 import type { LogLevel, LogLine, Session, VmRunResult } from "@/types";
 import { isDelete, isRestore, isVerify, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
@@ -63,7 +63,29 @@ interface RunDetailDrawerProps {
  */
 export function RunDetailDrawer({ sessionId, onClose }: RunDetailDrawerProps) {
   const { t } = useTranslation("activity");
-  const session = useWorldStore((s) => s.sessions.find((x) => x.id === sessionId));
+  const held = useWorldStore((s) => s.sessions.find((x) => x.id === sessionId));
+  const live = useWorldStore((s) => s.mode === "live");
+  /* The feed holds the newest page of runs only. A link to an older one (from
+   * a restore point, a job's run history, a notification) is asked of the
+   * appliance; a 404 there means the history limits removed it (ABR-702). */
+  const [fetched, setFetched] = useState<{ id: string; session: Session | null; removed: boolean } | null>(null);
+  useEffect(() => {
+    if (!sessionId || held || !live) return;
+    let cancelled = false;
+    getSession(sessionId)
+      .then((session) => !cancelled && setFetched({ id: sessionId, session, removed: false }))
+      .catch(
+        (err) =>
+          !cancelled &&
+          setFetched({ id: sessionId, session: null, removed: err instanceof ApiError && err.status === 404 }),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, held, live]);
+  const known = fetched?.id === sessionId ? fetched : null;
+  const session = held ?? known?.session ?? undefined;
+  const removed = !session && known?.removed === true;
   const jobExists = useWorldStore((s) => (session ? s.jobs.some((j) => j.id === session.jobId) : false));
 
   return (
@@ -74,11 +96,18 @@ export function RunDetailDrawer({ sessionId, onClose }: RunDetailDrawerProps) {
         ) : (
           <>
             <SheetHeader>
-              <SheetTitle>{t("drawer.unavailableTitle")}</SheetTitle>
-              <SheetDescription>{t("drawer.unavailableDescription")}</SheetDescription>
+              <SheetTitle>{t(removed ? "drawer.removedTitle" : "drawer.unavailableTitle")}</SheetTitle>
+              <SheetDescription>
+                {t(removed ? "drawer.removedDescription" : "drawer.unavailableDescription")}
+              </SheetDescription>
             </SheetHeader>
-            <div className="flex-1 px-6 py-4">
-              <EmptyState icon={Inbox} title={t("drawer.emptyTitle")} description={t("drawer.emptyDescription")} compact />
+            <div className="flex-1 px-6 py-4" data-testid={removed ? "session-removed" : undefined}>
+              <EmptyState
+                icon={Inbox}
+                title={t(removed ? "drawer.removedEmptyTitle" : "drawer.emptyTitle")}
+                description={t(removed ? "drawer.removedEmptyDescription" : "drawer.emptyDescription")}
+                compact
+              />
             </div>
           </>
         )}

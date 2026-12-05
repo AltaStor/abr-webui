@@ -2,14 +2,14 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, Info, Palette, ServerCog, ShieldCheck, Users, type LucideIcon } from "@/lib/icons";
+import { Bell, History, Info, Palette, ServerCog, ShieldCheck, Users, type LucideIcon } from "@/lib/icons";
 import type { AccentKey } from "@/types";
 import i18n from "@/i18n";
 import { usePermissionsStore } from "@/store/permissions";
 
 /* ----------------------------------- nav ---------------------------------- */
 
-export type SectionKey = "appearance" | "notifications" | "security" | "vmware" | "users" | "about";
+export type SectionKey = "appearance" | "notifications" | "security" | "vmware" | "history" | "users" | "about";
 
 export interface SectionDef {
   key: SectionKey;
@@ -26,6 +26,7 @@ export const SECTIONS: SectionDef[] = [
   { key: "notifications", get label() { return i18n.t("settings:sections.notifications.label"); }, icon: Bell, get blurb() { return i18n.t("settings:sections.notifications.blurb"); } },
   { key: "security", get label() { return i18n.t("settings:sections.security.label"); }, icon: ShieldCheck, get blurb() { return i18n.t("settings:sections.security.blurb"); } },
   { key: "vmware", get label() { return i18n.t("settings:sections.vmware.label"); }, icon: ServerCog, get blurb() { return i18n.t("settings:sections.vmware.blurb"); }, functions: ["inventory.view"] },
+  { key: "history", get label() { return i18n.t("settings:sections.history.label"); }, icon: History, get blurb() { return i18n.t("settings:sections.history.blurb"); }, functions: ["system.view"] },
   { key: "users", get label() { return i18n.t("settings:sections.users.label"); }, icon: Users, get blurb() { return i18n.t("settings:sections.users.blurb"); }, functions: ["user.view", "role.view"] },
   { key: "about", get label() { return i18n.t("settings:sections.about.label"); }, icon: Info, get blurb() { return i18n.t("settings:sections.about.blurb"); } },
 ];

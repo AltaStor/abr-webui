@@ -22,6 +22,7 @@ import {
 import { formatDateTime, verifyRunName } from "@/lib/format";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
+import { createSimHistory } from "@/mock/history";
 import { nextFullBackupRun } from "@/lib/schedule";
 import type {
   Alert,
@@ -405,6 +406,7 @@ function simReplicationSettings(
 }
 
 export function createSimDriver(handle: WorldHandle): WorldDriver {
+  const simHistory = createSimHistory();
   let intervalId: ReturnType<typeof setInterval> | null = null;
   let autoRunAt: number | null = null;
 
@@ -712,6 +714,13 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
      * older page to go and fetch, so the store's history is already complete
      * (`sessionsHasMore` stays false) and this has nothing to do. */
     loadOlderSessions: () => Promise.resolve(),
+
+    /* ------------------------- history limits ------------------------- */
+    /* The appliance's `/system/history` in memory (src/mock/history.ts): the
+     * limits, the demo's own sessions and a sample audit log, so the demo
+     * shows Settings → History with counts. Nothing is removed. */
+    getHistorySettings: () => Promise.resolve(simHistory.view(handle.get().sessions)),
+    updateHistorySettings: (patch, opts) => simHistory.update(patch, handle.get().sessions, opts?.dryRun ?? false),
 
     /* ------------------------------ runJob ----------------------------- */
     runJob: (jobId, triggeredBy = "manual", forceFull = false) => {

@@ -32,6 +32,10 @@
       "label": "VMware",
       "blurb": "LibreVDDK, VDDK o SOAP"
     },
+    "history": {
+      "label": "Historial",
+      "blurb": "Cuánto tiempo se conservan las ejecuciones y los registros de auditoría"
+    },
     "users": {
       "label": "Usuarios",
       "blurb": "Usuarios, roles y permisos"
@@ -410,6 +414,95 @@
     "updated_one": "{{count}} entorno usa ahora estos valores: {{names}}",
     "updated_other": "{{count}} entornos usan ahora estos valores: {{names}}",
     "saveFailed": "No se guardó el acceso a VMware"
+  },
+  "history": {
+    "title": "Historial",
+    "description": "Cuánto tiempo conserva el appliance las sesiones terminadas y los registros de auditoría.",
+    "loading": "Leyendo los límites del historial…",
+    "loadFailed": "No se pudieron leer los límites del historial.",
+    "sessions": {
+      "title": "Historial de sesiones",
+      "description": "Copias de seguridad, restauraciones y las demás ejecuciones terminadas que aparecen en Actividad. Las sesiones más antiguas se eliminan automáticamente; una sesión que aún se necesita, como la que nombra un punto de restauración, se conserva sea cual sea su antigüedad.",
+      "oneStaysOn": "Uno de los dos límites permanece activo: el appliance mantiene sus sesiones en memoria."
+    },
+    "audit": {
+      "title": "Registro de auditoría",
+      "description": "Cada comando de la consola, la CLI y la API, con el usuario y el resultado.",
+      "forever": "Se conserva siempre",
+      "foreverHint": "Con ambos límites desactivados, el registro de auditoría se conserva para siempre y sigue creciendo."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Conservar durante"
+      },
+      "sessionCount": {
+        "label": "Conservar como máximo"
+      },
+      "auditDays": {
+        "label": "Conservar durante"
+      },
+      "auditCount": {
+        "label": "Conservar como máximo"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} día",
+      "days_other": "{{n}} días",
+      "sessions_one": "{{n}} sesión",
+      "sessions_other": "{{n}} sesiones",
+      "records_one": "{{n}} registro",
+      "records_other": "{{n}} registros",
+      "daysShort": "días",
+      "sessionsShort": "sesiones",
+      "recordsShort": "registros"
+    },
+    "defaultHint": "Predeterminado: {{value}}.",
+    "noLimit": "Sin límite",
+    "rangeError": "Un número entero de {{low}} a {{high}}, o Sin límite.",
+    "count": {
+      "sessions_one": "{{n}} sesión",
+      "sessions_other": "{{n}} sesiones",
+      "audit_one": "{{n}} registro de auditoría",
+      "audit_other": "{{n}} registros de auditoría"
+    },
+    "stats": {
+      "keptNow": "conservados ahora",
+      "oldest": "el más antiguo del <1></1>",
+      "lastCleanup": "última limpieza <1></1>, {{removed}} eliminados",
+      "noCleanup": "aún no se ha hecho ninguna limpieza"
+    },
+    "updated": "Último cambio <1></1>.",
+    "updatedBy": "Último cambio <1></1> por {{user}}.",
+    "resetDefaults": "Restablecer valores predeterminados",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Límites del historial guardados",
+    "savedRemoved": "La limpieza eliminó {{sessions}} y {{audit}}.",
+    "saveFailed": "No se pudieron guardar los límites del historial",
+    "readOnly": "Su rol puede ver estos límites, pero no cambiarlos.",
+    "confirm": {
+      "title": "¿Eliminar el historial ahora?",
+      "description": "Se eliminarán ahora {{records}}. Esta acción no se puede deshacer.",
+      "and": " y ",
+      "action": "Guardar y eliminar"
+    },
+    "note": {
+      "sessions": {
+        "both": "Las sesiones de más de {{days}} días, y todas salvo las {{n}} más recientes, se eliminan automáticamente.",
+        "days_one": "Las sesiones de más de {{count}} día se eliminan automáticamente.",
+        "days_other": "Las sesiones de más de {{count}} días se eliminan automáticamente.",
+        "count": "Solo se conservan las {{n}} sesiones más recientes; las más antiguas se eliminan automáticamente.",
+        "forever": "Las sesiones se conservan para siempre."
+      },
+      "audit": {
+        "both": "Los registros de auditoría de más de {{days}} días, y todos salvo los {{n}} más recientes, se eliminan automáticamente.",
+        "days_one": "Los registros de auditoría de más de {{count}} día se eliminan automáticamente.",
+        "days_other": "Los registros de auditoría de más de {{count}} días se eliminan automáticamente.",
+        "count": "Solo se conservan los {{n}} registros de auditoría más recientes; los más antiguos se eliminan automáticamente.",
+        "forever": "El registro de auditoría se conserva para siempre."
+      },
+      "link": "Configuración del historial"
+    }
   },
   "about": {
     "brand": {

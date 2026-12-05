@@ -32,6 +32,10 @@
       "label": "VMware",
       "blurb": "LibreVDDK, VDDK or SOAP"
     },
+    "history": {
+      "label": "History",
+      "blurb": "How long runs and audit records are kept"
+    },
     "users": {
       "label": "Users",
       "blurb": "Users, roles & permissions"
@@ -466,6 +470,95 @@
     "updated_one": "{{count}} environment now uses these values: {{names}}",
     "updated_other": "{{count}} environments now use these values: {{names}}",
     "saveFailed": "VMware access was not saved"
+  },
+  "history": {
+    "title": "History",
+    "description": "How long the appliance keeps finished sessions and audit records.",
+    "loading": "Reading the history limits…",
+    "loadFailed": "The history limits could not be read.",
+    "sessions": {
+      "title": "Session history",
+      "description": "Finished backups, restores and the other runs listed in Activity. Older sessions are removed automatically; a session still needed, such as one a restore point names, is kept whatever its age.",
+      "oneStaysOn": "One of the two limits stays on: the appliance keeps its sessions in memory."
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Every command from the console, the CLI and the API, with the user and the result.",
+      "forever": "Kept forever",
+      "foreverHint": "With both limits off, the audit log is kept for good and keeps growing."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Keep for"
+      },
+      "sessionCount": {
+        "label": "Keep at most"
+      },
+      "auditDays": {
+        "label": "Keep for"
+      },
+      "auditCount": {
+        "label": "Keep at most"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} day",
+      "days_other": "{{n}} days",
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "records_one": "{{n}} record",
+      "records_other": "{{n}} records",
+      "daysShort": "days",
+      "sessionsShort": "sessions",
+      "recordsShort": "records"
+    },
+    "defaultHint": "Default: {{value}}.",
+    "noLimit": "No limit",
+    "rangeError": "A whole number from {{low}} to {{high}}, or No limit.",
+    "count": {
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "audit_one": "{{n}} audit record",
+      "audit_other": "{{n}} audit records"
+    },
+    "stats": {
+      "keptNow": "kept now",
+      "oldest": "oldest from <1></1>",
+      "lastCleanup": "last clean-up <1></1>, {{removed}} removed",
+      "noCleanup": "no clean-up has run yet"
+    },
+    "updated": "Last changed <1></1>.",
+    "updatedBy": "Last changed <1></1> by {{user}}.",
+    "resetDefaults": "Reset to defaults",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "History limits saved",
+    "savedRemoved": "The clean-up removed {{sessions}} and {{audit}}.",
+    "saveFailed": "The history limits could not be saved",
+    "readOnly": "Your role can see these limits but not change them.",
+    "confirm": {
+      "title": "Delete history now?",
+      "description": "{{records}} will be deleted now. This cannot be undone.",
+      "and": " and ",
+      "action": "Save and delete"
+    },
+    "note": {
+      "sessions": {
+        "both": "Sessions older than {{days}} days, and all but the newest {{n}}, are removed automatically.",
+        "days_one": "Sessions older than {{count}} day are removed automatically.",
+        "days_other": "Sessions older than {{count}} days are removed automatically.",
+        "count": "Only the newest {{n}} sessions are kept; older ones are removed automatically.",
+        "forever": "Sessions are kept for good."
+      },
+      "audit": {
+        "both": "Audit records older than {{days}} days, and all but the newest {{n}}, are removed automatically.",
+        "days_one": "Audit records older than {{count}} day are removed automatically.",
+        "days_other": "Audit records older than {{count}} days are removed automatically.",
+        "count": "Only the newest {{n}} audit records are kept; older ones are removed automatically.",
+        "forever": "The audit log is kept for good."
+      },
+      "link": "History settings"
+    }
   },
   "about": {
     "brand": {

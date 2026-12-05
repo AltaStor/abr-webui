@@ -32,6 +32,10 @@
       "label": "VMware",
       "blurb": "LibreVDDK, VDDK ou SOAP"
     },
+    "history": {
+      "label": "Historique",
+      "blurb": "Durée de conservation des exécutions et des entrées d’audit"
+    },
     "users": {
       "label": "Utilisateurs",
       "blurb": "Utilisateurs, rôles et autorisations"
@@ -410,6 +414,95 @@
     "updated_one": "{{count}} environnement utilise désormais ces valeurs : {{names}}",
     "updated_other": "{{count}} environnements utilisent désormais ces valeurs : {{names}}",
     "saveFailed": "L’accès VMware n’a pas été enregistré"
+  },
+  "history": {
+    "title": "Historique",
+    "description": "Durée pendant laquelle l’appliance conserve les sessions terminées et les entrées d’audit.",
+    "loading": "Lecture des limites d’historique…",
+    "loadFailed": "Les limites d’historique n’ont pas pu être lues.",
+    "sessions": {
+      "title": "Historique des sessions",
+      "description": "Sauvegardes, restaurations et autres exécutions terminées listées dans Activité. Les sessions plus anciennes sont supprimées automatiquement ; une session encore nécessaire, par exemple citée par un point de restauration, est conservée quel que soit son âge.",
+      "oneStaysOn": "L’une des deux limites reste active : l’appliance garde ses sessions en mémoire."
+    },
+    "audit": {
+      "title": "Journal d’audit",
+      "description": "Chaque commande de la console, de la CLI et de l’API, avec l’utilisateur et le résultat.",
+      "forever": "Conservé indéfiniment",
+      "foreverHint": "Avec les deux limites désactivées, le journal d’audit est conservé indéfiniment et continue de grandir."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Conserver pendant"
+      },
+      "sessionCount": {
+        "label": "Conserver au plus"
+      },
+      "auditDays": {
+        "label": "Conserver pendant"
+      },
+      "auditCount": {
+        "label": "Conserver au plus"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} jour",
+      "days_other": "{{n}} jours",
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "records_one": "{{n}} entrée",
+      "records_other": "{{n}} entrées",
+      "daysShort": "jours",
+      "sessionsShort": "sessions",
+      "recordsShort": "entrées"
+    },
+    "defaultHint": "Par défaut : {{value}}.",
+    "noLimit": "Sans limite",
+    "rangeError": "Un nombre entier de {{low}} à {{high}}, ou Sans limite.",
+    "count": {
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "audit_one": "{{n}} entrée d’audit",
+      "audit_other": "{{n}} entrées d’audit"
+    },
+    "stats": {
+      "keptNow": "conservées actuellement",
+      "oldest": "la plus ancienne du <1></1>",
+      "lastCleanup": "dernier nettoyage <1></1>, {{removed}} supprimées",
+      "noCleanup": "aucun nettoyage n’a encore eu lieu"
+    },
+    "updated": "Dernière modification <1></1>.",
+    "updatedBy": "Dernière modification <1></1> par {{user}}.",
+    "resetDefaults": "Rétablir les valeurs par défaut",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Limites d’historique enregistrées",
+    "savedRemoved": "Le nettoyage a supprimé {{sessions}} et {{audit}}.",
+    "saveFailed": "Les limites d’historique n’ont pas pu être enregistrées",
+    "readOnly": "Votre rôle peut voir ces limites, mais pas les modifier.",
+    "confirm": {
+      "title": "Supprimer l’historique maintenant ?",
+      "description": "{{records}} seront supprimées maintenant. Cette action est irréversible.",
+      "and": " et ",
+      "action": "Enregistrer et supprimer"
+    },
+    "note": {
+      "sessions": {
+        "both": "Les sessions de plus de {{days}} jours, et toutes sauf les {{n}} plus récentes, sont supprimées automatiquement.",
+        "days_one": "Les sessions de plus de {{count}} jour sont supprimées automatiquement.",
+        "days_other": "Les sessions de plus de {{count}} jours sont supprimées automatiquement.",
+        "count": "Seules les {{n}} sessions les plus récentes sont conservées ; les plus anciennes sont supprimées automatiquement.",
+        "forever": "Les sessions sont conservées indéfiniment."
+      },
+      "audit": {
+        "both": "Les entrées d’audit de plus de {{days}} jours, et toutes sauf les {{n}} plus récentes, sont supprimées automatiquement.",
+        "days_one": "Les entrées d’audit de plus de {{count}} jour sont supprimées automatiquement.",
+        "days_other": "Les entrées d’audit de plus de {{count}} jours sont supprimées automatiquement.",
+        "count": "Seules les {{n}} entrées d’audit les plus récentes sont conservées ; les plus anciennes sont supprimées automatiquement.",
+        "forever": "Le journal d’audit est conservé indéfiniment."
+      },
+      "link": "Paramètres d’historique"
+    }
   },
   "about": {
     "brand": {

@@ -111,8 +111,12 @@
   "drawer": {
     "unavailableTitle": "Ejecución no disponible",
     "unavailableDescription": "Esta ejecución ya no está en el feed.",
+    "removedTitle": "Sesión eliminada",
+    "removedDescription": "Esta sesión fue eliminada por los límites del historial.",
     "emptyTitle": "Nada que mostrar",
     "emptyDescription": "Es posible que la ejecución haya salido de la ventana de actividad.",
+    "removedEmptyTitle": "Ya no se conserva",
+    "removedEmptyDescription": "El appliance conserva las sesiones el tiempo que indica Configuración → Historial, y eliminó esta junto con su registro.",
     "progressLabel": "Progreso de {{job}}",
     "rate": {
       "staging": "Preparando origen",

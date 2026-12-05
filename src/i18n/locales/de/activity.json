@@ -111,8 +111,12 @@
   "drawer": {
     "unavailableTitle": "Lauf nicht verfügbar",
     "unavailableDescription": "Dieser Lauf befindet sich nicht mehr im Feed.",
+    "removedTitle": "Sitzung entfernt",
+    "removedDescription": "Diese Sitzung wurde durch die Verlaufsgrenzen entfernt.",
     "emptyTitle": "Nichts anzuzeigen",
     "emptyDescription": "Der Lauf ist möglicherweise aus dem Aktivitätszeitfenster gefallen.",
+    "removedEmptyTitle": "Nicht mehr aufbewahrt",
+    "removedEmptyDescription": "Die Appliance bewahrt Sitzungen so lange auf, wie es Einstellungen → Verlauf vorgibt, und hat diese samt Protokoll entfernt.",
     "progressLabel": "{{job}} Fortschritt",
     "rate": {
       "staging": "Quelle wird bereitgestellt",

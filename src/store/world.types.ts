@@ -11,6 +11,9 @@
  * Every mutation is async in the contract (the sim driver resolves instantly).
  */
 import type {
+  HistoryLimitsPatch,
+  HistorySettings,
+  HistoryUpdateResult,
   AccentKey,
   Alert,
   ApplyImmutabilityResult,
@@ -343,6 +346,12 @@ export interface WorldState extends WorldData {
   /** Fetch the next (older) page of run history and add it to `sessions`.
    *  A no-op when nothing older remains or a load is already running. */
   loadOlderSessions(): Promise<void>;
+  /** Settings → History (ABR-702): how long sessions and audit records are
+   *  kept, and what the appliance holds now. */
+  getHistorySettings(): Promise<HistorySettings>;
+  /** Save new limits, or with `dryRun` only learn how many records they
+   *  remove now. Rejects as the appliance does (422 `invalid_history_settings`). */
+  updateHistorySettings(patch: HistoryLimitsPatch, opts?: { dryRun?: boolean }): Promise<HistoryUpdateResult>;
   startRestore(input: RestoreInput): Promise<string | null>;
   /** Real datastores/networks for a new-location restore's target picker,
    *  resolved from the restore point's source VM and the candidate targets —
@@ -417,6 +426,8 @@ export type WorldActions = Pick<
   | "deleteEnvironment"
   | "rescanEnvironment"
   | "loadOlderSessions"
+  | "getHistorySettings"
+  | "updateHistorySettings"
   | "startRestore"
   | "getRestorePlacementOptions"
   | "deleteRestorePoint"

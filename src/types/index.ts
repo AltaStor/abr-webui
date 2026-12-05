@@ -1616,3 +1616,42 @@ export interface MetricSnapshot {
   failed: number;
   throughputMBps: number;
 }
+
+/* ------------------------------ history limits ----------------------------- */
+
+/** How long the appliance keeps finished sessions and audit records (ABR-701,
+ *  `/system/history`). 0 turns a limit off; sessions keep at least one. */
+export interface HistoryLimits {
+  sessionDays: number;
+  sessionCount: number;
+  auditDays: number;
+  auditCount: number;
+}
+
+/** What one kind of history holds now, and the last clean-up of it. */
+export interface HistoryCollection {
+  records: number;
+  oldestAt: string | null;
+  lastSweepAt: string | null;
+  lastRemoved: number | null;
+}
+
+/** Settings → History: the limits in force, their defaults and the records. */
+export interface HistorySettings extends HistoryLimits {
+  defaults: HistoryLimits;
+  /** No limit was ever set, so the defaults apply. */
+  isDefault: boolean;
+  updatedAt: string | null;
+  updatedBy: string | null;
+  sessions: HistoryCollection;
+  audit: HistoryCollection;
+}
+
+/** A change of the limits: some of them, or back to the defaults. */
+export type HistoryLimitsPatch = Partial<HistoryLimits> | { useDefaults: true };
+
+/** A saved change, or with `dryRun` only how many records it removes now. */
+export interface HistoryUpdateResult {
+  settings: HistorySettings;
+  toRemove: { sessions: number; audit: number };
+}

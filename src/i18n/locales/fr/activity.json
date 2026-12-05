@@ -111,8 +111,12 @@
   "drawer": {
     "unavailableTitle": "Exécution indisponible",
     "unavailableDescription": "Cette exécution ne figure plus dans le flux.",
+    "removedTitle": "Session supprimée",
+    "removedDescription": "Cette session a été supprimée par les limites d’historique.",
     "emptyTitle": "Rien à afficher",
     "emptyDescription": "L’exécution est peut-être sortie de la fenêtre d’activité.",
+    "removedEmptyTitle": "Plus conservée",
+    "removedEmptyDescription": "L’appliance conserve les sessions aussi longtemps que l’indique Paramètres → Historique, et a supprimé celle-ci avec son journal.",
     "progressLabel": "Progression de {{job}}",
     "rate": {
       "staging": "Préparation de la source",

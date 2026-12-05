@@ -93,6 +93,9 @@ export const useWorldStore = create<WorldState>(() => ({
   rescanEnvironment: (id) =>
     driver?.actions.rescanEnvironment(id) ?? Promise.resolve({ ok: false as const, reason: null }),
   loadOlderSessions: () => driver?.actions.loadOlderSessions() ?? Promise.resolve(),
+  getHistorySettings: () => driver?.actions.getHistorySettings() ?? Promise.reject(new Error("world not started")),
+  updateHistorySettings: (patch, opts) =>
+    driver?.actions.updateHistorySettings(patch, opts) ?? Promise.reject(new Error("world not started")),
   startRestore: (input) =>
     driver?.actions.startRestore(input) ?? Promise.resolve(null),
   getRestorePlacementOptions: (restorePointId) =>

@@ -13,6 +13,7 @@ import { ActivityFilters } from "./components/ActivityFilters";
 import { RunFeed } from "./components/RunFeed";
 import { RunDetailDrawer } from "./components/RunDetailDrawer";
 import { matchesStatus, runKind, type StatusFilter } from "./lib";
+import { HistoryLimitNote } from "@/features/settings/components/HistoryLimitNote";
 
 export default function ActivityPage() {
   const { t } = useTranslation("activity");
@@ -118,6 +119,7 @@ export default function ActivityPage() {
         />
         <RunFeed sessions={filtered} filtered={isFiltered} onReset={resetFilters} onOpen={setOpenRunId} />
         <OlderRuns />
+        <HistoryLimitNote kind="sessions" />
       </div>
 
       <RunDetailDrawer sessionId={openRunId} onClose={() => setOpenRunId(null)} />

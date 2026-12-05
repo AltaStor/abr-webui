@@ -11,6 +11,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { HistoryLimitNote } from "@/features/settings/components/HistoryLimitNote";
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, RotateCw, Search } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -290,6 +291,7 @@ export function AuditLogTab() {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">{t("audit.note")}</p>
+      <HistoryLimitNote kind="audit" />
     </div>
   );
 }

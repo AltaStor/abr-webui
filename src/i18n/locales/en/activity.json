@@ -117,8 +117,12 @@
   "drawer": {
     "unavailableTitle": "Run unavailable",
     "unavailableDescription": "This run is no longer in the feed.",
+    "removedTitle": "Session removed",
+    "removedDescription": "This session was removed by the history limits.",
     "emptyTitle": "Nothing to show",
     "emptyDescription": "The run may have aged out of the activity window.",
+    "removedEmptyTitle": "No longer kept",
+    "removedEmptyDescription": "The appliance keeps sessions for as long as Settings → History says, and removed this one with its log.",
     "progressLabel": "{{job}} progress",
     "rate": {
       "staging": "Staging source",

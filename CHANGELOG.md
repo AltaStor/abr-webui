@@ -42,6 +42,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Add repository has Test connection for SMB repositories (`POST /repositories/test-smb`), which runs the add's own
     check, the locked-session probe included, without adding anything. Validation results show checks that passed
     with a warning, and name the locked-session check.
+- Settings → History (ABR-702): how long sessions and the audit log are kept, by age and by count, each with No
+  limit, Reset to defaults, and what each collection holds now. Save asks first when the new limits would remove
+  records, and says how many. Activity and the audit log say what they keep, with a link there. A run removed by the
+  limits says so in its drawer. Needs abr-core with `GET`/`PUT /system/history`.
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
