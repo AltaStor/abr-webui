@@ -214,9 +214,11 @@ function RepositoryDetailBody({
                 {repo.type === "local" ? repo.share.share : formatUnc(repo.share)}
               </code>
               <span className="ml-2 text-xs text-muted-foreground">
-                {repo.share.username
-                  ? t("detail.hypervShareAccount", { account: repo.share.username })
-                  : t("detail.hypervShareInventoryAccount")}
+                {repo.share.hostUsername
+                  ? t("detail.hypervShareHostAccount", { account: repo.share.hostUsername })
+                  : repo.share.username
+                    ? t("detail.hypervShareAccount", { account: repo.share.username })
+                    : t("detail.hypervShareNoAccount")}
               </span>
             </Field>
           )}

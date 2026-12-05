@@ -139,7 +139,8 @@
       "write_retention": "Gesperrter Schreibvorgang",
       "retention_readback": "Aufbewahrung zurückgelesen",
       "worm_enforcement": "Löschen verweigert",
-      "block_consistency": "Backup-Integrität"
+      "block_consistency": "Backup-Integrität",
+      "session_lock": "Gesperrte Sitzungen"
     }
   },
   "compression": {
@@ -232,7 +233,8 @@
     "smbShare": "SMB-Freigabe",
     "notShared": "Nicht freigegeben",
     "hypervShareAccount": "als {{account}}",
-    "hypervShareInventoryAccount": "mit dem Konto des Hyper-V-Inventars",
+    "hypervShareHostAccount": "Hosts als {{account}}",
+    "hypervShareNoAccount": "kein Konto · nur VMware-Jobs",
     "immutability": "Unveränderlichkeit",
     "immutabilityOff": "Aus — Backups bleiben löschbar",
     "immutabilityConfiguredNote_zero": "Dies ist die konfigurierte Einstellung. Führen Sie „Repository überprüfen“ aus, um zu bestätigen, dass der Bucket sie wirklich durchsetzt.",
@@ -349,6 +351,10 @@
       },
       "test": "Verbindung testen",
       "testing": "Wird getestet…"
+    },
+    "smb": {
+      "test": "Verbindung testen",
+      "testing": "Wird getestet…"
     }
   },
   "delete": {
@@ -386,7 +392,7 @@
     "title": "Repository bearbeiten",
     "description": {
       "name": "Ändern Sie den Namen dieses Repositorys.",
-      "smb": "Ändern Sie den Namen dieses Repositorys, den Freigabepfad, über den die Hyper-V-Hosts es erreichen, und das Konto, mit dem sie die Freigabe öffnen.",
+      "smb": "Ändern Sie den Namen dieses Repositorys, den Freigabepfad, über den die Hosts es erreichen, das Konto, mit dem sie die Freigabe öffnen, und sein Host-Konto.",
       "s3": "Ändern Sie den Namen dieses Repositorys und seine Object-Lock-Einstellung."
     },
     "saving": "Wird gespeichert…",
@@ -399,11 +405,23 @@
     "hint": "Der Pfad, über den jeder Hyper-V-Host dieses Repository erreicht. abr-vhdx-tool schreibt Hyper-V-Sicherungen vom Host aus darüber.",
     "uncRequired": "Geben Sie den UNC-Pfad der Freigabe ein: \\\\server\\freigabe.",
     "uncInvalid": "Geben Sie einen UNC-Pfad ein: \\\\server\\freigabe, optional mit einem Ordner der Freigabe dahinter.",
-    "usernameLabel": "Konto",
+    "usernameLabel": "Repository-Konto",
     "passwordLabel": "Passwort",
     "passwordUnchanged": "Unverändert",
     "passwordRequired": "Geben Sie das Passwort des Kontos ein.",
-    "accountHint": "Die Freigabe muss als der Benutzer schreiben, unter dem die Appliance läuft (Sambas force user). Ohne Konto öffnen die Hosts sie mit dem Konto des Hyper-V-Inventars."
+    "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Die Freigabe muss als der Benutzer schreiben, unter dem die Appliance läuft (Sambas force user). Ohne Konto können nur VMware-Jobs die Freigabe nutzen.",
+    "host": {
+      "label": "Host-Konto",
+      "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
+      "usernameLabel": "Konto",
+      "checkHint": "Beim Speichern prüft die Appliance mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
+      "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, und neue Sitzungen werden nicht gesperrt. Bereits gesperrte Sitzungen bleiben gesperrt.",
+      "problem": {
+        "hostPassword": "Geben Sie das Passwort des Host-Kontos ein.",
+        "hostNeedsAccount": "Ein Host-Konto braucht das Repository-Konto oben, mit seinem Passwort.",
+        "hostSameAccount": "Das Host-Konto muss ein anderes Konto als das Repository-Konto sein."
+      }
+    }
   },
   "default": {
     "chip": "Standard",

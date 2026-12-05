@@ -139,6 +139,9 @@ export const useWorldStore = create<WorldState>(() => ({
   testS3Connection: (config) =>
     driver?.actions.testS3Connection(config) ??
     Promise.resolve({ ok: false, message: "world not started", checks: [] }),
+  testSmbConnection: (input) =>
+    driver?.actions.testSmbConnection(input) ??
+    Promise.resolve({ ok: false, message: "world not started", checks: [] }),
   verifyRepository: (id) =>
     driver?.actions.verifyRepository(id) ??
     Promise.resolve({ ok: false, message: "world not started", checks: [] }),

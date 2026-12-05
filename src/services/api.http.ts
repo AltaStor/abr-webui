@@ -70,6 +70,7 @@ import type {
   Replica,
   ReplicationInput,
   Repository,
+  RepositoryHostAccountInput,
   RepositoryImmutability,
   RepositoryShareInput,
   RepositoryType,
@@ -82,6 +83,7 @@ import type {
   S3ConnectionCheck,
   S3ConnectionTestResult,
   S3RepositoryConfig,
+  SmbConnectionTestInput,
   Schedule,
   Session,
   SessionStatus,
@@ -997,7 +999,12 @@ function mapRepository(r: Dict): Repository {
     supportsSyntheticFull: Boolean(asDict(r.capabilities).supports_synthetic_full),
     share:
       str(r.type) === "smb" && str(r.server) && str(r.share)
-        ? { server: str(r.server), share: str(r.share), username: strOrNull(r.username) }
+        ? {
+            server: str(r.server),
+            share: str(r.share),
+            username: strOrNull(r.username),
+            hostUsername: strOrNull(r.host_username),
+          }
         : null,
     isDefault: r.default === true,
     isInitial: r.initial === true,
@@ -2671,6 +2678,7 @@ export async function createRepository(
   if (wireType === "smb" && input.share) {
     delete body.address;
     Object.assign(body, { path: input.path }, shareWireFields(input.share));
+    if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   }
   const created = asDict(await request<Dict>("/repositories", { method: "POST", body: JSON.stringify(body) }));
   // Creating an S3 repository with Object Lock on comes back with the same
@@ -2719,6 +2727,24 @@ export async function testS3RepositoryConnection(s3: S3RepositoryConfig): Promis
 }
 
 /**
+ * Pre-create SMB test (POST /repositories/test-smb), the same check an add
+ * runs without adding anything: that the folder is the share mounted on this
+ * appliance, that the account opens it from a Hyper-V host, and with a host
+ * account, that the share locks sessions (a probe session opened, written,
+ * locked and refused every change, as both accounts).
+ */
+export async function testSmbRepositoryConnection(input: SmbConnectionTestInput): Promise<S3ConnectionTestResult> {
+  const body: Dict = { type: "smb", path: input.path, ...shareWireFields(input.share) };
+  if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
+  const res = asDict(await request<Dict>("/repositories/test-smb", { method: "POST", body: JSON.stringify(body) }));
+  return {
+    ok: str(res.status) === "success",
+    message: str(res.message) || (str(res.status) === "success" ? "SMB share checked" : "SMB check failed"),
+    checks: mapChecks(res.checks),
+  };
+}
+
+/**
  * Pre-create Object Lock test (POST /repositories/test-immutability).
  *
  * A different question from `testS3RepositoryConnection`: that one asks whether
@@ -2753,15 +2779,26 @@ export interface RepositoryPatch {
   immutability?: RepositoryImmutability;
   /** An SMB repository's share. */
   share?: RepositoryShareInput;
+  /** An SMB repository's host account; a null username removes it. */
+  hostAccount?: RepositoryHostAccountInput;
 }
 
 /** An SMB repository's share as the appliance takes it: its server, share,
- *  username and password fields, where an empty username leaves the share to
- *  the inventory's account. The password goes only when one was typed, so an
- *  edit that leaves it blank keeps the stored one. */
+ *  username and password fields, where an empty username removes the account
+ *  (only vSphere jobs then use the share). The password goes only when one
+ *  was typed, so an edit that leaves it blank keeps the stored one. */
 function shareWireFields(share: RepositoryShareInput): Dict {
   const fields: Dict = { server: share.server, share: share.share, username: share.username ?? "" };
   if (share.password) fields.password = share.password;
+  return fields;
+}
+
+/** The host account as the appliance takes it: an empty `host_username`
+ *  removes it, and `host_password` goes only when one was typed, so an edit
+ *  that leaves it blank keeps the stored one of the same account. */
+function hostAccountWireFields(host: RepositoryHostAccountInput): Dict {
+  const fields: Dict = { host_username: host.username ?? "" };
+  if (host.username && host.password) fields.host_password = host.password;
   return fields;
 }
 
@@ -2781,6 +2818,7 @@ export async function patchRepository(
     };
   }
   if (patch.share !== undefined) Object.assign(body, shareWireFields(patch.share));
+  if (patch.hostAccount !== undefined) Object.assign(body, hostAccountWireFields(patch.hostAccount));
   const updated = asDict(
     await request<Dict>(`/repositories/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   );

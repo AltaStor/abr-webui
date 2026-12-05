@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, MinusCircle, XCircle } from "@/lib/icons";
+import { AlertTriangle, CheckCircle2, MinusCircle, XCircle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import type { S3ConnectionCheck } from "@/types";
 
@@ -34,6 +34,9 @@ export function ValidationResultPanel({
 }) {
   const { t } = useTranslation("repositories");
   const failed = checks.filter((c) => c.status === "failed");
+  // Passed, with something left to do by hand: shown like a failure, since a
+  // check folded away under "passed" is a check nobody reads.
+  const warned = checks.filter((c) => c.status === "warning");
   const passed = checks.filter((c) => c.status === "ok");
   const skipped = checks.filter((c) => c.status === "skipped");
 
@@ -57,6 +60,14 @@ export function ValidationResultPanel({
       {failed.length > 0 && (
         <ul className="mt-2 space-y-1">
           {failed.map((c) => (
+            <CheckLine key={c.name} check={c} />
+          ))}
+        </ul>
+      )}
+
+      {warned.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {warned.map((c) => (
             <CheckLine key={c.name} check={c} />
           ))}
         </ul>
@@ -92,7 +103,13 @@ export function ValidationResultPanel({
 function CheckLine({ check }: { check: S3ConnectionCheck }) {
   const { t } = useTranslation("repositories");
   const Icon =
-    check.status === "ok" ? CheckCircle2 : check.status === "failed" ? XCircle : MinusCircle;
+    check.status === "ok"
+      ? CheckCircle2
+      : check.status === "failed"
+        ? XCircle
+        : check.status === "warning"
+          ? AlertTriangle
+          : MinusCircle;
   /* The appliance names its probes in snake_case (`worm_enforcement`); the
    * console gives the ones it knows a human label and falls through to the raw
    * name for any it doesn't, so a check added server-side still renders. */

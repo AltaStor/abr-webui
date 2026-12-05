@@ -865,6 +865,7 @@
       "scheduleDays": "Choisissez au moins un jour pour la planification des sauvegardes.",
       "hypervRepository": "Les VMs Hyper-V ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : abr-vhdx-tool écrit leurs disques depuis l’hôte Hyper-V, qui ne peut pas atteindre {{repository}}, un dossier non partagé de cette appliance. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
       "pveRepository": "Les VMs Proxmox VE ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : les nœuds PVE écrivent eux-mêmes les sauvegardes et n’atteignent pas {{repository}}, que seule cette appliance atteint. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
+      "repositoryWithoutAccount": "{{repository}} n’a aucun compte avec lequel les hôtes Hyper-V et les nœuds Proxmox VE ouvrent son partage, et ils n’en reçoivent aucun autre. Donnez-lui-en un dans ses paramètres, sous Référentiels, ou choisissez un autre référentiel.",
       "pveS3Key": "{{repository}} n’a pas de clé d’accès propre. Les nœuds PVE écrivent eux-mêmes les sauvegardes dans S3 et ne peuvent pas utiliser le profil AWS de cette appliance : donnez au référentiel une clé d’accès et une clé secrète sous Référentiels, ou choisissez-en un autre.",
       "pveBandwidth": "La limite de bande passante doit être un nombre entier de Mio/s, de 0 à {{max}}."
     },

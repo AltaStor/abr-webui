@@ -25,8 +25,22 @@ All notable changes to the AltaStor WebUI are documented in this file.
     targets: the appliance keeps replicas on VMware and Hyper-V only.
   - The setup wizard offers Proxmox VE too. Needs abr-core with Proxmox VE support (`proxmox-ve` inventories,
     `pve_unchanged_stopped_vm` and `pve_bandwidth_limit`, `warnings` on an inventory's removal).
+- Locked backup sessions, so a compromised Hyper-V host or Proxmox VE node cannot change or delete the backups written
+  before it. Needs abr-core with locked sessions (`host_username`).
+  - Add and Edit repository take an optional host account for an SMB repository: the only account the hosts then get,
+    while the repository account stays on the appliance. The form refuses what the appliance refuses (a host account
+    without its password, without the repository account, or naming that account again), keeps a stored password when
+    the field is left empty, and says what clearing a saved host account does.
+  - The repository details name the host account in the SMB share row, or say that a share without an account serves
+    VMware jobs only.
+  - Add repository has Test connection for SMB repositories (`POST /repositories/test-smb`), which runs the add's own
+    check, the locked-session probe included, without adding anything. Validation results show checks that passed
+    with a warning, and name the locked-session check.
 
 ### Changed
+- An SMB repository without an account is no longer offered to Hyper-V and Proxmox VE jobs: the appliance stopped
+  lending the inventory's account to a repository's share. The job form names the missing account, and the share
+  form says that without one only VMware jobs use the share.
 - The sidebar's icons are drawn as the UI kit has them: 20 px and in full muted-foreground (they were 18 px at 80%).
   Activity is a pulse of straight runs with sharp peaks, and the repository mark's two lights sit a little further
   right; both change wherever the console draws them, the command palette and page tiles included.

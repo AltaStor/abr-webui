@@ -31,7 +31,15 @@ import { ImmutabilityFields } from "./ImmutabilityFields";
 import { ImmutabilityEffectPanel } from "./ImmutabilityEffectPanel";
 import { ValidationResultPanel } from "./ValidationResultPanel";
 import { ShareFields } from "./ShareFields";
-import { draftToShare, shareDraftChanged, shareDraftProblem, shareToDraft, type ShareDraft } from "./share";
+import {
+  draftToHostAccount,
+  draftToShare,
+  hostAccountChanged,
+  shareDraftChanged,
+  shareDraftProblem,
+  shareToDraft,
+  type ShareDraft,
+} from "./share";
 import {
   RESOURCE_NAME_MAX_LENGTH,
   resourceNameErrorKey,
@@ -62,7 +70,7 @@ interface EditRepositoryDialogProps {
 /**
  * Edit an existing repository — its name, (for object storage) its Object
  * Lock configuration, and (for an SMB repository) the share Hyper-V hosts
- * reach it by.
+ * reach it by and its host account.
  *
  * Immutability used to be write-once: it could be set while creating a
  * repository and never seen again, so a lock that was too short, too long or
@@ -143,8 +151,9 @@ function EditRepositoryForm({
   // A local repository's share is the appliance's own, made when the
   // repository is added; nothing in it is edited here.
   const shareDirty = isSmb && shareDraftChanged(shareDraft, repo.share);
+  const hostDirty = isSmb && hostAccountChanged(shareDraft, repo.share);
   const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share) === null;
-  const dirty = nameDirty || lockDirty || shareDirty;
+  const dirty = nameDirty || lockDirty || shareDirty || hostDirty;
   const canSave = dirty && lockValid && shareValid && nameProblem === null && !saving;
   /* Placing stored backups under the lock only makes sense once the lock is
    * saved: the appliance reads the repository's persisted setting, not the
@@ -209,6 +218,7 @@ function EditRepositoryForm({
     if (nameDirty) patch.name = name;
     if (lockDirty) patch.immutability = next;
     if (shareDirty) patch.share = draftToShare(shareDraft) ?? undefined;
+    if (hostDirty) patch.hostAccount = draftToHostAccount(shareDraft);
 
     setSaving(true);
     setSaveError(null);

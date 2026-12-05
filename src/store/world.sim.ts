@@ -1152,11 +1152,26 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         ...(patch.ioThrottleMBps !== undefined && { ioThrottleMBps: patch.ioThrottleMBps }),
         ...(patch.maxConcurrentTasks !== undefined && { maxConcurrentTasks: patch.maxConcurrentTasks }),
         ...(patch.share !== undefined && {
-          share: { server: patch.share.server, share: patch.share.share, username: patch.share.username },
+          share: {
+            server: patch.share.server,
+            share: patch.share.share,
+            username: patch.share.username,
+            hostUsername: before.share?.hostUsername ?? null,
+          },
         }),
         ...(patch.maintenanceMode !== undefined && { maintenanceMode: patch.maintenanceMode }),
         ...(patch.immutability !== undefined && { immutability: patch.immutability }),
       };
+      if (patch.hostAccount !== undefined) {
+        // The appliance's own refusals of a host account (apply_host_account).
+        const hostRefusal = !updated.share || updated.shared
+          ? "Only an SMB repository on another server has a host account"
+          : patch.hostAccount.username && !updated.share.username
+            ? "A host account needs the repository's own account: give username and password too"
+            : null;
+        if (hostRefusal) return Promise.resolve<RepositoryWriteResult>({ ok: false, message: hostRefusal, checks: [] });
+        updated.share = { ...updated.share!, hostUsername: patch.hostAccount.username };
+      }
       handle.set((state) => ({
         repositories: state.repositories.map((r) => (r.id === id ? updated : r)),
         revision: state.revision + 1,
@@ -1490,7 +1505,12 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         // A new local repository is shared right away, as on the appliance.
         share:
           input.type === "smb" && input.share
-            ? { server: input.share.server, share: input.share.share, username: input.share.username }
+            ? {
+                server: input.share.server,
+                share: input.share.share,
+                username: input.share.username,
+                hostUsername: input.hostAccount?.username ?? null,
+              }
             : input.type === "local"
               ? simShare()
               : null,
@@ -1600,6 +1620,22 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     // same format checks the real backend runs before it ever reaches the
     // network — bucket/region present, endpoint a valid http(s) URL — then
     // resolves as reachable. It cannot simulate a real DNS/credential failure.
+    /* No share to reach: the demo world says what it would check. */
+    testSmbConnection: (input) => {
+      const host = input.hostAccount?.username;
+      const checks: S3ConnectionCheck[] = [
+        { name: "mounted", status: "ok", message: `${input.path} is the share \\\\${input.share.server}\\${input.share.share}` },
+      ];
+      if (host) {
+        checks.push({
+          name: "session_lock",
+          status: "ok",
+          message: `A probe session was opened for ${host}, written by it, locked and refused every change it then tried`,
+        });
+      }
+      return Promise.resolve({ ok: true, message: "SMB folder and share match", checks });
+    },
+
     testS3Connection: (config) => {
       const checks: { name: string; status: "ok" | "failed" | "skipped"; message?: string }[] = [];
       const bucket = config.bucket.trim();

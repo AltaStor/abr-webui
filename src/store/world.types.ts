@@ -30,6 +30,7 @@ import type {
   ReplicationInput,
   Repository,
   RepositoryImmutability,
+  RepositoryHostAccountInput,
   RepositoryShareInput,
   RepositoryValidationResult,
   RestorePlacementOptions,
@@ -39,6 +40,7 @@ import type {
   S3ConnectionCheck,
   S3ConnectionTestResult,
   S3RepositoryConfig,
+  SmbConnectionTestInput,
   Schedule,
   Session,
   Threat,
@@ -100,6 +102,9 @@ export interface RepositoryEdit {
   /** An SMB repository's share for Hyper-V hosts. Omitted leaves it as it
    *  is; an SMB repository is never without one. */
   share?: RepositoryShareInput;
+  /** An SMB repository's host account. Omitted leaves it as it is; a null
+   *  username removes it. */
+  hostAccount?: RepositoryHostAccountInput;
 }
 
 /** Editable environment fields for the edit dialog / world action. */
@@ -363,6 +368,8 @@ export interface WorldState extends WorldData {
   /** Real S3 connectivity test before a repository exists — probes the given
    *  credentials/endpoint, it doesn't just check the fields are non-empty. */
   testS3Connection(config: S3RepositoryConfig): Promise<S3ConnectionTestResult>;
+  /** The check an SMB repository's add runs, without adding it. */
+  testSmbConnection(input: SmbConnectionTestInput): Promise<S3ConnectionTestResult>;
   /* ------------------- repository validation / Object Lock ------------- */
   /** Validate an existing repository end to end: reachable, Object Lock still
    *  as configured, and the backups it holds still consistent. */
@@ -412,6 +419,7 @@ export type WorldActions = Pick<
   | "rescanRepository"
   | "setRepositoryMaintenance"
   | "testS3Connection"
+  | "testSmbConnection"
   | "verifyRepository"
   | "verifyRepositoryImmutability"
   | "applyRepositoryImmutability"

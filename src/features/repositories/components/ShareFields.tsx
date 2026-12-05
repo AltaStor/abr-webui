@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Network } from "@/lib/icons";
+import { LockKeyhole, Network } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -12,10 +12,16 @@ import type { RepositoryShare } from "@/types";
 import { shareDraftProblem, type ShareDraft } from "./share";
 
 /**
- * An SMB repository's share for Hyper-V hosts. abr-vhdx-tool writes Hyper-V
- * backups from the host, which cannot see a folder of the appliance: it
- * reaches the repository through this share, opened for each run with the
- * account given here (or the inventory's own when there is none).
+ * An SMB repository's share for Hyper-V hosts and Proxmox VE nodes. They
+ * write the backups themselves and cannot see a folder of the appliance: they
+ * reach the repository through this share, opened for each run with the
+ * repository's account, or with its host account when it has one. The
+ * inventory's account is never lent to the share, so without an account only
+ * vSphere jobs can use it.
+ *
+ * The host account is what locks the backups against the hosts: they get only
+ * it, the repository's account stays on the appliance, and each backup
+ * session is locked against the host account once its backup is written.
  */
 export function ShareFields({
   idPrefix,
@@ -38,6 +44,13 @@ export function ShareFields({
   const problem = shareDraftProblem(draft, saved);
   const uncProblem = problem === "unc" || (problem === "uncRequired" && uncTouched);
   const keepsPassword = Boolean(saved?.username) && saved?.username === draft.username.trim();
+  const hostUsername = draft.hostUsername.trim();
+  const keepsHostPassword = Boolean(saved?.hostUsername) && saved?.hostUsername === hostUsername;
+  const hostProblem =
+    problem === "hostPassword" || problem === "hostNeedsAccount" || problem === "hostSameAccount" ? problem : null;
+  // Clearing a saved host account removes it on save, and that unlocks nothing
+  // but leaves every later session open to the hosts: worth saying.
+  const removesHost = Boolean(saved?.hostUsername) && !hostUsername;
 
   return (
     <div className="space-y-3 border border-border bg-muted/30 p-3">
@@ -68,7 +81,7 @@ export function ShareFields({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-share-user`}>
             {t("share.usernameLabel")} <span className="text-muted-foreground">{t("share.optional")}</span>
@@ -103,6 +116,54 @@ export function ShareFields({
             t("share.accountHint")
           )}
         </p>
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-3" data-testid="share-host-account">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-xs font-medium">
+            <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" />
+            {t("share.host.label")} <span className="font-normal text-muted-foreground">{t("share.optional")}</span>
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t("share.host.hint")}</p>
+        </div>
+        <div className="grid grid-cols-2 items-end gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-share-host-user`}>{t("share.host.usernameLabel")}</Label>
+            <Input
+              id={`${idPrefix}-share-host-user`}
+              value={draft.hostUsername}
+              disabled={disabled}
+              onChange={(e) => onChange({ ...draft, hostUsername: e.target.value })}
+              placeholder="CORP\abr-hosts"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={problem === "hostSameAccount" || problem === "hostNeedsAccount"}
+              className={cn((problem === "hostSameAccount" || problem === "hostNeedsAccount") && "border-danger")}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-share-host-password`}>{t("share.passwordLabel")}</Label>
+            <PasswordInput
+              id={`${idPrefix}-share-host-password`}
+              value={draft.hostPassword}
+              disabled={disabled || !hostUsername}
+              onChange={(e) => onChange({ ...draft, hostPassword: e.target.value })}
+              placeholder={keepsHostPassword ? t("share.passwordUnchanged") : "••••••••"}
+              autoComplete="new-password"
+              aria-invalid={problem === "hostPassword"}
+              className={cn(problem === "hostPassword" && "border-danger")}
+            />
+          </div>
+          <p className="col-span-2 text-[11px] leading-relaxed text-muted-foreground">
+            {hostProblem ? (
+              <span className="text-danger">{t(`share.host.problem.${hostProblem}`)}</span>
+            ) : removesHost ? (
+              <span className="text-warning-text">{t("share.host.removes", { account: saved?.hostUsername })}</span>
+            ) : (
+              t("share.host.checkHint")
+            )}
+          </p>
+        </div>
       </div>
     </div>
   );

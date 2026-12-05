@@ -139,7 +139,8 @@
       "write_retention": "Escritura bloqueada",
       "retention_readback": "Retención releída",
       "worm_enforcement": "Eliminación rechazada",
-      "block_consistency": "Integridad de las copias"
+      "block_consistency": "Integridad de las copias",
+      "session_lock": "Sesiones bloqueadas"
     }
   },
   "compression": {
@@ -232,7 +233,8 @@
     "smbShare": "Recurso SMB",
     "notShared": "Sin compartir",
     "hypervShareAccount": "como {{account}}",
-    "hypervShareInventoryAccount": "con la cuenta del inventario de Hyper-V",
+    "hypervShareHostAccount": "hosts como {{account}}",
+    "hypervShareNoAccount": "sin cuenta · solo trabajos de VMware",
     "immutability": "Inmutabilidad",
     "immutabilityOff": "Desactivada: las copias siguen siendo eliminables",
     "immutabilityConfiguredNote_zero": "Esta es la configuración establecida. Ejecuta «Verificar repositorio» para confirmar que el bucket realmente la aplica.",
@@ -349,6 +351,10 @@
       },
       "test": "Probar la conexión",
       "testing": "Probando…"
+    },
+    "smb": {
+      "test": "Probar la conexión",
+      "testing": "Probando…"
     }
   },
   "delete": {
@@ -386,7 +392,7 @@
     "title": "Editar repositorio",
     "description": {
       "name": "Cambie el nombre de este repositorio.",
-      "smb": "Cambie el nombre de este repositorio, la ruta del recurso compartido por la que lo alcanzan los hosts Hyper-V y la cuenta con la que lo abren.",
+      "smb": "Cambie el nombre de este repositorio, la ruta del recurso compartido por la que lo alcanzan los hosts, la cuenta con la que lo abren y su cuenta de host.",
       "s3": "Cambie el nombre de este repositorio y su configuración de Object Lock."
     },
     "saving": "Guardando…",
@@ -399,11 +405,23 @@
     "hint": "La ruta por la que cada host de Hyper-V alcanza este repositorio. abr-vhdx-tool escribe por ella las copias de Hyper-V desde el host.",
     "uncRequired": "Introduzca la ruta UNC del recurso: \\\\servidor\\recurso.",
     "uncInvalid": "Introduzca una ruta UNC: \\\\servidor\\recurso, opcionalmente seguida de una carpeta del recurso.",
-    "usernameLabel": "Cuenta",
+    "usernameLabel": "Cuenta del repositorio",
     "passwordLabel": "Contraseña",
     "passwordUnchanged": "Sin cambios",
     "passwordRequired": "Introduzca la contraseña de la cuenta.",
-    "accountHint": "El recurso debe escribir como el usuario con el que se ejecuta el appliance (force user de Samba). Sin cuenta, los hosts lo abren con la del inventario de Hyper-V."
+    "accountHint": "El appliance abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. El recurso debe escribir como el usuario con el que se ejecuta el appliance (force user de Samba). Sin cuenta, solo los trabajos de VMware pueden usar el recurso.",
+    "host": {
+      "label": "Cuenta de host",
+      "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este appliance. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",
+      "usernameLabel": "Cuenta",
+      "checkHint": "Al guardarla, el appliance comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
+      "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio y las sesiones nuevas no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas.",
+      "problem": {
+        "hostPassword": "Introduzca la contraseña de la cuenta de host.",
+        "hostNeedsAccount": "Una cuenta de host necesita la cuenta del repositorio de arriba, con su contraseña.",
+        "hostSameAccount": "La cuenta de host debe ser otra cuenta que la del repositorio."
+      }
+    }
   },
   "default": {
     "chip": "Predeterminado",

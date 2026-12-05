@@ -54,7 +54,7 @@ import { useCan } from "@/store/permissions";
 import { useServerClockStore } from "@/store/serverClock";
 import { useWorldStore, type CreateJobInput } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
-import { reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
+import { lacksHostsAccount, reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -885,7 +885,11 @@ function JobWizard({
     // A Hyper-V host reads the backup itself, and it reaches S3 and SMB
     // repositories (through their share), never a local folder.
     if (targetHyperV && replRepository && !reachableFromHyperV(replRepository))
-      errors.push(t("repl.errors.hypervRepository", { repository: replRepository.name }));
+      errors.push(
+        t(lacksHostsAccount(replRepository) ? "create.errors.repositoryWithoutAccount" : "repl.errors.hypervRepository", {
+          repository: replRepository.name,
+        }),
+      );
   }
   if (isReplication && replicaNameProblem)
     errors.push(
@@ -926,26 +930,46 @@ function JobWizard({
       !reachableFromHyperV(repository) &&
       copySourcesOnPlatform("hyperv", copySources, copiedVmIds, { jobs, restorePoints, vms, environments }, existingJob?.id)
     )
-      errors.push(t("copy.errors.hypervDestination", { repository: repository.name }));
+      errors.push(
+        t(lacksHostsAccount(repository) ? "create.errors.repositoryWithoutAccount" : "copy.errors.hypervDestination", {
+          repository: repository.name,
+        }),
+      );
     // A Proxmox VE restore reads the copy on the node, likewise.
     if (
       repository &&
       !reachableFromPve(repository) &&
       copySourcesOnPlatform("proxmox", copySources, copiedVmIds, { jobs, restorePoints, vms, environments }, existingJob?.id)
     )
-      errors.push(t("copy.errors.pveDestination", { repository: repository.name }));
+      errors.push(
+        t(lacksHostsAccount(repository) ? "create.errors.repositoryWithoutAccount" : "copy.errors.pveDestination", {
+          repository: repository.name,
+        }),
+      );
   }
   // abr-vhdx-tool moves Hyper-V disks on the host itself, which reaches S3 and
   // SMB repositories (through the share they name), never a local folder.
+  // An SMB repository mounted by hand without an account: the hosts are lent
+  // no other, so the appliance refuses it (`repository_without_account`).
   if (hypervSelected && repository && !reachableFromHyperV(repository))
-    errors.push(t("create.errors.hypervRepository", { repository: repository.name }));
-  // The PVE nodes write the backups themselves: S3 with a key of their own, or
-  // SMB. Refused only when a run starts, so named here first.
-  if (pveSelected && repository && !reachableFromPve(repository))
     errors.push(
-      t(repository.type === "object-lock-s3" ? "create.errors.pveS3Key" : "create.errors.pveRepository", {
+      t(lacksHostsAccount(repository) ? "create.errors.repositoryWithoutAccount" : "create.errors.hypervRepository", {
         repository: repository.name,
       }),
+    );
+  // The PVE nodes write the backups themselves: S3 with a key of their own, or
+  // SMB with an account. The appliance refuses S3 without a key when a run
+  // starts and SMB without an account when the job is saved; named here first.
+  if (pveSelected && repository && !reachableFromPve(repository))
+    errors.push(
+      t(
+        repository.type === "object-lock-s3"
+          ? "create.errors.pveS3Key"
+          : lacksHostsAccount(repository)
+            ? "create.errors.repositoryWithoutAccount"
+            : "create.errors.pveRepository",
+        { repository: repository.name },
+      ),
     );
   if (pveSelected && !bandwidthValid)
     errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));

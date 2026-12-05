@@ -139,7 +139,8 @@
       "write_retention": "Locked write",
       "retention_readback": "Retention read back",
       "worm_enforcement": "Delete refused",
-      "block_consistency": "Backup integrity"
+      "block_consistency": "Backup integrity",
+      "session_lock": "Locked sessions"
     }
   },
   "compression": {
@@ -232,7 +233,8 @@
     "smbShare": "SMB share",
     "notShared": "Not shared",
     "hypervShareAccount": "as {{account}}",
-    "hypervShareInventoryAccount": "with the Hyper-V inventory's account",
+    "hypervShareHostAccount": "hosts as {{account}}",
+    "hypervShareNoAccount": "no account · VMware jobs only",
     "immutability": "Immutability",
     "immutabilityOff": "Off — backups stay deletable",
     "immutabilityConfiguredNote_zero": "This is the configured setting. Run Verify repository to confirm the bucket really enforces it.",
@@ -349,6 +351,10 @@
       },
       "test": "Test connection",
       "testing": "Testing…"
+    },
+    "smb": {
+      "test": "Test connection",
+      "testing": "Testing…"
     }
   },
   "delete": {
@@ -386,7 +392,7 @@
     "title": "Edit repository",
     "description": {
       "name": "Change this repository's name.",
-      "smb": "Change this repository's name, the share path the Hyper-V hosts reach it by, and the account they open the share with.",
+      "smb": "Change this repository's name, the share path the hosts reach it by, the account they open it with, and its host account.",
       "s3": "Change this repository's name and its Object Lock setting."
     },
     "saving": "Saving…",
@@ -399,11 +405,23 @@
     "hint": "The path every Hyper-V host reaches this repository by. abr-vhdx-tool writes Hyper-V backups through it from the host.",
     "uncRequired": "Enter the share's UNC path: \\\\server\\share.",
     "uncInvalid": "Enter a UNC path: \\\\server\\share, optionally with a folder of the share after it.",
-    "usernameLabel": "Account",
+    "usernameLabel": "Repository account",
     "passwordLabel": "Password",
     "passwordUnchanged": "Unchanged",
     "passwordRequired": "Enter the account's password.",
-    "accountHint": "The share must write as the user the appliance runs as (Samba's force user). Without an account, the hosts open it with the Hyper-V inventory's own."
+    "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. The share must write as the user the appliance runs as (Samba's force user). Without an account, only VMware jobs can use the share.",
+    "host": {
+      "label": "Host account",
+      "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",
+      "usernameLabel": "Account",
+      "checkHint": "Saving it checks on the share, with both accounts, that a backup session can be opened, written and locked; a share that fails is refused with the reason.",
+      "removes": "Saving removes the host account {{account}}: the hosts get the repository account again and new sessions are not locked. Sessions already locked stay locked.",
+      "problem": {
+        "hostPassword": "Enter the host account's password.",
+        "hostNeedsAccount": "A host account needs the repository account above, with its password.",
+        "hostSameAccount": "The host account must be another account than the repository account."
+      }
+    }
   },
   "default": {
     "chip": "Default",

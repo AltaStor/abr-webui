@@ -139,7 +139,8 @@
       "write_retention": "Écriture verrouillée",
       "retention_readback": "Rétention relue",
       "worm_enforcement": "Suppression refusée",
-      "block_consistency": "Intégrité des sauvegardes"
+      "block_consistency": "Intégrité des sauvegardes",
+      "session_lock": "Sessions verrouillées"
     }
   },
   "compression": {
@@ -232,7 +233,8 @@
     "smbShare": "Partage SMB",
     "notShared": "Non partagé",
     "hypervShareAccount": "en tant que {{account}}",
-    "hypervShareInventoryAccount": "avec le compte de l’inventaire Hyper-V",
+    "hypervShareHostAccount": "hôtes en tant que {{account}}",
+    "hypervShareNoAccount": "aucun compte · jobs VMware uniquement",
     "immutability": "Immuabilité",
     "immutabilityOff": "Désactivée — les sauvegardes restent supprimables",
     "immutabilityConfiguredNote_zero": "Il s’agit du paramètre configuré. Lancez « Vérifier le référentiel » pour confirmer que le bucket l’applique réellement.",
@@ -349,6 +351,10 @@
       },
       "test": "Tester la connexion",
       "testing": "Test en cours…"
+    },
+    "smb": {
+      "test": "Tester la connexion",
+      "testing": "Test en cours…"
     }
   },
   "delete": {
@@ -386,7 +392,7 @@
     "title": "Modifier le référentiel",
     "description": {
       "name": "Modifiez le nom de ce référentiel.",
-      "smb": "Modifiez le nom de ce référentiel, le chemin du partage par lequel les hôtes Hyper-V l’atteignent et le compte avec lequel ils ouvrent le partage.",
+      "smb": "Modifiez le nom de ce référentiel, le chemin du partage par lequel les hôtes l’atteignent, le compte avec lequel ils l’ouvrent et son compte d’hôte.",
       "s3": "Modifiez le nom de ce référentiel et son paramètre Object Lock."
     },
     "saving": "Enregistrement en cours…",
@@ -399,11 +405,23 @@
     "hint": "Le chemin par lequel chaque hôte Hyper-V atteint ce référentiel. abr-vhdx-tool y écrit les sauvegardes Hyper-V depuis l’hôte.",
     "uncRequired": "Saisissez le chemin UNC du partage : \\\\serveur\\partage.",
     "uncInvalid": "Saisissez un chemin UNC : \\\\serveur\\partage, éventuellement suivi d’un dossier du partage.",
-    "usernameLabel": "Compte",
+    "usernameLabel": "Compte du référentiel",
     "passwordLabel": "Mot de passe",
     "passwordUnchanged": "Inchangé",
     "passwordRequired": "Saisissez le mot de passe du compte.",
-    "accountHint": "Le partage doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user de Samba). Sans compte, les hôtes l’ouvrent avec celui de l’inventaire Hyper-V."
+    "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Le partage doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user de Samba). Sans compte, seuls les jobs VMware peuvent utiliser le partage.",
+    "host": {
+      "label": "Compte d’hôte",
+      "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",
+      "usernameLabel": "Compte",
+      "checkHint": "À l’enregistrement, l’appliance vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
+      "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel et les nouvelles sessions ne sont pas verrouillées. Les sessions déjà verrouillées le restent.",
+      "problem": {
+        "hostPassword": "Saisissez le mot de passe du compte d’hôte.",
+        "hostNeedsAccount": "Un compte d’hôte a besoin du compte du référentiel ci-dessus, avec son mot de passe.",
+        "hostSameAccount": "Le compte d’hôte doit être un autre compte que celui du référentiel."
+      }
+    }
   },
   "default": {
     "chip": "Par défaut",

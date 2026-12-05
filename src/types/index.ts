@@ -1060,14 +1060,29 @@ export interface RepositoryDeleteBlock {
 export interface RepositoryShare {
   server: string;
   share: string;
-  /** The account the hosts open it with; null leaves it to the account the
-   *  Hyper-V inventory signs in with. */
+  /** The repository's own account: the one this appliance opens the share
+   *  with, and the one the hosts get too unless there is a `hostUsername`.
+   *  Null only for a share mounted by hand without one, which the hosts are
+   *  given no account for: only vSphere jobs can use it. */
   username: string | null;
+  /** The host account (`host_username`): the only account Hyper-V hosts and
+   *  Proxmox VE nodes get when it is set, while `username` stays on this
+   *  appliance. With it, each backup session is locked against the hosts once
+   *  its backup is written. Null or absent when there is none. */
+  hostUsername?: string | null;
 }
 
 /** A share as it is written: the password only travels this way, and an
  *  empty one on an edit keeps the stored one. */
-export interface RepositoryShareInput extends RepositoryShare {
+export interface RepositoryShareInput extends Omit<RepositoryShare, "hostUsername"> {
+  password?: string;
+}
+
+/** An SMB repository's host account as it is written. A null `username` on an
+ *  edit removes the host account; an empty `password` keeps the stored one of
+ *  the same account. */
+export interface RepositoryHostAccountInput {
+  username: string | null;
   password?: string;
 }
 
@@ -1124,12 +1139,24 @@ export interface CreateRepositoryInput {
   s3?: S3RepositoryConfig;
   /** SMB repositories only: the share Hyper-V hosts write through. */
   share?: RepositoryShareInput;
+  /** SMB repositories only, optional: the host account. */
+  hostAccount?: RepositoryHostAccountInput;
+}
+
+/** What the SMB connection test sends: the share as the hosts reach it, the
+ *  folder this appliance mounts it at, and its accounts. */
+export interface SmbConnectionTestInput {
+  path: string;
+  share: RepositoryShareInput;
+  hostAccount?: RepositoryHostAccountInput;
 }
 
 /** One probe run by the appliance's real S3 connectivity test. */
 export interface S3ConnectionCheck {
   name: string;
-  status: "ok" | "failed" | "skipped";
+  /** "warning": passed, with something left to do by hand (the locked-session
+   *  probe that could not remove its probe folder). */
+  status: "ok" | "failed" | "skipped" | "warning";
   message?: string;
 }
 

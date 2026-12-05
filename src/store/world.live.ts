@@ -1394,6 +1394,16 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }
     },
 
+    testSmbConnection: async (input) => {
+      try {
+        return await api.testSmbRepositoryConnection(input);
+      } catch (err) {
+        // A share or account the appliance refuses outright is a 422 with the
+        // reason (and the probes behind it, when there were any).
+        return { ok: false, message: apiFailureMessage(err), checks: api.apiErrorChecks(err) };
+      }
+    },
+
     /* ------------------- repository validation / Object Lock ------------- */
     verifyRepository: async (id) => {
       try {

@@ -40,7 +40,7 @@ import { REPO_TYPE_META } from "./repoMeta";
 import { ImmutabilityFields } from "./ImmutabilityFields";
 import { ValidationResultPanel } from "./ValidationResultPanel";
 import { ShareFields } from "./ShareFields";
-import { draftToShare, EMPTY_SHARE_DRAFT, shareDraftProblem, type ShareDraft } from "./share";
+import { draftToHostAccount, draftToShare, EMPTY_SHARE_DRAFT, shareDraftProblem, type ShareDraft } from "./share";
 import {
   CREATE_LOCK_DAYS,
   DEFAULT_LOCK_MODE,
@@ -100,6 +100,7 @@ function AddRepositoryDialogBody() {
   const { t: tCommon } = useTranslation("common");
   const createRepository = useWorldStore((s) => s.createRepository);
   const testS3Connection = useWorldStore((s) => s.testS3Connection);
+  const testSmbConnection = useWorldStore((s) => s.testSmbConnection);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [type, setType] = useState<OfferedRepositoryType>("object-lock-s3");
@@ -182,6 +183,9 @@ function AddRepositoryDialogBody() {
   // The pre-create test goes through the same server-side validation, so it
   // needs the same fields before it can say anything useful.
   const canTest = bucketValid && regionValid && endpointWellFormed && lockDaysOk && !testing;
+  // The SMB test runs the add's own check, so it needs what the add needs.
+  const smbFormValid = isSmb && mountPathValid && shareDraftProblem(shareDraft) === null;
+  const canTestSmb = smbFormValid && !testing;
 
   function reset() {
     setName("");
@@ -236,6 +240,21 @@ function AddRepositoryDialogBody() {
     }
   }
 
+  async function handleTestSmb() {
+    const share = draftToShare(shareDraft);
+    if (!canTestSmb || !share) return;
+    setTesting(true);
+    setTestResult(null);
+    setCreateError(null);
+    try {
+      setTestResult(
+        await testSmbConnection({ path: path.trim(), share, hostAccount: draftToHostAccount(shareDraft) }),
+      );
+    } finally {
+      setTesting(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
@@ -260,6 +279,7 @@ function AddRepositoryDialogBody() {
           }
         : undefined,
       share: isSmb ? (draftToShare(shareDraft) ?? undefined) : undefined,
+      hostAccount: isSmb && shareDraft.hostUsername.trim() ? draftToHostAccount(shareDraft) : undefined,
     });
     setSubmitting(false);
     if (!result.ok) {
@@ -351,7 +371,13 @@ function AddRepositoryDialogBody() {
 
           <div className="space-y-1.5">
             <Label htmlFor="repo-type">{t("add.typeLabel")}</Label>
-            <Select value={type} onValueChange={(v) => setType(v as OfferedRepositoryType)}>
+            <Select
+              value={type}
+              onValueChange={(v) => {
+                setType(v as OfferedRepositoryType);
+                setTestResult(null);
+              }}
+            >
               <SelectTrigger id="repo-type">
                 <SelectValue />
               </SelectTrigger>
@@ -529,13 +555,26 @@ function AddRepositoryDialogBody() {
             </div>
           ) : (
             <>
-              {isSmb && <ShareFields idPrefix="repo" draft={shareDraft} onChange={setShareDraft} />}
+              {isSmb && (
+                <ShareFields
+                  idPrefix="repo"
+                  draft={shareDraft}
+                  onChange={(draft) => {
+                    setShareDraft(draft);
+                    setTestResult(null);
+                    setCreateError(null);
+                  }}
+                />
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="repo-path">{isSmb ? t("add.mountPathLabel") : t("add.pathLabel")}</Label>
                 <Input
                   id="repo-path"
                   value={path}
-                  onChange={(e) => setPath(e.target.value)}
+                  onChange={(e) => {
+                    setPath(e.target.value);
+                    setTestResult(null);
+                  }}
                   onBlur={() => setPathTouched(true)}
                   placeholder={PATH_PLACEHOLDER[type]}
                   aria-invalid={showMountPathError}
@@ -550,6 +589,28 @@ function AddRepositoryDialogBody() {
                   type === "local" && <p className="text-xs text-muted-foreground">{t("add.sharedHint")}</p>
                 )}
               </div>
+              {isSmb && (
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => void handleTestSmb()}
+                    disabled={!canTestSmb}
+                  >
+                    {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wifi className="h-4 w-4" />}
+                    {testing ? t("add.smb.testing") : t("add.smb.test")}
+                  </Button>
+                  {testResult && (
+                    <ValidationResultPanel
+                      ok={testResult.ok}
+                      message={testResult.message}
+                      checks={testResult.checks}
+                    />
+                  )}
+                </div>
+              )}
             </>
           )}
 

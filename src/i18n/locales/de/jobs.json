@@ -865,6 +865,7 @@
       "scheduleDays": "Wählen Sie mindestens einen Tag für den Sicherungsplan.",
       "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieser Appliance, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
       "pveRepository": "Proxmox-VE-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: Die PVE-Knoten schreiben die Backups selbst und erreichen {{repository}} nicht, das nur diese Appliance erreicht. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
+      "repositoryWithoutAccount": "{{repository}} hat kein Konto, mit dem die Hyper-V-Hosts und Proxmox-VE-Knoten seine Freigabe öffnen, und sie erhalten kein anderes. Geben Sie ihm eines in seinen Einstellungen unter Repositorys, oder wählen Sie ein anderes Repository.",
       "pveS3Key": "{{repository}} hat keinen eigenen Zugriffsschlüssel. Die PVE-Knoten schreiben die Backups selbst nach S3 und können das AWS-Profil dieser Appliance nicht nutzen: Geben Sie dem Repository unter Repositorys einen Zugriffsschlüssel und einen geheimen Schlüssel, oder wählen Sie ein anderes.",
       "pveBandwidth": "Die Bandbreitenbegrenzung muss eine ganze Zahl von MiB/s zwischen 0 und {{max}} sein."
     },
