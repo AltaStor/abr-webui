@@ -46,6 +46,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
   was typed is not lost (ABR-686). The command palette and the mobile menu still close on either.
+- Remove environment counts what really blocks it (ABR-689): its backup jobs and the runs in progress on its VMs, no
+  longer backup copy jobs. When something blocks it, the dialog says so and Remove stays off, instead of promising and then refusing.
 - An SMB repository without an account is no longer offered to Hyper-V and Proxmox VE jobs: the appliance stopped
   lending the inventory's account to a repository's share. The job form names the missing account, and the share
   form says that without one only VMware jobs use the share.

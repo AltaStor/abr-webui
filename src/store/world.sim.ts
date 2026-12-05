@@ -1014,9 +1014,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       const state = handle.get();
       const envVmIds = new Set(state.vms.filter((v) => v.environmentId === id).map((v) => v.id));
       const jobs: BlockingJobRef[] = state.jobs
-        .filter((j) => j.vmIds.some((vmId) => envVmIds.has(vmId)))
+        .filter((j) => j.type !== "backup-copy" && j.vmIds.some((vmId) => envVmIds.has(vmId)))
         .map((j) => ({ id: j.id, name: j.name }));
-      if (jobs.length > 0) return Promise.resolve<EnvDeleteResult>({ ok: false, reason: "jobs", jobs });
+      const sessions = state.sessions.filter(
+        (x) => (x.status === "running" || x.status === "queued") && x.vmResults.some((r) => envVmIds.has(r.vmId)),
+      ).length;
+      if (jobs.length > 0 || sessions > 0) {
+        return Promise.resolve<EnvDeleteResult>({ ok: false, reason: "jobs", jobs, sessions });
+      }
       handle.set((s) => ({
         environments: s.environments.filter((e) => e.id !== id),
         hosts: s.hosts.filter((h) => h.environmentId !== id),

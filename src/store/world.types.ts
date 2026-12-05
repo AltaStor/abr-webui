@@ -210,7 +210,9 @@ export type EnvDeleteResult =
   /** `warnings`: what the appliance could not clean up, such as a Proxmox VE
    *  cluster that kept AltaStor's API token and SSH key. */
   | { ok: true; warnings?: string[] }
-  | { ok: false; reason: "jobs"; jobs: BlockingJobRef[] }
+  /** 409 `inventory_in_use`: the jobs that target it, and how many of its
+   *  runs are still going (either one blocks the removal). */
+  | { ok: false; reason: "jobs"; jobs: BlockingJobRef[]; sessions: number }
   | { ok: false; reason: "error"; message: string };
 
 /** Outcome of a single restore-point delete. */

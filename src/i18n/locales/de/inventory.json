@@ -355,11 +355,12 @@
   "removeEnvironment": {
     "title": "{{name}} entfernen?",
     "description": "Beendet die Erkennung und entfernt <1>{{hosts}} und {{vms}}</1> aus dem Inventar. Vorhandene Wiederherstellungspunkte bleiben erhalten und wiederherstellbar.",
+    "blockedDescription": "Diese Umgebung kann noch nicht entfernt werden:",
     "proxmoxNote": "AltaStor nimmt sein API-Token und seinen SSH-Schlüssel vom Cluster zurück. Der PVE-Benutzer abr@pve, seine Rolle, das Paket abr-pve-backup und der Speicher abr bleiben für andere Appliances erhalten.",
     "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf diese Umgebung — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
     "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf diese Umgebung — richten Sie sie zuerst neu aus oder entfernen Sie sie.",
-    "jobsWarning_one": "<1>{{count}}</1> Job zielt derzeit auf diese Umgebung. Er wird beim nächsten Lauf fehlschlagen, bis er auf eine andere Umgebung ausgerichtet ist.",
-    "jobsWarning_other": "<1>{{count}}</1> Jobs zielen derzeit auf diese Umgebung. Sie werden beim nächsten Lauf fehlschlagen, bis sie auf eine andere Umgebung ausgerichtet sind.",
+    "runsBlock_one": "<1>{{count}}</1> Sicherung oder Wiederherstellung läuft noch in dieser Umgebung — entfernen Sie sie, wenn der Lauf beendet ist.",
+    "runsBlock_other": "<1>{{count}}</1> Sicherungen oder Wiederherstellungen laufen noch in dieser Umgebung — entfernen Sie sie, wenn die Läufe beendet sind.",
     "confirm": "Umgebung entfernen",
     "removing": "Wird entfernt…",
     "toast": {

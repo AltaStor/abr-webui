@@ -1006,7 +1006,14 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       } catch (err) {
         if (err instanceof api.ApiError) {
           if (err.status === 409) {
-            return { ok: false, reason: "jobs", jobs: blockingJobsFromApiError(err.body) };
+            const sessions = (err.body as { error?: { details?: { sessions?: unknown } } } | null)?.error?.details
+              ?.sessions;
+            return {
+              ok: false,
+              reason: "jobs",
+              jobs: blockingJobsFromApiError(err.body),
+              sessions: Array.isArray(sessions) ? sessions.length : 0,
+            };
           }
           return { ok: false, reason: "error", message: api.apiErrorMessage(err) ?? `Request failed (${err.status})` };
         }
