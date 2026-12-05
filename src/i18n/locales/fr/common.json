@@ -136,5 +136,8 @@
     "day_other": "{{count, number}} jours",
     "core_one": "{{count, number}} cœur",
     "core_other": "{{count, number}} cœurs"
+  },
+  "runs": {
+    "noByteCounters": "La source n'a encore signalé aucun octet : le pourcentage et le message ci-dessus indiquent sa progression."
   }
 }

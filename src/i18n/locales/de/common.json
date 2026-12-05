@@ -136,5 +136,8 @@
     "day_other": "{{count, number}} Tage",
     "core_one": "{{count, number}} Kern",
     "core_other": "{{count, number}} Kerne"
+  },
+  "runs": {
+    "noByteCounters": "Die Quelle hat noch keine Bytes gemeldet: Der Prozentwert und die Meldung oben sind ihr Fortschritt."
   }
 }

@@ -661,6 +661,7 @@ function mapSession(s: Dict): Session {
     // which the UI renders as "—" rather than a false "0 B".
     processedGB: num(s.processed_bytes) / GB,
     transferredGB: num(s.transferred_bytes) / GB,
+    ...(s.processed_bytes == null && s.transferred_bytes == null ? { noByteCounters: true } : {}),
     // The orchestrator has no rate field, only cumulative bytes — a single
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.

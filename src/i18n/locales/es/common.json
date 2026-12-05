@@ -136,5 +136,8 @@
     "day_other": "{{count, number}} días",
     "core_one": "{{count, number}} núcleo",
     "core_other": "{{count, number}} núcleos"
+  },
+  "runs": {
+    "noByteCounters": "El origen aún no ha informado de ningún byte: el porcentaje y el mensaje de arriba son su progreso."
   }
 }

@@ -89,6 +89,8 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // (the agent is taking a VSS snapshot) — no pipeline and no rate. Once real
   // bytes move, hasPipeline lights up and we show the live graph instead.
   const preparing = !terminal && !storing && !hasPipeline && !verify && (session.throughputMBps ?? 0) === 0;
+  // No byte counters from the source (yet): the figures are missing, not 0.
+  const noCounters = !terminal && !!session.noByteCounters;
 
   const tone = terminal
     ? session.status === "success"
@@ -234,8 +236,8 @@ export function ActiveRunPanel({ session }: { session: Session }) {
           <Metric className="bg-muted/30 px-3 py-2" icon={Timer} label={t("run.metrics.elapsed")} value={formatDuration(session.durationSec)} />
           {!verify && (
             <>
-              <Metric className="bg-muted/30 px-3 py-2" label={t(copyRun ? "run.metrics.readSource" : "run.metrics.readGuest")} value={<CountUp value={session.processedGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
-              <Metric className="bg-muted/30 px-3 py-2" label={t("run.metrics.storedRepo")} value={<CountUp value={session.transferredGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
+              <Metric className="bg-muted/30 px-3 py-2" label={t(copyRun ? "run.metrics.readSource" : "run.metrics.readGuest")} value={noCounters ? "—" : <CountUp value={session.processedGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
+              <Metric className="bg-muted/30 px-3 py-2" label={t("run.metrics.storedRepo")} value={noCounters ? "—" : <CountUp value={session.transferredGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
             </>
           )}
         </div>

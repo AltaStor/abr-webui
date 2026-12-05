@@ -150,17 +150,25 @@ function RunningCard({ session: s }: { session: Session }) {
             <Server className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{s.stageMessage ?? t("inProgress.processing", { name: current })}</span>
           </span>
-          {!verify && (
+          {!verify && !s.noByteCounters && (
             <span className="nums shrink-0 font-semibold text-info">
               <CountUp value={s.throughputMBps} format={(n) => formatThroughput(n)} durationMs={1100} />
             </span>
           )}
         </div>
-        {!verify && (
-          <div className="mt-1 overflow-hidden bg-info/[0.04]">
-            <LiveThroughput value={s.throughputMBps} active height={34} />
-          </div>
-        )}
+        {/* A source without byte counters has no rate to draw: the percent
+            and the message above are what it reports, so a flat "0 MB/s"
+            would only make a healthy run look stalled. */}
+        {!verify &&
+          (s.noByteCounters ? (
+            <p className="mt-1 text-[11px] text-muted-foreground" data-testid="no-byte-counters">
+              {t("common:runs.noByteCounters")}
+            </p>
+          ) : (
+            <div className="mt-1 overflow-hidden bg-info/[0.04]">
+              <LiveThroughput value={s.throughputMBps} active height={34} />
+            </div>
+          ))}
       </div>
 
       <div className={cn("mt-3 grid gap-2 border-t border-info/15 pt-3", verify ? "grid-cols-2" : "grid-cols-4")}>

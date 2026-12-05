@@ -121,7 +121,7 @@ export function LiveActivityPanel() {
                     {/* A verification moves no data — the appliance reports only
                         percent for it, so the rate and read figures are dropped
                         rather than shown as a permanent "0.0 MB/s · 0 GB". */}
-                    {!isVerify(s) && (
+                    {!isVerify(s) && !s.noByteCounters && (
                       <span className="flex shrink-0 items-center gap-3 nums">
                         <span className="flex items-center gap-1">
                           <Gauge className="h-3 w-3" />

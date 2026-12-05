@@ -218,7 +218,12 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
 
             {/* Live throughput waveform — the run's "beautiful graph", now inside
                 the detail slide-over instead of a standalone widget over the feed. */}
-            {!verify && (
+            {!verify && s.noByteCounters && (
+              <p className="border border-info/20 bg-info/[0.04] p-3 text-xs text-muted-foreground" data-testid="no-byte-counters">
+                {t("common:runs.noByteCounters")}
+              </p>
+            )}
+            {!verify && !s.noByteCounters && (
               <div className="border border-info/20 bg-info/[0.04] p-3">
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="label-overline flex items-center gap-1.5">

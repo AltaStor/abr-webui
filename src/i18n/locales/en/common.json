@@ -136,5 +136,8 @@
     "day_other": "{{count, number}} days",
     "core_one": "{{count, number}} core",
     "core_other": "{{count, number}} cores"
+  },
+  "runs": {
+    "noByteCounters": "No bytes reported by the source yet: the percent and the message above are its progress."
   }
 }

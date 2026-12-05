@@ -655,6 +655,11 @@ export interface Session {
    * use this one. Undefined until there are two samples to diff.
    */
   guestReadMBps?: number;
+  /** The appliance sent neither `processed_bytes` nor `transferred_bytes`:
+   *  the source reports only the percent and its message while the run goes
+   *  (a Proxmox VE backup, ABR-694). The byte figures and both rates are then
+   *  missing values, never a "0 MB/s" that reads as a stalled run. */
+  noByteCounters?: boolean;
   vmCount: number;
   vmResults: VmRunResult[];
   /** Set for warning/failed. */
