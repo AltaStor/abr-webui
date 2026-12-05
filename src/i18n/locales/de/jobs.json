@@ -867,7 +867,8 @@
       "pveRepository": "Proxmox-VE-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: Die PVE-Knoten schreiben die Backups selbst und erreichen {{repository}} nicht, das nur diese Appliance erreicht. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
       "repositoryWithoutAccount": "{{repository}} hat kein Konto, mit dem die Hyper-V-Hosts und Proxmox-VE-Knoten seine Freigabe öffnen, und sie erhalten kein anderes. Geben Sie ihm eines in seinen Einstellungen unter Repositorys, oder wählen Sie ein anderes Repository.",
       "pveS3Key": "{{repository}} hat keinen eigenen Zugriffsschlüssel. Die PVE-Knoten schreiben die Backups selbst nach S3 und können das AWS-Profil dieser Appliance nicht nutzen: Geben Sie dem Repository unter Repositorys einen Zugriffsschlüssel und einen geheimen Schlüssel, oder wählen Sie ein anderes.",
-      "pveBandwidth": "Die Bandbreitenbegrenzung muss eine ganze Zahl von MiB/s zwischen 0 und {{max}} sein."
+      "pveBandwidth": "Die Bandbreitenbegrenzung muss eine ganze Zahl von MiB/s zwischen 0 und {{max}} sein.",
+      "gfsCount": "Die {{period}} GFS-Anzahl muss eine ganze Zahl von 0 bis {{max}} sein."
     },
     "scope": {
       "filesSummary_one": "{{count}} Pfad auf {{servers}}",
@@ -1023,6 +1024,12 @@
     "gfsWeekly": "Wöchentlich",
     "gfsMonthly": "Monatlich",
     "gfsYearly": "Jährlich",
+    "gfsCountError": "Eine ganze Zahl von 0 bis {{max}}.",
+    "gfsPeriod": {
+      "weekly": "wöchentliche",
+      "monthly": "monatliche",
+      "yearly": "jährliche"
+    },
     "loadingJob": "Job wird geladen",
     "whatIs": "Was ist {{term}}?",
     "hyperv": {

@@ -867,7 +867,8 @@
       "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
       "repositoryWithoutAccount": "{{repository}} no tiene cuenta con la que los hosts Hyper-V y los nodos de Proxmox VE abran su recurso, y no reciben ninguna otra. Dele una en sus ajustes, en Repositorios, o elija otro repositorio.",
       "pveS3Key": "{{repository}} no tiene clave de acceso propia. Los nodos de PVE escriben las copias en S3 ellos mismos y no pueden usar el perfil de AWS de este appliance: dé al repositorio una clave de acceso y una clave secreta en Repositorios, o elija otro.",
-      "pveBandwidth": "El límite de ancho de banda debe ser un número entero de MiB/s, de 0 a {{max}}."
+      "pveBandwidth": "El límite de ancho de banda debe ser un número entero de MiB/s, de 0 a {{max}}.",
+      "gfsCount": "El número GFS {{period}} debe ser un número entero de 0 a {{max}}."
     },
     "scope": {
       "filesSummary_one": "{{count}} ruta en {{servers}}",
@@ -1023,6 +1024,12 @@
     "gfsWeekly": "Semanal",
     "gfsMonthly": "Mensual",
     "gfsYearly": "Anual",
+    "gfsCountError": "Un número entero de 0 a {{max}}.",
+    "gfsPeriod": {
+      "weekly": "semanal",
+      "monthly": "mensual",
+      "yearly": "anual"
+    },
     "loadingJob": "Cargando trabajo",
     "whatIs": "¿Qué es {{term}}?",
     "hyperv": {

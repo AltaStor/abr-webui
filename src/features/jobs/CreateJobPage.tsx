@@ -115,6 +115,22 @@ const RETENTION_PRESETS = [7, 14, 30, 90];
 /** The appliance's ceiling on a Proxmox VE bandwidth limit, 1 TiB/s
  *  (`MAX_BANDWIDTH_LIMIT_MIB`). */
 const PVE_MAX_BANDWIDTH_LIMIT_MIB = 1 << 20;
+/** The appliance's ceilings on the GFS counts (`MAX_GFS_COUNTS`): ten years
+ *  of weekly points, ten years of monthly ones, 99 yearly ones. */
+const GFS_MAX = { weekly: 520, monthly: 120, yearly: 99 } as const;
+type GfsPeriod = keyof typeof GFS_MAX;
+const GFS_PERIODS: GfsPeriod[] = ["weekly", "monthly", "yearly"];
+const GFS_FORM_KEY = { weekly: "gfsWeekly", monthly: "gfsMonthly", yearly: "gfsYearly" } as const;
+
+/** A GFS count as typed, or null when the appliance would refuse it: a whole
+ *  number from 0 to the period's ceiling, empty for 0. */
+function gfsCount(draft: string, period: GfsPeriod): number | null {
+  const value = draft.trim() === "" ? 0 : Number(draft);
+  return Number.isInteger(value) && value >= 0 && value <= GFS_MAX[period] ? value : null;
+}
+/** One toast for the form's refusals, replaced by the next one and dismissed
+ *  by the next save. */
+const FORM_ERROR_TOAST = "job-form-error";
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 /** Saturday, as an index into DAY_KEYS — the default day for both full backup
@@ -594,6 +610,21 @@ function JobWizard({
   const setOption = <K extends keyof JobOptions>(key: K, value: JobOptions[K]) =>
     setForm((f) => ({ ...f, options: { ...f.options, [key]: value } }));
 
+  /* The GFS counts as typed. The form (and the summary that reads it) takes a
+   * count only once the appliance would accept it, so "-1", "1.5" or "9999"
+   * mark their field instead of reaching the summary or the request. */
+  const [gfsDrafts, setGfsDrafts] = useState<Record<GfsPeriod, string>>(() => ({
+    weekly: existingJob?.retention.gfs?.weekly ? String(existingJob.retention.gfs.weekly) : "",
+    monthly: existingJob?.retention.gfs?.monthly ? String(existingJob.retention.gfs.monthly) : "",
+    yearly: existingJob?.retention.gfs?.yearly ? String(existingJob.retention.gfs.yearly) : "",
+  }));
+  const gfsInvalid = GFS_PERIODS.filter((period) => gfsCount(gfsDrafts[period], period) === null);
+  const setGfsDraft = (period: GfsPeriod, draft: string) => {
+    setGfsDrafts((d) => ({ ...d, [period]: draft }));
+    const value = gfsCount(draft, period);
+    if (value !== null) setForm((f) => ({ ...f, [GFS_FORM_KEY[period]]: value }));
+  };
+
   /* What a backup does when the guest cannot be quiesced. The appliance's
    * default differs by platform (fail on VMware, crash-consistent on Hyper-V),
    * so a new job follows the platform of its VMs until the operator picks a
@@ -973,6 +1004,9 @@ function JobWizard({
     );
   if (pveSelected && !bandwidthValid)
     errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));
+  if (!isReplication)
+    for (const period of gfsInvalid)
+      errors.push(t("create.errors.gfsCount", { period: t(`create.gfsPeriod.${period}`), max: GFS_MAX[period] }));
 
   // Full backup schedules belong to backup and backup copy jobs: a copy job's
   // active full copies the newest state from the source again, its synthetic
@@ -1191,11 +1225,14 @@ function JobWizard({
     setNameTouched(true);
     setKeyTouched(true);
     if (errors.length) {
-      toast.error(t("create.toast.almostThere"), { description: errors[0] });
+      toast.error(t("create.toast.almostThere"), { id: FORM_ERROR_TOAST, description: errors[0] });
       return;
     }
     setSubmitting(true);
     const input = buildInput(runNow);
+    // A refusal from an earlier press is answered by this one: it must not
+    // stay on screen next to "Created", as if the save had failed.
+    toast.dismiss(FORM_ERROR_TOAST);
 
     try {
       if (editMode && existingJob) {
@@ -1236,6 +1273,7 @@ function JobWizard({
       navigate(`/jobs/${job.id}`);
     } catch (err) {
       toast.error(t("create.toast.rejected"), {
+        id: FORM_ERROR_TOAST,
         description: apiErrorMessage(err) ?? t("create.toast.rejectedDesc"),
       });
       setSubmitting(false);
@@ -2250,24 +2288,18 @@ function JobWizard({
                         onChange={(v) => set("gfsEnabled", v)}
                       />
                       <div className="mt-3 grid grid-cols-3 gap-3">
-                        <GfsInput
-                          label={t("create.gfsWeekly")}
-                          value={form.gfsWeekly}
-                          onChange={(v) => set("gfsWeekly", v)}
-                          dimmed={!form.gfsEnabled}
-                        />
-                        <GfsInput
-                          label={t("create.gfsMonthly")}
-                          value={form.gfsMonthly}
-                          onChange={(v) => set("gfsMonthly", v)}
-                          dimmed={!form.gfsEnabled}
-                        />
-                        <GfsInput
-                          label={t("create.gfsYearly")}
-                          value={form.gfsYearly}
-                          onChange={(v) => set("gfsYearly", v)}
-                          dimmed={!form.gfsEnabled}
-                        />
+                        {GFS_PERIODS.map((period) => (
+                          <GfsInput
+                            key={period}
+                            id={`gfs-${period}`}
+                            label={t(`create.${GFS_FORM_KEY[period]}`)}
+                            draft={gfsDrafts[period]}
+                            onDraft={(draft) => setGfsDraft(period, draft)}
+                            max={GFS_MAX[period]}
+                            error={gfsInvalid.includes(period) ? t("create.gfsCountError", { max: GFS_MAX[period] }) : null}
+                            dimmed={!form.gfsEnabled}
+                          />
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -2503,26 +2535,46 @@ function OtherZoneNote({ zone, onMove }: { zone: string | undefined; onMove?: ()
  *  in force (archiving suspended) — still editable, just visibly inert, rather
  *  than disabled, which would hide what the policy will resume with. */
 function GfsInput({
+  id,
   label,
-  value,
-  onChange,
+  draft,
+  onDraft,
+  max,
+  error,
   dimmed = false,
 }: {
+  id: string;
   label: string;
-  value: number;
-  onChange: (v: number) => void;
+  draft: string;
+  onDraft: (draft: string) => void;
+  max: number;
+  error: string | null;
   dimmed?: boolean;
 }) {
   return (
-    <div className={cn("space-y-1.5", dimmed && "opacity-60")}>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+    <div className={cn("space-y-1.5", dimmed && !error && "opacity-60")}>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
       <Input
+        id={id}
         type="number"
+        inputMode="numeric"
         min={0}
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value ? Number(e.target.value) : 0)}
+        max={max}
+        step={1}
+        value={draft}
+        onChange={(e) => onDraft(e.target.value)}
         placeholder="0"
+        aria-invalid={error !== null}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(error && "border-danger")}
       />
+      {error && (
+        <p id={`${id}-error`} className="text-[11px] text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
