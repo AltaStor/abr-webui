@@ -356,6 +356,39 @@ function buildRepositories(): Repository[] {
       driveModel: "2 × Samsung PM9A3 3.84TB NVMe",
       compression: "none",
       pendingGcGB: 8,
+      // Shared with the hosts by the appliance, and protected: its sessions
+      // are locked against the share account (ABR-706).
+      shared: true,
+      share: { server: "abr-appliance.local", share: "abr-k3f9q2xw$", username: "abr-smb-7d2m4p1c" },
+    },
+    {
+      // A file server's share with a host account: the Proxmox VE nodes get
+      // only CORP\abr-hosts, and each session is locked after its backup.
+      id: "repo-smb",
+      name: "File Server Share",
+      type: "smb",
+      path: "\\\\fs01.corp.local\\abr-backups",
+      capacityGB: 16384,
+      usedGB: 5320,
+      dedupRatio: 1.9,
+      status: "healthy",
+      usageTrend: trend(4900, 30),
+      maintenanceMode: false,
+      readOnly: false,
+      lastScanAt: hoursAgo(20),
+      integrityStatus: "verified",
+      fragmentationPct: 9,
+      ioThrottleMBps: 0,
+      maxConcurrentTasks: 4,
+      driveModel: "Windows Server 2022 · ReFS",
+      compression: "optimal",
+      pendingGcGB: 12,
+      share: {
+        server: "fs01.corp.local",
+        share: "abr-backups",
+        username: "CORP\\abr-backup",
+        hostUsername: "CORP\\abr-hosts",
+      },
     },
   ];
 }
@@ -451,6 +484,19 @@ function buildJobs(vms: VM[]): BackupJob[] {
       createdAt: daysAgo(160), successRate: 91, accent: "amber",
       rule: { tags: ["files"] },
       runs: ["success", "warning", "success", "success", "warning", "success", "success", "warning"],
+    }),
+    j({
+      id: "job-pve-daily", name: "Daily — Migration Cluster", type: "backup",
+      description: "Nightly backups of the Proxmox VE migration cluster to the file server's share, locked against the nodes.",
+      scopeSummary: "Environment: Migration Cluster", repositoryId: "repo-smb",
+      schedule: { frequency: "daily", atTime: "20:00" },
+      activeFullSchedule: { frequency: "weekly", daysOfWeek: [6], atTime: "20:00", enabled: true },
+      retention: { keepDays: 14 },
+      options: { appAware: false, encryption: false, compression: 3, dedup: true },
+      state: "idle", lastStatus: "success", lastRunAt: hoursAgo(1), nextRunAt: hoursFromNow(23),
+      createdAt: daysAgo(40), successRate: 97, accent: "amber",
+      rule: { envIds: ["env-prox"] },
+      runs: ["success", "success", "warning", "success", "success", "success", "success", "success"],
     }),
     j({
       id: "job-weekly-full", name: "Weekly — Full Estate", type: "backup",
@@ -657,6 +703,47 @@ function buildRestorePoints(vms: VM[], jobs: BackupJob[]): RestorePoint[] {
   return points;
 }
 
+/**
+ * The session lock of the repositories whose sessions are locked against the
+ * hosts (ABR-706), and of their restore points, in each state: the newest
+ * session waits for its lock (it has just finished), one failed its last
+ * attempt, and the rest are locked a couple of minutes after their backup.
+ * The repositories get the counts the appliance reports.
+ */
+function withSessionLocks(points: RestorePoint[], repositories: Repository[]): RestorePoint[] {
+  const out = points.map((p) => ({ ...p }));
+  for (const repo of repositories) {
+    if (!repo.share) continue;
+    const enabled = repo.shared ? true : Boolean(repo.share.hostUsername);
+    const hostsAccount = (repo.shared ? null : repo.share.hostUsername) || repo.share.username || null;
+    const own = out
+      .filter((p) => p.repositoryId === repo.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const sessions = { locked: 0, pending: 0, failed: 0 };
+    own.forEach((p, i) => {
+      if (i === 0) {
+        sessions.pending++;
+      } else if (i === 2 && !repo.shared) {
+        p.sessionLock = {
+          state: "failed",
+          at: new Date(new Date(p.createdAt).getTime() + 15 * 60_000).toISOString(),
+          error: `the file server refuses the change of the session's permissions (STATUS_SHARING_VIOLATION): a file of the session is still open on ${p.vmName}'s node`,
+        };
+        sessions.failed++;
+      } else {
+        p.sessionLock = {
+          state: "locked",
+          at: new Date(new Date(p.createdAt).getTime() + 2 * 60_000).toISOString(),
+          error: null,
+        };
+        sessions.locked++;
+      }
+    });
+    repo.sessionLock = { enabled, hostsAccount, sessions: enabled ? sessions : null, message: null };
+  }
+  return out;
+}
+
 /* ------------------------------- alerts --------------------------------- */
 function buildAlerts(): Alert[] {
   return [
@@ -797,7 +884,7 @@ export function createSeedWorld(): World {
   const vms = buildVms(environments, hosts);
   const repositories = buildRepositories();
   const baseJobs = buildJobs(vms);
-  const restorePoints = buildRestorePoints(vms, baseJobs);
+  const restorePoints = withSessionLocks(buildRestorePoints(vms, baseJobs), repositories);
   const jobs = withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints);
   const sessions = buildSessions(jobs, vms);
   const alerts = buildAlerts();

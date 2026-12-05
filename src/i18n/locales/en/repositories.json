@@ -209,6 +209,10 @@
     "importedSubtitle": "Imported backups · read-only",
     "threatLockedTitle": "Sealed by threat response — holds restore points for {{names}}",
     "threatLocked": "Threat-locked",
+    "sessionsLocked": "Sessions locked",
+    "sessionsNotLocked": "Sessions not locked",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Sessions not locked yet, and those that failed to lock, are locked by this appliance in the background every 15 minutes.",
     "maintenance": "Maintenance",
     "scanningIntegrity": "Scanning integrity",
     "verifying": "Verifying",
@@ -246,7 +250,7 @@
       "countLocked": "{{count}} locked",
       "countPending": "{{count}} not locked yet",
       "countFailed": "{{count}} failed to lock",
-      "background": "this appliance locks them in the background"
+      "background": "this appliance locks them in the background every 15 minutes"
     },
     "immutability": "Immutability",
     "immutabilityOff": "Off — backups stay deletable",
@@ -424,6 +428,23 @@
       "failed": "Couldn't change the session lock"
     }
   },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Remove the host account?",
+      "description": "The hosts will open the share as {{repoAccount}} again, which may change and delete every backup written from now on: new backup sessions are no longer locked. Sessions already locked stay locked against {{account}}.",
+      "action": "Remove host account"
+    },
+    "protectOn": {
+      "title": "Lock backup sessions?",
+      "description": "{{account}} will keep only Read on the backups stored here, so a compromised host cannot change or delete them. Saving locks every session already stored and checks the share with a probe session; on a large repository this can take several minutes.",
+      "action": "Lock sessions"
+    },
+    "protectOff": {
+      "title": "Stop locking backup sessions?",
+      "description": "{{account}} will be able to change and delete every backup in this repository again, and so will anyone who takes over a Hyper-V host or Proxmox VE node.",
+      "action": "Stop locking"
+    }
+  },
   "share": {
     "label": "Share path (UNC)",
     "optional": "(optional)",
@@ -439,6 +460,8 @@
       "label": "Host account",
       "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",
       "usernameLabel": "Account",
+      "remove": "Remove host account",
+      "keep": "Keep host account",
       "checkHint": "Saving it checks on the share, with both accounts, that a backup session can be opened, written and locked; a share that fails is refused with the reason.",
       "removes": "Saving removes the host account {{account}}: the hosts get the repository account again and new sessions are not locked. Sessions already locked stay locked.",
       "problem": {

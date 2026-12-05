@@ -130,6 +130,9 @@ function EditRepositoryForm({
   const savedProtected = isSharedLocal && Boolean(repo.sessionLock?.enabled);
   const [protect, setProtect] = useState(savedProtected);
   const [saving, setSaving] = useState(false);
+  /* Removing the host account and switching the share's protection change
+   * what a compromised host can do to the backups, so Save asks first. */
+  const [confirm, setConfirm] = useState<"removeHost" | "protectOn" | "protectOff" | null>(null);
   const [validating, setValidating] = useState(false);
   const [applying, setApplying] = useState(false);
   const [applyArmed, setApplyArmed] = useState(false);
@@ -150,7 +153,9 @@ function EditRepositoryForm({
   const change = immutabilityChange(saved, next);
   // Blank means "leave the name alone", so it is not an error. Anything else is
   // checked as typed rather than trimmed — see src/lib/resource-name.ts.
-  const nameProblem = name === "" ? null : resourceNameProblem(name);
+  // The name as stored is left alone, also one an older rule let in: it must
+  // not hold up an edit of something else.
+  const nameProblem = name === "" || name === repo.name ? null : resourceNameProblem(name);
   const nameErrorKey = resourceNameErrorKey(nameProblem);
   const nameDirty = name !== "" && name !== repo.name;
   const lockValid = draftValid(lock);
@@ -161,6 +166,7 @@ function EditRepositoryForm({
   const hostDirty = isSmb && hostAccountChanged(shareDraft, repo.share);
   const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share) === null;
   const protectDirty = isSharedLocal && protect !== savedProtected;
+  const removesHost = hostDirty && Boolean(repo.share?.hostUsername) && !shareDraft.hostUsername.trim();
   const dirty = nameDirty || lockDirty || shareDirty || hostDirty || protectDirty;
   const canSave = dirty && lockValid && shareValid && nameProblem === null && !saving;
   /* Placing stored backups under the lock only makes sense once the lock is
@@ -216,9 +222,16 @@ function EditRepositoryForm({
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
+    if (removesHost) setConfirm("removeHost");
+    else if (protectDirty) setConfirm(protect ? "protectOn" : "protectOff");
+    else void save();
+  }
+
+  async function save() {
+    setConfirm(null);
 
     // Only the fields that actually changed — a PATCH with nothing in it is a
     // 422 ("repo edit requires at least one editable option") server-side.
@@ -534,6 +547,34 @@ function EditRepositoryForm({
           </Button>
         )}
       </DialogFooter>
+
+      <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
+        <DialogContent className="max-w-md" data-testid="session-lock-confirm">
+          <DialogHeader>
+            <DialogTitle>{confirm && t(`lockConfirm.${confirm}.title`)}</DialogTitle>
+            <DialogDescription>
+              {confirm &&
+                t(`lockConfirm.${confirm}.description`, {
+                  account: confirm === "removeHost" ? repo.share?.hostUsername : repo.share?.username,
+                  repoAccount: repo.share?.username,
+                })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setConfirm(null)}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant={confirm === "protectOn" ? "default" : "destructive"}
+              onClick={() => void save()}
+              data-testid="session-lock-confirm-action"
+            >
+              {confirm && t(`lockConfirm.${confirm}.action`)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 }

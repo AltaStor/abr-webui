@@ -209,6 +209,10 @@
     "importedSubtitle": "Importierte Backups · schreibgeschützt",
     "threatLockedTitle": "Durch Bedrohungsreaktion versiegelt — hält Wiederherstellungspunkte für {{names}}",
     "threatLocked": "Bedrohungsgesperrt",
+    "sessionsLocked": "Sitzungen gesperrt",
+    "sessionsNotLocked": "Sitzungen nicht gesperrt",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Noch nicht gesperrte Sitzungen und solche, deren Sperre fehlschlug, sperrt die Appliance im Hintergrund alle 15 Minuten.",
     "maintenance": "Wartung",
     "scanningIntegrity": "Integrität wird geprüft",
     "verifying": "Wird überprüft",
@@ -246,7 +250,7 @@
       "countLocked": "{{count}} gesperrt",
       "countPending": "{{count}} noch nicht gesperrt",
       "countFailed": "{{count}} Sperre fehlgeschlagen",
-      "background": "die Appliance sperrt sie im Hintergrund"
+      "background": "die Appliance sperrt sie im Hintergrund alle 15 Minuten"
     },
     "immutability": "Unveränderlichkeit",
     "immutabilityOff": "Aus — Backups bleiben löschbar",
@@ -424,6 +428,23 @@
       "failed": "Die Sitzungssperre konnte nicht geändert werden"
     }
   },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Host-Konto entfernen?",
+      "description": "Die Hosts öffnen die Freigabe wieder als {{repoAccount}}, das jede ab jetzt geschriebene Sicherung ändern und löschen kann: Neue Sicherungssitzungen werden nicht mehr gesperrt. Bereits gesperrte Sitzungen bleiben gegen {{account}} gesperrt.",
+      "action": "Host-Konto entfernen"
+    },
+    "protectOn": {
+      "title": "Sicherungssitzungen sperren?",
+      "description": "{{account}} behält auf den hier gespeicherten Sicherungen nur Lesen, sodass ein kompromittierter Host sie nicht ändern oder löschen kann. Beim Speichern werden alle bereits gespeicherten Sitzungen gesperrt, und die Freigabe wird mit einer Probesitzung geprüft; bei einem großen Repository kann das einige Minuten dauern.",
+      "action": "Sitzungen sperren"
+    },
+    "protectOff": {
+      "title": "Sicherungssitzungen nicht mehr sperren?",
+      "description": "{{account}} kann dann wieder jede Sicherung in diesem Repository ändern und löschen, ebenso jeder, der einen Hyper-V-Host oder Proxmox-VE-Knoten übernimmt.",
+      "action": "Nicht mehr sperren"
+    }
+  },
   "share": {
     "label": "Freigabepfad (UNC)",
     "optional": "(optional)",
@@ -439,6 +460,8 @@
       "label": "Host-Konto",
       "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
       "usernameLabel": "Konto",
+      "remove": "Host-Konto entfernen",
+      "keep": "Host-Konto behalten",
       "checkHint": "Beim Speichern prüft die Appliance mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
       "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, und neue Sitzungen werden nicht gesperrt. Bereits gesperrte Sitzungen bleiben gesperrt.",
       "problem": {

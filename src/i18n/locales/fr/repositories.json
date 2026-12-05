@@ -209,6 +209,10 @@
     "importedSubtitle": "Sauvegardes importées · lecture seule",
     "threatLockedTitle": "Scellé par la réponse aux menaces — conserve les points de restauration pour {{names}}",
     "threatLocked": "Verrouillé par menace",
+    "sessionsLocked": "Sessions verrouillées",
+    "sessionsNotLocked": "Sessions non verrouillées",
+    "hostsAccount": "Hôtes : {{account}}",
+    "lockBackground": "Les sessions pas encore verrouillées, et celles dont le verrouillage a échoué, sont verrouillées par l’appliance en arrière-plan toutes les 15 minutes.",
     "maintenance": "Maintenance",
     "scanningIntegrity": "Analyse de l'intégrité",
     "verifying": "Vérification",
@@ -246,7 +250,7 @@
       "countLocked": "{{count}} verrouillées",
       "countPending": "{{count}} pas encore verrouillées",
       "countFailed": "{{count}} en échec de verrouillage",
-      "background": "l’appliance les verrouille en arrière-plan"
+      "background": "l’appliance les verrouille en arrière-plan toutes les 15 minutes"
     },
     "immutability": "Immuabilité",
     "immutabilityOff": "Désactivée — les sauvegardes restent supprimables",
@@ -424,6 +428,23 @@
       "failed": "Impossible de modifier le verrouillage des sessions"
     }
   },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Retirer le compte d’hôte ?",
+      "description": "Les hôtes ouvriront de nouveau le partage en tant que {{repoAccount}}, qui peut modifier et supprimer toute sauvegarde écrite à partir de maintenant : les nouvelles sessions de sauvegarde ne sont plus verrouillées. Les sessions déjà verrouillées le restent face à {{account}}.",
+      "action": "Retirer le compte d’hôte"
+    },
+    "protectOn": {
+      "title": "Verrouiller les sessions de sauvegarde ?",
+      "description": "{{account}} ne gardera que la lecture sur les sauvegardes stockées ici, de sorte qu’un hôte compromis ne puisse ni les modifier ni les supprimer. L’enregistrement verrouille toutes les sessions déjà stockées et vérifie le partage avec une session d’essai ; sur un grand référentiel, cela peut prendre plusieurs minutes.",
+      "action": "Verrouiller les sessions"
+    },
+    "protectOff": {
+      "title": "Ne plus verrouiller les sessions de sauvegarde ?",
+      "description": "{{account}} pourra de nouveau modifier et supprimer toute sauvegarde de ce référentiel, tout comme quiconque prend le contrôle d’un hôte Hyper-V ou d’un nœud Proxmox VE.",
+      "action": "Ne plus verrouiller"
+    }
+  },
   "share": {
     "label": "Chemin du partage (UNC)",
     "optional": "(facultatif)",
@@ -439,6 +460,8 @@
       "label": "Compte d’hôte",
       "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",
       "usernameLabel": "Compte",
+      "remove": "Retirer le compte d’hôte",
+      "keep": "Garder le compte d’hôte",
       "checkHint": "À l’enregistrement, l’appliance vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
       "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel et les nouvelles sessions ne sont pas verrouillées. Les sessions déjà verrouillées le restent.",
       "problem": {

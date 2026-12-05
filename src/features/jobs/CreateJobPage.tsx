@@ -48,7 +48,7 @@ import {
 } from "@/lib/synthetic-full";
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { encryptionKeyProblem } from "@/lib/encryption-key";
-import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { apiErrorCode, apiErrorMessage, fullScheduleKey } from "@/services/api.http";
 import { NotPermitted } from "@/components/FeatureUnavailable";
 import { useCan } from "@/store/permissions";
 import { useServerClockStore } from "@/store/serverClock";
@@ -553,6 +553,10 @@ function JobWizard({
   });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  /* The appliance's refusal of the repository (`repository_without_account`,
+   * ABR-706), kept for the repository it named so that picking another one
+   * clears it. */
+  const [repoRefusal, setRepoRefusal] = useState<{ repositoryId: string; message: string } | null>(null);
   const [nameTouched, setNameTouched] = useState(false);
   /* The key lives outside `form.options` until submit: `options` is the shape
    * that goes on the wire, and the key is only part of it when the operator
@@ -1002,6 +1006,14 @@ function JobWizard({
         { repository: repository.name },
       ),
     );
+  /* Said at the repository field too, not only in the toast: the appliance's
+   * refusal of the last save, else the same rule checked here. */
+  const repositoryFieldError =
+    repoRefusal && repository && repoRefusal.repositoryId === repository.id
+      ? repoRefusal.message
+      : (hypervSelected || pveSelected) && repository && lacksHostsAccount(repository)
+        ? t("create.errors.repositoryWithoutAccount", { repository: repository.name })
+        : null;
   if (pveSelected && !bandwidthValid)
     errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));
   if (!isReplication)
@@ -1272,6 +1284,11 @@ function JobWizard({
       });
       navigate(`/jobs/${job.id}`);
     } catch (err) {
+      if (apiErrorCode(err) === "repository_without_account")
+        setRepoRefusal({
+          repositoryId: input.repositoryId,
+          message: apiErrorMessage(err) ?? t("create.errors.repositoryWithoutAccount", { repository: repository?.name ?? "" }),
+        });
       toast.error(t("create.toast.rejected"), {
         id: FORM_ERROR_TOAST,
         description: apiErrorMessage(err) ?? t("create.toast.rejectedDesc"),
@@ -1724,7 +1741,11 @@ function JobWizard({
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
                 <Select value={form.repositoryId} onValueChange={(v) => set("repositoryId", v)}>
-                  <SelectTrigger aria-label={isCopy ? t("copy.form.copyTo") : t("create.whereToStore")}>
+                  <SelectTrigger
+                    aria-label={isCopy ? t("copy.form.copyTo") : t("create.whereToStore")}
+                    aria-invalid={repositoryFieldError !== null}
+                    className={cn(repositoryFieldError && "border-danger")}
+                  >
                     <SelectValue placeholder={t("copy.form.pickDestination")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -1745,6 +1766,11 @@ function JobWizard({
                     ))}
                   </SelectContent>
                 </Select>
+                {repositoryFieldError && (
+                  <p className="text-xs text-danger" data-testid="repository-field-error">
+                    {repositoryFieldError}
+                  </p>
+                )}
                 {repository && (
                   <div className="flex items-center justify-between gap-3 bg-muted/30 px-3 py-2 text-xs">
                     <span className="flex items-center gap-2">

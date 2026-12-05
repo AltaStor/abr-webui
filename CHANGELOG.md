@@ -31,9 +31,16 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Add and Edit repository take an optional host account for an SMB repository: the only account the hosts then get,
     while the repository account stays on the appliance. The form refuses what the appliance refuses (a host account
     without its password, without the repository account, or naming that account again), keeps a stored password when
-    the field is left empty, and says what clearing a saved host account does.
+    the field is left empty, and says what clearing a saved host account does. Edit has Remove host account, and Save
+    asks first when it removes one.
   - Edit repository of a local repository the appliance shares has a "Lock backup sessions" switch (the share's
-    protected mode), applied on Save; turning it off warns that the share account may change every backup again.
+    protected mode), applied on Save; Save asks first both ways, and turning it off warns that the share account may
+    change every backup again.
+  - The repository cards show "Sessions locked" with the account the hosts get and the locked, pending and failed
+    counts, or "Sessions not locked" with the reason in its tooltip.
+  - The job form shows the appliance's `repository_without_account` refusal at the repository field.
+  - The demo world has an SMB repository with a host account and sessions in every lock state, and a protected shared
+    local repository.
   - The repository details show a Backup sessions row: locked after each backup or not, the account the hosts open the
     share with, and how many sessions are locked, not locked yet, or failed. The SMB share row names the host account,
     or says that a share without an account serves VMware jobs only.

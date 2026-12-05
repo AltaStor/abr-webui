@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LockKeyhole, Network } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -119,12 +120,34 @@ export function ShareFields({
       </div>
 
       <div className="space-y-3 border-t border-border pt-3" data-testid="share-host-account">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-xs font-medium">
-            <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" />
-            {t("share.host.label")} <span className="font-normal text-muted-foreground">{t("share.optional")}</span>
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t("share.host.hint")}</p>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-xs font-medium">
+              <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" />
+              {t("share.host.label")} <span className="font-normal text-muted-foreground">{t("share.optional")}</span>
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t("share.host.hint")}</p>
+          </div>
+          {/* Edit: the saved host account goes with Save, which asks first. */}
+          {saved?.hostUsername && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="shrink-0"
+              disabled={disabled}
+              onClick={() =>
+                onChange(
+                  removesHost
+                    ? { ...draft, hostUsername: saved.hostUsername ?? "", hostPassword: "" }
+                    : { ...draft, hostUsername: "", hostPassword: "" },
+                )
+              }
+              data-testid="share-host-remove"
+            >
+              {removesHost ? t("share.host.keep") : t("share.host.remove")}
+            </Button>
+          )}
         </div>
         <div className="grid grid-cols-2 items-end gap-3">
           <div className="space-y-1.5">

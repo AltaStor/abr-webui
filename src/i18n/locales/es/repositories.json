@@ -209,6 +209,10 @@
     "importedSubtitle": "Copias de seguridad importadas · solo lectura",
     "threatLockedTitle": "Sellado por respuesta a amenazas — conserva puntos de restauración para {{names}}",
     "threatLocked": "Bloqueado por amenaza",
+    "sessionsLocked": "Sesiones bloqueadas",
+    "sessionsNotLocked": "Sesiones sin bloquear",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Las sesiones aún sin bloquear, y las que no se pudieron bloquear, las bloquea el appliance en segundo plano cada 15 minutos.",
     "maintenance": "Mantenimiento",
     "scanningIntegrity": "Analizando integridad",
     "verifying": "Verificando",
@@ -246,7 +250,7 @@
       "countLocked": "{{count}} bloqueadas",
       "countPending": "{{count}} aún sin bloquear",
       "countFailed": "{{count}} con bloqueo fallido",
-      "background": "el appliance las bloquea en segundo plano"
+      "background": "el appliance las bloquea en segundo plano cada 15 minutos"
     },
     "immutability": "Inmutabilidad",
     "immutabilityOff": "Desactivada: las copias siguen siendo eliminables",
@@ -424,6 +428,23 @@
       "failed": "No se pudo cambiar el bloqueo de sesiones"
     }
   },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "¿Quitar la cuenta de host?",
+      "description": "Los hosts volverán a abrir el recurso como {{repoAccount}}, que puede cambiar y borrar cualquier copia escrita a partir de ahora: las sesiones de copia nuevas ya no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas frente a {{account}}.",
+      "action": "Quitar la cuenta de host"
+    },
+    "protectOn": {
+      "title": "¿Bloquear las sesiones de copia?",
+      "description": "{{account}} conservará solo Lectura sobre las copias guardadas aquí, de modo que un host comprometido no pueda cambiarlas ni borrarlas. Al guardar se bloquean todas las sesiones ya guardadas y se comprueba el recurso con una sesión de prueba; en un repositorio grande esto puede tardar varios minutos.",
+      "action": "Bloquear sesiones"
+    },
+    "protectOff": {
+      "title": "¿Dejar de bloquear las sesiones de copia?",
+      "description": "{{account}} podrá de nuevo cambiar y borrar todas las copias de este repositorio, igual que cualquiera que se haga con un host Hyper-V o un nodo Proxmox VE.",
+      "action": "Dejar de bloquear"
+    }
+  },
   "share": {
     "label": "Ruta del recurso compartido (UNC)",
     "optional": "(opcional)",
@@ -439,6 +460,8 @@
       "label": "Cuenta de host",
       "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este appliance. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",
       "usernameLabel": "Cuenta",
+      "remove": "Quitar la cuenta de host",
+      "keep": "Mantener la cuenta de host",
       "checkHint": "Al guardarla, el appliance comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
       "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio y las sesiones nuevas no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas.",
       "problem": {

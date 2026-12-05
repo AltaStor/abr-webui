@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useTranslation } from "react-i18next";
-import { DatabaseBackup, Lock, RestorePoint, ShieldAlert } from "@/lib/icons";
+import { DatabaseBackup, Lock, LockKeyhole, RestorePoint, ShieldAlert } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Metric } from "@/components/Metric";
 import { StatusPill } from "@/components/StatusPill";
@@ -50,6 +50,26 @@ export function RepositoryCard({
   const pct = usagePercent(repo.usedGB, repo.capacityGB);
   const freeGB = Math.max(0, repo.capacityGB - repo.usedGB);
   const level = useCapacityLevel(pct);
+  // Whether the backup sessions are locked against the hosts (ABR-706): only
+  // for a repository the hosts reach through a share, so null hides it.
+  const sessionLock = repo.sessionLock ?? null;
+  const lockedSessions = sessionLock?.enabled ? sessionLock.sessions : null;
+  const sessionCounts = lockedSessions
+    ? [
+        t("detail.sessionLock.countLocked", { count: lockedSessions.locked }),
+        lockedSessions.pending > 0 && t("detail.sessionLock.countPending", { count: lockedSessions.pending }),
+        lockedSessions.failed > 0 && t("detail.sessionLock.countFailed", { count: lockedSessions.failed }),
+      ].filter(Boolean)
+    : [];
+  const sessionLockTip = sessionLock
+    ? sessionLock.enabled
+      ? t("detail.sessionLock.locked", { account: sessionLock.hostsAccount ?? "" })
+      : !sessionLock.hostsAccount
+        ? t("detail.sessionLock.noAccount")
+        : repo.shared
+          ? t("detail.sessionLock.notLockedShared", { account: sessionLock.hostsAccount })
+          : t("detail.sessionLock.notLockedSmb", { account: sessionLock.hostsAccount })
+    : undefined;
 
   return (
     <div className="group relative flex flex-col overflow-hidden border border-border bg-card transition-colors duration-250 hover:border-primary/60 hover:shadow-pop">
@@ -96,7 +116,7 @@ export function RepositoryCard({
         {/* Status chips row: default / immutability / threat-lock / scanning.
             Default is the one label a repository carries for itself, and it
             stands out: it is where new backup jobs go. */}
-        {(repo.isDefault || lockLabel || threatLock || scanning || verifying) && (
+        {(repo.isDefault || lockLabel || sessionLock || threatLock || scanning || verifying) && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {repo.isDefault && (
               <span
@@ -111,6 +131,19 @@ export function RepositoryCard({
               <span className="inline-flex items-center gap-1 bg-immutable-subtle px-2 py-0.5 text-[11px] font-medium text-immutable-text">
                 <Lock className="h-3 w-3" />
                 {lockLabel}
+              </span>
+            )}
+            {sessionLock && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium",
+                  sessionLock.enabled ? "bg-success-subtle text-success-text" : "bg-muted text-muted-foreground",
+                )}
+                title={sessionLockTip}
+                data-testid="repository-card-session-lock"
+              >
+                <LockKeyhole className="h-3 w-3" />
+                {sessionLock.enabled ? t("card.sessionsLocked") : t("card.sessionsNotLocked")}
               </span>
             )}
             {threatLock && (
@@ -135,6 +168,25 @@ export function RepositoryCard({
               </span>
             )}
           </div>
+        )}
+        {/* The account the hosts get, and how far the locking has got: what
+            "Sessions locked" stands on. */}
+        {sessionLock?.enabled && (
+          <p
+            className={cn(
+              "nums mt-1.5 truncate text-[11px]",
+              lockedSessions && lockedSessions.failed > 0 ? "text-warning-text" : "text-muted-foreground",
+            )}
+            title={
+              lockedSessions && lockedSessions.pending + lockedSessions.failed > 0
+                ? t("card.lockBackground")
+                : undefined
+            }
+          >
+            {[sessionLock.hostsAccount && t("card.hostsAccount", { account: sessionLock.hostsAccount }), ...sessionCounts]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         )}
 
         {/* Capacity + usage bar */}
