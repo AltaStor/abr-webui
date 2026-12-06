@@ -67,6 +67,14 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Capacity counts each volume once: repositories on one disk no longer add up to twice the disk. The cards show
     what the backups in a repository take next to its volume's use. Needs abr-core with `storage.volume_id` and
     `storage.backup_bytes`; older cores show what they did.
+  - Add repository: an error goes away when a field or the type changes; an overlapping path names the repository it
+    overlaps; the local folder checks have names; an SMB folder that does not exist asks whether the share is mounted
+    there; an empty name says what it will be called; an overlong name is flagged, not cut off; why Add is off is
+    said beside it; a long check says it is running.
+  - Add environment: the error sits by the button, why Register is off is said beside it, and a slow address says
+    that it can take half a minute.
+  - Add user says the passwords differ as soon as they do, and a name that is taken at the name. One's own account
+    cannot be disabled or deleted from its row.
 - An SMB repository without an account is no longer offered to Hyper-V and Proxmox VE jobs: the appliance stopped
   lending the inventory's account to a repository's share. The job form names the missing account, and the share
   form says that without one only VMware jobs use the share.

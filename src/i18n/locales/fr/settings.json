@@ -597,6 +597,7 @@
     "editUser": "Modifier {{name}}",
     "lastAdminNote": "Désactiver un utilisateur ou lui donner un nouveau mot de passe le déconnecte partout. Personne ne peut changer son propre rôle, ni attribuer un rôle ou modifier un utilisateur qui permet plus que son propre rôle. Le dernier administrateur activé ne peut être ni rétrogradé, ni désactivé, ni supprimé, afin que quelqu’un puisse toujours gérer les utilisateurs.",
     "ownRole": "Vous ne pouvez pas changer votre propre rôle : un autre utilisateur autorisé à gérer les utilisateurs doit le faire.",
+    "ownAccount": "C’est votre propre compte : un autre utilisateur autorisé à gérer les utilisateurs peut le désactiver ou le supprimer.",
     "roleBeyondYours": "Ce rôle permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc pas l’attribuer.",
     "userBeyondYours": "Le rôle de {{name}} permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc ni modifier ni supprimer cet utilisateur.",
     "toast": {

@@ -214,7 +214,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
             id="edit-env-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            maxLength={RESOURCE_NAME_MAX_LENGTH}
+            maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
             aria-invalid={nameProblem !== null}
             className={cn(nameProblem !== null && "border-danger")}
             autoFocus

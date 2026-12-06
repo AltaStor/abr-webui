@@ -40,7 +40,7 @@ export function RepositoryStep({ form, onChange }: RepositoryStepProps) {
           value={form.repoName}
           onChange={(e) => onChange({ repoName: e.target.value })}
           placeholder={t("repository.namePlaceholder")}
-          maxLength={RESOURCE_NAME_MAX_LENGTH}
+          maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
           className={cn("max-w-sm", nameInvalid && "border-danger")}
           aria-invalid={nameInvalid}
         />

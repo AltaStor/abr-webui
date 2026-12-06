@@ -221,6 +221,18 @@ export function AddEnvironmentDialog({
   const nameErrorKey = resourceNameErrorKey(nameProblem);
   const canSubmit =
     nameProblem === null && endpointTrimmed !== "" && endpointValid && authValid && portValid && !submitting;
+  /* What keeps Register shut, beside it: an empty form gave a dead button
+   * and no word (ABR-691). */
+  const submitBlocker =
+    nameProblem !== null
+      ? t("addEnvironment.blocker.name")
+      : endpointTrimmed === "" || !endpointValid
+        ? t("addEnvironment.blocker.endpoint")
+        : !portValid
+          ? t("addEnvironment.blocker.port")
+          : !authValid
+            ? t("addEnvironment.blocker.credentials")
+            : null;
 
   /**
    * Discovery, once the record exists. Deliberately NOT awaited by `submit`:
@@ -305,13 +317,6 @@ export function AddEnvironmentDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          {error && (
-            <div className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span className="min-w-0">{error}</span>
-            </div>
-          )}
-
           <div className="space-y-1.5">
             <Label>{t("addEnvironment.platformLabel")}</Label>
             <Select value={form.type} onValueChange={onTypeChange}>
@@ -336,7 +341,7 @@ export function AddEnvironmentDialog({
               value={form.name}
               onChange={(e) => set("name", e.target.value)}
               placeholder={option.namePlaceholder}
-              maxLength={RESOURCE_NAME_MAX_LENGTH}
+              maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
               autoComplete="off"
               spellCheck={false}
               aria-invalid={nameErrorKey !== null}
@@ -419,7 +424,30 @@ export function AddEnvironmentDialog({
           )}
         </div>
 
-        <DialogFooter>
+        {/* Next to the button that was pressed, not at the top of a dialog
+            scrolled down to it (ABR-691). */}
+        {error && (
+          <div
+            className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+            role="alert"
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span className="min-w-0">{error}</span>
+          </div>
+        )}
+        {submitting && !isPve && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {t("addEnvironment.connecting", { endpoint: endpointTrimmed })}
+          </p>
+        )}
+
+        <DialogFooter className="items-center">
+          {!submitting && submitBlocker && (
+            <p className="mr-auto text-xs text-muted-foreground" data-testid="add-environment-blocker">
+              {submitBlocker}
+            </p>
+          )}
           {/* Never disabled. Registration is one POST and discovery is another
               call entirely, so there is no window in which dismissing this
               dialog could leave the appliance mid-write. */}

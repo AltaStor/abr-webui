@@ -63,7 +63,18 @@ function apiFailureMessage(err: unknown): string {
 
 /** A rejected repository create/edit, with the probes the appliance blamed. */
 function repositoryWriteFailure(err: unknown): RepositoryWriteResult {
-  return { ok: false, message: apiFailureMessage(err), checks: api.apiErrorChecks(err) };
+  return { ok: false, message: repositoryFailureMessage(err), checks: api.apiErrorChecks(err) };
+}
+
+/** The appliance's refusal, with the repository it names in its details when
+ *  its sentence does not: "overlaps with an existing repository's storage
+ *  root" left the operator to guess which one (ABR-691). */
+function repositoryFailureMessage(err: unknown): string {
+  const message = apiFailureMessage(err);
+  if (!(err instanceof api.ApiError) || api.apiErrorCode(err) !== "repository_path_overlaps") return message;
+  const details = (err.body as { error?: { details?: { conflicting_repository?: unknown } } } | null)?.error?.details;
+  const conflict = typeof details?.conflicting_repository === "string" ? details.conflicting_repository.trim() : "";
+  return conflict && !message.includes(conflict) ? `${message}: ${conflict}` : message;
 }
 
 /** A validation request that never got an answer. Reported as a failed result

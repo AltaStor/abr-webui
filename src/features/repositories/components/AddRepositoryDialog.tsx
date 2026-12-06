@@ -180,6 +180,31 @@ function AddRepositoryDialogBody() {
     ? bucketValid && regionValid && accessKeyValid && secretKeyValid && endpointWellFormed && lockDaysOk
     : !isSmb || (mountPathValid && shareDraftProblem(shareDraft) === null);
   const canSubmit = formValid && nameValid && !submitting;
+  /* What keeps Add shut, said beside it: "not-a-unc" left a dead button and
+   * nothing pointing at the field (ABR-691). The fields say it themselves once
+   * visited; this is for the ones not visited yet. */
+  const shareProblem = isSmb ? shareDraftProblem(shareDraft) : null;
+  const submitBlocker = !nameValid
+    ? t("add.blocker.name")
+    : isS3
+      ? !bucketValid || !regionValid
+        ? t("add.blocker.s3Location")
+        : !accessKeyValid || !secretKeyValid
+          ? t("add.blocker.s3Keys")
+          : !endpointWellFormed
+            ? t("add.blocker.s3Endpoint")
+            : !lockDaysOk
+              ? t("add.blocker.lockDays")
+              : null
+      : isSmb
+        ? shareProblem === "uncRequired" || shareProblem === "unc"
+          ? t("add.blocker.unc")
+          : shareProblem
+            ? t("add.blocker.accounts")
+            : !mountPathValid
+              ? t("add.blocker.mountPath")
+              : null
+        : null;
   // The pre-create test goes through the same server-side validation, so it
   // needs the same fields before it can say anything useful.
   const canTest = bucketValid && regionValid && endpointWellFormed && lockDaysOk && !testing;
@@ -359,14 +384,26 @@ function AddRepositoryDialogBody() {
             <Input
               id="repo-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t("add.namePlaceholder")}
-              maxLength={RESOURCE_NAME_MAX_LENGTH}
+              onChange={(e) => {
+                setName(e.target.value);
+                setCreateError(null);
+              }}
+              // The name it gets when left empty, rather than an example.
+              placeholder={t("add.defaultName")}
+              // Past the limit, so an overlong name is flagged below instead
+              // of being cut off without a word (ABR-691).
+              maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
               aria-invalid={!nameValid}
               className={cn(!nameValid && "border-danger")}
               autoFocus
             />
-            {nameErrorKey && <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>}
+            {nameErrorKey ? (
+              <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>
+            ) : (
+              name === "" && (
+                <p className="text-xs text-muted-foreground">{t("add.nameDefaultHint", { name: t("add.defaultName") })}</p>
+              )
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -376,6 +413,8 @@ function AddRepositoryDialogBody() {
               onValueChange={(v) => {
                 setType(v as OfferedRepositoryType);
                 setTestResult(null);
+                // A refusal of another type's settings says nothing here.
+                setCreateError(null);
               }}
             >
               <SelectTrigger id="repo-type">
@@ -574,6 +613,7 @@ function AddRepositoryDialogBody() {
                   onChange={(e) => {
                     setPath(e.target.value);
                     setTestResult(null);
+                    setCreateError(null);
                   }}
                   onBlur={() => setPathTouched(true)}
                   placeholder={PATH_PLACEHOLDER[type]}
@@ -617,14 +657,34 @@ function AddRepositoryDialogBody() {
           {createError && (
             <ValidationResultPanel ok={false} message={createError.message} checks={createError.checks} />
           )}
+          {/* "Path does not exist" names the folder, not the share: the share
+              has to be mounted there by the administrator first. */}
+          {createError && isSmb && createError.checks.some((c) => c.name === "exists" && c.status === "failed") && (
+            <p className="text-xs text-muted-foreground" data-testid="smb-not-mounted-hint">
+              {t("add.smbNotMounted", { path: path.trim() })}
+            </p>
+          )}
+          {submitting && (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {t("add.checking")}
+            </p>
+          )}
 
-          <DialogFooter>
+          <DialogFooter className="items-center">
+            {/* Why Add is shut, beside it, rather than a dead button. */}
+            {!submitting && submitBlocker && (
+              <p className="mr-auto text-xs text-muted-foreground" data-testid="add-repository-blocker">
+                {submitBlocker}
+              </p>
+            )}
             <DialogClose asChild>
               <Button type="button" variant="ghost">
                 {t("common:actions.cancel")}
               </Button>
             </DialogClose>
             <Button type="submit" disabled={!canSubmit}>
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {submitting ? t("add.adding") : t("add.title")}
             </Button>
           </DialogFooter>

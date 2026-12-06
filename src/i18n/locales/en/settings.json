@@ -659,6 +659,7 @@
     "editUser": "Edit {{name}}",
     "lastAdminNote": "Disabling a user or giving them a new password signs them out everywhere. Nobody can change their own role, nor give a role or change a user allowing more than their own role. The last enabled Administrator can't be demoted, disabled or deleted, so someone can always manage users.",
     "ownRole": "You can't change your own role: another user who may manage users has to.",
+    "ownAccount": "This is your own account: another user who may manage users can disable or delete it.",
     "roleBeyondYours": "This role allows functions yours doesn't, so you can't give it.",
     "userBeyondYours": "{{name}}'s role allows functions yours doesn't, so you can't change or delete them.",
     "toast": {

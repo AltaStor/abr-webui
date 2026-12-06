@@ -406,6 +406,13 @@
     "skipTlsLabel": "Omitir la verificación TLS",
     "skipTlsHint": "Acepta certificados autofirmados (habitual en laboratorios).",
     "submit": "Registrar y detectar",
+    "connecting": "Conectando con {{endpoint}}. Una dirección que no responde tarda hasta medio minuto en indicarlo.",
+    "blocker": {
+      "name": "Introduzca un nombre válido.",
+      "endpoint": "Introduzca la dirección.",
+      "port": "Corrija el puerto.",
+      "credentials": "Introduzca el usuario y la contraseña."
+    },
     "error": "El orquestador rechazó el registro. Compruebe la dirección y las credenciales.",
     "proxmox": {
       "settingUp": "Configurando el clúster…",

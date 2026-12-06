@@ -36,6 +36,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { qk } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import {
+  apiErrorCode,
   apiErrorMessage,
   createUser,
   deleteUser,
@@ -223,8 +224,10 @@ function UsersCard() {
                       <Switch
                         checked={user.enabled}
                         onCheckedChange={(enabled) => update.mutate({ id: user.id, patch: { enabled } })}
-                        disabled={busy || refusal !== null}
-                        title={refusal ?? undefined}
+                        // Disabling one's own account signs one out for good:
+                        // another Administrator does that (ABR-691).
+                        disabled={busy || self || refusal !== null}
+                        title={self ? t("users.ownAccount") : (refusal ?? undefined)}
                         aria-label={t("users.enabledFor", { name: user.name })}
                       />
                     ) : user.enabled ? (
@@ -260,13 +263,16 @@ function UsersCard() {
                         </span>
                       )}
                       {canDelete && (
-                        <span title={refusal ?? t("users.deleteUser", { name: user.name })} className="inline-flex">
+                        <span
+                          title={self ? t("users.ownAccount") : (refusal ?? t("users.deleteUser", { name: user.name }))}
+                          className="inline-flex"
+                        >
                           <Button
                             variant="ghost"
                             size="icon-sm"
                             aria-label={t("users.deleteUser", { name: user.name })}
                             className="text-muted-foreground/70 hover:bg-danger/10 hover:text-danger"
-                            disabled={refusal !== null}
+                            disabled={self || refusal !== null}
                             onClick={() => setDeleting(user)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -309,8 +315,10 @@ function AddUserDialog({
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [touched, setTouched] = useState(false);
+  const [confirmTouched, setConfirmTouched] = useState(false);
 
   const reset = () => {
+    setConfirmTouched(false);
     setName("");
     setFullName("");
     setRole("");
@@ -338,6 +346,12 @@ function AddUserDialog({
     confirm: confirm !== password ? t("users.form.mismatch") : null,
   };
   const valid = Object.values(errors).every((e) => e === null);
+  /* The mismatch is said as soon as the second password is as long as the
+   * first, or left, not only after Add user (ABR-691). */
+  const showMismatch =
+    errors.confirm !== null && (touched || confirmTouched || (confirm !== "" && confirm.length >= password.length));
+  // A name the appliance already has is said at the name, not at the top.
+  const nameTaken = create.isError && apiErrorCode(create.error) === "user_exists";
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -364,15 +378,27 @@ function AddUserDialog({
             <DialogDescription>{t("users.form.description")}</DialogDescription>
           </DialogHeader>
 
-          {create.isError && (
+          {create.isError && !nameTaken && (
             <div className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span className="min-w-0">{apiErrorMessage(create.error) ?? t("users.toast.createFailed")}</span>
             </div>
           )}
 
-          <Field id="new-user-name" label={t("users.form.name")} error={touched ? errors.name : null}>
-            <Input id="new-user-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          <Field
+            id="new-user-name"
+            label={t("users.form.name")}
+            error={touched && errors.name ? errors.name : nameTaken ? apiErrorMessage(create.error) : null}
+          >
+            <Input
+              id="new-user-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (nameTaken) create.reset();
+              }}
+              autoComplete="off"
+            />
           </Field>
           <Field id="new-user-full-name" label={t("users.form.fullName")}>
             <Input id="new-user-full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -400,11 +426,12 @@ function AddUserDialog({
               autoComplete="new-password"
             />
           </Field>
-          <Field id="new-user-confirm" label={t("users.form.confirm")} error={touched ? errors.confirm : null}>
+          <Field id="new-user-confirm" label={t("users.form.confirm")} error={showMismatch ? errors.confirm : null}>
             <PasswordInput
               id="new-user-confirm"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
+              onBlur={() => confirm !== "" && setConfirmTouched(true)}
               autoComplete="new-password"
             />
           </Field>

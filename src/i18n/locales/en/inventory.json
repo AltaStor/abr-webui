@@ -413,6 +413,13 @@
     "skipTlsLabel": "Skip TLS verification",
     "skipTlsHint": "Accept self-signed certificates (typical in labs).",
     "submit": "Register & discover",
+    "connecting": "Connecting to {{endpoint}}. An address that does not answer takes up to half a minute to say so.",
+    "blocker": {
+      "name": "Enter a valid name.",
+      "endpoint": "Enter the address.",
+      "port": "Fix the port.",
+      "credentials": "Enter the user name and password."
+    },
     "error": "The orchestrator rejected the registration. Check the address and credentials.",
     "proxmox": {
       "settingUp": "Setting up the cluster…",

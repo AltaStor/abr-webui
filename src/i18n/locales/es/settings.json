@@ -597,6 +597,7 @@
     "editUser": "Editar {{name}}",
     "lastAdminNote": "Deshabilitar a un usuario o darle una contraseña nueva cierra todas sus sesiones. Nadie puede cambiar su propio rol, ni asignar un rol o modificar a un usuario que permita más que su propio rol. El último administrador habilitado no se puede degradar, deshabilitar ni eliminar, para que siempre haya alguien que gestione los usuarios.",
     "ownRole": "No puedes cambiar tu propio rol: debe hacerlo otro usuario que pueda gestionar usuarios.",
+    "ownAccount": "Es su propia cuenta: otro usuario que pueda gestionar usuarios puede desactivarla o eliminarla.",
     "roleBeyondYours": "Este rol permite funciones que el tuyo no permite, así que no puedes asignarlo.",
     "userBeyondYours": "El rol de {{name}} permite funciones que el tuyo no permite, así que no puedes modificar ni eliminar a este usuario.",
     "toast": {

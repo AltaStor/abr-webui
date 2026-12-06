@@ -342,7 +342,7 @@ function EditRepositoryForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={repo.name}
-              maxLength={RESOURCE_NAME_MAX_LENGTH}
+              maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
               aria-invalid={nameProblem !== null}
               className={cn(nameProblem !== null && "border-danger")}
             />

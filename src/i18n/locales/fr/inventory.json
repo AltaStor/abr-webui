@@ -406,6 +406,13 @@
     "skipTlsLabel": "Ignorer la vérification TLS",
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
     "submit": "Enregistrer et découvrir",
+    "connecting": "Connexion à {{endpoint}}. Une adresse qui ne répond pas met jusqu’à une demi-minute à le signaler.",
+    "blocker": {
+      "name": "Saisissez un nom valide.",
+      "endpoint": "Saisissez l’adresse.",
+      "port": "Corrigez le port.",
+      "credentials": "Saisissez le nom d’utilisateur et le mot de passe."
+    },
     "error": "L’orchestrateur a rejeté l’enregistrement. Vérifiez l’adresse et les identifiants.",
     "proxmox": {
       "settingUp": "Configuration du cluster…",

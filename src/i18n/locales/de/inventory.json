@@ -406,6 +406,13 @@
     "skipTlsLabel": "TLS-Überprüfung überspringen",
     "skipTlsHint": "Selbstsignierte Zertifikate akzeptieren (in Laborumgebungen üblich).",
     "submit": "Registrieren & erkennen",
+    "connecting": "Verbindung zu {{endpoint}} wird hergestellt. Eine Adresse, die nicht antwortet, meldet sich erst nach bis zu einer halben Minute.",
+    "blocker": {
+      "name": "Geben Sie einen gültigen Namen ein.",
+      "endpoint": "Geben Sie die Adresse ein.",
+      "port": "Korrigieren Sie den Port.",
+      "credentials": "Geben Sie Benutzername und Kennwort ein."
+    },
     "error": "Der Orchestrator hat die Registrierung abgelehnt. Prüfen Sie Adresse und Anmeldedaten.",
     "proxmox": {
       "settingUp": "Cluster wird eingerichtet…",
