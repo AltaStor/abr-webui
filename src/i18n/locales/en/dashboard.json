@@ -72,6 +72,7 @@
       "shareAria": "Storage used by repository",
       "share": "{{used}} stored · {{percent}}% of {{total}}",
       "usedOfFree": "{{used}} of {{capacity}} · {{free}} free",
+      "backups": "Backups here: {{size}}",
       "runningLow": "Running low",
       "criticallyFull": "Critically full",
       "noCapacity": "No fill to show — the provider reports no capacity"

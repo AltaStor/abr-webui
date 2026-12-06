@@ -1068,6 +1068,8 @@ function mapRepository(r: Dict): Repository {
     path: str(r.path) || str(r.address) || str(r.location),
     capacityGB,
     usedGB,
+    backupGB: storage.backup_bytes == null ? null : num(storage.backup_bytes) / GB,
+    volumeId: strOrNull(storage.volume_id),
     dedupRatio: 1,
     status: repositoryStatusOf(r, status, warnings),
     warnings,

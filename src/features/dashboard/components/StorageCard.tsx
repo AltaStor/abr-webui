@@ -12,6 +12,7 @@ import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { capacityLevel, useCapacityThresholds, type CapacityLevel } from "@/lib/capacity";
 import { formatStorage, usagePercent } from "@/lib/format";
+import { backupDataGB } from "@/lib/storageTotals";
 import { useWorldStore } from "@/store/world";
 import type { DashboardSummary } from "@/types";
 
@@ -65,13 +66,15 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
             <div
               role="img"
               aria-label={`${t("storage.tip.shareAria")}: ${repositories
-                .map((r) => `${r.name} ${formatStorage(r.usedGB, 0)}`)
+                .map((r) => `${r.name} ${formatStorage(backupDataGB(r), 0)}`)
                 .join(", ")}`}
               className="mt-2 flex h-2.5 w-full gap-0.5 overflow-hidden bg-muted/70"
               onPointerLeave={() => setInspected(null)}
             >
               {repositories.map((r) => {
-                const share = (r.usedGB / summary.capacityGB) * 100;
+                // Its backups, not its volume's use: repositories on one disk
+                // would each paint the whole disk (ABR-691).
+                const share = (backupDataGB(r) / summary.capacityGB) * 100;
                 return (
                   <Hint
                     key={r.id}
@@ -79,7 +82,7 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
                       <TipBody title={r.name}>
                         <span className="nums block">
                           {t("storage.tip.share", {
-                            used: formatStorage(r.usedGB, 0),
+                            used: formatStorage(backupDataGB(r), 0),
                             percent: Math.round(share),
                             total: formatStorage(summary.capacityGB, 0),
                           })}
@@ -149,6 +152,11 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
                               free: formatStorage(repoFreeGB, 0),
                             })}
                           </span>
+                          {r.backupGB != null && (
+                            <span className="nums block">
+                              {t("storage.tip.backups", { size: formatStorage(r.backupGB, 1) })}
+                            </span>
+                          )}
                           {verdictKey(level) && <span className="block">{t(verdictKey(level)!)}</span>}
                         </>
                       ) : (

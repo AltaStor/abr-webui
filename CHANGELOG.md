@@ -63,6 +63,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   with the error at the field (ABR-690). A refused save no longer leaves its toast up next to the next one.
 - A running backup whose engine reports no byte counters (a Proxmox VE run on an older core) says so instead of
   showing 0 MB/s (ABR-695).
+- Places where a first-time administrator could not tell what was happening (ABR-691):
+  - Capacity counts each volume once: repositories on one disk no longer add up to twice the disk. The cards show
+    what the backups in a repository take next to its volume's use. Needs abr-core with `storage.volume_id` and
+    `storage.backup_bytes`; older cores show what they did.
 - An SMB repository without an account is no longer offered to Hyper-V and Proxmox VE jobs: the appliance stopped
   lending the inventory's account to a repository's share. The job form names the missing account, and the share
   form says that without one only VMware jobs use the share.

@@ -978,7 +978,15 @@ export interface Repository {
   type: RepositoryType;
   path: string;
   capacityGB: number;
+  /** For a local or SMB repository, the use of the whole volume it is on,
+   *  other data and other repositories' backups included; for S3, its backups. */
   usedGB: number;
+  /** What its backups take, from the appliance's catalog (`backup_bytes`);
+   *  absent from older appliances and the demo. */
+  backupGB?: number | null;
+  /** The volume it is on (`volume_id`), so totals count a shared disk once;
+   *  null for S3 and absent from older appliances. */
+  volumeId?: string | null;
   dedupRatio: number;
   status: RepositoryStatus;
   /** What the appliance warns about a reachable repository (`warnings`), e.g.

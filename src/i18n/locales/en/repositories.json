@@ -7,6 +7,8 @@
     "totalCapacity": "Total capacity",
     "totalCapacityHint_one": "Across {{count}} repository",
     "totalCapacityHint_other": "Across {{count}} repositories",
+    "totalCapacityVolumesHint_one": "{{count}} repository on {{volumes}} volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} repositories on {{volumes}} volume(s), each counted once",
     "used": "Used capacity",
     "usedHint": "{{pct}}% of total"
   },
@@ -217,6 +219,8 @@
     "scanningIntegrity": "Scanning integrity",
     "verifying": "Verifying",
     "capacityOfFree": "of {{capacity}} · {{free}} free",
+    "volumeOfFree": "used of {{capacity}} on its volume · {{free}} free",
+    "backupData": "Backups here: {{size}}",
     "elasticNote": "Elastic storage · no fixed capacity",
     "percentUsed": "{{pct}}% used",
     "criticallyFull": " · critically full",

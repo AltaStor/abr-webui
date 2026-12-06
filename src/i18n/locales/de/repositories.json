@@ -7,6 +7,8 @@
     "totalCapacity": "Gesamtkapazität",
     "totalCapacityHint_one": "Über {{count}} Repository",
     "totalCapacityHint_other": "Über {{count}} Repositorys",
+    "totalCapacityVolumesHint_one": "{{count}} Repository auf {{volumes}} Volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} Repositorys auf {{volumes}} Volume(s), jedes einmal gezählt",
     "used": "Belegte Kapazität",
     "usedHint": "{{pct}} % der Gesamtmenge"
   },
@@ -217,6 +219,8 @@
     "scanningIntegrity": "Integrität wird geprüft",
     "verifying": "Wird überprüft",
     "capacityOfFree": "von {{capacity}} · {{free}} frei",
+    "volumeOfFree": "belegt von {{capacity}} auf seinem Volume · {{free}} frei",
+    "backupData": "Sicherungen hier: {{size}}",
     "elasticNote": "Elastischer Speicher · keine feste Kapazität",
     "percentUsed": "{{pct}} % belegt",
     "criticallyFull": " · kritisch voll",

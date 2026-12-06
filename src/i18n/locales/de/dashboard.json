@@ -72,6 +72,7 @@
       "shareAria": "Belegter Speicher je Repository",
       "share": "{{used}} belegt · {{percent}} % von {{total}}",
       "usedOfFree": "{{used}} von {{capacity}} · {{free}} frei",
+      "backups": "Sicherungen hier: {{size}}",
       "runningLow": "Wird knapp",
       "criticallyFull": "Kritisch voll",
       "noCapacity": "Keine Füllanzeige — der Anbieter meldet keine Kapazität"

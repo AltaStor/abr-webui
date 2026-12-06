@@ -7,6 +7,8 @@
     "totalCapacity": "Capacité totale",
     "totalCapacityHint_one": "Sur {{count}} référentiel",
     "totalCapacityHint_other": "Sur {{count}} référentiels",
+    "totalCapacityVolumesHint_one": "{{count}} référentiel sur {{volumes}} volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} référentiels sur {{volumes}} volume(s), chacun compté une fois",
     "used": "Capacité utilisée",
     "usedHint": "{{pct}} % du total"
   },
@@ -217,6 +219,8 @@
     "scanningIntegrity": "Analyse de l'intégrité",
     "verifying": "Vérification",
     "capacityOfFree": "sur {{capacity}} · {{free}} libres",
+    "volumeOfFree": "utilisés sur {{capacity}} de son volume · {{free}} libres",
+    "backupData": "Sauvegardes ici : {{size}}",
     "elasticNote": "Stockage élastique · pas de capacité fixe",
     "percentUsed": "{{pct}} % utilisés",
     "criticallyFull": " · saturation critique",

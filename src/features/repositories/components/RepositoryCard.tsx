@@ -196,7 +196,7 @@ export function RepositoryCard({
             <span className="nums text-xs text-muted-foreground">
               {elastic
                 ? t("card.elasticNote")
-                : t("card.capacityOfFree", {
+                : t(repo.backupGB != null ? "card.volumeOfFree" : "card.capacityOfFree", {
                     capacity: formatStorage(repo.capacityGB, 0),
                     free: formatStorage(freeGB, 0),
                   })}
@@ -237,6 +237,13 @@ export function RepositoryCard({
                 </span>
                 {/* The usage trend line is hidden for now (ABR-609): the
                     detail dialog still draws it. */}
+                {/* The bar is the volume's; what the backups here take is
+                    its own figure (ABR-691). */}
+                {repo.backupGB != null && (
+                  <span className="nums ml-auto text-[11px] text-muted-foreground" data-testid="repository-backup-data">
+                    {t("card.backupData", { size: formatStorage(repo.backupGB, 1) })}
+                  </span>
+                )}
               </div>
             </>
           )}

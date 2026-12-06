@@ -72,6 +72,7 @@
       "shareAria": "Almacenamiento utilizado por repositorio",
       "share": "{{used}} almacenados · {{percent}} % de {{total}}",
       "usedOfFree": "{{used}} de {{capacity}} · {{free}} libres",
+      "backups": "Copias aquí: {{size}}",
       "runningLow": "Quedándose sin espacio",
       "criticallyFull": "Crítico de lleno",
       "noCapacity": "Sin barra de uso: el proveedor no informa capacidad"

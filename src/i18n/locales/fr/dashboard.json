@@ -72,6 +72,7 @@
       "shareAria": "Stockage utilisé par référentiel",
       "share": "{{used}} stockés · {{percent}} % sur {{total}}",
       "usedOfFree": "{{used}} sur {{capacity}} · {{free}} libres",
+      "backups": "Sauvegardes ici : {{size}}",
       "runningLow": "Bientôt saturé",
       "criticallyFull": "Saturation critique",
       "noCapacity": "Pas de jauge — le fournisseur ne communique aucune capacité"

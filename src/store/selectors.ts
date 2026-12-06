@@ -10,6 +10,7 @@ import type {
 } from "@/types";
 import type { World } from "@/mock/seed";
 import { instantAt, displayTimeZone, wallTime } from "@/lib/time";
+import { storageTotals } from "@/lib/storageTotals";
 
 const DAY = 86_400_000;
 
@@ -77,8 +78,8 @@ export function computeDashboardSummary(world: World): DashboardSummary {
   const success24h = last24h.filter((s) => s.status === "success").length;
   const failed24h = last24h.filter((s) => s.status === "failed").length;
 
-  const capacityGB = repositories.reduce((a, r) => a + r.capacityGB, 0);
-  const usedGB = repositories.reduce((a, r) => a + r.usedGB, 0);
+  // Each volume once: repositories on one disk report that disk each.
+  const { capacityGB, usedGB } = storageTotals(repositories);
 
   return {
     totalVms,

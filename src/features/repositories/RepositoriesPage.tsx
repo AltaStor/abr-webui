@@ -11,6 +11,7 @@ import { KpiBand } from "@/components/KpiBand";
 import { useWorldStore } from "@/store/world";
 import { formatStorage, usagePercent } from "@/lib/format";
 import { useCapacityLevel } from "@/lib/capacity";
+import { storageTotals } from "@/lib/storageTotals";
 import { useThreatLockedRepos } from "@/lib/threatLock";
 import type { Repository } from "@/types";
 import { AddRepositoryDialog } from "./components/AddRepositoryDialog";
@@ -57,11 +58,12 @@ export default function RepositoriesPage() {
 
   // Summary KPIs.
   const summary = useMemo(() => {
-    const capacityGB = repositories.reduce((a, r) => a + r.capacityGB, 0);
-    const usedGB = repositories.reduce((a, r) => a + r.usedGB, 0);
+    // Each volume once: repositories on one disk report that disk each.
+    const { capacityGB, usedGB, volumes } = storageTotals(repositories);
     return {
       capacityGB,
       usedGB,
+      volumes,
       usedPct: usagePercent(usedGB, capacityGB),
     };
   }, [repositories]);
@@ -113,7 +115,11 @@ export default function RepositoriesPage() {
           format={(n) => formatStorage(n, 0)}
           icon={Database}
           tone="neutral"
-          hint={t("kpi.totalCapacityHint", { count: repositories.length })}
+          hint={
+            summary.volumes < repositories.length
+              ? t("kpi.totalCapacityVolumesHint", { count: repositories.length, volumes: summary.volumes })
+              : t("kpi.totalCapacityHint", { count: repositories.length })
+          }
         />
         <KpiCard
           label={t("kpi.used")}
