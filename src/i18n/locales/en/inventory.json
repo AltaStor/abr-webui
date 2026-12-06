@@ -567,6 +567,7 @@
     "badgeTip": "A full restore point built by merging the chain in the repository, rather than by reading the VM",
     "refusal": {
       "no-job": "No backup job has produced restore points for this VM yet, so there is no chain to merge.",
+      "job-deleted": "The job that wrote this chain was deleted. A synthetic full runs as a run of its job, so this chain can't be merged. Its restore points can still be restored, until you delete them.",
       "no-chain": "This job hasn't produced any restore points for this VM yet, so there is no chain to merge.",
       "chain-not-anchored": "This chain's oldest restore point is an incremental, with no full backup beneath it. A synthetic full needs a full backup to merge onto.",
       "no-incrementals": "The chain holds only a full backup with no incrementals, so a synthetic full would copy it unchanged.",

@@ -271,7 +271,19 @@ export function BackupsTab() {
           icon={History}
           label={t("backupsTab.kpi.points")}
           value={totalPoints}
-          hint={t("backupsTab.kpi.acrossObjects", { jobs: countOf("job", groups.length), vms: countOf("vm", totalVms) })}
+          // A deleted job's points stay, but it is no job any more: they are
+          // counted as what they are (ABR-691).
+          hint={
+            orphanCount === 0
+              ? t("backupsTab.kpi.acrossObjects", { jobs: countOf("job", groups.length), vms: countOf("vm", totalVms) })
+              : orphanCount === groups.length
+                ? t("backupsTab.kpi.acrossDeletedOnly", { count: orphanCount, vms: countOf("vm", totalVms) })
+                : t("backupsTab.kpi.acrossWithDeleted", {
+                    jobs: countOf("job", groups.length - orphanCount),
+                    count: orphanCount,
+                    vms: countOf("vm", totalVms),
+                  })
+          }
         />
         {/* Sizes come from the catalog, which has none until a backup has run. A
             hard 0 B would read as "these backups are empty" rather than "not

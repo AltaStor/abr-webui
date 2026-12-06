@@ -11,6 +11,9 @@ export function Toaster() {
       theme={theme}
       position="bottom-right"
       closeButton
+      // sonner's 4 s took "vCenter registered · 101 VMs discovered" away
+      // before it was read (ABR-691); a toast still pauses under the pointer.
+      duration={8000}
       toastOptions={{
         classNames: {
           // `` is load-bearing here: sonner sets its own 8px radius,

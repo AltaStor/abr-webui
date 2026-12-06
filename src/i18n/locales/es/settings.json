@@ -396,8 +396,8 @@
       "default": "La carpeta vddk junto a abr-vmdk-tool. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so."
     },
     "updateAll": {
-      "label": "Actualizar la configuración de todos los entornos existentes",
-      "hintNone": "Ningún entorno tiene API ni biblioteca VDDK propias.",
+      "label": "Aplicar a los entornos con configuración propia",
+      "hintNone": "Un entorno vCenter o ESXi puede tener su propia API o biblioteca VDDK, fijada al editarlo en Inventario; esta opción las elimina al guardar. Ahora ninguno la tiene: todos los entornos usan los valores de arriba.",
       "hint_one": "{{count}} entorno tiene API o biblioteca VDDK propias: {{names}}. Guardar con esta opción marcada las elimina, y usa estos valores.",
       "hint_other": "{{count}} entornos tienen API o biblioteca VDDK propias: {{names}}. Guardar con esta opción marcada las elimina, y usan estos valores."
     },
@@ -512,7 +512,8 @@
       "title": "Servidor de copia de seguridad",
       "applianceName": "Nombre del servidor de copia de seguridad",
       "hostname": "Nombre de host",
-      "version": "Versión",
+      "version": "Versión del servidor",
+      "webuiBuild": "Compilación de la consola web",
       "build": "Compilación",
       "os": "Sistema operativo",
       "kernel": "Kernel",

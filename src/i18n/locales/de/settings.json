@@ -396,8 +396,8 @@
       "default": "Der Ordner vddk neben abr-vmdk-tool. Ein dort installiertes VDDK von VMware hat seine Bibliothek unter lib64/libvixDiskLib.so."
     },
     "updateAll": {
-      "label": "Alle bestehenden Umgebungseinstellungen aktualisieren",
-      "hintNone": "Keine Umgebung hat eine eigene API oder VDDK-Bibliothek.",
+      "label": "Auch auf Umgebungen mit eigenen Einstellungen anwenden",
+      "hintNone": "Eine vCenter- oder ESXi-Umgebung kann eine eigene API oder VDDK-Bibliothek haben, festgelegt beim Bearbeiten unter Bestand; diese Option entfernt sie beim Speichern. Derzeit hat keine eine: Jede Umgebung verwendet die Werte oben.",
       "hint_one": "{{count}} Umgebung hat eine eigene API oder VDDK-Bibliothek: {{names}}. Speichern mit dieser Option entfernt sie, sodass sie diese Werte verwendet.",
       "hint_other": "{{count}} Umgebungen haben eine eigene API oder VDDK-Bibliothek: {{names}}. Speichern mit dieser Option entfernt sie, sodass sie diese Werte verwenden."
     },
@@ -512,7 +512,8 @@
       "title": "Backup-Server",
       "applianceName": "Name des Backup-Servers",
       "hostname": "Hostname",
-      "version": "Version",
+      "version": "Server-Version",
+      "webuiBuild": "Build der Webkonsole",
       "build": "Build",
       "os": "Betriebssystem",
       "kernel": "Kernel",

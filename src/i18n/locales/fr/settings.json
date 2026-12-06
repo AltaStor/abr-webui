@@ -396,8 +396,8 @@
       "default": "Le dossier vddk à côté d’abr-vmdk-tool. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so."
     },
     "updateAll": {
-      "label": "Mettre à jour les paramètres de tous les environnements existants",
-      "hintNone": "Aucun environnement n’a sa propre API ni sa propre bibliothèque VDDK.",
+      "label": "Appliquer aux environnements qui ont leurs propres réglages",
+      "hintNone": "Un environnement vCenter ou ESXi peut avoir sa propre API ou bibliothèque VDDK, choisie en le modifiant dans Inventaire ; cette case les supprime à l’enregistrement. Aucun n’en a pour l’instant : chaque environnement utilise les valeurs ci-dessus.",
       "hint_one": "{{count}} environnement a sa propre API ou bibliothèque VDDK : {{names}}. Enregistrer avec cette case cochée les supprime, et il utilise ces valeurs.",
       "hint_other": "{{count}} environnements ont leur propre API ou bibliothèque VDDK : {{names}}. Enregistrer avec cette case cochée les supprime, et ils utilisent ces valeurs."
     },
@@ -512,7 +512,8 @@
       "title": "Serveur de sauvegarde",
       "applianceName": "Nom du serveur de sauvegarde",
       "hostname": "Nom d’hôte",
-      "version": "Version",
+      "version": "Version du serveur",
+      "webuiBuild": "Build de la console web",
       "build": "Build",
       "os": "Système d’exploitation",
       "kernel": "Noyau",

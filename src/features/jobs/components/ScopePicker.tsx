@@ -123,7 +123,10 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
                   <Checkbox
                     checked={allSelected ? true : selectedInGroup ? "indeterminate" : false}
                     onCheckedChange={() => toggleGroup(envVms, allSelected)}
-                    aria-label={t("scope.selectAllIn", { env: env?.name ?? envId })}
+                    // It takes every VM of the environment, also the ones the
+                    // capped list does not show: its label says how many.
+                    aria-label={t("scope.selectAllCountIn", { count: envVms.length, env: env?.name ?? envId })}
+                    title={t("scope.selectAllCountIn", { count: envVms.length, env: env?.name ?? envId })}
                   />
                   <span className="text-xs font-semibold">{env?.name ?? envId}</span>
                   <span className="nums text-[11px] text-muted-foreground">
@@ -162,7 +165,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
         )}
         {capped && rendered >= RENDER_CAP && (
           <div className="bg-muted/20 px-3 py-2 text-center text-xs text-muted-foreground">
-            {t("scope.showingFirstVms", { count: RENDER_CAP })}
+            {t("scope.showingFirstOfVms", { count: RENDER_CAP, total: matches.length })}
           </div>
         )}
       </div>

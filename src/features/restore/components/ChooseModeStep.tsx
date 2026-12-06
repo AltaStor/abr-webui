@@ -590,6 +590,14 @@ export function ChooseModeStep({
                   ))}
                 </SelectContent>
               </Select>
+              {/* The host, datastore and network lists below come from the
+                  environment, so they stay shut until one is picked: say so
+                  where they are, not only in the review panel. */}
+              {!targetEnvId && (
+                <p className="text-[11px] text-muted-foreground" data-testid="restore-target-env-first">
+                  {t("mode.targetEnvFirst")}
+                </p>
+              )}
               {crossHypervisorTarget && targetEnv && (
                 <CrossHypervisorBlockCard
                   from={crossHypervisorTarget.from}
@@ -681,16 +689,22 @@ export function ChooseModeStep({
                       const nic = sourceNics.find((n) => n.id === mapping.nicId);
                       // Adapter label kept alongside the network name so two
                       // NICs on the same source network still read as the
-                      // distinct, independently-mappable rows they are.
+                      // distinct, independently-mappable rows they are. The
+                      // MAC address, which tells "Network adapter 1/2/3 · VM
+                      // Network" apart, follows the row as the datastore rows'
+                      // "needs" figure does: the box is too narrow to hold it
+                      // (ABR-691).
                       const sourceLabel = nic
-                        ? mapping.source
-                          ? `${nic.label} · ${mapping.source}`
-                          : nic.label
+                        ? [nic.label, mapping.source].filter(Boolean).join(" · ")
                         : mapping.source;
                       return (
                         <div key={mapping.nicId} className="flex items-center gap-2">
                           <Select value={mapping.nicId} disabled>
-                            <SelectTrigger className="max-w-[240px]" aria-label={t("mode.networkMapSource", { context: terms })}>
+                            <SelectTrigger
+                              className="max-w-[240px]"
+                              aria-label={t("mode.networkMapSource", { context: terms })}
+                              title={[sourceLabel, nic?.macAddress].filter(Boolean).join(" · ")}
+                            >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -714,6 +728,11 @@ export function ChooseModeStep({
                               ))}
                             </SelectContent>
                           </Select>
+                          {nic?.macAddress && (
+                            <span className="font-mono text-[11px] text-muted-foreground" data-testid="restore-nic-mac">
+                              {t("mode.networkMapMac", { mac: nic.macAddress })}
+                            </span>
+                          )}
                         </div>
                       );
                     })}

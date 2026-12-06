@@ -66,6 +66,9 @@ export interface SyntheticFullChain {
 export type SyntheticFullRefusalCode =
   /** This VM isn't covered by a backup job, so there is no chain to merge. */
   | "no-job"
+  /** The chain's job was deleted: a synthetic full is a run of its job, so a
+   *  chain a deleted job left cannot be merged (ABR-691). */
+  | "job-deleted"
   /** The job has never produced a restore point for this VM in its repository. */
   | "no-chain"
   /** The chain's oldest point is an incremental — pre-existing catalog damage;

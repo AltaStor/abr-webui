@@ -140,6 +140,16 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
             <Row icon={Timer} label={t("summary.estBackupWindow")}>
               <span className="nums font-medium">{estSeconds > 0 ? `~${formatDuration(estSeconds)}` : t("common:generic.na")}</span>
             </Row>
+            {/* What the estimate stands on: a figure with no basis read as a
+                promise (ABR-691). */}
+            {estSeconds > 0 && (
+              <p className="-mt-2 text-right text-[11px] leading-snug text-muted-foreground" data-testid="backup-window-basis">
+                {t(data.effectiveMBps > 0 ? "summary.estBasisMeasured" : "summary.estBasisAssumed", {
+                  size: formatStorage(data.totalSizeGB),
+                  rate: Math.round(rate),
+                })}
+              </p>
+            )}
           </>
         )}
 

@@ -53,6 +53,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   limit, Reset to defaults, and what each collection holds now. Save asks first when the new limits would remove
   records, and says how many. Activity and the audit log say what they keep, with a link there. A run removed by the
   limits says so in its drawer. Needs abr-core with `GET`/`PUT /system/history`.
+- About shows the web console's build next to the server's version (ABR-691). The build comes from
+  `ABR_WEBUI_VERSION` at build time, else from `git describe`.
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
@@ -67,14 +69,30 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Capacity counts each volume once: repositories on one disk no longer add up to twice the disk. The cards show
     what the backups in a repository take next to its volume's use. Needs abr-core with `storage.volume_id` and
     `storage.backup_bytes`; older cores show what they did.
+  - The job list's Last run shows when the run started and how long it took, not a start → end of the same minute.
   - Add repository: an error goes away when a field or the type changes; an overlapping path names the repository it
     overlaps; the local folder checks have names; an SMB folder that does not exist asks whether the share is mounted
     there; an empty name says what it will be called; an overlong name is flagged, not cut off; why Add is off is
     said beside it; a long check says it is running.
   - Add environment: the error sits by the button, why Register is off is said beside it, and a slow address says
     that it can take half a minute.
+  - Activity's 24 h success rate shows every outcome (success, warning, failed, stopped), and its colour follows the
+    failures.
+  - Run warnings show times in the console's format, and point to the clock banner's Confirm server time instead of
+    `abr system clock confirm`; the banner does the same. A run of a deleted job is named "Deleted job", not "—".
+  - Restore to a new location says to pick the environment first, and the network rows show each adapter's MAC
+    address.
   - Add user says the passwords differ as soon as they do, and a name that is taken at the name. One's own account
     cannot be disabled or deleted from its row.
+  - Toasts stay 8 s. Notification delivery history shows the appliance's sentence without its code.
+  - The job page says what Run now, Run full backup and Apply retention now do. Delete repository says that the
+    folder or bucket and the files in it stay. A repository's Last scan says what a scan is. The Backups tab counts the
+    jobs that were deleted as such and says what "data" is. The synthetic full dialog of a chain whose job was deleted
+    says so. Select all of an environment says how many VMs it takes, listed or not, and the backup window estimate
+    says what it stands on. The GFS switch reads "Keep archival copies". The VMware section explains "Apply to
+    environments with their own settings".
+  - The command palette marks the language in use with a tick instead of a "Success" pill, and finds an item by its
+    whole label.
 - An SMB repository without an account is no longer offered to Hyper-V and Proxmox VE jobs: the appliance stopped
   lending the inventory's account to a repository's share. The job form names the missing account, and the share
   form says that without one only VMware jobs use the share.

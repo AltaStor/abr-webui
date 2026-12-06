@@ -283,6 +283,7 @@
     "usedElastic": "{{used}} belegt",
     "elasticNote": "Elastischer Speicher · keine feste Kapazität",
     "lastScan": "Letzte Prüfung",
+    "lastScanHint": "Ein erneuter Scan gleicht die Wiederherstellungspunkte des Katalogs mit den Dateien im Repository ab und zählt Sicherungen darin, die der Katalog nicht kennt. Sicherungen und Wiederherstellungen brauchen keinen.",
     "jobsWriting": "Jobs, die in dieses Repository schreiben",
     "noJobsTarget": "Derzeit zielt kein Job auf dieses Repository.",
     "footer": {
@@ -404,7 +405,7 @@
     "toast": {
       "deleted": {
         "title": "Repository gelöscht",
-        "description": "{{name}} wurde entfernt. Der Speicher ist freigegeben und keine neuen Backups können darauf zielen."
+        "description": "{{name}} wurde entfernt: Keine neuen Sicherungen können es mehr nutzen. Sein Ordner oder Bucket blieb auf dem Speicher."
       },
       "failed": {
         "title": "Repository konnte nicht gelöscht werden",
@@ -412,7 +413,7 @@
       }
     },
     "title": "{{name}} löschen?",
-    "description": "Beim Entfernen eines Repositorys wird sein Speicher freigegeben. Dies kann nicht rückgängig gemacht werden.",
+    "description": "Das Repository wird aus dieser Appliance entfernt, gegebenenfalls ausgehängt und nicht mehr freigegeben, und kein Auftrag kann mehr darin speichern. Der Ordner oder Bucket selbst wird nicht gelöscht, und darin verbliebene Dateien bleiben erhalten. Das lässt sich nicht rückgängig machen, derselbe Speicher kann aber erneut hinzugefügt werden.",
     "blockedDescription": "Dieses Repository kann noch nicht gelöscht werden:",
     "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf dieses Repository — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
     "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf dieses Repository — richten Sie sie zuerst neu aus oder entfernen Sie sie.",

@@ -17,6 +17,7 @@
     "switchToDark": "Switch to dark mode",
     "connectLive": "Connect to live appliance",
     "switchDemo": "Switch to demo simulation",
+    "currentLanguage": "In use",
     "runJobLabel": "Run · {{name}}",
     "started": "Started “{{name}}”",
     "startedDescription": "Watch it progress live in Activity.",

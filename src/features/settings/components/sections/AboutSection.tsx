@@ -29,8 +29,6 @@ import { formatDateTime, scheduleZoneName, utcTitle, zoneLabel } from "@/lib/tim
 import type { SystemClockStatus } from "@/types";
 import { SettingsSection } from "../SettingsSection";
 
-const APP_VERSION = "v0.5.0";
-
 /* Everything below the appliance name is reported by `GET /system/info`. There
  * are deliberately no fallback constants: this grid used to fill in a plausible
  * Debian/kernel/CPU/RAM set — and an uptime counting up from a module-load
@@ -133,8 +131,10 @@ export function AboutSection() {
       value: info?.hostname || general.hostname || UNKNOWN,
       mono: true,
     },
-    // The console's own build — real regardless of the probe.
-    { icon: Info, label: t("about.appliance.version"), value: pending ?? info?.version ?? APP_VERSION, mono: true },
+    // The server's version, as its package names it, and the console's own
+    // build next to it: they are installed, and updated, apart.
+    { icon: Info, label: t("about.appliance.version"), value: pending ?? (info?.version || UNKNOWN), mono: true },
+    { icon: Info, label: t("about.appliance.webuiBuild"), value: __ABR_WEBUI_BUILD__, mono: true },
     // `||`, not `??`: a probe that came back but left this field an empty
     // string is exactly the "unknown" case, same as it being absent.
     { icon: HardDrive, label: t("about.appliance.os"), value: pending ?? (info?.os || UNKNOWN) },

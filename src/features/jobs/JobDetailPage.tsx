@@ -254,7 +254,7 @@ export default function JobDetailPage() {
                   variant="default"
                   onClick={() => handleRun()}
                   disabled={running}
-                  className=""
+                  title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
                 >
                   <Play className="h-4 w-4" />
                   {t("actions.runNow")}
@@ -270,22 +270,37 @@ export default function JobDetailPage() {
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => handleRun(true)}>
-                      <DatabaseBackup className="h-4 w-4" />
-                      {copy ? t("actions.runFullCopy") : t("actions.runFull")}
+                  {/* Each says what it does: "Run now", "Run full backup" and
+                      "Apply retention now" read alike to a newcomer (ABR-691). */}
+                  <DropdownMenuContent align="end" className="max-w-xs">
+                    <DropdownMenuItem onSelect={() => handleRun(true)} className="items-start">
+                      <DatabaseBackup className="mt-0.5 h-4 w-4" />
+                      <span>
+                        <span className="block">{copy ? t("actions.runFullCopy") : t("actions.runFull")}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {copy ? t("actions.runFullCopyHint") : t("actions.runFullHint")}
+                        </span>
+                      </span>
                     </DropdownMenuItem>
                     {canRetention && (
-                      <DropdownMenuItem onSelect={() => setRetentionOpen(true)}>
-                        <Layers className="h-4 w-4" />
-                        {t("actions.applyRetention")}
+                      <DropdownMenuItem onSelect={() => setRetentionOpen(true)} className="items-start">
+                        <Layers className="mt-0.5 h-4 w-4" />
+                        <span>
+                          <span className="block">{t("actions.applyRetention")}</span>
+                          <span className="block text-xs text-muted-foreground">{t("actions.applyRetentionHint")}</span>
+                        </span>
                       </DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             ) : (
-              <Button variant="default" onClick={() => handleRun()} disabled={running}>
+              <Button
+                variant="default"
+                onClick={() => handleRun()}
+                disabled={running}
+                title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
+              >
                 <Play className="h-4 w-4" />
                 {t("actions.runNow")}
               </Button>

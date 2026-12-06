@@ -146,10 +146,14 @@ export function SyntheticFullDialog({
 
   const refusal = useMemo(
     () =>
-      candidateJobs.length === 0
-        ? ({ code: "no-job" } as const)
-        : validateSyntheticFull(chain, world, effectiveTargetId ?? undefined),
-    [candidateJobs.length, chain, world, effectiveTargetId],
+      // A chain is here, but its job is not: it was deleted, which is another
+      // reason than a VM no job has backed up yet.
+      chain && !job
+        ? ({ code: "job-deleted" } as const)
+        : candidateJobs.length === 0
+          ? ({ code: "no-job" } as const)
+          : validateSyntheticFull(chain, world, effectiveTargetId ?? undefined),
+    [candidateJobs.length, chain, job, world, effectiveTargetId],
   );
 
   /* Reset every time the dialog is opened: a previous run's outcome must never
@@ -233,7 +237,9 @@ export function SyntheticFullDialog({
         )}
 
         {/* --------------------------- what merges -------------------------- */}
-        {phase === "configure" && chain && (
+        {/* Nothing merges for a deleted job: "Merging 1 restore point" beside
+            the refusal read as if it would. */}
+        {phase === "configure" && chain && refusal?.code !== "job-deleted" && (
           <div className="space-y-3">
             {candidateJobs.length > 1 && presetJobId === undefined && (
               <div className="space-y-1.5">

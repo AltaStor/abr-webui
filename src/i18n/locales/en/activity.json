@@ -62,7 +62,14 @@
     },
     "successRate": {
       "label": "24h success rate",
-      "hint": "{{ok}} of {{total}} succeeded",
+      "success_one": "{{count}} success",
+      "success_other": "{{count}} success",
+      "warning_one": "{{count}} warning",
+      "warning_other": "{{count}} warning",
+      "failed_one": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "stopped_one": "{{count}} stopped",
+      "stopped_other": "{{count}} stopped",
       "hintNone": "no runs finished in the window"
     },
     "transferred": {

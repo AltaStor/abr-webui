@@ -868,6 +868,8 @@ export interface RestoreSourceNic {
   id: string;
   label: string;
   sourceNetwork: string | null;
+  /** The adapter's MAC address, which tells apart adapters on one network. */
+  macAddress?: string | null;
   connected: boolean;
 }
 

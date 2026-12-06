@@ -56,7 +56,14 @@
     },
     "successRate": {
       "label": "Tasa de éxito de 24 h",
-      "hint": "{{ok}} de {{total}} correctas",
+      "success_one": "{{count}} correcta",
+      "success_other": "{{count}} correctas",
+      "warning_one": "{{count}} con aviso",
+      "warning_other": "{{count}} con aviso",
+      "failed_one": "{{count}} fallida",
+      "failed_other": "{{count}} fallidas",
+      "stopped_one": "{{count}} detenida",
+      "stopped_other": "{{count}} detenidas",
       "hintNone": "ninguna ejecución finalizada en el periodo"
     },
     "transferred": {

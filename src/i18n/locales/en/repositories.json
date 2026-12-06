@@ -283,6 +283,7 @@
     "usedElastic": "{{used}} used",
     "elasticNote": "Elastic storage · no fixed capacity",
     "lastScan": "Last scan",
+    "lastScanHint": "A rescan checks the restore points the catalog holds against the files in the repository, and counts backups in it the catalog does not know. Backups and restores do not need one.",
     "jobsWriting": "Jobs writing to this repository",
     "noJobsTarget": "No jobs currently target this repository.",
     "footer": {
@@ -404,7 +405,7 @@
     "toast": {
       "deleted": {
         "title": "Repository deleted",
-        "description": "{{name}} was removed. Its storage is released and no new backups can target it."
+        "description": "{{name}} was removed: no new backups can target it. Its folder or bucket was left on the storage."
       },
       "failed": {
         "title": "Couldn't delete repository",
@@ -412,7 +413,7 @@
       }
     },
     "title": "Delete {{name}}?",
-    "description": "Removing a repository releases its storage. This can't be undone.",
+    "description": "The repository is taken off this appliance, unmounted and unshared where it was, and no job can store in it. The folder or bucket itself is not deleted, and whatever files are left in it stay there. This can't be undone, but the same storage can be added again.",
     "blockedDescription": "This repository can't be deleted yet:",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this repository — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this repository — repoint or remove them first.",

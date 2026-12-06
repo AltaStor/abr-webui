@@ -236,6 +236,7 @@
     "instantCallout": "The guest boots on its own host straight from the repository over iSCSI — blocks fault in as it reads them, so it's running in seconds with no full copy. Writes land in a scratch overlay, so the backup itself is never touched. Discard it when you're done to release the disk.",
     "targetEnv": "Target environment",
     "targetPlaceholder": "Choose where to restore…",
+    "targetEnvFirst": "Pick the environment first: the host, datastores and networks below are its own.",
     "crossPlatform": "Cross-platform restore",
     "sub": {
       "instant": "Runs off the backup over iSCSI — no copy",
@@ -311,6 +312,7 @@
     "networkMapSource": "Source network",
     "networkMapSource_hyperv": "Source switch",
     "networkMapSource_proxmox": "Source bridge",
+    "networkMapMac": "MAC {{mac}}",
     "networkMapTarget": "Target network",
     "networkMapTarget_hyperv": "Target virtual switch",
     "networkMapTarget_proxmox": "Target bridge",

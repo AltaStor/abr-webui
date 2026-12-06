@@ -17,6 +17,7 @@
     "switchToDark": "Passer au mode sombre",
     "connectLive": "Se connecter à l’appliance en direct",
     "switchDemo": "Passer à la simulation de démonstration",
+    "currentLanguage": "Utilisée",
     "runJobLabel": "Exécuter · {{name}}",
     "started": "« {{name}} » démarré",
     "startedDescription": "Suivez sa progression en direct dans Activité.",

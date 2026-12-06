@@ -158,8 +158,10 @@ export function HistoryList({ title, empty, items }: { title: string; empty: str
               </span>
               {item.aside && <span className="nums shrink-0 text-muted-foreground">{item.aside}</span>}
               {item.error && (
-                <span className="basis-full text-danger-text">
-                  <code>{item.error.code}</code>: {item.error.message}
+                // The appliance's sentence first and alone; its code is for a
+                // support ticket, so it waits in the tooltip.
+                <span className="basis-full text-danger-text" title={item.error.code}>
+                  {item.error.message || item.error.code}
                   {item.retryAt && (
                     <>
                       {" "}

@@ -5,3 +5,5 @@
 
 declare const __ABR_API_MAJOR__: number;
 declare const __ABR_API_MINOR__: number;
+/** The console's own build (vite.config.ts `webuiBuild`). */
+declare const __ABR_WEBUI_BUILD__: string;

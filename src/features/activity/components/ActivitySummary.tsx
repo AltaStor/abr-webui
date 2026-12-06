@@ -35,9 +35,37 @@ export function ActivitySummary() {
   // A stopped run did not finish, and says nothing about the jobs either way.
   const finished24 = last24.filter((s) => s.status !== "running" && s.status !== "queued" && s.status !== "stopped");
   const ok24 = finished24.filter((s) => s.status === "success").length;
+  const warned24 = finished24.filter((s) => s.status === "warning").length;
+  const failed24 = finished24.filter((s) => s.status === "failed").length;
+  const stopped24 = last24.filter((s) => s.status === "stopped").length;
   // null, not 100: with nothing finished in the window there is no rate to
   // report, and a healthy tile beside a "0 of 0" hint invents an all-clear.
   const successRate = finished24.length ? Math.round((ok24 / finished24.length) * 100) : null;
+  /* The colour follows the failures, not the rate: a run with a warning made
+   * its backups, so 21 warnings and 1 failure is amber, not the red that a
+   * 77% beside "1 failed" on the Dashboard read as (ABR-691). */
+  const failureFreeRate = finished24.length
+    ? Math.round(((finished24.length - failed24) / finished24.length) * 100)
+    : null;
+  const rateToneNow: Tone =
+    successRate === null
+      ? "muted"
+      : failed24 > 0
+        ? rateTone(failureFreeRate) === "success"
+          ? "warning"
+          : rateTone(failureFreeRate)
+        : warned24 > 0
+          ? "warning"
+          : "success";
+  // Every outcome counted, so the rate and the Dashboard's failures reconcile.
+  const breakdown = [
+    t("summary.successRate.success", { count: ok24 }),
+    warned24 > 0 && t("summary.successRate.warning", { count: warned24 }),
+    failed24 > 0 && t("summary.successRate.failed", { count: failed24 }),
+    stopped24 > 0 && t("summary.successRate.stopped", { count: stopped24 }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const transferred24 = last24.reduce((sum, s) => sum + s.transferredGB, 0);
 
   const tiles: Tile[] = [
@@ -67,9 +95,9 @@ export function ActivitySummary() {
       hint:
         successRate === null
           ? t("summary.successRate.hintNone")
-          : t("summary.successRate.hint", { ok: ok24, total: finished24.length }),
+          : breakdown,
       icon: CheckCircle2,
-      tone: rateTone(successRate),
+      tone: rateToneNow,
     },
     {
       label: t("summary.transferred.label"),

@@ -274,6 +274,7 @@ function vmSourceNics(vm: VM): RestoreSourceNic[] {
     id: `${vm.id}::nic::${index + 1}`,
     label: `Network adapter ${index + 1}`,
     sourceNetwork,
+    macAddress: `00:50:56:${(hashId(vm.id) & 0x7f).toString(16).padStart(2, "0")}:${(index + 1).toString(16).padStart(2, "0")}:${((hashId(vm.id) >> 8) & 0xff).toString(16).padStart(2, "0")}`,
     connected: true,
   }));
 }

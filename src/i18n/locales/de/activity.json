@@ -56,7 +56,14 @@
     },
     "successRate": {
       "label": "Erfolgsrate 24 Std.",
-      "hint": "{{ok}} von {{total}} erfolgreich",
+      "success_one": "{{count}} erfolgreich",
+      "success_other": "{{count}} erfolgreich",
+      "warning_one": "{{count}} mit Warnung",
+      "warning_other": "{{count}} mit Warnung",
+      "failed_one": "{{count}} fehlgeschlagen",
+      "failed_other": "{{count}} fehlgeschlagen",
+      "stopped_one": "{{count}} gestoppt",
+      "stopped_other": "{{count}} gestoppt",
       "hintNone": "keine Durchläufe im Zeitraum abgeschlossen"
     },
     "transferred": {

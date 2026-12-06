@@ -560,6 +560,7 @@
     "badgeTip": "Un point de restauration complet construit en fusionnant la chaîne dans le référentiel, et non en lisant la VM",
     "refusal": {
       "no-job": "Aucune tâche de sauvegarde n'a encore produit de points de restauration pour cette VM : il n'y a donc pas de chaîne à fusionner.",
+      "job-deleted": "La tâche qui a écrit cette chaîne a été supprimée. Une sauvegarde complète synthétique s’exécute comme une exécution de sa tâche, cette chaîne ne peut donc pas être fusionnée. Ses points de restauration restent restaurables jusqu’à ce que vous les supprimiez.",
       "no-chain": "Cette tâche n'a pas encore produit de points de restauration pour cette VM : il n'y a donc pas de chaîne à fusionner.",
       "chain-not-anchored": "Le point de restauration le plus ancien de cette chaîne est une incrémentielle, sans sauvegarde complète en dessous. Une complète synthétique a besoin d'une sauvegarde complète comme base.",
       "no-incrementals": "La chaîne ne contient qu’une sauvegarde complète sans incrémentielle : une complète synthétique la copierait donc telle quelle.",

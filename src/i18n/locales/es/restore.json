@@ -235,6 +235,7 @@
     "instantCallout": "El invitado arranca en su propio host directamente desde el repositorio a través de iSCSI — los bloques se cargan a medida que los lee, por lo que se ejecuta en segundos sin una copia completa. Las escrituras van a una capa temporal, por lo que la copia de seguridad permanece inmutable. Descártela cuando termine para liberar el disco.",
     "targetEnv": "Entorno de destino",
     "targetPlaceholder": "Elija dónde restaurar…",
+    "targetEnvFirst": "Elija primero el entorno: el host, los datastores y las redes de abajo son los suyos.",
     "crossPlatform": "Restauración multiplataforma",
     "sub": {
       "instant": "Se ejecuta desde la copia de seguridad a través de iSCSI — sin copia",
@@ -310,6 +311,7 @@
     "networkMapSource": "Red de origen",
     "networkMapSource_hyperv": "Conmutador de origen",
     "networkMapSource_proxmox": "Puente de origen",
+    "networkMapMac": "MAC {{mac}}",
     "networkMapTarget": "Red de destino",
     "networkMapTarget_hyperv": "Conmutador virtual de destino",
     "networkMapTarget_proxmox": "Puente de destino",

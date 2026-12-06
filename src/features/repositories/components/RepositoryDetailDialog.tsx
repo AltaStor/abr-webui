@@ -310,7 +310,11 @@ function RepositoryDetailBody({
 
           {/* Last rescan */}
           <Field icon={RefreshCw} label={t("detail.lastScan")}>
-            <span className="nums text-right text-xs text-muted-foreground">
+            <span
+              className="nums text-right text-xs text-muted-foreground"
+              // What a rescan is: "Never" alone read as something missed.
+              title={t("detail.lastScanHint")}
+            >
               {formatRelative(repo.lastScanAt ?? null)}
               {repo.lastScanAt && (
                 <DateTime value={repo.lastScanAt} className="block text-[11px]" />

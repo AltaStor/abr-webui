@@ -560,6 +560,7 @@
     "badgeTip": "Un punto de restauración completo creado fusionando la cadena en el repositorio, en lugar de leyendo la VM",
     "refusal": {
       "no-job": "Ningún trabajo de copia ha producido todavía puntos de restauración para esta VM, así que no hay cadena que fusionar.",
+      "job-deleted": "El trabajo que escribió esta cadena se eliminó. Una copia completa sintética se ejecuta como una ejecución de su trabajo, así que esta cadena no se puede fusionar. Sus puntos de restauración se pueden seguir restaurando hasta que los elimine.",
       "no-chain": "Este trabajo aún no ha producido puntos de restauración para esta VM, así que no hay cadena que fusionar.",
       "chain-not-anchored": "El punto de restauración más antiguo de esta cadena es un incremental, sin una copia completa debajo. Un completo sintético necesita una copia completa sobre la que fusionar.",
       "no-incrementals": "La cadena solo contiene una copia completa sin incrementales, así que un completo sintético la copiaría sin cambios.",

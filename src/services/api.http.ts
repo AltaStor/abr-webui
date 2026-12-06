@@ -30,6 +30,7 @@
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { deleteRunName, restoreRunName, verifyRunName } from "@/lib/format";
+import { readableApplianceText } from "@/lib/applianceText";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import {
   mapReplication,
@@ -649,7 +650,7 @@ function mapSession(s: Dict): Session {
   // appliance counts such a run as a warning in the job's last run
   // (`_session_run_result`), and so does every list here (ABR-535).
   const warnings = (Array.isArray(s.warnings) ? (s.warnings as Dict[]) : [])
-    .map((w) => str(asDict(w).message))
+    .map((w) => readableApplianceText(str(asDict(w).message)))
     .filter(Boolean);
   const startedAt = str(s.started_at);
   const finishedAt = strOrNull(s.finished_at);
@@ -691,9 +692,11 @@ function mapSession(s: Dict): Session {
       ? verifyRunName(vmName)
       : isDelete
         ? deleteRunName(vmName)
-        : str(job.name) || "—";
+        : // A deleted job's runs stay; the appliance names the job when it
+          // kept the name, else they say what became of it, not "—".
+          str(job.name) || (job.deleted ? "Deleted job" : "—");
   const message = errors.length
-    ? friendlyError(str(errors[0].message))
+    ? friendlyError(readableApplianceText(str(errors[0].message)))
     : status === "warning"
       ? warnings.length > 1
         ? `${warnings[0]} (+${warnings.length - 1} more warning${warnings.length > 2 ? "s" : ""} in the log)`
@@ -2486,6 +2489,7 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
     id: str(n.id) || `nic-${i}`,
     label: str(n.label) || `Network adapter ${i + 1}`,
     sourceNetwork: str(n.source_network).trim() || null,
+    macAddress: str(n.mac_address).trim() || null,
     connected: n.connected !== false,
   }));
   /* "[datastore1] folder/disk.vmdk" — the datastore a disk lived on is the part

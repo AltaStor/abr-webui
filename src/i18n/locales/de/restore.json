@@ -235,6 +235,7 @@
     "instantCallout": "Der Gast bootet auf seinem eigenen Host direkt aus dem Repository über iSCSI — Blöcke werden beim Lesen eingeblendet, sodass er in Sekunden läuft, ohne vollständige Kopie. Schreibvorgänge landen in einem Scratch-Overlay, sodass das Backup unveränderlich bleibt. Verwerfen Sie es, wenn Sie fertig sind, um die Festplatte freizugeben.",
     "targetEnv": "Zielumgebung",
     "targetPlaceholder": "Wählen Sie das Wiederherstellungsziel…",
+    "targetEnvFirst": "Wählen Sie zuerst die Umgebung: Host, Datastores und Netzwerke unten gehören zu ihr.",
     "crossPlatform": "Plattformübergreifende Wiederherstellung",
     "sub": {
       "instant": "Läuft über iSCSI aus dem Backup — keine Kopie",
@@ -310,6 +311,7 @@
     "networkMapSource": "Quellnetzwerk",
     "networkMapSource_hyperv": "Quell-Switch",
     "networkMapSource_proxmox": "Quell-Bridge",
+    "networkMapMac": "MAC {{mac}}",
     "networkMapTarget": "Zielnetzwerk",
     "networkMapTarget_hyperv": "Virtueller Ziel-Switch",
     "networkMapTarget_proxmox": "Ziel-Bridge",

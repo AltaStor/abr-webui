@@ -20,6 +20,24 @@ const apiverValues = Object.fromEntries(
     .map((line) => line.split("=").map((part) => part.trim())),
 );
 
+// The console's own build, shown in Settings → About next to the server's
+// version (ABR-691): the packaging may name it in ABR_WEBUI_VERSION; else the
+// checkout says which commit it is; else the package's version.
+function webuiBuild(): string {
+  if (process.env.ABR_WEBUI_VERSION) return process.env.ABR_WEBUI_VERSION;
+  try {
+    const described = execFileSync("git", ["describe", "--tags", "--always", "--dirty"], {
+      cwd: __dirname,
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (described) return described.replace(/^v/, "");
+  } catch {
+    // No git, or no checkout: the package's version below.
+  }
+  return JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf-8")).version as string;
+}
+
 // The backend used to sit one directory up, back when this console lived at
 // `BR/web/`. It is its own repository now, so the module is looked for instead
 // of assumed: an explicit ABR_CORE_ROOT first, then a sibling `abr-core`
@@ -90,6 +108,7 @@ export default defineConfig(({ command }) => {
     define: {
       __ABR_API_MAJOR__: JSON.stringify(Number(apiverValues.ABR_API_MAJOR)),
       __ABR_API_MINOR__: JSON.stringify(Number(apiverValues.ABR_API_MINOR)),
+      __ABR_WEBUI_BUILD__: JSON.stringify(webuiBuild()),
     },
     resolve: {
       alias: {

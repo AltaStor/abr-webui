@@ -461,6 +461,9 @@ export default function JobsPage() {
           // appliance caps its session history — so the start falls back to the
           // dash `formatDateTime` already renders for a missing timestamp.
           const session = lastRunByJob.get(job.id);
+          // One time, labelled, and how long it took: a start → end pair of
+          // two equal minutes read as a range that is not one (ABR-691).
+          const finishedAt = session?.finishedAt ?? job.lastRunAt;
           return (
             <div className="min-w-0">
               <span className="flex items-center gap-1.5">
@@ -471,8 +474,8 @@ export default function JobsPage() {
                 label={
                   <span className="block space-y-0.5">
                     <span className="block">{t("table.lastRunStarted", { value: formatDateTime(session?.startedAt) })}</span>
-                    <span className="block">{t("table.lastRunFinished", { value: formatDateTime(job.lastRunAt) })}</span>
-                    <span className="block text-muted-foreground">{utcTitle(job.lastRunAt)}</span>
+                    <span className="block">{t("table.lastRunFinished", { value: formatDateTime(finishedAt) })}</span>
+                    <span className="block text-muted-foreground">{utcTitle(finishedAt)}</span>
                     {session && (
                       <span className="block">{t("table.lastRunDuration", { value: formatDuration(session.durationSec) })}</span>
                     )}
@@ -483,7 +486,12 @@ export default function JobsPage() {
                   tabIndex={0}
                   className="nums block whitespace-nowrap text-[11px] text-muted-foreground"
                 >
-                  {formatDateTime(session?.startedAt)} → {formatDateTime(job.lastRunAt)}
+                  {session
+                    ? t("table.lastRunStartedTook", {
+                        value: formatDateTime(session.startedAt),
+                        duration: formatDuration(session.durationSec),
+                      })
+                    : t("table.lastRunFinished", { value: formatDateTime(job.lastRunAt) })}
                 </span>
               </Hint>
             </div>

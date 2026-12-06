@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Command } from "cmdk";
 import {
   Activity,
+  Check,
   DatabaseBackup,
   Globe,
   RepositoryDrive,
@@ -200,7 +201,15 @@ export function CommandPalette() {
                   onSelect={() => onPickLanguage(l.code)}
                   icon={<Globe className="h-4 w-4" />}
                   label={l.nativeName}
-                  trailing={l.code === currentLanguage ? <StatusPill meta={SESSION_META.success} size="sm" /> : undefined}
+                  // The language in use: a tick, not a run status ("Success").
+                  trailing={
+                    l.code === currentLanguage ? (
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("cmdPalette.currentLanguage")}
+                      </span>
+                    ) : undefined
+                  }
                 />
               ))}
             </Command.Group>
@@ -256,7 +265,9 @@ function Item({
 }) {
   return (
     <Command.Item
-      value={value ?? label}
+      // The label as shown is always searchable, so typing an item's whole
+      // label ("Run · nightly") finds it as well as its extra keywords do.
+      value={value ? `${label} ${value}` : label}
       onSelect={onSelect}
       className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-foreground outline-none transition-colors data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
     >

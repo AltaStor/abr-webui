@@ -283,6 +283,7 @@
     "usedElastic": "{{used}} utilisés",
     "elasticNote": "Stockage élastique · pas de capacité fixe",
     "lastScan": "Dernière analyse",
+    "lastScanHint": "Une nouvelle analyse confronte les points de restauration du catalogue aux fichiers du référentiel et compte les sauvegardes qu’il contient et que le catalogue ne connaît pas. Les sauvegardes et restaurations n’en ont pas besoin.",
     "jobsWriting": "Tâches écrivant dans ce référentiel",
     "noJobsTarget": "Aucune tâche ne cible actuellement ce référentiel.",
     "footer": {
@@ -404,7 +405,7 @@
     "toast": {
       "deleted": {
         "title": "Référentiel supprimé",
-        "description": "{{name}} a été retiré. Son stockage est libéré et aucune nouvelle sauvegarde ne peut le cibler."
+        "description": "{{name}} a été retiré : aucune nouvelle sauvegarde ne peut le cibler. Son dossier ou son bucket est resté sur le stockage."
       },
       "failed": {
         "title": "Impossible de supprimer le référentiel",
@@ -412,7 +413,7 @@
       }
     },
     "title": "Supprimer {{name}} ?",
-    "description": "Retirer un référentiel libère son stockage. Cette action est irréversible.",
+    "description": "Le référentiel est retiré de cette appliance, démonté et retiré du partage s’il l’était, et aucune tâche ne peut plus y stocker. Le dossier ou le bucket lui-même n’est pas supprimé, et les fichiers qui y restent y demeurent. Cette action est irréversible, mais le même stockage peut être ajouté de nouveau.",
     "blockedDescription": "Ce référentiel ne peut pas encore être supprimé :",
     "jobsBlock_one": "<1>{{count}}</1> tâche cible encore ce référentiel — réorientez-la ou supprimez-la d'abord.",
     "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore ce référentiel — réorientez-les ou supprimez-les d'abord.",

@@ -754,8 +754,8 @@ function JobWizard({
       )
       .sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""));
     const inScope = fulls.find((s) => s.vmResults?.some((r) => selected.has(r.vmId)));
-    const rate = (inScope ?? fulls[0])?.throughputMBps ?? 0;
-    return rate > 0 ? rate : 120;
+    // 0 when no full has run: the summary assumes a rate then, and says so.
+    return (inScope ?? fulls[0])?.throughputMBps ?? 0;
   }, [sessions, selected]);
 
   // ----- replication derivation -----

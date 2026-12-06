@@ -16,6 +16,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, utcTitle } from "@/lib/time";
 import { confirmSystemClock, getSystemClock, inBackground } from "@/services/api.http";
+import { readableApplianceText } from "@/lib/applianceText";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { SystemClockStatus } from "@/types";
@@ -72,7 +73,7 @@ export function ClockJumpBanner() {
         <Clock className="mt-px h-4 w-4 shrink-0" />
         <p className="min-w-0 flex-1">
           <span className="font-display font-semibold">{t("clockJump.title")}</span>{" "}
-          <span className="text-danger/85">{status.message ?? t("clockJump.body")}</span>
+          <span className="text-danger/85">{status.message ? readableApplianceText(status.message, { inClockBanner: true }) : t("clockJump.body")}</span>
         </p>
         {canConfirm && (
           <Button size="sm" variant="outline" className="h-7 shrink-0" onClick={() => setDialogOpen(true)}>

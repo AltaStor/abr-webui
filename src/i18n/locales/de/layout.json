@@ -17,6 +17,7 @@
     "switchToDark": "Zum dunklen Modus wechseln",
     "connectLive": "Mit Live-Appliance verbinden",
     "switchDemo": "Zur Demo-Simulation wechseln",
+    "currentLanguage": "Aktiv",
     "runJobLabel": "Ausführen · {{name}}",
     "started": "„{{name}}“ gestartet",
     "startedDescription": "Verfolgen Sie den Fortschritt live unter „Aktivität“.",

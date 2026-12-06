@@ -560,6 +560,7 @@
     "badgeTip": "Ein vollständiger Wiederherstellungspunkt, der durch Zusammenführen der Kette im Repository entstanden ist statt durch Lesen der VM",
     "refusal": {
       "no-job": "Für diese VM hat noch kein Sicherungsauftrag Wiederherstellungspunkte erzeugt, es gibt also keine Kette zum Zusammenführen.",
+      "job-deleted": "Der Auftrag, der diese Kette geschrieben hat, wurde gelöscht. Eine synthetische Vollsicherung läuft als Lauf ihres Auftrags, daher kann diese Kette nicht zusammengeführt werden. Ihre Wiederherstellungspunkte lassen sich weiterhin wiederherstellen, bis Sie sie löschen.",
       "no-chain": "Dieser Auftrag hat für diese VM noch keine Wiederherstellungspunkte erzeugt, es gibt also keine Kette zum Zusammenführen.",
       "chain-not-anchored": "Der älteste Wiederherstellungspunkt dieser Kette ist ein Inkrement ohne darunterliegendes Vollbackup. Ein synthetisches Vollbackup benötigt ein Vollbackup als Basis.",
       "no-incrementals": "Die Kette enthält nur ein Vollbackup ohne Inkremente, ein synthetisches Vollbackup würde es also unverändert kopieren.",

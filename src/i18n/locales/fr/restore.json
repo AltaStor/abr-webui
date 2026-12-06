@@ -235,6 +235,7 @@
     "instantCallout": "L'invité démarre sur son propre hôte directement depuis le référentiel via iSCSI — les blocs se chargent à mesure qu'il les lit, il fonctionne donc en quelques secondes sans copie complète. Les écritures atterrissent dans une surcouche temporaire, de sorte que la sauvegarde reste immuable. Ignorez-la lorsque vous avez terminé pour libérer le disque.",
     "targetEnv": "Environnement cible",
     "targetPlaceholder": "Choisissez où restaurer…",
+    "targetEnvFirst": "Choisissez d’abord l’environnement : l’hôte, les datastores et les réseaux ci-dessous sont les siens.",
     "crossPlatform": "Restauration multiplateforme",
     "sub": {
       "instant": "S'exécute depuis la sauvegarde via iSCSI — aucune copie",
@@ -310,6 +311,7 @@
     "networkMapSource": "Réseau source",
     "networkMapSource_hyperv": "Commutateur source",
     "networkMapSource_proxmox": "Pont source",
+    "networkMapMac": "MAC {{mac}}",
     "networkMapTarget": "Réseau cible",
     "networkMapTarget_hyperv": "Commutateur virtuel cible",
     "networkMapTarget_proxmox": "Pont cible",

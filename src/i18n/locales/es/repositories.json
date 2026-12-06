@@ -283,6 +283,7 @@
     "usedElastic": "{{used}} usados",
     "elasticNote": "Almacenamiento elástico · sin capacidad fija",
     "lastScan": "Último análisis",
+    "lastScanHint": "Un nuevo escaneo coteja los puntos de restauración del catálogo con los archivos del repositorio y cuenta las copias que contiene y el catálogo no conoce. Las copias y restauraciones no lo necesitan.",
     "jobsWriting": "Trabajos que escriben en este repositorio",
     "noJobsTarget": "Actualmente ningún trabajo tiene como destino este repositorio.",
     "footer": {
@@ -404,7 +405,7 @@
     "toast": {
       "deleted": {
         "title": "Repositorio eliminado",
-        "description": "{{name}} se eliminó. Su almacenamiento queda liberado y ninguna copia de seguridad nueva puede tenerlo como destino."
+        "description": "Se quitó {{name}}: ninguna copia nueva puede usarlo. Su carpeta o bucket se dejó en el almacenamiento."
       },
       "failed": {
         "title": "No se pudo eliminar el repositorio",
@@ -412,7 +413,7 @@
       }
     },
     "title": "¿Eliminar {{name}}?",
-    "description": "Eliminar un repositorio libera su almacenamiento. Esto no se puede deshacer.",
+    "description": "El repositorio se quita de este appliance, se desmonta y deja de compartirse si lo estaba, y ningún trabajo puede guardar en él. La carpeta o el bucket no se borran, y los archivos que queden en ellos se conservan. No se puede deshacer, pero el mismo almacenamiento puede añadirse de nuevo.",
     "blockedDescription": "Este repositorio todavía no se puede eliminar:",
     "jobsBlock_one": "<1>{{count}}</1> trabajo aún tiene como destino este repositorio — rediríjalo o elimínelo primero.",
     "jobsBlock_other": "<1>{{count}}</1> trabajos aún tienen como destino este repositorio — rediríjalos o elimínelos primero.",
