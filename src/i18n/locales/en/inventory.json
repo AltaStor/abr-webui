@@ -635,5 +635,39 @@
     "deleteTitle": "Locked by Object Lock",
     "deleteNote_one": "{{count}} of these {{total}} restore points is locked until {{when}}. The delete is accepted, but it stays in the repository until its lock ends.",
     "deleteNote_other": "{{count}} of these {{total}} restore points are locked, the last until {{when}}. The delete is accepted, but they stay in the repository until their locks end."
+  },
+  "proxmox": {
+    "mark": {
+      "template": "Template",
+      "templateTip": "A Proxmox VE template: a VM kept to clone new VMs from, never started.",
+      "excluded_one": "Disk not backed up",
+      "excluded_other": "{{count}} disks not backed up",
+      "excludedTip_one": "{{disks}} is marked backup=0 in Proxmox VE: a backup leaves it out, and a restored VM comes back without it.",
+      "excludedTip_other": "{{disks}} are marked backup=0 in Proxmox VE: a backup leaves them out, and a restored VM comes back without them.",
+      "passthrough_one": "Physical disk",
+      "passthrough_other": "{{count}} physical disks",
+      "passthroughTip_one": "{{disks}} is a physical disk passed through by its path. A backup takes it like a disk; a restore to a new VM puts it on a storage volume, and an in-place restore leaves the VM's physical disk as it is.",
+      "passthroughTip_other": "{{disks}} are physical disks passed through by their paths. A backup takes them like disks; a restore to a new VM puts them on storage volumes, and an in-place restore leaves the VM's physical disks as they are."
+    },
+    "scope": {
+      "title": "Not backed up like an ordinary VM",
+      "template": "{{vm}} is a Proxmox VE template: check that the job should include it.",
+      "excluded_one": "{{vm}}: {{disks}} is marked backup=0 and is left out.",
+      "excluded_other": "{{vm}}: {{disks}} are marked backup=0 and are left out.",
+      "passthrough_one": "{{vm}}: {{disks}} is a physical disk. It is backed up, but an in-place restore leaves it as it is.",
+      "passthrough_other": "{{vm}}: {{disks}} are physical disks. They are backed up, but an in-place restore leaves them as they are."
+    },
+    "config": {
+      "title": "Proxmox VE configuration",
+      "template": "Template",
+      "yes": "Yes",
+      "no": "No",
+      "disks": "Disks",
+      "noDisks": "No disks discovered.",
+      "excluded": "backup=0, not backed up",
+      "excludedTip": "Marked backup=0 in Proxmox VE: a backup leaves this disk out, and a restored VM comes back without it.",
+      "passthrough": "Physical disk",
+      "passthroughTip": "Passed through by its path. A backup takes it like a disk; a restore to a new VM puts it on a storage volume, and an in-place restore leaves the VM's physical disk as it is."
+    }
   }
 }

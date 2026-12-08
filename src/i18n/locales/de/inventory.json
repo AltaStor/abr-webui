@@ -621,5 +621,39 @@
     "deleteTitle": "Durch Objektsperre gesperrt",
     "deleteNote_one": "{{count}} dieser {{total}} Wiederherstellungspunkte ist bis {{when}} gesperrt. Das Löschen wird angenommen, er bleibt aber im Repository, bis seine Sperre endet.",
     "deleteNote_other": "{{count}} dieser {{total}} Wiederherstellungspunkte sind gesperrt, der letzte bis {{when}}. Das Löschen wird angenommen, sie bleiben aber im Repository, bis ihre Sperren enden."
+  },
+  "proxmox": {
+    "mark": {
+      "template": "Vorlage",
+      "templateTip": "Eine Proxmox-VE-Vorlage: eine VM, aus der neue VMs geklont werden; sie wird nie gestartet.",
+      "excluded_one": "Datenträger nicht gesichert",
+      "excluded_other": "{{count}} Datenträger nicht gesichert",
+      "excludedTip_one": "{{disks}} ist in Proxmox VE mit backup=0 markiert: Eine Sicherung lässt ihn aus, und eine wiederhergestellte VM kommt ohne ihn zurück.",
+      "excludedTip_other": "{{disks}} sind in Proxmox VE mit backup=0 markiert: Eine Sicherung lässt sie aus, und eine wiederhergestellte VM kommt ohne sie zurück.",
+      "passthrough_one": "Physischer Datenträger",
+      "passthrough_other": "{{count}} physische Datenträger",
+      "passthroughTip_one": "{{disks}} ist ein über seinen Pfad durchgereichter physischer Datenträger. Eine Sicherung nimmt ihn wie einen Datenträger auf; eine Wiederherstellung als neue VM legt ihn als Volume auf einem Speicher an, und eine Wiederherstellung am Ursprungsort lässt den physischen Datenträger der VM unverändert.",
+      "passthroughTip_other": "{{disks}} sind über ihre Pfade durchgereichte physische Datenträger. Eine Sicherung nimmt sie wie Datenträger auf; eine Wiederherstellung als neue VM legt sie als Volumes auf einem Speicher an, und eine Wiederherstellung am Ursprungsort lässt die physischen Datenträger der VM unverändert."
+    },
+    "scope": {
+      "title": "Nicht wie eine gewöhnliche VM gesichert",
+      "template": "{{vm}} ist eine Proxmox-VE-Vorlage: Prüfen Sie, ob der Job sie enthalten soll.",
+      "excluded_one": "{{vm}}: {{disks}} ist mit backup=0 markiert und wird ausgelassen.",
+      "excluded_other": "{{vm}}: {{disks}} sind mit backup=0 markiert und werden ausgelassen.",
+      "passthrough_one": "{{vm}}: {{disks}} ist ein physischer Datenträger. Er wird gesichert, aber eine Wiederherstellung am Ursprungsort lässt ihn unverändert.",
+      "passthrough_other": "{{vm}}: {{disks}} sind physische Datenträger. Sie werden gesichert, aber eine Wiederherstellung am Ursprungsort lässt sie unverändert."
+    },
+    "config": {
+      "title": "Proxmox-VE-Konfiguration",
+      "template": "Vorlage",
+      "yes": "Ja",
+      "no": "Nein",
+      "disks": "Datenträger",
+      "noDisks": "Keine Datenträger erkannt.",
+      "excluded": "backup=0, nicht gesichert",
+      "excludedTip": "In Proxmox VE mit backup=0 markiert: Eine Sicherung lässt diesen Datenträger aus, und eine wiederhergestellte VM kommt ohne ihn zurück.",
+      "passthrough": "Physischer Datenträger",
+      "passthroughTip": "Über seinen Pfad durchgereicht. Eine Sicherung nimmt ihn wie einen Datenträger auf; eine Wiederherstellung als neue VM legt ihn als Volume auf einem Speicher an, und eine Wiederherstellung am Ursprungsort lässt den physischen Datenträger der VM unverändert."
+    }
   }
 }

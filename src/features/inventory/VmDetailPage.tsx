@@ -56,6 +56,8 @@ import type { RestorePoint } from "@/types";
 import { PowerDot } from "./components/PowerDot";
 import { SpecRow } from "./components/SpecRow";
 import { HyperVConfigCard } from "./components/HyperVConfigCard";
+import { ProxmoxConfigCard } from "./components/ProxmoxConfigCard";
+import { ProxmoxVmMarks } from "./components/ProxmoxVmMarks";
 import { ProtectionSummaryCard } from "./components/ProtectionSummaryCard";
 import { DeleteRestorePointDialog } from "./components/DeleteRestorePointDialog";
 import { SyntheticFullDialog } from "./components/SyntheticFullDialog";
@@ -202,6 +204,7 @@ export default function VmDetailPage() {
           <span className="flex items-center gap-2.5">
             <PowerDot state={vm.powerState} />
             {vm.name}
+            <ProxmoxVmMarks vm={vm} />
           </span>
         }
         description={
@@ -325,6 +328,7 @@ export default function VmDetailPage() {
             </CardContent>
           </Card>
           {vm.hyperv && <HyperVConfigCard details={vm.hyperv} />}
+          {vm.proxmox && <ProxmoxConfigCard details={vm.proxmox} />}
         </div>
 
         {/* Jobs + restore points */}

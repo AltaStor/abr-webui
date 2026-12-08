@@ -68,6 +68,7 @@ import type {
   MetricSnapshot,
   OsFamily,
   PowerState,
+  ProxmoxVmDetails,
   Replica,
   ReplicationInput,
   Repository,
@@ -1250,6 +1251,7 @@ async function fetchInventoryTree(): Promise<{ vms: VM[]; hosts: Host[] }> {
         restorePointCount: 0,
         ipAddress: str(n.ip_address),
         hyperv: n.hyperv ? mapHyperVDetails(asDict(n.hyperv)) : undefined,
+        proxmox: n.proxmox ? mapProxmoxDetails(asDict(n.proxmox)) : undefined,
       });
     }
   });
@@ -1278,6 +1280,22 @@ function mapHyperVDetails(d: Dict): HyperVVmDetails {
       // from it; only a connected one is on that switch.
       switchName: nic.connected === false ? null : strOrNull(nic.switch),
       mac: strOrNull(nic.mac),
+    })),
+  };
+}
+
+function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
+  const disks = Array.isArray(d.disks) ? (d.disks as unknown[]).map(asDict) : [];
+  return {
+    template: d.template === true,
+    disks: disks.map((disk) => ({
+      name: str(disk.name),
+      storage: strOrNull(disk.storage),
+      path: strOrNull(disk.path),
+      format: strOrNull(disk.format),
+      capacityGB: num(disk.capacity_bytes) / GB,
+      backup: disk.backup !== false,
+      passthrough: disk.passthrough === true,
     })),
   };
 }

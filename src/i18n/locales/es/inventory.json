@@ -621,5 +621,39 @@
     "deleteTitle": "Protegido por el bloqueo de objetos",
     "deleteNote_one": "{{count}} de estos {{total}} puntos de restauración está bloqueado hasta el {{when}}. El borrado se acepta, pero sigue en el repositorio hasta que termine su bloqueo.",
     "deleteNote_other": "{{count}} de estos {{total}} puntos de restauración están bloqueados, el último hasta el {{when}}. El borrado se acepta, pero siguen en el repositorio hasta que terminen sus bloqueos."
+  },
+  "proxmox": {
+    "mark": {
+      "template": "Plantilla",
+      "templateTip": "Una plantilla de Proxmox VE: una VM que se guarda para clonar VM nuevas y nunca se inicia.",
+      "excluded_one": "Disco sin copia",
+      "excluded_other": "{{count}} discos sin copia",
+      "excludedTip_one": "{{disks}} está marcado con backup=0 en Proxmox VE: una copia lo omite y una VM restaurada vuelve sin él.",
+      "excludedTip_other": "{{disks}} están marcados con backup=0 en Proxmox VE: una copia los omite y una VM restaurada vuelve sin ellos.",
+      "passthrough_one": "Disco físico",
+      "passthrough_other": "{{count}} discos físicos",
+      "passthroughTip_one": "{{disks}} es un disco físico pasado por su ruta. Una copia lo toma como un disco; una restauración a una VM nueva lo pone en un volumen de almacenamiento, y una restauración en el lugar original deja el disco físico de la VM como está.",
+      "passthroughTip_other": "{{disks}} son discos físicos pasados por sus rutas. Una copia los toma como discos; una restauración a una VM nueva los pone en volúmenes de almacenamiento, y una restauración en el lugar original deja los discos físicos de la VM como están."
+    },
+    "scope": {
+      "title": "No se copia como una VM normal",
+      "template": "{{vm}} es una plantilla de Proxmox VE: compruebe que el trabajo deba incluirla.",
+      "excluded_one": "{{vm}}: {{disks}} está marcado con backup=0 y se omite.",
+      "excluded_other": "{{vm}}: {{disks}} están marcados con backup=0 y se omiten.",
+      "passthrough_one": "{{vm}}: {{disks}} es un disco físico. Se copia, pero una restauración en el lugar original lo deja como está.",
+      "passthrough_other": "{{vm}}: {{disks}} son discos físicos. Se copian, pero una restauración en el lugar original los deja como están."
+    },
+    "config": {
+      "title": "Configuración de Proxmox VE",
+      "template": "Plantilla",
+      "yes": "Sí",
+      "no": "No",
+      "disks": "Discos",
+      "noDisks": "No se detectaron discos.",
+      "excluded": "backup=0, sin copia",
+      "excludedTip": "Marcado con backup=0 en Proxmox VE: una copia omite este disco y una VM restaurada vuelve sin él.",
+      "passthrough": "Disco físico",
+      "passthroughTip": "Pasado por su ruta. Una copia lo toma como un disco; una restauración a una VM nueva lo pone en un volumen de almacenamiento, y una restauración en el lugar original deja el disco físico de la VM como está."
+    }
   }
 }

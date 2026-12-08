@@ -59,6 +59,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   in its tooltip: in the restore wizard's point step, a job's backups, and a VM's restore points. The job's Objects tab
   says how many of a VM's points are locked and until when, and the delete dialogs say which points stay until their
   locks end. Read from the points' `immutability_expires_at`; an ended lock shows nothing.
+- A Proxmox VE VM that a backup does not take like an ordinary VM is marked in the Inventory row, on its page and in
+  the job form's VM list (ABR-741): "Template", "Disk not backed up" for a disk marked `backup=0`, "Physical disk" for
+  one passed through by its path, each with a tooltip on what a backup and a restore do with it. The VM page lists the
+  disks in a Proxmox VE configuration card, and the job form lists the selected VMs that have any of the three under
+  the VM list. Needs abr-core with `proxmox` on the VM nodes of `GET /inventories/vms/tree`.
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what

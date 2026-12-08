@@ -11,6 +11,7 @@ import type {
   EnvironmentVsphereAccess,
   FullBackupSchedule,
   Host,
+  ProxmoxDisk,
   Replica,
   ReplicaPoint,
   ReplicaState,
@@ -252,6 +253,25 @@ function buildVms(envs: Environment[], hosts: Host[]): VM[] {
 
     host.vmCount += 1;
   });
+
+  // Proxmox VE VMs carry their disks (ABR-741). The first three show what a
+  // backup does not take like an ordinary VM: a disk marked backup=0, a
+  // physical disk passed through by its path, and a template.
+  vms
+    .filter((v) => v.environmentId === "env-prox")
+    .forEach((vm, i) => {
+      const vmid = 100 + i;
+      const disks: ProxmoxDisk[] = [
+        { name: "scsi0", storage: "local-lvm", path: `local-lvm:vm-${vmid}-disk-0`, format: "raw", capacityGB: vm.provisionedGB, backup: true, passthrough: false },
+      ];
+      if (i === 0)
+        disks.push({ name: "scsi1", storage: "local-lvm", path: `local-lvm:vm-${vmid}-disk-1`, format: "raw", capacityGB: 200, backup: false, passthrough: false });
+      if (i === 1)
+        disks.push({ name: "scsi1", storage: null, path: "/dev/disk/by-id/ata-SAMSUNG_MZ7L3480HCHQ_S6KJNE0T501234", format: "raw", capacityGB: 447, backup: true, passthrough: true });
+      vm.provisionedGB = disks.reduce((sum, disk) => sum + disk.capacityGB, 0);
+      vm.proxmox = { template: i === 2, disks };
+      if (i === 2) vm.powerState = "stopped";
+    });
 
   // Backfill env vm counts.
   for (const env of envs) env.vmCount = vms.filter((v) => v.environmentId === env.id).length;

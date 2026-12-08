@@ -84,6 +84,7 @@ import {
   scheduleLabel,
 } from "./lib";
 import { ScopePicker } from "./components/ScopePicker";
+import { ProxmoxScopeNote } from "@/features/inventory/components/ProxmoxVmMarks";
 import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel";
 import { EncryptionKeyField } from "./components/EncryptionKeyField";
 import { HelpHint, PresetChip, ToggleRow } from "./components/FormBits";
@@ -595,10 +596,9 @@ function JobWizard({
    * bandwidth limit) and a repository rule of its own. PVE freezes a running
    * guest through the QEMU guest agent by itself and goes on crash-consistent
    * when it cannot, so the quiescing fallback says nothing for its VMs. */
+  const selectedVms = useMemo(() => vms.filter((v) => selected.has(v.id)), [vms, selected]);
   const selectedPlatforms = new Set(
-    vms
-      .filter((v) => selected.has(v.id))
-      .map((v) => environments.find((e) => e.id === v.environmentId)?.hypervisor),
+    selectedVms.map((v) => environments.find((e) => e.id === v.environmentId)?.hypervisor),
   );
   const pveSelected = !isReplication && !isCopy && selectedPlatforms.has("proxmox");
   const onlyPveSelected = pveSelected && selectedPlatforms.size === 1;
@@ -1549,6 +1549,7 @@ function JobWizard({
               </CardHeader>
               <CardContent className="pt-0">
                 <ScopePicker selected={selected} onChange={setSelected} />
+                <ProxmoxScopeNote vms={selectedVms} />
               </CardContent>
             </Card>
           )}

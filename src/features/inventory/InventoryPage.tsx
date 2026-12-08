@@ -38,6 +38,7 @@ import { useWorldStore } from "@/store/world";
 import { useUiStore } from "@/store/ui";
 import type { Environment, ProtectionStatus, VM } from "@/types";
 import { VmIcon } from "./components/VmIcon";
+import { ProxmoxVmMarks } from "./components/ProxmoxVmMarks";
 import {
   ProtectionFilterChips,
   type ProtectionFilter,
@@ -293,6 +294,7 @@ export default function InventoryPage() {
               <div className="min-w-0 max-w-[240px]">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate font-medium">{vm.name}</span>
+                  <ProxmoxVmMarks vm={vm} />
                 </div>
                 <span className="block truncate text-xs text-muted-foreground">
                   {envName.get(vm.environmentId) ?? vm.environmentId} · {vm.ipAddress}

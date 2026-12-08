@@ -176,6 +176,29 @@ export interface VM {
   protectionNote?: string;
   /** Hyper-V VMs only: the configuration discovery read off the host. */
   hyperv?: HyperVVmDetails;
+  /** Proxmox VE VMs only: whether it is a template, and what a backup takes of each disk. */
+  proxmox?: ProxmoxVmDetails;
+}
+
+/** A Proxmox VE VM as discovery read it off the cluster (ABR-741). */
+export interface ProxmoxVmDetails {
+  template: boolean;
+  /** In the order PVE lists them: scsi, virtio, sata, ide, then efidisk/tpmstate. */
+  disks: ProxmoxDisk[];
+}
+
+export interface ProxmoxDisk {
+  /** The configuration key, e.g. "scsi0". */
+  name: string;
+  storage: string | null;
+  /** The volume ("local-lvm:vm-100-disk-0"), or the device path of a physical disk. */
+  path: string | null;
+  format: string | null;
+  capacityGB: number;
+  /** False for a disk marked backup=0: vzdump leaves it out. */
+  backup: boolean;
+  /** A physical disk passed through by its path: backed up like a disk, left as it is by an in-place restore. */
+  passthrough: boolean;
 }
 
 /** A Hyper-V VM's configuration, disks and adapters, as discovered. */

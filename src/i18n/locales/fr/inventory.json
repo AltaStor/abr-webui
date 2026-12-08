@@ -621,5 +621,39 @@
     "deleteTitle": "Verrouillé par le verrouillage d'objets",
     "deleteNote_one": "{{count}} de ces {{total}} points de restauration est verrouillé jusqu'au {{when}}. La suppression est acceptée, mais il reste dans le référentiel jusqu'à la fin de son verrouillage.",
     "deleteNote_other": "{{count}} de ces {{total}} points de restauration sont verrouillés, le dernier jusqu'au {{when}}. La suppression est acceptée, mais ils restent dans le référentiel jusqu'à la fin de leurs verrouillages."
+  },
+  "proxmox": {
+    "mark": {
+      "template": "Modèle",
+      "templateTip": "Un modèle Proxmox VE : une VM conservée pour en cloner de nouvelles, jamais démarrée.",
+      "excluded_one": "Disque non sauvegardé",
+      "excluded_other": "{{count}} disques non sauvegardés",
+      "excludedTip_one": "{{disks}} est marqué backup=0 dans Proxmox VE : une sauvegarde l'ignore, et une VM restaurée revient sans lui.",
+      "excludedTip_other": "{{disks}} sont marqués backup=0 dans Proxmox VE : une sauvegarde les ignore, et une VM restaurée revient sans eux.",
+      "passthrough_one": "Disque physique",
+      "passthrough_other": "{{count}} disques physiques",
+      "passthroughTip_one": "{{disks}} est un disque physique transmis par son chemin. Une sauvegarde le prend comme un disque ; une restauration vers une nouvelle VM le place sur un volume de stockage, et une restauration sur place laisse le disque physique de la VM tel quel.",
+      "passthroughTip_other": "{{disks}} sont des disques physiques transmis par leurs chemins. Une sauvegarde les prend comme des disques ; une restauration vers une nouvelle VM les place sur des volumes de stockage, et une restauration sur place laisse les disques physiques de la VM tels quels."
+    },
+    "scope": {
+      "title": "Pas sauvegardé comme une VM ordinaire",
+      "template": "{{vm}} est un modèle Proxmox VE : vérifiez que la tâche doit l'inclure.",
+      "excluded_one": "{{vm}} : {{disks}} est marqué backup=0 et est ignoré.",
+      "excluded_other": "{{vm}} : {{disks}} sont marqués backup=0 et sont ignorés.",
+      "passthrough_one": "{{vm}} : {{disks}} est un disque physique. Il est sauvegardé, mais une restauration sur place le laisse tel quel.",
+      "passthrough_other": "{{vm}} : {{disks}} sont des disques physiques. Ils sont sauvegardés, mais une restauration sur place les laisse tels quels."
+    },
+    "config": {
+      "title": "Configuration Proxmox VE",
+      "template": "Modèle",
+      "yes": "Oui",
+      "no": "Non",
+      "disks": "Disques",
+      "noDisks": "Aucun disque découvert.",
+      "excluded": "backup=0, non sauvegardé",
+      "excludedTip": "Marqué backup=0 dans Proxmox VE : une sauvegarde ignore ce disque, et une VM restaurée revient sans lui.",
+      "passthrough": "Disque physique",
+      "passthroughTip": "Transmis par son chemin. Une sauvegarde le prend comme un disque ; une restauration vers une nouvelle VM le place sur un volume de stockage, et une restauration sur place laisse le disque physique de la VM tel quel."
+    }
   }
 }

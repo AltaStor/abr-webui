@@ -12,6 +12,7 @@ import { formatStorage } from "@/lib/format";
 import { PROTECTION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
+import { ProxmoxVmMarks } from "@/features/inventory/components/ProxmoxVmMarks";
 import type { Environment, VM } from "@/types";
 
 interface ScopePickerProps {
@@ -149,7 +150,10 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
                     >
                       <Checkbox checked={on} onCheckedChange={() => toggleVm(vm.id)} aria-label={t("scope.selectVm", { name: vm.name })} />
                       <VmIcon vm={vm} />
-                      <span className="min-w-0 flex-1 truncate text-sm">{vm.name}</span>
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <span className="min-w-0 truncate text-sm">{vm.name}</span>
+                        <ProxmoxVmMarks vm={vm} />
+                      </span>
                       <span className="hidden items-center gap-1 sm:flex">
                         <ProtIcon className={cn("h-3 w-3", toneFg(meta.tone))} />
                       </span>
