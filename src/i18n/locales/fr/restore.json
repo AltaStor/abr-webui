@@ -543,5 +543,185 @@
     "hint": "Laissez vide pour utiliser la clé qu’AltaStor détient déjà. Une clé saisie ici ne sert qu’à cette restauration : elle n’est pas conservée.",
     "show": "Afficher la clé",
     "hide": "Masquer la clé"
+  },
+  "flr": {
+    "title": "Récupération au niveau des fichiers",
+    "titleVm": "Fichiers de {{vm}}",
+    "pointOf": "Point de restauration du {{when}}",
+    "loading": "Chargement de la session…",
+    "closeSession": "Fermer la session",
+    "idle_one": "Se ferme après {{count}} minute sans requête",
+    "idle_other": "Se ferme après {{count}} minutes sans requête",
+    "latest": "Se ferme au plus tard à {{when}}",
+    "noKvm": "Le serveur exécute cette session en émulation, sans KVM : elle est plus lente que d’habitude.",
+    "mode": {
+      "title": "Mode de restauration",
+      "explain": "Ouvre les systèmes de fichiers du point de restauration en lecture seule sur le serveur, pour les parcourir et télécharger des fichiers et des dossiers sans restaurer la VM. Prêt en quelques secondes depuis un dépôt local ou SMB, plus long depuis S3."
+    },
+    "open": {
+      "button": "Ouvrir le point de restauration",
+      "failed": "Le point de restauration n’a pas pu être ouvert"
+    },
+    "state": {
+      "starting": "Ouverture",
+      "ready": "Ouverte",
+      "closing": "Fermeture",
+      "ended": "Fermée",
+      "failed": "Échec"
+    },
+    "stage": {
+      "disks": "Lecture des disques",
+      "launch": "Démarrage",
+      "inspect": "Recherche des systèmes de fichiers",
+      "mount": "Montage des volumes"
+    },
+    "opening": {
+      "title": "Ouverture du point de restauration",
+      "hint": "Quelques secondes depuis un dépôt local ou SMB, jusqu’à quelques minutes depuis S3 ou sur un serveur sans KVM."
+    },
+    "ended": {
+      "title": "La session est fermée",
+      "desc": "La session n’est plus ouverte.",
+      "reopen": "Rouvrir le point de restauration"
+    },
+    "failed": {
+      "title": "Le point de restauration n’a pas pu être ouvert",
+      "retry": "Réessayer",
+      "log": "Journal de la session"
+    },
+    "notFound": {
+      "title": "Session introuvable",
+      "desc": "La session n’existe pas ou appartient à un autre utilisateur.",
+      "back": "Retour à la restauration"
+    },
+    "volumes": {
+      "drives": "Lecteurs",
+      "mounts": "Points de montage",
+      "other": "Autres volumes"
+    },
+    "volumeState": {
+      "mounted": "Lisible",
+      "locked": "Chiffré",
+      "unsupported": "Non pris en charge",
+      "incomplete": "Incomplet",
+      "unreadable": "Illisible"
+    },
+    "up": "Dossier parent",
+    "pathBar": "Chemin",
+    "col": {
+      "name": "Nom",
+      "size": "Taille",
+      "modified": "Modifié",
+      "owner": "Propriétaire",
+      "mode": "Droits",
+      "path": "Chemin"
+    },
+    "type": {
+      "file": "Fichier",
+      "folder": "Dossier",
+      "link": "Lien",
+      "block": "Périphérique bloc",
+      "char": "Périphérique caractère",
+      "fifo": "Tube",
+      "socket": "Socket",
+      "unknown": "Inconnu"
+    },
+    "select": "Sélectionner {{name}}",
+    "selectShown": "Sélectionner les entrées affichées",
+    "sortWhole": "Chargez tout le dossier pour trier ainsi",
+    "linkNotFollowed": "Un lien : il est affiché avec sa cible et n’est pas suivi",
+    "unreadableName": "Ce nom n’est pas un UTF-8 valide. Il ne peut pas être sélectionné seul ; le téléchargement de son dossier l’inclut.",
+    "loadingFolder": "Chargement du dossier…",
+    "emptyFolder": "Ce dossier est vide.",
+    "shown": "{{shown}} sur {{total}} entrées",
+    "loadMore": "Charger {{count}} de plus",
+    "search": {
+      "label": "Rechercher sous ce dossier",
+      "placeholder": "Rechercher sous {{folder}} par nom ou motif, p. ex. *.conf",
+      "caseSensitive": "Respecter la casse",
+      "run": "Rechercher",
+      "clear": "Retour au dossier",
+      "running": "Recherche en cours… La session attend la recherche, une minute au plus.",
+      "found_one": "{{count}} résultat",
+      "found_other": "{{count}} résultats",
+      "searched_one": "{{count}} dossier parcouru",
+      "searched_other": "{{count}} dossiers parcourus",
+      "truncatedResults": "La recherche s’est arrêtée à sa limite de résultats : cherchez dans un dossier plus étroit ou avec un motif plus précis pour tout voir.",
+      "truncatedTime": "La recherche s’est arrêtée à sa limite de temps : cherchez dans un dossier plus étroit ou avec un motif plus précis pour tout voir.",
+      "openFolder": "Ouvrir le dossier"
+    },
+    "details": {
+      "open": "Détails de {{name}}",
+      "loading": "Chargement…",
+      "type": "Type",
+      "size": "Taille",
+      "entries": "Entrées",
+      "modified": "Modifié",
+      "accessed": "Dernier accès",
+      "changed": "Statut modifié",
+      "owner": "Propriétaire (UID:GID)",
+      "mode": "Droits",
+      "link": "Cible du lien",
+      "links": "Liens physiques",
+      "inode": "Inode",
+      "xattrs": "Attributs étendus",
+      "acl": "ACL",
+      "aclDefault": "ACL par défaut",
+      "bytes_one": "{{count}} octet",
+      "bytes_other": "{{count}} octets"
+    },
+    "selection": {
+      "count_one": "{{count}} élément sélectionné",
+      "count_other": "{{count}} éléments sélectionnés",
+      "counting": "Calcul…",
+      "size": "{{files}} fichiers, {{folders}} dossiers, {{bytes}}",
+      "sizeAtLeast": "Au moins {{files}} fichiers, {{folders}} dossiers, {{bytes}}",
+      "clear": "Effacer"
+    },
+    "download": {
+      "button": "Télécharger",
+      "title_one": "Télécharger {{count}} élément",
+      "title_other": "Télécharger {{count}} éléments",
+      "sizeUnknown": "La taille n’est pas encore calculée.",
+      "format": "Format d’archive",
+      "tarKeeps": "tar conserve les propriétaires, les droits, les dates, les attributs étendus, les ACL et les liens.",
+      "zipKeeps": "zip ne conserve que les dates et omet les liens, périphériques et tubes (le journal de la session les liste).",
+      "advanced": "Compression…",
+      "compression": "Compression zip",
+      "deflate": "Deflate",
+      "store": "Stockage, pour les fichiers qui ne se compressent pas",
+      "oneAtATime": "Le téléchargement démarre aussitôt et s’écrit directement sur le disque. Tant qu’il dure, la session ne sert rien d’autre.",
+      "start": "Télécharger",
+      "started": "Téléchargement de {{file}} démarré",
+      "failed": "Le téléchargement n’a pas pu démarrer",
+      "notAllowed": "Votre rôle permet de parcourir, pas de télécharger."
+    },
+    "busy": {
+      "download": "Téléchargement de {{file}} par {{user}} : {{bytes}} jusqu’ici",
+      "find": "Une recherche de {{user}} est en cours",
+      "size": "{{user}} calcule la taille d’une sélection",
+      "anArchive": "une archive",
+      "someone": "un autre utilisateur",
+      "wait": "La session ne sert rien d’autre tant que le téléchargement dure ; la navigation reprend ensuite.",
+      "listWaits": "Un téléchargement occupe la session : ce dossier se charge dès qu’il se termine.",
+      "oneDownload": "Un téléchargement est déjà en cours dans cette session"
+    },
+    "sessions": {
+      "button": "Sessions au niveau fichier ({{count}})",
+      "title": "Sessions au niveau fichier ouvertes",
+      "desc": "Les sessions qui gardent un point de restauration ouvert. Chacune prend environ 1 Gio de mémoire du serveur ; fermez celles dont vous n’avez plus besoin.",
+      "loading": "Chargement des sessions…",
+      "none": "Aucune session au niveau fichier n’est ouverte.",
+      "vm": "VM",
+      "point": "Point de restauration",
+      "owner": "Ouverte par",
+      "state": "État",
+      "opened": "Ouverte",
+      "closes": "Fermeture au plus tard",
+      "open": "Ouvrir",
+      "close": "Fermer",
+      "closed": "La session de {{vm}} est fermée",
+      "closeFailed": "La session n’a pas pu être fermée"
+    }
   }
 }

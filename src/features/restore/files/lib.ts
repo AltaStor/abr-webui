@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+/**
+ * File-level restore (ABR-735): the client the console uses (the appliance's
+ * or the demo world's), and what the browser shows of volumes, paths, modes
+ * and the appliance's refusals.
+ */
+import { apiErrorCode, apiErrorDetails, apiErrorMessage, flrHttp } from "@/services/api.http";
+import { flrSim } from "@/store/flr.sim";
+import { useWorldStore } from "@/store/world";
+import { formatStorage } from "@/lib/format";
+import type { FileItem, FileSession, FileVolume, FlrClient } from "@/types/flr";
+
+/** The appliance's file-level restore, or the demo world's. */
+export function useFlr(): FlrClient {
+  return useWorldStore((s) => s.mode) === "sim" ? flrSim : flrHttp;
+}
+
+/** Where the file browser of a session lives: a reload or a link returns to it while it is open. */
+export const fileSessionPath = (sessionId: string) => `/restore/files/${encodeURIComponent(sessionId)}`;
+
+/* -------------------------------- volumes -------------------------------- */
+
+export type VolumeGroup = "drives" | "mounts" | "other";
+
+/** Windows drives by letter, Linux volumes by mount point, the rest by device. */
+export function volumeGroup(v: FileVolume): VolumeGroup {
+  return v.drive ? "drives" : v.mountpoint ? "mounts" : "other";
+}
+
+/** "C:", "/home", or "/dev/sda1" for a volume the guest neither mounts nor letters. */
+export function volumeName(v: FileVolume): string {
+  if (v.drive) return `${v.drive}:`;
+  if (v.mountpoint) return v.mountpoint;
+  return v.device ?? v.id;
+}
+
+export function sortedVolumes(volumes: readonly FileVolume[]): FileVolume[] {
+  const rank: Record<VolumeGroup, number> = { drives: 0, mounts: 1, other: 2 };
+  return [...volumes].sort(
+    (a, b) => rank[volumeGroup(a)] - rank[volumeGroup(b)] || volumeName(a).localeCompare(volumeName(b)),
+  );
+}
+
+/** A Linux volume shows owner and mode; a Windows drive has neither to show. */
+export function isPosixVolume(v: FileVolume | undefined): boolean {
+  return !!v && !v.drive && !["ntfs", "vfat", "exfat", "fat", "fat32"].includes((v.type ?? "").toLowerCase());
+}
+
+/** The path as the guest names it: "C:/Users", "/home/alice" (a /home volume's "/alice"). */
+export function guestPath(v: FileVolume | undefined, path: string): string {
+  if (!v) return path;
+  if (v.drive) return `${v.drive}:${path}`;
+  if (v.mountpoint && v.mountpoint !== "/") return path === "/" ? v.mountpoint : `${v.mountpoint}${path}`;
+  return path;
+}
+
+/* --------------------------------- paths --------------------------------- */
+
+export function joinPath(folder: string, name: string): string {
+  return folder === "/" ? `/${name}` : `${folder}/${name}`;
+}
+
+export function parentPath(path: string): string {
+  const parts = path.split("/").filter(Boolean);
+  parts.pop();
+  return `/${parts.join("/")}`;
+}
+
+/** The path bar's parts: each with the path it opens. */
+export function pathParts(path: string): { name: string; path: string }[] {
+  const parts = path.split("/").filter(Boolean);
+  return parts.map((name, i) => ({ name, path: `/${parts.slice(0, i + 1).join("/")}` }));
+}
+
+export const itemKey = (item: FileItem) => `${item.volume}:${item.path}`;
+
+/* --------------------------------- values -------------------------------- */
+
+export function formatBytes(bytes: number | null | undefined): string {
+  if (bytes == null) return "—";
+  if (bytes < 1024) return `${bytes}\u00a0B`;
+  return formatStorage(bytes / 1024 ** 3);
+}
+
+/** "rwxr-xr-x", with the set-id and sticky bits as ls shows them. */
+export function modeString(mode: number | null): string {
+  if (mode == null) return "—";
+  const bits = ["r", "w", "x", "r", "w", "x", "r", "w", "x"].map((c, i) => (mode & (0o400 >> i) ? c : "-"));
+  if (mode & 0o4000) bits[2] = bits[2] === "x" ? "s" : "S";
+  if (mode & 0o2000) bits[5] = bits[5] === "x" ? "s" : "S";
+  if (mode & 0o1000) bits[8] = bits[8] === "x" ? "t" : "T";
+  return bits.join("");
+}
+
+/** The OS the session found: "Debian GNU/Linux 12 (bookworm)". */
+export function osLabel(session: FileSession): string | null {
+  const os = session.os[0];
+  if (!os) return null;
+  return os.product || [os.distro, os.version].filter(Boolean).join(" ") || os.type;
+}
+
+/** When the session closes at the latest: its lifetime from opening. */
+export function closesAtLatest(session: FileSession): string | null {
+  if (session.lifetimeHours == null || !session.openedAt) return null;
+  return new Date(new Date(session.openedAt).getTime() + session.lifetimeHours * 3_600_000).toISOString();
+}
+
+export function isOpen(session: FileSession): boolean {
+  return session.state === "starting" || session.state === "ready";
+}
+
+/* -------------------------------- refusals ------------------------------- */
+
+export interface FlrRefusal {
+  code: string | null;
+  /** The appliance's message: written for users, shown as it is. */
+  message: string | null;
+  /** 409 flr_session_busy: what holds the session. */
+  busy: Record<string, unknown> | null;
+}
+
+export function flrRefusal(err: unknown): FlrRefusal {
+  const details = apiErrorDetails(err);
+  const busy = details?.busy && typeof details.busy === "object" ? (details.busy as Record<string, unknown>) : null;
+  return {
+    code: apiErrorCode(err),
+    message: apiErrorMessage(err) ?? (err instanceof Error ? err.message : null),
+    busy,
+  };
+}

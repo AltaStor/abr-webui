@@ -543,5 +543,185 @@
     "hint": "Leer lassen, um den vorhandenen Schlüssel von AltaStor zu verwenden. Ein hier eingegebener Schlüssel gilt nur für diese Wiederherstellung und wird nicht gespeichert.",
     "show": "Schlüssel anzeigen",
     "hide": "Schlüssel verbergen"
+  },
+  "flr": {
+    "title": "Wiederherstellung auf Dateiebene",
+    "titleVm": "Dateien von {{vm}}",
+    "pointOf": "Wiederherstellungspunkt vom {{when}}",
+    "loading": "Sitzung wird geladen…",
+    "closeSession": "Sitzung schließen",
+    "idle_one": "Schließt nach {{count}} Minute ohne Anfrage",
+    "idle_other": "Schließt nach {{count}} Minuten ohne Anfrage",
+    "latest": "Schließt spätestens um {{when}}",
+    "noKvm": "Der Server führt diese Sitzung emuliert ohne KVM aus, daher ist sie langsamer als sonst.",
+    "mode": {
+      "title": "Art der Wiederherstellung",
+      "explain": "Öffnet die Dateisysteme des Wiederherstellungspunkts schreibgeschützt auf dem Server, sodass Sie sie durchsuchen und Dateien und Ordner herunterladen können, ohne die VM wiederherzustellen. Aus einem lokalen oder SMB-Repository ist sie in Sekunden bereit, aus S3 dauert es länger."
+    },
+    "open": {
+      "button": "Wiederherstellungspunkt öffnen",
+      "failed": "Der Wiederherstellungspunkt konnte nicht geöffnet werden"
+    },
+    "state": {
+      "starting": "Wird geöffnet",
+      "ready": "Geöffnet",
+      "closing": "Wird geschlossen",
+      "ended": "Geschlossen",
+      "failed": "Fehlgeschlagen"
+    },
+    "stage": {
+      "disks": "Datenträger werden gelesen",
+      "launch": "Wird gestartet",
+      "inspect": "Dateisysteme werden gesucht",
+      "mount": "Volumes werden eingebunden"
+    },
+    "opening": {
+      "title": "Wiederherstellungspunkt wird geöffnet",
+      "hint": "Aus einem lokalen oder SMB-Repository dauert das Sekunden, aus S3 oder auf einem Server ohne KVM bis zu einigen Minuten."
+    },
+    "ended": {
+      "title": "Die Sitzung wurde geschlossen",
+      "desc": "Die Sitzung ist nicht mehr geöffnet.",
+      "reopen": "Wiederherstellungspunkt erneut öffnen"
+    },
+    "failed": {
+      "title": "Der Wiederherstellungspunkt konnte nicht geöffnet werden",
+      "retry": "Erneut versuchen",
+      "log": "Sitzungsprotokoll"
+    },
+    "notFound": {
+      "title": "Sitzung nicht gefunden",
+      "desc": "Die Sitzung existiert nicht oder gehört einem anderen Benutzer.",
+      "back": "Zurück zur Wiederherstellung"
+    },
+    "volumes": {
+      "drives": "Laufwerke",
+      "mounts": "Einhängepunkte",
+      "other": "Weitere Volumes"
+    },
+    "volumeState": {
+      "mounted": "Lesbar",
+      "locked": "Verschlüsselt",
+      "unsupported": "Nicht unterstützt",
+      "incomplete": "Unvollständig",
+      "unreadable": "Nicht lesbar"
+    },
+    "up": "Nach oben",
+    "pathBar": "Pfad",
+    "col": {
+      "name": "Name",
+      "size": "Größe",
+      "modified": "Geändert",
+      "owner": "Besitzer",
+      "mode": "Rechte",
+      "path": "Pfad"
+    },
+    "type": {
+      "file": "Datei",
+      "folder": "Ordner",
+      "link": "Verknüpfung",
+      "block": "Blockgerät",
+      "char": "Zeichengerät",
+      "fifo": "Pipe",
+      "socket": "Socket",
+      "unknown": "Unbekannt"
+    },
+    "select": "{{name}} auswählen",
+    "selectShown": "Angezeigte Einträge auswählen",
+    "sortWhole": "Laden Sie den ganzen Ordner, um danach zu sortieren",
+    "linkNotFollowed": "Eine Verknüpfung: Sie wird mit ihrem Ziel angezeigt und nicht verfolgt",
+    "unreadableName": "Dieser Name ist kein gültiges UTF-8. Er kann nicht einzeln ausgewählt werden; ein Download seines Ordners enthält ihn.",
+    "loadingFolder": "Ordner wird geladen…",
+    "emptyFolder": "Dieser Ordner ist leer.",
+    "shown": "{{shown}} von {{total}} Einträgen",
+    "loadMore": "{{count}} weitere laden",
+    "search": {
+      "label": "Unterhalb dieses Ordners suchen",
+      "placeholder": "Unterhalb von {{folder}} nach Name oder Muster suchen, z. B. *.conf",
+      "caseSensitive": "Groß-/Kleinschreibung beachten",
+      "run": "Suchen",
+      "clear": "Zurück zum Ordner",
+      "running": "Suche läuft… Die Sitzung wartet auf die Suche, höchstens eine Minute.",
+      "found_one": "{{count}} Treffer",
+      "found_other": "{{count}} Treffer",
+      "searched_one": "{{count}} Ordner durchsucht",
+      "searched_other": "{{count}} Ordner durchsucht",
+      "truncatedResults": "Die Suche hat bei ihrer Höchstzahl an Treffern angehalten: Suchen Sie in einem engeren Ordner oder mit einem genaueren Muster, um alle Treffer zu sehen.",
+      "truncatedTime": "Die Suche hat bei ihrem Zeitlimit angehalten: Suchen Sie in einem engeren Ordner oder mit einem genaueren Muster, um alle Treffer zu sehen.",
+      "openFolder": "Ordner öffnen"
+    },
+    "details": {
+      "open": "Details zu {{name}}",
+      "loading": "Wird geladen…",
+      "type": "Typ",
+      "size": "Größe",
+      "entries": "Einträge",
+      "modified": "Geändert",
+      "accessed": "Letzter Zugriff",
+      "changed": "Status geändert",
+      "owner": "Besitzer (UID:GID)",
+      "mode": "Rechte",
+      "link": "Verknüpfungsziel",
+      "links": "Harte Verknüpfungen",
+      "inode": "Inode",
+      "xattrs": "Erweiterte Attribute",
+      "acl": "ACL",
+      "aclDefault": "Standard-ACL",
+      "bytes_one": "{{count}} Byte",
+      "bytes_other": "{{count}} Bytes"
+    },
+    "selection": {
+      "count_one": "{{count}} Element ausgewählt",
+      "count_other": "{{count}} Elemente ausgewählt",
+      "counting": "Wird gezählt…",
+      "size": "{{files}} Dateien, {{folders}} Ordner, {{bytes}}",
+      "sizeAtLeast": "Mindestens {{files}} Dateien, {{folders}} Ordner, {{bytes}}",
+      "clear": "Leeren"
+    },
+    "download": {
+      "button": "Herunterladen",
+      "title_one": "{{count}} Element herunterladen",
+      "title_other": "{{count}} Elemente herunterladen",
+      "sizeUnknown": "Die Größe ist noch nicht gezählt.",
+      "format": "Archivformat",
+      "tarKeeps": "tar behält Besitzer, Rechte, Zeiten, erweiterte Attribute, ACLs und Verknüpfungen.",
+      "zipKeeps": "zip behält nur die Zeiten und lässt Verknüpfungen, Geräte und Pipes weg (das Sitzungsprotokoll nennt sie).",
+      "advanced": "Komprimierung…",
+      "compression": "zip-Komprimierung",
+      "deflate": "Deflate",
+      "store": "Speichern, für Dateien, die sich nicht komprimieren lassen",
+      "oneAtATime": "Der Download beginnt sofort und wird direkt auf die Festplatte geschrieben. Solange er läuft, bedient die Sitzung nichts anderes.",
+      "start": "Herunterladen",
+      "started": "Download von {{file}} gestartet",
+      "failed": "Der Download konnte nicht starten",
+      "notAllowed": "Ihre Rolle erlaubt das Durchsuchen, nicht das Herunterladen."
+    },
+    "busy": {
+      "download": "Download von {{file}} durch {{user}}: bisher {{bytes}}",
+      "find": "Eine Suche von {{user}} läuft",
+      "size": "{{user}} zählt eine Auswahl",
+      "anArchive": "einem Archiv",
+      "someone": "einen anderen Benutzer",
+      "wait": "Bis der Download endet, bedient die Sitzung nichts anderes; danach geht das Durchsuchen weiter.",
+      "listWaits": "Ein Download belegt die Sitzung: Dieser Ordner wird geladen, sobald er endet.",
+      "oneDownload": "In dieser Sitzung läuft bereits ein Download"
+    },
+    "sessions": {
+      "button": "Sitzungen auf Dateiebene ({{count}})",
+      "title": "Geöffnete Sitzungen auf Dateiebene",
+      "desc": "Sitzungen, die einen Wiederherstellungspunkt geöffnet halten. Jede belegt etwa 1 GiB Arbeitsspeicher des Servers; schließen Sie die, die Sie nicht mehr brauchen.",
+      "loading": "Sitzungen werden geladen…",
+      "none": "Es sind keine Sitzungen auf Dateiebene geöffnet.",
+      "vm": "VM",
+      "point": "Wiederherstellungspunkt",
+      "owner": "Geöffnet von",
+      "state": "Status",
+      "opened": "Geöffnet",
+      "closes": "Schließt spätestens",
+      "open": "Öffnen",
+      "close": "Schließen",
+      "closed": "Die Sitzung von {{vm}} ist geschlossen",
+      "closeFailed": "Die Sitzung konnte nicht geschlossen werden"
+    }
   }
 }

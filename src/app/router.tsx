@@ -23,6 +23,7 @@ const JobDetailPage = lazyRoute(() => import("@/features/jobs/JobDetailPage"));
 const CreateJobPage = lazyRoute(() => import("@/features/jobs/CreateJobPage"));
 const ActivityPage = lazyRoute(() => import("@/features/activity/ActivityPage"));
 const RestorePage = lazyRoute(() => import("@/features/restore/RestorePage"));
+const FileBrowserPage = lazyRoute(() => import("@/features/restore/files/FileBrowserPage"));
 const InventoryPage = lazyRoute(() => import("@/features/inventory/InventoryPage"));
 const VmDetailPage = lazyRoute(() => import("@/features/inventory/VmDetailPage"));
 const RepositoriesPage = lazyRoute(() => import("@/features/repositories/RepositoriesPage"));
@@ -81,6 +82,9 @@ export const router = createBrowserRouter([
       { path: "backups", element: <LegacyBackupsRedirect /> },
       { path: "activity", element: <ActivityPage /> },
       { path: "restore", element: <RestorePage /> },
+      // A file-level restore session's file browser (ABR-735): a reload or a
+      // link returns to the session while it is open.
+      { path: "restore/files/:sessionId", element: <FileBrowserPage /> },
       // Infrastructure's topology tree now lives on Inventory, next to the VM
       // list — keep /infrastructure working as a deep link into it.
       { path: "infrastructure", element: <Navigate to="/inventory" replace /> },

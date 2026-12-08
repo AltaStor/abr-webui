@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, RotateCcw, Rocket } from "@/lib/icons";
+import { ArrowLeft, ArrowRight, FolderOpen, Loader2, RotateCcw, Rocket, Server } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
@@ -18,6 +20,7 @@ import { ChooseVmStep } from "./components/ChooseVmStep";
 import { ChoosePointStep } from "./components/ChoosePointStep";
 import { RestoreEncryptionKey } from "./components/RestoreEncryptionKey";
 import {
+  ChoiceCard,
   ChooseModeStep,
   validateRestoredVmName,
   type NetworkMapping,
@@ -31,6 +34,9 @@ import {
 } from "./refusals";
 import { RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
 import { useCan } from "@/store/permissions";
+import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
+import { FILE_SESSIONS_KEY, OpenFileSessions, useOpenFileSessions } from "./files/OpenFileSessions";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function RestorePage() {
   const { t } = useTranslation("restore");
@@ -55,6 +61,21 @@ export default function RestorePage() {
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");
+  /* File-level recovery (ABR-735) needs restore.files_browse, which an
+   * appliance without file-level restore does not have: the mode stays hidden
+   * there. */
+  const mayBrowseFiles = useCan("restore.files_browse");
+  const flr = useFlr();
+  const queryClient = useQueryClient();
+  const { data: openFileSessions } = useOpenFileSessions(mayBrowseFiles);
+  const [recovery, setRecovery] = useState<"vm" | "files">("vm");
+  const [opening, setOpening] = useState(false);
+  /* The appliance's refusal when a session limit is reached, shown with the
+   * open sessions so one can be closed; or just the list. */
+  const [sessionsDialog, setSessionsDialog] = useState<{ open: boolean; refusal: string | null }>({
+    open: false,
+    refusal: null,
+  });
 
   const offlineRepoIds = useMemo(
     () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
@@ -192,6 +213,7 @@ export default function RestorePage() {
     setNetworkMappings([]);
     setPowerOn(false);
     setKeepMac(false);
+    setRecovery("vm");
     setOverwriteConfirmed(false);
     setEncryptionKey("");
     setKeyRequired(false);
@@ -335,20 +357,74 @@ export default function RestorePage() {
     performRestore();
   };
 
+  /* File-level recovery: open the point's file systems and go to the browser.
+   * A point of a backup copy is read from the copy's repository. */
+  const openFiles = async () => {
+    if (!point) return;
+    setOpening(true);
+    try {
+      const session = await flr.open({
+        restorePointId: point.id,
+        repositoryId: point.copySource ? point.repositoryId : undefined,
+        encryptionKey: encryptionKey.trim() || undefined,
+      });
+      void queryClient.invalidateQueries({ queryKey: FILE_SESSIONS_KEY });
+      navigate(fileSessionPath(session.id));
+    } catch (err) {
+      const refusal = flrRefusal(err);
+      if (refusal.code === "flr_session_limit") {
+        setSessionsDialog({ open: true, refusal: refusal.message });
+        return;
+      }
+      if (refusal.code?.startsWith("flr_") || refusal.code === "repository_not_found") {
+        // The appliance's messages for file-level restore are written for users.
+        toast.error(t("flr.open.failed"), { description: refusal.message ?? undefined });
+        return;
+      }
+      const { refusal: kind, detail } = classifyRestoreFailure(err);
+      if (kind === "encryptionKeyUnavailable") setKeyRequired(true);
+      showRefusal(kind, detail);
+    } finally {
+      setOpening(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
         title={t("page.title")}
         description={t("page.description")}
         actions={
-          step > 1 ? (
-            <Button variant="ghost" onClick={resetWizard} className="text-muted-foreground">
-              <RotateCcw className="h-4 w-4" />
-              {t("actions.startOver")}
-            </Button>
-          ) : undefined
+          <>
+            {mayBrowseFiles && (
+              <Button
+                variant="outline"
+                onClick={() => setSessionsDialog({ open: true, refusal: null })}
+                data-testid="file-sessions-button"
+              >
+                <FolderOpen className="h-4 w-4" />
+                {t("flr.sessions.button", { count: openFileSessions?.length ?? 0 })}
+              </Button>
+            )}
+            {step > 1 && (
+              <Button variant="ghost" onClick={resetWizard} className="text-muted-foreground">
+                <RotateCcw className="h-4 w-4" />
+                {t("actions.startOver")}
+              </Button>
+            )}
+          </>
         }
       />
+
+      <Dialog open={sessionsDialog.open} onOpenChange={(open) => setSessionsDialog((d) => ({ ...d, open }))}>
+        <DialogContent className="max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>{t("flr.sessions.title")}</DialogTitle>
+            <DialogDescription>{sessionsDialog.refusal ?? t("flr.sessions.desc")}</DialogDescription>
+          </DialogHeader>
+          <OpenFileSessions onNavigate={() => setSessionsDialog({ open: false, refusal: null })} />
+        </DialogContent>
+      </Dialog>
 
       <RestoreStepper steps={STEPS} current={step} onStepClick={(id) => setStep(id)} />
 
@@ -365,7 +441,37 @@ export default function RestorePage() {
             {step === 2 && vm && (
               <ChoosePointStep vm={vm} selectedId={point?.id ?? null} onSelect={onSelectPoint} />
             )}
-            {step === 3 && vm && point && (
+            {step === 3 && vm && point && mayBrowseFiles && (
+              <Card className="mb-4">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">{t("flr.mode.title")}</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <ChoiceCard
+                      active={recovery === "vm"}
+                      icon={Server}
+                      title={t("mode.entireVm.title")}
+                      description={t("mode.entireVm.desc")}
+                      onClick={() => setRecovery("vm")}
+                    />
+                    <ChoiceCard
+                      active={recovery === "files"}
+                      icon={FolderOpen}
+                      title={t("mode.fileLevel.title")}
+                      description={t("mode.fileLevel.desc")}
+                      onClick={() => setRecovery("files")}
+                    />
+                  </div>
+                  {recovery === "files" && (
+                    <p className="mt-3 text-xs text-muted-foreground" data-testid="file-level-explain">
+                      {t("flr.mode.explain")}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+            {step === 3 && vm && point && recovery === "vm" && (
               <ChooseModeStep
                 vm={vm}
                 point={point}
@@ -429,6 +535,11 @@ export default function RestorePage() {
             <Button onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
               {t("actions.continue")}
               <ArrowRight className="h-4 w-4" />
+            </Button>
+          ) : recovery === "files" ? (
+            <Button onClick={openFiles} disabled={!point || opening} data-testid="file-level-open">
+              {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderOpen className="h-4 w-4" />}
+              {t("flr.open.button")}
             </Button>
           ) : (
             <Button

@@ -544,5 +544,185 @@
     "hint": "Leave this empty to use the key AltaStor already holds. A key entered here is used for this restore only — it isn't stored.",
     "show": "Show key",
     "hide": "Hide key"
+  },
+  "flr": {
+    "title": "File-level recovery",
+    "titleVm": "Files of {{vm}}",
+    "pointOf": "Restore point of {{when}}",
+    "loading": "Loading the session…",
+    "closeSession": "Close session",
+    "idle_one": "Closes after {{count}} minute without a request",
+    "idle_other": "Closes after {{count}} minutes without a request",
+    "latest": "Closes at {{when}} at the latest",
+    "noKvm": "The server runs this session emulated, without KVM, so it is slower than usual.",
+    "mode": {
+      "title": "How to recover",
+      "explain": "Opens the restore point's file systems read-only on the server, so you can browse them and download files and folders without restoring the VM. It is ready in seconds from a local or SMB repository and takes longer from S3."
+    },
+    "open": {
+      "button": "Open restore point",
+      "failed": "The restore point could not be opened"
+    },
+    "state": {
+      "starting": "Opening",
+      "ready": "Open",
+      "closing": "Closing",
+      "ended": "Closed",
+      "failed": "Failed"
+    },
+    "stage": {
+      "disks": "Reading the disks",
+      "launch": "Starting",
+      "inspect": "Finding the file systems",
+      "mount": "Mounting the volumes"
+    },
+    "opening": {
+      "title": "Opening the restore point",
+      "hint": "This takes seconds from a local or SMB repository, and up to a few minutes from S3 or on a server without KVM."
+    },
+    "ended": {
+      "title": "The session has closed",
+      "desc": "The session is no longer open.",
+      "reopen": "Open the restore point again"
+    },
+    "failed": {
+      "title": "The restore point could not be opened",
+      "retry": "Try again",
+      "log": "Session log"
+    },
+    "notFound": {
+      "title": "No such session",
+      "desc": "The session does not exist, or it is another user's.",
+      "back": "Back to Restore"
+    },
+    "volumes": {
+      "drives": "Drives",
+      "mounts": "Mount points",
+      "other": "Other volumes"
+    },
+    "volumeState": {
+      "mounted": "Readable",
+      "locked": "Encrypted",
+      "unsupported": "Not supported",
+      "incomplete": "Incomplete",
+      "unreadable": "Unreadable"
+    },
+    "up": "Up",
+    "pathBar": "Path",
+    "col": {
+      "name": "Name",
+      "size": "Size",
+      "modified": "Modified",
+      "owner": "Owner",
+      "mode": "Mode",
+      "path": "Path"
+    },
+    "type": {
+      "file": "File",
+      "folder": "Folder",
+      "link": "Link",
+      "block": "Block device",
+      "char": "Character device",
+      "fifo": "Pipe",
+      "socket": "Socket",
+      "unknown": "Unknown"
+    },
+    "select": "Select {{name}}",
+    "selectShown": "Select the entries shown",
+    "sortWhole": "Load the whole folder to sort by this",
+    "linkNotFollowed": "A link: it is shown with its target and not followed",
+    "unreadableName": "This name is not valid UTF-8. It cannot be selected on its own; a download of its folder includes it.",
+    "loadingFolder": "Loading the folder…",
+    "emptyFolder": "This folder is empty.",
+    "shown": "{{shown}} of {{total}} entries",
+    "loadMore": "Load {{count}} more",
+    "search": {
+      "label": "Search below this folder",
+      "placeholder": "Search below {{folder}} by name or pattern, e.g. *.conf",
+      "caseSensitive": "Match case",
+      "run": "Search",
+      "clear": "Back to the folder",
+      "running": "Searching… The session waits for the search, at most a minute.",
+      "found_one": "{{count}} match",
+      "found_other": "{{count}} matches",
+      "searched_one": "searched {{count}} folder",
+      "searched_other": "searched {{count}} folders",
+      "truncatedResults": "The search stopped at its limit of results: search a narrower folder or pattern to see all matches.",
+      "truncatedTime": "The search stopped at its time limit: search a narrower folder or pattern to see all matches.",
+      "openFolder": "Open the folder"
+    },
+    "details": {
+      "open": "Details of {{name}}",
+      "loading": "Loading…",
+      "type": "Type",
+      "size": "Size",
+      "entries": "Entries",
+      "modified": "Modified",
+      "accessed": "Accessed",
+      "changed": "Changed",
+      "owner": "Owner (UID:GID)",
+      "mode": "Mode",
+      "link": "Link target",
+      "links": "Hard links",
+      "inode": "Inode",
+      "xattrs": "Extended attributes",
+      "acl": "ACL",
+      "aclDefault": "Default ACL",
+      "bytes_one": "{{count}} byte",
+      "bytes_other": "{{count}} bytes"
+    },
+    "selection": {
+      "count_one": "{{count}} item selected",
+      "count_other": "{{count}} items selected",
+      "counting": "Counting…",
+      "size": "{{files}} files, {{folders}} folders, {{bytes}}",
+      "sizeAtLeast": "At least {{files}} files, {{folders}} folders, {{bytes}}",
+      "clear": "Clear"
+    },
+    "download": {
+      "button": "Download",
+      "title_one": "Download {{count}} item",
+      "title_other": "Download {{count}} items",
+      "sizeUnknown": "The size is not counted yet.",
+      "format": "Archive format",
+      "tarKeeps": "tar keeps owners, modes, times, extended attributes, ACLs and links.",
+      "zipKeeps": "zip keeps only times, and leaves links, devices and pipes out (the session log lists them).",
+      "advanced": "Compression…",
+      "compression": "zip compression",
+      "deflate": "Deflate",
+      "store": "Store, for files that do not compress",
+      "oneAtATime": "The download starts at once and streams to disk. While it runs, the session serves nothing else.",
+      "start": "Download",
+      "started": "Download of {{file}} started",
+      "failed": "The download could not start",
+      "notAllowed": "Your role allows browsing, not downloading."
+    },
+    "busy": {
+      "download": "Download of {{file}} by {{user}}: {{bytes}} so far",
+      "find": "A search by {{user}} is running",
+      "size": "{{user}} is counting a selection",
+      "anArchive": "an archive",
+      "someone": "another user",
+      "wait": "The session serves nothing else until the download ends; browsing picks up again then.",
+      "listWaits": "A download holds the session: this folder loads once it ends.",
+      "oneDownload": "A download is already running in this session"
+    },
+    "sessions": {
+      "button": "File-level sessions ({{count}})",
+      "title": "Open file-level sessions",
+      "desc": "Sessions that hold a restore point open. Each takes about 1 GiB of the server's memory; close the ones you no longer need.",
+      "loading": "Loading the sessions…",
+      "none": "No file-level sessions are open.",
+      "vm": "VM",
+      "point": "Restore point",
+      "owner": "Opened by",
+      "state": "State",
+      "opened": "Opened",
+      "closes": "Closes at the latest",
+      "open": "Open",
+      "close": "Close",
+      "closed": "The session of {{vm}} is closed",
+      "closeFailed": "The session could not be closed"
+    }
   }
 }

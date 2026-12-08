@@ -72,6 +72,27 @@ All notable changes to the AltaStor WebUI are documented in this file.
   backup recorded it or it is the VM's current address. The summary says whether the MAC addresses are kept, and, for a
   point that records a vTPM, that the VM gets a new, empty one and BitLocker will ask for its recovery key. Needs
   abr-core with ABR-737.
+- File-level recovery in the restore wizard (ABR-735): for a user whose role has `restore.files_browse`, step 3 offers
+  "File-level recovery" next to "Entire VM", and "Open restore point" opens the point's file systems on the appliance
+  (with the copy's repository for a backup copy, and the key the wizard asks for an encrypted point). The file browser
+  has a route of its own (`/restore/files/<session>`), so a reload returns to the session while it is open:
+  - while it opens, the stage and the time so far; a failed session's reason, its log and Try again; a closed one's
+    reason and Open the restore point again; a warning when the server runs it without KVM;
+  - volumes by drive letter, mount point, and the rest under Other volumes, with the reason a volume cannot be read;
+  - a folder view with a clickable path, Up, pages of 1,000 entries with Load more, owner and mode on Linux volumes,
+    links shown with their target, names that are not UTF-8 marked, and other sorts once the whole folder is loaded;
+  - details of one entry (times, owner, mode, link target, extended attributes, ACLs), and search below a folder by
+    name or pattern, saying when it stopped at its result or time limit;
+  - a selection kept across folders, volumes and search results, its size counted a moment after it changes ("at
+    least" when counting ran out of time), and Download as tar or zip, starting at once from the one-time link so the
+    archive streams to disk; disabled with a hint without `restore.files_download`;
+  - while a download runs, its file name, who started it and the bytes so far, the browser keeping its place until
+    the session takes requests again.
+  The Restore page lists the open file-level sessions (everyone's for an administrator) to open or close, also when a
+  session limit refuses a new one. The session lists name a `file_browse` session "Files · <VM>", a file-level restore
+  without a backup type; it raises no notification. The demo world has a Linux and a Windows point, a BitLocker volume,
+  folders of more than 1,000 entries, a session without KVM, one with a download running and one of another user.
+  Needs abr-core with file-level restore (`/api/v1/restore/files`).
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
