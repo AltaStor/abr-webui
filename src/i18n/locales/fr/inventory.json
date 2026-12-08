@@ -613,5 +613,13 @@
     "lockedAt": "Verrouillée {{when}}.",
     "failedTip": "La sauvegarde est conservée, mais n’a pas pu être verrouillée contre les hôtes, qui peuvent donc encore la modifier. L’appliance réessaie en arrière-plan.",
     "failedAt": "Dernière tentative {{when}}."
+  },
+  "objectLock": {
+    "until": "Verrouillé jusqu'au {{when}}",
+    "tip": "Le verrouillage d'objets du référentiel protège ce point de restauration jusqu'au {{when}} : le stockage refuse de le modifier ou de le supprimer avant cette date, et une suppression demandée plus tôt attend la fin du verrouillage.",
+    "tipMode": "Le verrouillage d'objets ({{mode}}) protège ce point de restauration jusqu'au {{when}} : le stockage refuse de le modifier ou de le supprimer avant cette date, et une suppression demandée plus tôt attend la fin du verrouillage.",
+    "deleteTitle": "Verrouillé par le verrouillage d'objets",
+    "deleteNote_one": "{{count}} de ces {{total}} points de restauration est verrouillé jusqu'au {{when}}. La suppression est acceptée, mais il reste dans le référentiel jusqu'à la fin de son verrouillage.",
+    "deleteNote_other": "{{count}} de ces {{total}} points de restauration sont verrouillés, le dernier jusqu'au {{when}}. La suppression est acceptée, mais ils restent dans le référentiel jusqu'à la fin de leurs verrouillages."
   }
 }

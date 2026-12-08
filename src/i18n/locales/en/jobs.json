@@ -129,7 +129,11 @@
     "lastBackupHint": "When the latest backup finished.",
     "pointsHint": "Number of restore points stored for this VM or server.",
     "protectionHint": "Current protection status based on backup coverage and restore points.",
-    "sizeHint": "Used storage compared with total capacity."
+    "sizeHint": "Used storage compared with total capacity.",
+    "locked_one": "{{count}} locked until {{when}}",
+    "locked_other": "{{count}} locked, the last until {{when}}",
+    "lockedTip_one": "{{count}} restore point of this VM is protected by the repository's Object Lock until {{when}}: it cannot be changed or deleted before then.",
+    "lockedTip_other": "{{count}} restore points of this VM are protected by the repository's Object Lock, the last until {{when}}: they cannot be changed or deleted before their locks end."
   },
   "metrics": {
     "processed": "Processed",

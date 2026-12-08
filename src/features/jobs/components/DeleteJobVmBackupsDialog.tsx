@@ -18,6 +18,7 @@ import { formatDateTime, formatStorage } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
 import type { RestorePointJobVmGroup } from "@/lib/restore-points";
 import { utcTitle } from "@/lib/time";
+import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
 
 export interface DeleteJobVmBackupsTarget {
   jobName: string;
@@ -168,6 +169,8 @@ export function DeleteJobVmBackupsDialog({
             </div>
           </div>
         )}
+
+        <ObjectLockDeleteNote points={vm.points} />
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           <Trans

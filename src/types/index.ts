@@ -836,6 +836,10 @@ export interface RestorePoint {
   copySource?: RestorePointCopySource | null;
   /** Whether its backup session is locked against the hosts. */
   sessionLock?: RestorePointSessionLock | null;
+  /** When the repository's Object Lock on this point ends (`immutability_expires_at`):
+   *  until then the storage refuses to change or delete it. null when it was
+   *  written without a lock. */
+  lockedUntil?: string | null;
 }
 
 /** A target-environment datastore, scoped to the hosts it's actually mounted on. */

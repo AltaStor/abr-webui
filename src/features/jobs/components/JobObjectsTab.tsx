@@ -5,17 +5,18 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { type ColumnDef } from "@tanstack/react-table";
-import { Server } from "@/lib/icons";
+import { Lock, Server } from "@/lib/icons";
 import { DataTable } from "@/components/DataTable";
 import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
 import { Hint } from "@/components/ui/tooltip";
-import { formatStorage } from "@/lib/format";
+import { formatDateTime, formatStorage } from "@/lib/format";
+import { lockSummary } from "@/lib/objectLock";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import { copyJobVmIds } from "@/lib/backup-copy";
-import type { BackupJob, ProtectionStatus, VM } from "@/types";
+import type { BackupJob, ProtectionStatus, RestorePoint, VM } from "@/types";
 import type { VmDetailOrigin } from "@/features/inventory/VmDetailPage";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
 import { osFamilyLabel } from "@/features/inventory/components/vm-presentation";
@@ -66,6 +67,17 @@ export function JobObjectsTab({ job }: Props) {
     }
     return map;
   }, [restorePoints]);
+
+  // Each VM's points of this job that their repository's Object Lock still
+  // protects, and when the last of those locks ends (ABR-740).
+  const lockByVm = useMemo(() => {
+    const byVm = new Map<string, RestorePoint[]>();
+    for (const rp of restorePoints) {
+      if (rp.jobId !== job.id) continue;
+      byVm.set(rp.vmId, [...(byVm.get(rp.vmId) ?? []), rp]);
+    }
+    return new Map([...byVm].map(([vmId, points]) => [vmId, lockSummary(points)]));
+  }, [restorePoints, job.id]);
 
   // Resolve the job's scope to real VMs; ids without a matching VM (e.g. a
   // machine removed from inventory) are dropped and reported below.
@@ -159,10 +171,27 @@ export function JobObjectsTab({ job }: Props) {
         accessorKey: "restorePointCount",
         header: t("objects.points"),
         meta: { tooltip: t("objects.pointsHint") },
-        cell: ({ row }) => <span className="nums text-sm">{row.original.restorePointCount}</span>,
+        cell: ({ row }) => {
+          const locked = lockByVm.get(row.original.id);
+          return (
+            <div className="min-w-0">
+              <span className="nums text-sm">{row.original.restorePointCount}</span>
+              {locked && (
+                <span
+                  className="flex items-center gap-1 text-xs text-immutable-text"
+                  title={t("objects.lockedTip", { count: locked.count, when: formatDateTime(locked.until) })}
+                  data-testid="objects-locked"
+                >
+                  <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  {t("objects.locked", { count: locked.count, when: formatDateTime(locked.until) })}
+                </span>
+              )}
+            </div>
+          );
+        },
       },
     ],
-    [envName, backupSizeByVm, t],
+    [envName, backupSizeByVm, lockByVm, t],
   );
 
   return (

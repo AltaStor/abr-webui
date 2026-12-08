@@ -129,7 +129,11 @@
     "lastBackupHint": "Quand la dernière sauvegarde s’est terminée.",
     "pointsHint": "Nombre de points de restauration stockés pour cette VM ou ce serveur.",
     "protectionHint": "État de protection actuel basé sur la couverture des sauvegardes et les points de restauration.",
-    "sizeHint": "Stockage utilisé par rapport à la capacité totale."
+    "sizeHint": "Stockage utilisé par rapport à la capacité totale.",
+    "locked_one": "{{count}} verrouillé jusqu'au {{when}}",
+    "locked_other": "{{count}} verrouillés, le dernier jusqu'au {{when}}",
+    "lockedTip_one": "{{count}} point de restauration de cette VM est protégé par le verrouillage d'objets du référentiel jusqu'au {{when}} : il ne peut être ni modifié ni supprimé avant.",
+    "lockedTip_other": "{{count}} points de restauration de cette VM sont protégés par le verrouillage d'objets du référentiel, le dernier jusqu'au {{when}} : ils ne peuvent être ni modifiés ni supprimés avant la fin de leurs verrouillages."
   },
   "metrics": {
     "processed": "Traité",

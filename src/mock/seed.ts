@@ -744,6 +744,23 @@ function withSessionLocks(points: RestorePoint[], repositories: Repository[]): R
   return out;
 }
 
+/**
+ * The Object Lock of the points in a repository that locks them (ABR-740): each
+ * point is locked for the repository's period from when it was written, so the
+ * older ones have run out and the newer ones say until when.
+ */
+function withObjectLocks(points: RestorePoint[], repositories: Repository[]): RestorePoint[] {
+  const days = new Map(
+    repositories
+      .filter((r) => r.immutability && r.immutability.mode !== "none" && r.immutability.retentionDays > 0)
+      .map((r) => [r.id, r.immutability!.retentionDays]),
+  );
+  return points.map((p) => {
+    const lock = days.get(p.repositoryId);
+    return lock ? { ...p, lockedUntil: new Date(new Date(p.createdAt).getTime() + lock * 86_400_000).toISOString() } : p;
+  });
+}
+
 /* ------------------------------- alerts --------------------------------- */
 function buildAlerts(): Alert[] {
   return [
@@ -884,7 +901,7 @@ export function createSeedWorld(): World {
   const vms = buildVms(environments, hosts);
   const repositories = buildRepositories();
   const baseJobs = buildJobs(vms);
-  const restorePoints = withSessionLocks(buildRestorePoints(vms, baseJobs), repositories);
+  const restorePoints = withObjectLocks(withSessionLocks(buildRestorePoints(vms, baseJobs), repositories), repositories);
   const jobs = withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints);
   const sessions = buildSessions(jobs, vms);
   const alerts = buildAlerts();

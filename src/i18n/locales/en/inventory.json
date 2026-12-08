@@ -627,5 +627,13 @@
     "lockedAt": "Locked {{when}}.",
     "failedTip": "The backup is kept, but it could not be locked against the hosts, which may still change it. This appliance tries again in the background.",
     "failedAt": "Last attempt {{when}}."
+  },
+  "objectLock": {
+    "until": "Locked until {{when}}",
+    "tip": "The repository's Object Lock protects this restore point until {{when}}: the storage refuses to change or delete it before then, and a delete asked for earlier waits until the lock ends.",
+    "tipMode": "{{mode}} Object Lock protects this restore point until {{when}}: the storage refuses to change or delete it before then, and a delete asked for earlier waits until the lock ends.",
+    "deleteTitle": "Locked by Object Lock",
+    "deleteNote_one": "{{count}} of these {{total}} restore points is locked until {{when}}. The delete is accepted, but it stays in the repository until its lock ends.",
+    "deleteNote_other": "{{count}} of these {{total}} restore points are locked, the last until {{when}}. The delete is accepted, but they stay in the repository until their locks end."
   }
 }

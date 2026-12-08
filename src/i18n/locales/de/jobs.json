@@ -129,7 +129,11 @@
     "lastBackupHint": "Wann das letzte Backup abgeschlossen wurde.",
     "pointsHint": "Anzahl der für diese VM oder diesen Server gespeicherten Wiederherstellungspunkte.",
     "protectionHint": "Aktueller Schutzstatus basierend auf Backup-Abdeckung und Wiederherstellungspunkten.",
-    "sizeHint": "Belegter Speicher im Verhältnis zur Gesamtkapazität."
+    "sizeHint": "Belegter Speicher im Verhältnis zur Gesamtkapazität.",
+    "locked_one": "{{count}} gesperrt bis {{when}}",
+    "locked_other": "{{count}} gesperrt, der letzte bis {{when}}",
+    "lockedTip_one": "{{count}} Wiederherstellungspunkt dieser VM ist durch die Objektsperre des Repositorys bis {{when}} geschützt: Er kann vorher weder geändert noch gelöscht werden.",
+    "lockedTip_other": "{{count}} Wiederherstellungspunkte dieser VM sind durch die Objektsperre des Repositorys geschützt, der letzte bis {{when}}: Sie können vor dem Ende ihrer Sperren weder geändert noch gelöscht werden."
   },
   "metrics": {
     "processed": "Verarbeitet",

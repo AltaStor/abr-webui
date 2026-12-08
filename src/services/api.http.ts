@@ -1167,6 +1167,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     synthetic: /synthetic/i.test(execType),
     copySource: mapCopySource(point.copy_source),
     sessionLock: mapPointSessionLock(point.session_lock),
+    lockedUntil: strOrNull(point.immutability_expires_at),
   };
 }
 

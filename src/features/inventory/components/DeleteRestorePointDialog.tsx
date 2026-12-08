@@ -19,6 +19,7 @@ import { segmentChainPoints } from "@/lib/restore-points";
 import { useWorldStore } from "@/store/world";
 import type { RestorePoint } from "@/types";
 import { utcTitle } from "@/lib/time";
+import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
 
 interface DeleteRestorePointDialogProps {
   /** The full backup whose delete button was clicked — the segment anchor.
@@ -162,6 +163,8 @@ export function DeleteRestorePointDialog({
             </div>
           </div>
         )}
+
+        <ObjectLockDeleteNote points={segment} />
 
         <div className="text-xs leading-relaxed text-muted-foreground">
           <p>

@@ -55,6 +55,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   limits says so in its drawer. Needs abr-core with `GET`/`PUT /system/history`.
 - About shows the web console's build next to the server's version (ABR-691). The build comes from
   `ABR_WEBUI_VERSION` at build time, else from `git describe`.
+- A restore point that its repository's Object Lock protects says "Locked until <date>" (ABR-740), with the lock's mode
+  in its tooltip: in the restore wizard's point step, a job's backups, and a VM's restore points. The job's Objects tab
+  says how many of a VM's points are locked and until when, and the delete dialogs say which points stay until their
+  locks end. Read from the points' `immutability_expires_at`; an ended lock shows nothing.
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what

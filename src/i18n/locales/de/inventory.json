@@ -613,5 +613,13 @@
     "lockedAt": "Gesperrt {{when}}.",
     "failedTip": "Die Sicherung bleibt erhalten, konnte aber nicht gegen die Hosts gesperrt werden, die sie also noch ändern können. Die Appliance versucht es im Hintergrund erneut.",
     "failedAt": "Letzter Versuch {{when}}."
+  },
+  "objectLock": {
+    "until": "Gesperrt bis {{when}}",
+    "tip": "Die Objektsperre des Repositorys schützt diesen Wiederherstellungspunkt bis {{when}}: Der Speicher lehnt es ab, ihn vorher zu ändern oder zu löschen, und ein früher angefordertes Löschen wartet, bis die Sperre endet.",
+    "tipMode": "Die Objektsperre ({{mode}}) schützt diesen Wiederherstellungspunkt bis {{when}}: Der Speicher lehnt es ab, ihn vorher zu ändern oder zu löschen, und ein früher angefordertes Löschen wartet, bis die Sperre endet.",
+    "deleteTitle": "Durch Objektsperre gesperrt",
+    "deleteNote_one": "{{count}} dieser {{total}} Wiederherstellungspunkte ist bis {{when}} gesperrt. Das Löschen wird angenommen, er bleibt aber im Repository, bis seine Sperre endet.",
+    "deleteNote_other": "{{count}} dieser {{total}} Wiederherstellungspunkte sind gesperrt, der letzte bis {{when}}. Das Löschen wird angenommen, sie bleiben aber im Repository, bis ihre Sperren enden."
   }
 }

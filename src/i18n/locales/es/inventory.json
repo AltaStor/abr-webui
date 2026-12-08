@@ -613,5 +613,13 @@
     "lockedAt": "Bloqueada {{when}}.",
     "failedTip": "La copia se conserva, pero no se pudo bloquear frente a los hosts, que aún pueden cambiarla. El appliance lo vuelve a intentar en segundo plano.",
     "failedAt": "Último intento {{when}}."
+  },
+  "objectLock": {
+    "until": "Bloqueado hasta el {{when}}",
+    "tip": "El bloqueo de objetos del repositorio protege este punto de restauración hasta el {{when}}: el almacenamiento se niega a cambiarlo o borrarlo antes, y un borrado pedido antes espera a que termine el bloqueo.",
+    "tipMode": "El bloqueo de objetos ({{mode}}) protege este punto de restauración hasta el {{when}}: el almacenamiento se niega a cambiarlo o borrarlo antes, y un borrado pedido antes espera a que termine el bloqueo.",
+    "deleteTitle": "Protegido por el bloqueo de objetos",
+    "deleteNote_one": "{{count}} de estos {{total}} puntos de restauración está bloqueado hasta el {{when}}. El borrado se acepta, pero sigue en el repositorio hasta que termine su bloqueo.",
+    "deleteNote_other": "{{count}} de estos {{total}} puntos de restauración están bloqueados, el último hasta el {{when}}. El borrado se acepta, pero siguen en el repositorio hasta que terminen sus bloqueos."
   }
 }

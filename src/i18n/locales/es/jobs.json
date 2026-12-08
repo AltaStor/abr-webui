@@ -129,7 +129,11 @@
     "lastBackupHint": "Cuándo terminó la copia de seguridad más reciente.",
     "pointsHint": "Número de puntos de restauración almacenados para esta VM o servidor.",
     "protectionHint": "Estado de protección actual basado en la cobertura de copias y los puntos de restauración.",
-    "sizeHint": "Almacenamiento usado respecto a la capacidad total."
+    "sizeHint": "Almacenamiento usado respecto a la capacidad total.",
+    "locked_one": "{{count}} bloqueado hasta el {{when}}",
+    "locked_other": "{{count}} bloqueados, el último hasta el {{when}}",
+    "lockedTip_one": "{{count}} punto de restauración de esta VM está protegido por el bloqueo de objetos del repositorio hasta el {{when}}: no se puede cambiar ni borrar antes.",
+    "lockedTip_other": "{{count}} puntos de restauración de esta VM están protegidos por el bloqueo de objetos del repositorio, el último hasta el {{when}}: no se pueden cambiar ni borrar antes de que terminen sus bloqueos."
   },
   "metrics": {
     "processed": "Procesado",
