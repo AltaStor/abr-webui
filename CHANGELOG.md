@@ -64,6 +64,14 @@ All notable changes to the AltaStor WebUI are documented in this file.
   one passed through by its path, each with a tooltip on what a backup and a restore do with it. The VM page lists the
   disks in a Proxmox VE configuration card, and the job form lists the selected VMs that have any of the three under
   the VM list. Needs abr-core with `proxmox` on the VM nodes of `GET /inventories/vms/tree`.
+- The restore wizard's new-location restore has a "Keep MAC addresses" switch (ABR-738): the restored VM's adapters
+  get the MAC addresses the restore point records (`preserve_mac_addresses`, sent only with the switch on). It is off
+  at first, and disabled with the appliance's reason where the point cannot keep them (a VMware point made before MAC
+  addresses were recorded, Hyper-V, Proxmox VE); with it on, a warning names the source VM while it still runs. Each
+  adapter row shows its model (VMXNET3, E1000E, VirtIO, ...) next to its MAC, and the MAC's tooltip says whether the
+  backup recorded it or it is the VM's current address. The summary says whether the MAC addresses are kept, and, for a
+  point that records a vTPM, that the VM gets a new, empty one and BitLocker will ask for its recovery key. Needs
+  abr-core with ABR-737.
 
 ### Changed
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what

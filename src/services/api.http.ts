@@ -81,6 +81,7 @@ import type {
   RestorePlacementOptions,
   RestorePoint,
   RestorePointSessionLock,
+  RestoreSourceNic,
   RetentionRunResult,
   SystemClockStatus,
   Retention,
@@ -2504,11 +2505,14 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
   const nics = Array.isArray(sourceVm.nics) ? (sourceVm.nics as Dict[]) : [];
   // One entry per real adapter — never deduped by network name, so two NICs
   // on the same source network still show (and map) as separate rows.
-  const sourceNics = nics.map((n, i) => ({
+  const sourceNics = nics.map((n, i): RestoreSourceNic => ({
     id: str(n.id) || `nic-${i}`,
     label: str(n.label) || `Network adapter ${i + 1}`,
     sourceNetwork: str(n.source_network).trim() || null,
     macAddress: str(n.mac_address).trim() || null,
+    macAddressSource:
+      n.mac_address_source === "restore_point" || n.mac_address_source === "inventory" ? n.mac_address_source : null,
+    model: str(n.model).trim() || null,
     connected: n.connected !== false,
   }));
   /* "[datastore1] folder/disk.vmdk" — the datastore a disk lived on is the part
@@ -2562,6 +2566,7 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
     .filter((h) => h.id !== "");
 
   const defaults = asDict(res.defaults);
+  const capabilities = asDict(res.capabilities);
 
   const defaultDatastoreMappings = (
     Array.isArray(defaults.datastore_mappings) ? (defaults.datastore_mappings as Dict[]) : []
@@ -2585,6 +2590,12 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
     defaultDatastoreId: str(defaults.target_datastore_id).trim() || null,
     defaultEnvironmentId: str(defaults.target_inventory_id).trim() || null,
     defaultDatastoreMappings,
+    preserveMac: {
+      available: capabilities.supports_preserve_mac === true,
+      reason: str(capabilities.preserve_mac_unavailable_reason).trim() || null,
+      default: defaults.preserve_mac_addresses === true,
+    },
+    tpmEnabled: typeof sourceVm.tpm_enabled === "boolean" ? sourceVm.tpm_enabled : null,
   };
 }
 
@@ -2613,6 +2624,10 @@ export async function startRestore(payload: {
    *  datastore and the appliance refuses a mapping for it. */
   datastoreMappings?: { sourceDatastore: string; target: string }[];
   powerOn?: boolean;
+  /** Gives the restored VM's adapters the MAC addresses the point records
+   *  (ABR-738). Sent for a new-location restore only: in place, the VM keeps
+   *  its own adapters' addresses. */
+  preserveMacAddresses?: boolean;
   /** Authorizes an in-place restore — required by the backend whenever
    *  `target.mode` is "original"; ignored otherwise. */
   force?: boolean;
@@ -2630,6 +2645,7 @@ export async function startRestore(payload: {
     if (payload.force) body.force = true;
   } else {
     if (payload.target.newName) body.target_vm_name = payload.target.newName;
+    if (payload.preserveMacAddresses) body.preserve_mac_addresses = true;
     if (payload.targetEnvironmentId) body.target_inventory_id = payload.targetEnvironmentId;
     if (payload.targetHostId) body.target_host = payload.targetHostId;
     if (payload.datastore) body.target_datastore = payload.datastore;

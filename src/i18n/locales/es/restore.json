@@ -204,7 +204,13 @@
     "placementSubMapped_hyperv_other": "Almacenamiento: {{datastore}}, y {{count}} más asignados",
     "placementSubMapped_proxmox_one": "Almacenamiento: {{datastore}}, y {{count}} más asignado",
     "placementSubMapped_proxmox_other": "Almacenamiento: {{datastore}}, y {{count}} más asignados",
-    "powerState": "Estado de energía"
+    "powerState": "Estado de energía",
+    "macAddresses": "Direcciones MAC",
+    "macKept": "Conservadas de la copia",
+    "macNew": "Nuevas",
+    "vtpm": "vTPM",
+    "vtpmNew": "Nuevo y vacío",
+    "vtpmSub": "La copia no guarda el contenido del vTPM: BitLocker en el invitado pedirá su clave de recuperación."
   },
   "restorePointSub": "{{type}} · {{size}}",
   "mode": {
@@ -335,7 +341,14 @@
     "powerOn": "Encender tras la restauración",
     "powerOnHint": "La VM se inicia en cuanto finalice la restauración.",
     "powerOnYes": "Se enciende tras la restauración",
-    "powerOnNo": "Permanece apagada"
+    "powerOnNo": "Permanece apagada",
+    "keepMac": "Conservar las direcciones MAC",
+    "keepMacHint": "Los adaptadores de la VM restaurada reciben las direcciones MAC que tenían al hacer la copia. Actívelo solo si la VM original ya no existe o no está en esta red: dos VM con la misma dirección MAC en una red cortan sus conexiones entre sí.",
+    "keepMacChecking": "Comprobando si este punto de restauración puede conservarlas…",
+    "keepMacUnavailable": "Este punto de restauración no puede conservar sus direcciones MAC.",
+    "keepMacRunning": "{{vm}} sigue en marcha. Si está en la misma red, las dos VM cortarán sus conexiones entre sí.",
+    "macFromInventory": "Dirección actual de la VM, no registrada en la copia",
+    "macFromPoint": "Registrada en la copia"
   },
   "bareMetal": {
     "subtitle": "Esta es una imagen completa del servidor — vuelve como una sola pieza. Confirmará antes de que se ejecute nada.",

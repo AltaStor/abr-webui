@@ -269,14 +269,46 @@ function vmSourceNetworks(vm: VM): string[] {
 /** The VM's individual NICs, each carrying its own id — a dual-homed (DMZ) VM
  *  gets two distinct adapters even when {@link vmSourceNetworks} would return
  *  just one name, so the wizard has real per-adapter rows to exercise. */
-function vmSourceNics(vm: VM): RestoreSourceNic[] {
+function vmSourceNics(vm: VM, recording: PointRecording): RestoreSourceNic[] {
   return vmSourceNetworks(vm).map((sourceNetwork, index) => ({
     id: `${vm.id}::nic::${index + 1}`,
     label: `Network adapter ${index + 1}`,
     sourceNetwork,
     macAddress: `00:50:56:${(hashId(vm.id) & 0x7f).toString(16).padStart(2, "0")}:${(index + 1).toString(16).padStart(2, "0")}:${((hashId(vm.id) >> 8) & 0xff).toString(16).padStart(2, "0")}`,
+    macAddressSource: recording.records ? "restore_point" : "inventory",
+    model:
+      recording.platform === "proxmox"
+        ? "virtio"
+        : recording.platform === "vmware" && recording.records
+          ? hashId(`${vm.id}-nic-${index}`) % 5 === 0
+            ? "e1000e"
+            : "vmxnet3"
+          : null,
     connected: true,
   }));
+}
+
+/** What a demo restore point records of the VM's hardware (ABR-737/738): a
+ *  VMware point made in the last week records each adapter's model and MAC
+ *  and the vTPM, an older one does not; a Proxmox VE point records its
+ *  adapters, a Hyper-V point no model. */
+interface PointRecording {
+  platform: Hypervisor | undefined;
+  records: boolean;
+}
+
+function pointRecording(point: RestorePoint, platform: Hypervisor | undefined): PointRecording {
+  const recent = Date.now() - new Date(point.createdAt).getTime() < 7 * 86_400_000;
+  return { platform, records: platform === "proxmox" || (platform === "vmware" && recent) };
+}
+
+/** Mirrors `_preserve_mac_problem` in abr-core: null where the point can keep its MAC addresses. */
+function preserveMacProblem(point: RestorePoint, recording: PointRecording): string | null {
+  if (recording.platform !== "vmware")
+    return `Keeping the MAC addresses is not supported for ${recording.platform === "proxmox" ? "Proxmox VE" : "Hyper-V"} restore points yet`;
+  if (!recording.records)
+    return `Restore point ${point.id} was made before MAC addresses were recorded in backups, so it cannot keep them; restore it without keeping the MAC addresses`;
+  return null;
 }
 
 const PROXMOX_DATASTORES = ["local-lvm", "nfs-backup", "ceph-pool1"];
@@ -1099,6 +1131,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           const count = input.networkMappings.length;
           logs.push(makeLog("info", `Mapping ${count} network adapter${count === 1 ? "" : "s"}…`));
         }
+        if (input.preserveMacAddresses)
+          logs.push(makeLog("info", "Giving the network adapters the MAC addresses the restore point records…"));
         if (input.powerOn) logs.push(makeLog("info", "Will power on once the restore completes…"));
       }
       handle.set({ sessions: [session, ...state.sessions], liveLogs: { ...state.liveLogs, [id]: logs }, revision: state.revision + 1 });
@@ -1110,7 +1144,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       const state = handle.get();
       const point = state.restorePoints.find((p) => p.id === restorePointId);
       const vm = point ? state.vms.find((v) => v.id === point.vmId) : undefined;
-      const sourceNics = vm ? vmSourceNics(vm) : [];
+      const platform = vm ? state.environments.find((e) => e.id === vm.environmentId)?.hypervisor : undefined;
+      const recording = point ? pointRecording(point, platform) : { platform, records: false };
+      const sourceNics = vm ? vmSourceNics(vm, recording) : [];
+      const macProblem = point ? preserveMacProblem(point, recording) : "No restore point";
       const originalDatastore = vm ? vmOriginalDatastore(vm) : null;
       const originalHost = vm ? (state.hosts.find((h) => h.id === vm.hostId)?.name ?? null) : null;
 
@@ -1185,6 +1222,12 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         // and lets the operator finish it — same as any other target
         // environment that isn't the restore point's own.
         defaultDatastoreMappings: [],
+        preserveMac: { available: macProblem === null, reason: macProblem, default: false },
+        // Some recent Windows points of vSphere VMs record a vTPM.
+        tpmEnabled:
+          platform === "vmware" && recording.records
+            ? vm?.osFamily === "windows" && hashId(vm.id) % 3 === 0
+            : null,
       });
     },
 

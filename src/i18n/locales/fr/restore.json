@@ -204,7 +204,13 @@
     "placementSubMapped_hyperv_other": "Stockage : {{datastore}}, et {{count}} autres mappés",
     "placementSubMapped_proxmox_one": "Stockage : {{datastore}}, et {{count}} autre mappé",
     "placementSubMapped_proxmox_other": "Stockage : {{datastore}}, et {{count}} autres mappés",
-    "powerState": "État d’alimentation"
+    "powerState": "État d’alimentation",
+    "macAddresses": "Adresses MAC",
+    "macKept": "Reprises de la sauvegarde",
+    "macNew": "Nouvelles",
+    "vtpm": "vTPM",
+    "vtpmNew": "Nouveau et vide",
+    "vtpmSub": "La sauvegarde ne contient pas le contenu du vTPM : BitLocker dans l’invité demandera sa clé de récupération."
   },
   "restorePointSub": "{{type}} · {{size}}",
   "mode": {
@@ -335,7 +341,14 @@
     "powerOn": "Allumer après la restauration",
     "powerOnHint": "Démarre la VM dès que la restauration est terminée.",
     "powerOnYes": "S’allume après la restauration",
-    "powerOnNo": "Reste éteinte"
+    "powerOnNo": "Reste éteinte",
+    "keepMac": "Conserver les adresses MAC",
+    "keepMacHint": "Les cartes réseau de la VM restaurée reprennent les adresses MAC qu’elles avaient lors de la sauvegarde. À activer seulement si la VM d’origine n’existe plus ou n’est pas sur ce réseau : deux VM ayant la même adresse MAC sur un réseau coupent mutuellement leurs connexions.",
+    "keepMacChecking": "Vérification de la possibilité de les conserver pour ce point de restauration…",
+    "keepMacUnavailable": "Ce point de restauration ne peut pas conserver ses adresses MAC.",
+    "keepMacRunning": "{{vm}} est toujours en marche. Si elle est sur le même réseau, les deux VM couperont mutuellement leurs connexions.",
+    "macFromInventory": "Adresse actuelle de la VM, non enregistrée dans la sauvegarde",
+    "macFromPoint": "Enregistrée dans la sauvegarde"
   },
   "bareMetal": {
     "subtitle": "Il s'agit d'une image complète du serveur — elle revient d'un seul bloc. Vous confirmerez avant toute exécution.",

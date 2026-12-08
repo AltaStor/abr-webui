@@ -204,7 +204,13 @@
     "placementSubMapped_hyperv_other": "Speicher: {{datastore}} und {{count}} weitere zugeordnet",
     "placementSubMapped_proxmox_one": "Speicher: {{datastore}} und {{count}} weiterer zugeordnet",
     "placementSubMapped_proxmox_other": "Speicher: {{datastore}} und {{count}} weitere zugeordnet",
-    "powerState": "Betriebszustand"
+    "powerState": "Betriebszustand",
+    "macAddresses": "MAC-Adressen",
+    "macKept": "Aus der Sicherung übernommen",
+    "macNew": "Neu",
+    "vtpm": "vTPM",
+    "vtpmNew": "Neu und leer",
+    "vtpmSub": "Die Sicherung enthält keine vTPM-Inhalte: BitLocker im Gastsystem fragt nach seinem Wiederherstellungsschlüssel."
   },
   "restorePointSub": "{{type}} · {{size}}",
   "mode": {
@@ -335,7 +341,14 @@
     "powerOn": "Nach der Wiederherstellung einschalten",
     "powerOnHint": "Die VM starten, sobald die Wiederherstellung abgeschlossen ist.",
     "powerOnYes": "Schaltet sich nach der Wiederherstellung ein",
-    "powerOnNo": "Bleibt ausgeschaltet"
+    "powerOnNo": "Bleibt ausgeschaltet",
+    "keepMac": "MAC-Adressen beibehalten",
+    "keepMacHint": "Die Netzwerkadapter der wiederhergestellten VM erhalten die MAC-Adressen, die sie bei der Sicherung hatten. Nur einschalten, wenn die ursprüngliche VM nicht mehr existiert oder nicht in diesem Netzwerk ist: Zwei VMs mit derselben MAC-Adresse in einem Netzwerk stören gegenseitig ihre Verbindungen.",
+    "keepMacChecking": "Es wird geprüft, ob dieser Wiederherstellungspunkt sie beibehalten kann…",
+    "keepMacUnavailable": "Dieser Wiederherstellungspunkt kann seine MAC-Adressen nicht beibehalten.",
+    "keepMacRunning": "{{vm}} läuft noch. Ist sie im selben Netzwerk, stören die beiden VMs gegenseitig ihre Verbindungen.",
+    "macFromInventory": "Aktuelle Adresse der VM, nicht in der Sicherung aufgezeichnet",
+    "macFromPoint": "In der Sicherung aufgezeichnet"
   },
   "bareMetal": {
     "subtitle": "Dies ist ein vollständiges Server-Image — es kommt als Ganzes zurück. Sie bestätigen, bevor etwas ausgeführt wird.",

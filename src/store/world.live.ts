@@ -1098,6 +1098,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         datastoreMappings:
           input.destination === "new-location" ? input.datastoreMappings : undefined,
         powerOn: input.destination === "new-location" ? input.powerOn : undefined,
+        preserveMacAddresses: input.destination === "new-location" ? input.preserveMacAddresses : undefined,
         force: input.destination === "original" ? input.force : undefined,
         encryptionKey: input.encryptionKey,
       });

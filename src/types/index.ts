@@ -897,6 +897,11 @@ export interface RestoreSourceNic {
   sourceNetwork: string | null;
   /** The adapter's MAC address, which tells apart adapters on one network. */
   macAddress?: string | null;
+  /** Where the MAC address comes from: the restore point records it, or the
+   *  VM in the inventory has it now (a point made before MACs were recorded). */
+  macAddressSource?: "restore_point" | "inventory" | null;
+  /** The adapter model the point records ("vmxnet3", "e1000e", "virtio"); null when it records none. */
+  model?: string | null;
   connected: boolean;
 }
 
@@ -987,6 +992,11 @@ export interface RestorePlacementOptions {
    *  the default target (`defaults.datastore_mappings`). Like the two defaults
    *  above it is resolved for the restore point's own environment only. */
   defaultDatastoreMappings: RestoreDatastoreMapping[];
+  /** Whether a restore to a new location can keep the MAC addresses the point
+   *  records (ABR-738), why not, and the switch's starting value. */
+  preserveMac?: { available: boolean; reason: string | null; default: boolean };
+  /** The source VM had a vTPM, as the point records it; null when the point does not say. */
+  tpmEnabled?: boolean | null;
 }
 
 export type RepositoryType =

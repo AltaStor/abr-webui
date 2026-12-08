@@ -8,7 +8,9 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  KeyRound,
   MapPin,
+  Network,
   Power,
   Server,
   ServerCog,
@@ -133,6 +135,10 @@ interface ChooseModeStepProps {
   onNetworkMappingsChange: (mappings: NetworkMapping[]) => void;
   powerOn: boolean;
   onPowerOnChange: (v: boolean) => void;
+  /** Keep the MAC addresses the restore point records (ABR-738); a
+   *  new-location restore only, and only where the restore context allows it. */
+  keepMac: boolean;
+  onKeepMacChange: (v: boolean) => void;
   /** True when "Original location" will overwrite a still-live VM — the
    *  in-place restore path, which destroys that VM once its replacement is
    *  fully written and so needs explicit typed confirmation before it can
@@ -212,6 +218,8 @@ export function ChooseModeStep({
   onNetworkMappingsChange,
   powerOn,
   onPowerOnChange,
+  keepMac,
+  onKeepMacChange,
   originalLocationOverwrite,
   onOverwriteConfirmedChange,
 }: ChooseModeStepProps) {
@@ -245,6 +253,30 @@ export function ChooseModeStep({
     enabled: destination === "new-location",
   });
   const sourceNics = placement?.sourceNics ?? [];
+
+  /* Keep MAC addresses (ABR-738): available only where the restore context
+   * says this point can keep them (a VMware point that records them), with its
+   * reason otherwise. The switch starts at the context's default, once per
+   * point, and goes back off where the point cannot keep them, so no request
+   * carries the option for such a point. */
+  const macAvailable = placement?.preserveMac?.available === true;
+  const macDefaultFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!placement || macDefaultFor.current === point.id) return;
+    macDefaultFor.current = point.id;
+    if (macAvailable && placement.preserveMac?.default) onKeepMacChange(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placement, point.id]);
+  useEffect(() => {
+    if (keepMac && placement && !macAvailable) onKeepMacChange(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keepMac, placement, macAvailable]);
+  /* Two VMs with one MAC address on a network break each other's connections:
+   * warn while the source VM is still in the inventory and running. */
+  const sourceRunning = useWorldStore((s) => s.vms.some((v) => v.id === vm.id && v.powerState === "running"));
+  const macReason = placementLoading
+    ? t("mode.keepMacChecking")
+    : (placement?.preserveMac?.reason ?? t("mode.keepMacUnavailable"));
 
   // The target environment's hosts as the appliance lists them for a restore.
   // The inventory tree (the store's `hosts`) is built from VMs, so a host that
@@ -703,7 +735,9 @@ export function ChooseModeStep({
                             <SelectTrigger
                               className="max-w-[240px]"
                               aria-label={t("mode.networkMapSource", { context: terms })}
-                              title={[sourceLabel, nic?.macAddress].filter(Boolean).join(" · ")}
+                              title={[sourceLabel, nic?.model && adapterModelLabel(nic.model), nic?.macAddress]
+                                .filter(Boolean)
+                                .join(" · ")}
                             >
                               <SelectValue />
                             </SelectTrigger>
@@ -728,8 +762,24 @@ export function ChooseModeStep({
                               ))}
                             </SelectContent>
                           </Select>
+                          {nic?.model && (
+                            <span className="text-[11px] text-muted-foreground" data-testid="restore-nic-model">
+                              {adapterModelLabel(nic.model)}
+                            </span>
+                          )}
                           {nic?.macAddress && (
-                            <span className="font-mono text-[11px] text-muted-foreground" data-testid="restore-nic-mac">
+                            <span
+                              className="font-mono text-[11px] text-muted-foreground"
+                              data-testid="restore-nic-mac"
+                              data-source={nic.macAddressSource ?? undefined}
+                              title={
+                                nic.macAddressSource === "inventory"
+                                  ? t("mode.macFromInventory")
+                                  : nic.macAddressSource === "restore_point"
+                                    ? t("mode.macFromPoint")
+                                    : undefined
+                              }
+                            >
                               {t("mode.networkMapMac", { mac: nic.macAddress })}
                             </span>
                           )}
@@ -766,6 +816,36 @@ export function ChooseModeStep({
                 </span>
                 <Switch checked={powerOn} onCheckedChange={onPowerOnChange} aria-label={t("mode.powerOn")} />
               </label>
+
+              <div className="border border-border bg-muted/20 p-3" data-testid="keep-mac">
+                <label
+                  className={cn("flex items-start justify-between gap-3", macAvailable ? "cursor-pointer" : "cursor-not-allowed")}
+                >
+                  <span className="min-w-0">
+                    <span className={cn("text-sm font-medium", !macAvailable && "text-muted-foreground")}>
+                      {t("mode.keepMac")}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-muted-foreground">{t("mode.keepMacHint")}</span>
+                    {!macAvailable && (
+                      <span className="mt-1 block text-[11px] text-muted-foreground" data-testid="keep-mac-unavailable">
+                        {macReason}
+                      </span>
+                    )}
+                  </span>
+                  <Switch
+                    checked={keepMac && macAvailable}
+                    onCheckedChange={onKeepMacChange}
+                    disabled={!macAvailable}
+                    aria-label={t("mode.keepMac")}
+                  />
+                </label>
+                {keepMac && macAvailable && sourceRunning && (
+                  <p className="mt-2 flex items-start gap-1.5 text-xs text-warning-text" role="alert" data-testid="keep-mac-running">
+                    <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+                    <span>{t("mode.keepMacRunning", { vm: vm.name })}</span>
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </CardContent>
@@ -842,11 +922,46 @@ export function ChooseModeStep({
                 value={powerOn ? t("mode.powerOnYes") : t("mode.powerOnNo")}
               />
             )}
+            {destination === "new-location" && targetEnvId && (
+              <SummaryRow
+                icon={Network}
+                label={t("summary.macAddresses")}
+                value={keepMac && macAvailable ? t("summary.macKept") : t("summary.macNew")}
+              />
+            )}
+            {/* The vTPM's contents live in the VM's encrypted NVRAM, not in the
+                backup: a VM restored as a new one gets a new, empty vTPM. */}
+            {destination === "new-location" && targetEnvId && placement?.tpmEnabled && (
+              <SummaryRow
+                icon={KeyRound}
+                label={t("summary.vtpm")}
+                value={t("summary.vtpmNew")}
+                sub={t("summary.vtpmSub")}
+              />
+            )}
           </dl>
         </CardContent>
       </Card>
     </div>
   );
+}
+
+/** "VMXNET3", "E1000E", "VirtIO": an adapter model as vSphere and PVE name it. */
+const ADAPTER_MODELS: Record<string, string> = {
+  vmxnet3: "VMXNET3",
+  vmxnet2: "VMXNET2",
+  vmxnet: "VMXNET",
+  e1000e: "E1000E",
+  e1000: "E1000",
+  pcnet32: "PCNet32",
+  sriov: "SR-IOV",
+  vmxnet3vrdma: "PVRDMA",
+  virtio: "VirtIO",
+  rtl8139: "RTL8139",
+};
+
+export function adapterModelLabel(model: string): string {
+  return ADAPTER_MODELS[model.toLowerCase()] ?? model.toUpperCase();
 }
 
 /** Review-card row — shared with the non-VM recovery steps. */

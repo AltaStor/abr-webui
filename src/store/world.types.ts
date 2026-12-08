@@ -285,6 +285,8 @@ export interface RestoreInput {
   datastoreMappings?: { sourceDatastore: string; target: string }[];
   /** Power the restored VM on once the restore completes. */
   powerOn?: boolean;
+  /** Keep the MAC addresses the restore point records; new-location restores only (ABR-738). */
+  preserveMacAddresses?: boolean;
   /** Authorizes an in-place restore (destination "original" against a VM
    *  that still exists) — the appliance requires this explicitly since it
    *  destroys the live original once the replacement is fully written. Set

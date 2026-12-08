@@ -93,6 +93,9 @@ export default function RestorePage() {
   const [datastoreMappings, setDatastoreMappings] = useState<RestoreDatastoreMapping[]>([]);
   const [placementBlocked, setPlacementBlocked] = useState(false);
   const [powerOn, setPowerOn] = useState(false);
+  /* Keep the MAC addresses the point records (ABR-738). ChooseModeStep sets it
+   * from the restore context, and back off where the point cannot keep them. */
+  const [keepMac, setKeepMac] = useState(false);
   const [overwriteConfirmed, setOverwriteConfirmed] = useState(false);
   /* Never persisted and never sent unless typed: an empty key means "let the
    * appliance resolve its own", which is the normal path. */
@@ -188,6 +191,7 @@ export default function RestorePage() {
     setDatastore("");
     setNetworkMappings([]);
     setPowerOn(false);
+    setKeepMac(false);
     setOverwriteConfirmed(false);
     setEncryptionKey("");
     setKeyRequired(false);
@@ -294,6 +298,8 @@ export default function RestorePage() {
                 .map((m) => ({ sourceDatastore: m.sourceDatastore, target: m.targetDatastoreId }))
             : undefined,
         powerOn: destination === "new-location" ? powerOn : undefined,
+        // In place, the VM keeps its own adapters' addresses: never sent there.
+        preserveMacAddresses: destination === "new-location" && keepMac ? true : undefined,
         force: destination === "original" ? overwriteConfirmed : undefined,
         encryptionKey: encryptionKey.trim() || undefined,
       });
@@ -385,6 +391,8 @@ export default function RestorePage() {
                 onNetworkMappingsChange={setNetworkMappings}
                 powerOn={powerOn}
                 onPowerOnChange={setPowerOn}
+                keepMac={keepMac}
+                onKeepMacChange={setKeepMac}
                 originalLocationOverwrite={originalLocationOverwrite}
                 onOverwriteConfirmedChange={setOverwriteConfirmed}
               />

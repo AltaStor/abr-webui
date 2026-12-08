@@ -204,7 +204,13 @@
     "placementSubMapped_hyperv_other": "Storage: {{datastore}}, and {{count}} others mapped",
     "placementSubMapped_proxmox_one": "Storage: {{datastore}}, and {{count}} other mapped",
     "placementSubMapped_proxmox_other": "Storage: {{datastore}}, and {{count}} others mapped",
-    "powerState": "Power state"
+    "powerState": "Power state",
+    "macAddresses": "MAC addresses",
+    "macKept": "Kept from the backup",
+    "macNew": "New",
+    "vtpm": "vTPM",
+    "vtpmNew": "New and empty",
+    "vtpmSub": "The backup holds no vTPM contents: BitLocker in the guest will ask for its recovery key."
   },
   "restorePointSub": "{{type}} · {{size}}",
   "restorePointSubCopy": "{{type}} · {{size}} · a copy of {{source}}, made by {{job}}",
@@ -336,7 +342,14 @@
     "powerOn": "Power on after restore",
     "powerOnHint": "Start the VM as soon as the restore completes.",
     "powerOnYes": "Powers on after restore",
-    "powerOnNo": "Stays powered off"
+    "powerOnNo": "Stays powered off",
+    "keepMac": "Keep MAC addresses",
+    "keepMacHint": "The restored VM's adapters get the MAC addresses they had at backup time. Turn this on only when the original VM is gone or kept off this network: two VMs with one MAC address on a network break each other's connections.",
+    "keepMacChecking": "Checking whether this restore point can keep them…",
+    "keepMacUnavailable": "This restore point cannot keep its MAC addresses.",
+    "keepMacRunning": "{{vm}} is still running. If it is on the same network, the two VMs will break each other's connections.",
+    "macFromInventory": "Current address of the VM, not recorded in the backup",
+    "macFromPoint": "Recorded in the backup"
   },
   "bareMetal": {
     "subtitle": "This is a full-server image — it comes back as one piece. You'll confirm before anything runs.",
