@@ -12,7 +12,8 @@
     "diskBackup": "Copia de seguridad de disco",
     "fileBackup": "Copia de seguridad de archivos",
     "serverBackup": "Copia de seguridad de servidor",
-    "backup": "Copia de seguridad"
+    "backup": "Copia de seguridad",
+    "fileRestore": "Recuperación a nivel de archivo"
   },
   "objectNouns": {
     "disk": {

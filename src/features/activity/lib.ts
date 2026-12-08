@@ -7,6 +7,7 @@ import {
   Clock,
   CopyPlus,
   DatabaseBackup,
+  FolderOpen,
   Hand,
   HardDriveDownload,
   Layers,
@@ -61,6 +62,7 @@ export function runKind(session: Session): string {
   if (session.type === "delete") return i18n.t("activity:runKind.delete");
   if (session.type === "backup-copy") return i18n.t("activity:runKind.backupCopy");
   if (session.type === "replication") return i18n.t("activity:runKind.replication");
+  if (session.type === "file_browse") return i18n.t("activity:runKind.fileRestore");
   return i18n.t("activity:runKind.backup");
 }
 
@@ -73,6 +75,7 @@ export function runKindIcon(session: Session): LucideIcon {
   if (session.type === "delete") return Trash2;
   if (session.type === "backup-copy") return HardDriveDownload;
   if (session.type === "replication") return CopyPlus;
+  if (session.type === "file_browse") return FolderOpen;
   return DatabaseBackup;
 }
 

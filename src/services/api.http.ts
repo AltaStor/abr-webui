@@ -29,7 +29,7 @@
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
-import { deleteRunName, restoreRunName, verifyRunName } from "@/lib/format";
+import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import {
@@ -106,6 +106,17 @@ import type {
   HistoryUpdateResult,
   WinrmProtocol,
 } from "@/types";
+import type {
+  FileEntry,
+  FileEntryType,
+  FileSession,
+  FileSessionBusy,
+  FileSessionStage,
+  FileSessionState,
+  FileUserRef,
+  FileVolumeState,
+  FlrClient,
+} from "@/types/flr";
 
 /** Same-origin by default so the Vite `/api` proxy reaches the orchestrator. */
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -678,6 +689,9 @@ function mapSession(s: Dict): Session {
   // A replication job's run updates its replica from a backup's restore
   // points; like a copy it names its job, and its report says what it did.
   const isReplication = str(s.type) === "replication";
+  // A file-level restore session (ABR-735): it opens a restore point's file
+  // systems for browsing and downloads, with no job and no backup type.
+  const isFileBrowse = str(s.type) === "file_browse";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -694,7 +708,9 @@ function mapSession(s: Dict): Session {
       ? verifyRunName(vmName)
       : isDelete
         ? deleteRunName(vmName)
-        : // A deleted job's runs stay; the appliance names the job when it
+        : isFileBrowse
+          ? fileRestoreRunName(vmName || sourceVmName)
+          : // A deleted job's runs stay; the appliance names the job when it
           // kept the name, else they say what became of it, not "—".
           str(job.name) || (job.deleted ? "Deleted job" : "—");
   const message = errors.length
@@ -727,7 +743,17 @@ function mapSession(s: Dict): Session {
     id: str(s.id),
     jobId: str(job.id),
     jobName,
-    type: isRestore ? "restore" : isVerify ? "verify" : isDelete ? "delete" : isReplication ? "replication" : "backup",
+    type: isRestore
+      ? "restore"
+      : isVerify
+        ? "verify"
+        : isDelete
+          ? "delete"
+          : isReplication
+            ? "replication"
+            : isFileBrowse
+              ? "file_browse"
+              : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -4027,4 +4053,237 @@ export function subscribeEvents(
   };
 }
 
-export { ApiError, apiErrorMessage, apiErrorCode, isVersionMismatchError, rescanFailureReason };
+/* ====================================================================== */
+/* File-level restore (ABR-735)                                            */
+/* ====================================================================== */
+
+/** The `details` of an appliance error, e.g. `busy` on 409 `flr_session_busy`. */
+function apiErrorDetails(err: unknown): Dict | null {
+  if (!(err instanceof ApiError)) return null;
+  const e = asDict(asDict(err.body).error);
+  return e.details && typeof e.details === "object" ? (e.details as Dict) : null;
+}
+
+const numOrNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const nsToMs = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.floor(v / 1e6) : null);
+const userRef = (v: unknown): FileUserRef | null => {
+  const d = asDict(v);
+  return d.id == null && d.name == null ? null : { id: strOrNull(d.id), name: strOrNull(d.name) };
+};
+
+const FILE_SESSION_STATES: readonly FileSessionState[] = ["starting", "ready", "closing", "ended", "failed"];
+const FILE_STAGES: readonly FileSessionStage[] = ["disks", "launch", "inspect", "mount"];
+const VOLUME_STATES: readonly FileVolumeState[] = ["mounted", "locked", "unsupported", "incomplete", "unreadable"];
+const ENTRY_TYPES: readonly FileEntryType[] = ["file", "folder", "link", "block", "char", "fifo", "socket", "unknown"];
+
+function mapFileBusy(v: unknown): FileSessionBusy | null {
+  const b = asDict(v);
+  const request = str(b.request);
+  if (request !== "download" && request !== "find" && request !== "size") return null;
+  return {
+    request,
+    startedAt: strOrNull(b.started_at),
+    user: userRef(b.user),
+    seconds: numOrNull(b.seconds),
+    filename: strOrNull(b.filename),
+    format: strOrNull(b.format),
+    items: numOrNull(b.items),
+    bytes: numOrNull(b.bytes),
+  };
+}
+
+function mapFileSession(raw: unknown): FileSession {
+  const s = asDict(raw);
+  const fb = asDict(s.file_browse);
+  const state = str(fb.state) as FileSessionState;
+  const stage = str(fb.stage) as FileSessionStage;
+  const errors = (Array.isArray(s.errors) ? (s.errors as unknown[]) : [])
+    .map((e) => readableApplianceText(str(asDict(e).message)))
+    .filter(Boolean);
+  return {
+    id: str(s.id),
+    state: FILE_SESSION_STATES.includes(state) ? state : str(s.state) === "running" ? "starting" : "ended",
+    stage: FILE_STAGES.includes(stage) ? stage : null,
+    vmId: strOrNull(s.vm_id),
+    vmName: str(s.vm_name) || str(s.source_vm_name) || str(s.vm_id),
+    restorePointId: strOrNull(s.restore_point_id),
+    pointCreatedAt: strOrNull(fb.point_created_at),
+    repositoryName: strOrNull(asDict(s.repository).name),
+    owner: userRef(fb.owner),
+    os: (Array.isArray(fb.os) ? (fb.os as unknown[]) : []).map((o) => {
+      const d = asDict(o);
+      return {
+        id: str(d.id),
+        type: strOrNull(d.type),
+        distro: strOrNull(d.distro),
+        product: strOrNull(d.product),
+        version: strOrNull(d.version),
+        hostname: strOrNull(d.hostname),
+        arch: strOrNull(d.arch),
+      };
+    }),
+    volumes: (Array.isArray(fb.volumes) ? (fb.volumes as unknown[]) : []).map((v) => {
+      const d = asDict(v);
+      const volumeState = str(d.state) as FileVolumeState;
+      return {
+        id: str(d.id),
+        device: strOrNull(d.device),
+        type: strOrNull(d.type),
+        label: strOrNull(d.label),
+        size: numOrNull(d.size),
+        used: numOrNull(d.used),
+        state: VOLUME_STATES.includes(volumeState) ? volumeState : "unreadable",
+        reason: strOrNull(d.reason),
+        mountpoint: strOrNull(d.mountpoint),
+        drive: strOrNull(d.drive),
+        subvolume: strOrNull(d.subvolume),
+        os: strOrNull(d.os),
+      };
+    }),
+    kvm: typeof fb.kvm === "boolean" ? fb.kvm : null,
+    readySeconds: numOrNull(fb.ready_seconds),
+    idleMinutes: numOrNull(fb.idle_minutes),
+    lifetimeHours: numOrNull(fb.lifetime_hours),
+    busy: mapFileBusy(fb.busy),
+    openedAt: str(s.started_at),
+    finishedAt: strOrNull(s.finished_at),
+    message: strOrNull(s.message),
+    errors,
+  };
+}
+
+function mapFileEntry(raw: unknown): FileEntry {
+  const e = asDict(raw);
+  const type = str(e.type) as FileEntryType;
+  return {
+    name: str(e.name),
+    type: ENTRY_TYPES.includes(type) ? type : "unknown",
+    size: numOrNull(e.size),
+    mode: numOrNull(e.mode),
+    uid: numOrNull(e.uid),
+    gid: numOrNull(e.gid),
+    mtime: nsToMs(e.mtime_ns),
+    atime: nsToMs(e.atime_ns),
+    ctime: nsToMs(e.ctime_ns),
+    link: strOrNull(e.link),
+    unreadableName: e.unreadable_name === true,
+  };
+}
+
+const FLR = "/restore/files";
+const flrQuery = (params: Record<string, string | null | undefined>) =>
+  Object.entries(params)
+    .filter((entry): entry is [string, string] => typeof entry[1] === "string")
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join("&");
+
+/** The appliance's file-level restore, under `/api/v1/restore/files`. */
+export const flrHttp: FlrClient = {
+  async open({ restorePointId, repositoryId, encryptionKey }) {
+    const body: Dict = { restore_point_id: restorePointId };
+    if (repositoryId) body.repository_id = repositoryId;
+    if (encryptionKey) body.encryption_key = encryptionKey;
+    return mapFileSession(await request<Dict>(`${FLR}/sessions`, { method: "POST", body: JSON.stringify(body) }));
+  },
+  async get(sessionId, opts) {
+    const read = () => request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`);
+    return mapFileSession(await (opts?.background ? inBackground(read) : read()));
+  },
+  async list(opts) {
+    const read = () => collection<Dict>(`${FLR}/sessions`);
+    return (await (opts?.background ? inBackground(read) : read())).map(mapFileSession);
+  },
+  async entries(sessionId, volume, path, cursor) {
+    const res = asDict(
+      await request<Dict>(
+        `${FLR}/sessions/${encodeURIComponent(sessionId)}/entries?${flrQuery({ volume, path, cursor: cursor ?? undefined })}`,
+      ),
+    );
+    return {
+      volume: str(res.volume) || volume,
+      path: str(res.path) || path,
+      total: num(res.total),
+      entries: (Array.isArray(res.entries) ? (res.entries as unknown[]) : []).map(mapFileEntry),
+      nextCursor: strOrNull(res.next_cursor),
+    };
+  },
+  async entry(sessionId, volume, path) {
+    const res = asDict(
+      await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/entry?${flrQuery({ volume, path })}`),
+    );
+    const acl = asDict(res.acl);
+    return {
+      ...mapFileEntry(res),
+      volume: str(res.volume) || volume,
+      path: str(res.path) || path,
+      nlink: numOrNull(res.nlink),
+      inode: numOrNull(res.inode),
+      xattrs: (Array.isArray(res.xattrs) ? (res.xattrs as unknown[]) : []).map((x) => {
+        const d = asDict(x);
+        return { name: str(d.name), size: numOrNull(d.size), value: strOrNull(d.value) };
+      }),
+      acl: res.acl ? { access: strOrNull(acl.access), default: strOrNull(acl.default) } : null,
+      entries: numOrNull(res.entries),
+    };
+  },
+  async find(sessionId, { volume, path, pattern, caseSensitive }) {
+    const res = asDict(
+      await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/find`, {
+        method: "POST",
+        body: JSON.stringify({ volume, path, pattern, case_sensitive: caseSensitive }),
+      }),
+    );
+    const truncated = str(res.truncated);
+    return {
+      volume: str(res.volume) || volume,
+      path: str(res.path) || path,
+      matches: (Array.isArray(res.matches) ? (res.matches as unknown[]) : []).map((m) => ({
+        ...mapFileEntry(m),
+        path: str(asDict(m).path),
+      })),
+      truncated: truncated === "results" || truncated === "time" ? truncated : null,
+      folders: numOrNull(res.folders),
+      unreadable: numOrNull(res.unreadable),
+    };
+  },
+  async size(sessionId, items, seconds) {
+    const res = asDict(
+      await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/size`, {
+        method: "POST",
+        body: JSON.stringify({ items, seconds }),
+      }),
+    );
+    return {
+      files: num(res.files),
+      folders: num(res.folders),
+      links: num(res.links),
+      others: num(res.others),
+      bytes: num(res.bytes),
+      unreadable: num(res.unreadable),
+      complete: res.complete !== false,
+    };
+  },
+  async download(sessionId, { items, format, compression }) {
+    const body: Dict = { items };
+    if (format) body.format = format;
+    if (compression) body.compression = compression;
+    const res = asDict(
+      await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/downloads`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    );
+    return {
+      // A path on the appliance ("/api/v1/restore/files/downloads/<token>").
+      url: `${BASE}${str(res.url)}`,
+      filename: str(res.filename),
+      expiresAt: strOrNull(res.expires_at),
+      format: str(res.format) === "zip" ? "zip" : "tar",
+    };
+  },
+  async close(sessionId) {
+    await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+  },
+};
+
+export { ApiError, apiErrorMessage, apiErrorCode, apiErrorDetails, isVersionMismatchError, rescanFailureReason };

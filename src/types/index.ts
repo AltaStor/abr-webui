@@ -549,7 +549,8 @@ export type JobType = "backup" | "replication" | "backup-copy";
  *  segments). The appliance reports each as a session of its own
  *  (`task_type`), and a console that doesn't know one of them files it under
  *  "backup" — which is how a deletion came to be listed as a full backup. */
-export type SessionType = JobType | "restore" | "verify" | "delete";
+/** "file_browse": a file-level restore session, which opens a restore point's file systems (ABR-735). */
+export type SessionType = JobType | "restore" | "verify" | "delete" | "file_browse";
 export type JobRunState = "idle" | "running" | "disabled";
 
 export type JobRunResult = "success" | "warning" | "failed" | "stopped" | "running";

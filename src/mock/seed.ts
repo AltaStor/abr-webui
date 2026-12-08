@@ -4,6 +4,7 @@
 import { seededRandom } from "@/lib/utils";
 import { simChainId, simCompressionRatio } from "@/lib/restore-points";
 import { nextFullBackupRun } from "@/lib/schedule";
+import { fileRestoreRunName } from "@/lib/format";
 import type {
   Alert,
   BackupJob,
@@ -675,6 +676,32 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
     })),
     triggeredBy: "schedule",
   });
+
+  // A file-level restore session that was closed (ABR-735): listed as a
+  // file-level restore of its VM, with no job and no backup type.
+  const browsed = vms.find((v) => v.osFamily === "linux" && v.protection === "protected");
+  if (browsed) {
+    sessions.push({
+      id: "sess-flr-closed",
+      jobId: "",
+      jobName: fileRestoreRunName(browsed.name),
+      type: "file_browse",
+      status: "success",
+      backupType: "full",
+      startedAt: minsAgo(190),
+      finishedAt: minsAgo(140),
+      durationSec: 3000,
+      progress: 100,
+      processedGB: 0,
+      transferredGB: 0,
+      noByteCounters: true,
+      throughputMBps: 0,
+      vmCount: 1,
+      vmResults: [{ vmId: browsed.id, vmName: browsed.name, status: "success", processedGB: 0, transferredGB: 0, durationSec: 3000 }],
+      outcome: "Closed after 30 minutes without a request",
+      triggeredBy: "manual",
+    });
+  }
 
   return sessions.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
 }

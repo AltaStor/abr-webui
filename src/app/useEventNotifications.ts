@@ -142,6 +142,9 @@ export function useEventNotifications(): void {
       // would deep-link to an empty job id, and the bell would announce the
       // removal of a chain under the job placeholder name.
       if (session.type === "delete") continue;
+      // A file-level restore session only ends: closed by its user, after its
+      // idle time or with the server. Nothing was restored or backed up.
+      if (session.type === "file_browse") continue;
 
       const key = eventKeyFor(session);
       if (!events[key]) continue;

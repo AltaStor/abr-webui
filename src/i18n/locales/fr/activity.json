@@ -12,7 +12,8 @@
     "diskBackup": "Sauvegarde de disque",
     "fileBackup": "Sauvegarde de fichiers",
     "serverBackup": "Sauvegarde de serveur",
-    "backup": "Sauvegarde"
+    "backup": "Sauvegarde",
+    "fileRestore": "Récupération au niveau des fichiers"
   },
   "objectNouns": {
     "disk": {

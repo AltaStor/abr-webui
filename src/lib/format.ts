@@ -51,6 +51,13 @@ export function verifyRunName(vmName: string | undefined | null): string {
   return name ? `Verify · ${name}` : "Verify";
 }
 
+/** Display name for a file-level restore session (ABR-735): it opens a restore
+ *  point of a VM for browsing, against no job, so it is named after the VM. */
+export function fileRestoreRunName(vmName: string | undefined | null): string {
+  const name = (vmName ?? "").trim();
+  return name ? `Files · ${name}` : "Files";
+}
+
 /** Display name for a deletion run — same problem and same shape again: the
  *  appliance removes a chain against no job at all, so the feed had nothing but
  *  "—" to put in the RUN column. */

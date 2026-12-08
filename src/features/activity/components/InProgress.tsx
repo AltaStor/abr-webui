@@ -99,7 +99,9 @@ function RunningCard({ session: s }: { session: Session }) {
   // tiles rather than animating a flatline and two dashes.
   const verify = isVerify(s);
   const current = currentVmName(s);
-  const target = restore ? "/restore" : `/jobs/${s.jobId}`;
+  // A file-level restore session opens in its file browser (ABR-735).
+  const target =
+    s.type === "file_browse" ? `/restore/files/${encodeURIComponent(s.id)}` : restore ? "/restore" : `/jobs/${s.jobId}`;
   const doneVms = s.vmResults.filter((r) => r.status === "success").length;
   const KindIcon = runKindIcon(s);
 
