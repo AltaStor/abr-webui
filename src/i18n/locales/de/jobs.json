@@ -69,7 +69,8 @@
   "type": {
     "replication": "Replikation",
     "backupCopy": "Backup-Kopie",
-    "backup": "Backup"
+    "backup": "Backup",
+    "configBackup": "Konfigurationssicherung"
   },
   "runType": {
     "full": "Vollständig",
@@ -170,7 +171,9 @@
     "addJob": "Backup-Job hinzufügen",
     "addJobNeedsBoth": "Verbinden Sie eine Umgebung und fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen.",
     "addJobNeedsEnv": "Verbinden Sie eine Umgebung, bevor Sie einen Backup-Job erstellen.",
-    "addJobNeedsRepo": "Fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen."
+    "addJobNeedsRepo": "Fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen.",
+    "addConfigJob": "Konfigurationssicherungs-Job hinzufügen",
+    "addConfigJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Konfigurationssicherungen liegen in Repositories."
   },
   "addMenu": {
     "vm": {
@@ -202,6 +205,9 @@
       "all": "Alle Zeitpläne",
       "enabled": "Zeitplan aktiviert",
       "disabled": "Zeitplan deaktiviert"
+    },
+    "type": {
+      "all": "Alle Job-Typen"
     }
   },
   "table": {
@@ -248,7 +254,8 @@
     "searchPlaceholder": "Jobs nach Name oder Umfang suchen…",
     "searchLabel": "Jobs suchen",
     "filterByStatus": "Nach Status der letzten Ausführung filtern",
-    "filterBySchedule": "Nach Zeitplanstatus filtern"
+    "filterBySchedule": "Nach Zeitplanstatus filtern",
+    "filterByType": "Nach Job-Typ filtern"
   },
   "bulk": {
     "selected": "{{count}} ausgewählt",
@@ -286,7 +293,8 @@
     "runOptions": "Ausführungsoptionen",
     "deleteJob": "Job löschen",
     "applyRetention": "Aufbewahrung jetzt anwenden…",
-    "applyRetentionHint": "Die Wiederherstellungspunkte, die die Aufbewahrung dieses Auftrags nicht mehr behält, jetzt entfernen statt nach dem nächsten Lauf. Sie sehen vorher, was entfernt wird."
+    "applyRetentionHint": "Die Wiederherstellungspunkte, die die Aufbewahrung dieses Auftrags nicht mehr behält, jetzt entfernen statt nach dem nächsten Lauf. Sie sehen vorher, was entfernt wird.",
+    "runNowConfigHint": "Die Konfiguration jetzt in jedem Repository dieses Jobs sichern."
   },
   "toast": {
     "started": "{{name}} gestartet",
@@ -393,7 +401,10 @@
       "readingStaging": "Quelle wird gelesen & bereitgestellt",
       "replicatingToTarget": "Wird zum Ziel repliziert",
       "streamingToRepository": "Wird zum Repository gestreamt",
-      "inProgress": "Ausführung läuft"
+      "inProgress": "Ausführung läuft",
+      "configBackupCompleted": "Konfigurationssicherung abgeschlossen",
+      "configBackupFailed": "Konfigurationssicherung fehlgeschlagen",
+      "configBackupStopped": "Konfigurationssicherung gestoppt"
     },
     "rate": {
       "averageTransfer": "Durchschnittliche Übertragungsrate",
@@ -427,7 +438,9 @@
       "toTarget": "Zum Ziel",
       "storedRepo": "Gespeichert · Repo"
     },
-    "triggered": "Ausgelöst {{by}}."
+    "triggered": "Ausgelöst {{by}}.",
+    "storingConfiguration": "Die Konfiguration wird in den Repositories gesichert",
+    "progressLabelConfigBackup": "Fortschritt der Konfigurationssicherung {{job}}"
   },
   "summary": {
     "reviewChanges": "Änderungen prüfen",
@@ -1138,6 +1151,89 @@
       "partial_other": "Die Aufbewahrung von {{name}} konnte {{count}} Wiederherstellungspunkte nicht entfernen; sie bleiben für den nächsten Durchlauf",
       "done_one": "Die Aufbewahrung von {{name}} hat {{count}} Wiederherstellungspunkt entfernt",
       "done_other": "Die Aufbewahrung von {{name}} hat {{count}} Wiederherstellungspunkte entfernt"
+    }
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Konfiguration, kein Repository",
+      "single": "Konfiguration nach {{repository}}",
+      "more_one": "Konfiguration nach {{repository}} und {{count}} weiteres",
+      "more_other": "Konfiguration nach {{repository}} und {{count}} weitere"
+    },
+    "form": {
+      "title": "Neuer Konfigurationssicherungs-Job",
+      "editTitle": "Konfigurationssicherungs-Job bearbeiten",
+      "description": "Die Konfiguration dieser Appliance verschlüsselt in einem oder mehreren Repositories sichern: Jobs, Wiederherstellungspunkte, Repositories, Umgebungen und Benutzer.",
+      "editDescription": "Änderungen gelten ab dem nächsten Lauf.",
+      "descriptionLabel": "Beschreibung (optional)",
+      "repositories": "Repositories auswählen",
+      "repositoriesHint": "Jeder Lauf legt in jedem ausgewählten Repository eine Kopie ab. Wählen Sie mindestens eines, das nicht auf dieser Appliance liegt: Eine Kopie auf ihrem eigenen Datenträger geht mit ihr verloren.",
+      "heldByLock_one": "Object Lock hält jede Kopie {{count}} Tag",
+      "heldByLock_other": "Object Lock hält jede Kopie {{count}} Tage",
+      "password": "Kennwort",
+      "newPassword": "Neues Kennwort",
+      "keepPassword": "Leer lassen, um das aktuelle Kennwort zu behalten.",
+      "oldCopies": "Bereits gespeicherte Kopien lassen sich weiterhin nur mit dem Kennwort öffnen, mit dem sie erstellt wurden.",
+      "periodic": "Periodisch",
+      "every": "Alle",
+      "noSchedule": "Kein Zeitplan",
+      "noScheduleHint": "Der Job läuft nur, wenn Sie ihn starten.",
+      "enabled": "Job aktiviert",
+      "enabledHint": "Er läuft nach Zeitplan und wenn Sie ihn starten.",
+      "disabledHint": "Er läuft erst, wenn Sie ihn aktivieren."
+    },
+    "passwordWarning": "Die Sicherung enthält die Anmeldedaten und Verschlüsselungsschlüssel des Katalogs, geschützt nur durch dieses Kennwort. Es lässt sich nicht wiederherstellen, und ohne das Kennwort ist die Sicherung nicht wiederherstellbar. Bewahren Sie es außerhalb dieser Appliance auf.",
+    "confirmLabel": "Kennwort wiederholen",
+    "passwordHint": "Mindestens {{count}} Zeichen.",
+    "previousKept": "die Kopie davor bleibt als vorherige erhalten",
+    "noPrevious": "keine frühere Kopie wurde aufbewahrt",
+    "lockedUntil": "Durch Object Lock geschützt bis",
+    "encryption": "Mit dem Kennwort des Jobs",
+    "errors": {
+      "repository": "Wählen Sie mindestens ein Repository.",
+      "tooShort": "Geben Sie ein Kennwort mit mindestens {{count}} Zeichen ein.",
+      "mismatch": "Die Kennwörter stimmen nicht überein."
+    },
+    "firstRun": {
+      "disabled": "nachdem Sie ihn aktiviert haben"
+    },
+    "summary": {
+      "stores": "Sichert",
+      "configuration": "Konfiguration der Appliance",
+      "repositories": "Repositories",
+      "nextRun": "Nächster Lauf",
+      "copies": "Aufbewahrte Kopien",
+      "copiesValue": "Aktuelle und vorherige"
+    },
+    "interval": {
+      "minutes_one": "{{count}} Minute",
+      "minutes_other": "{{count}} Minuten",
+      "hours_one": "{{count}} Stunde",
+      "hours_other": "{{count}} Stunden",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage"
+    },
+    "stats": {
+      "lastCopies": "Letzte Kopien",
+      "stored": "{{taken}} von {{total}} gesichert",
+      "lastCopiesHint": "Im letzten Lauf",
+      "passwordSet": "Festgelegt",
+      "passwordMissing": "Nicht festgelegt",
+      "passwordHint": "Verschlüsselt jede Kopie"
+    },
+    "results": {
+      "title": "Letztes Ergebnis je Repository",
+      "description": "Um eine Kopie wiederherzustellen, öffnen Sie ihr Repository unter Repositories.",
+      "none": "Noch kein Lauf",
+      "ok": "Gesichert",
+      "failed": "Nicht gesichert"
+    },
+    "history": {
+      "empty": "Sobald der Job läuft, steht hier jeder Lauf mit seinem Ergebnis je Repository."
+    },
+    "delete": {
+      "body": "Die gesicherten Konfigurationen bleiben in ihren Repositories. Dies kann nicht rückgängig gemacht werden.",
+      "kept": "Die gesicherten Konfigurationen liegen weiterhin in ihren Repositories."
     }
   }
 }

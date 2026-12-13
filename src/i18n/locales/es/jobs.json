@@ -69,7 +69,8 @@
   "type": {
     "replication": "Replicación",
     "backupCopy": "Copia de la copia de seguridad",
-    "backup": "Copia de seguridad"
+    "backup": "Copia de seguridad",
+    "configBackup": "Copia de configuración"
   },
   "runType": {
     "full": "Completa",
@@ -170,7 +171,9 @@
     "addJob": "Añadir trabajo de copia de seguridad",
     "addJobNeedsBoth": "Conecta un entorno y añade un repositorio antes de crear un trabajo de copia de seguridad.",
     "addJobNeedsEnv": "Conecta un entorno antes de crear un trabajo de copia de seguridad.",
-    "addJobNeedsRepo": "Añade un repositorio antes de crear un trabajo de copia de seguridad."
+    "addJobNeedsRepo": "Añade un repositorio antes de crear un trabajo de copia de seguridad.",
+    "addConfigJob": "Añadir trabajo de copia de configuración",
+    "addConfigJobNeedsRepo": "Añada primero un repositorio: las copias de configuración se guardan en repositorios."
   },
   "addMenu": {
     "vm": {
@@ -202,6 +205,9 @@
       "all": "Todas las programaciones",
       "enabled": "Programación activada",
       "disabled": "Programación desactivada"
+    },
+    "type": {
+      "all": "Todos los tipos de trabajo"
     }
   },
   "table": {
@@ -248,7 +254,8 @@
     "searchPlaceholder": "Buscar trabajos por nombre o alcance…",
     "searchLabel": "Buscar trabajos",
     "filterByStatus": "Filtrar por estado de la última ejecución",
-    "filterBySchedule": "Filtrar por estado de programación"
+    "filterBySchedule": "Filtrar por estado de programación",
+    "filterByType": "Filtrar por tipo de trabajo"
   },
   "bulk": {
     "selected": "{{count}} seleccionado(s)",
@@ -286,7 +293,8 @@
     "runOptions": "Opciones de ejecución",
     "deleteJob": "Eliminar trabajo",
     "applyRetention": "Aplicar retención ahora…",
-    "applyRetentionHint": "Quitar ahora los puntos de restauración que la retención de este trabajo ya no conserva, en vez de tras su próxima ejecución. Verá qué se quita antes de quitar nada."
+    "applyRetentionHint": "Quitar ahora los puntos de restauración que la retención de este trabajo ya no conserva, en vez de tras su próxima ejecución. Verá qué se quita antes de quitar nada.",
+    "runNowConfigHint": "Guardar ahora la configuración en todos los repositorios de este trabajo."
   },
   "toast": {
     "started": "{{name}} iniciado",
@@ -393,7 +401,10 @@
       "readingStaging": "Leyendo y preparando la fuente",
       "replicatingToTarget": "Replicando al destino",
       "streamingToRepository": "Transmitiendo al repositorio",
-      "inProgress": "Ejecución en curso"
+      "inProgress": "Ejecución en curso",
+      "configBackupCompleted": "Copia de configuración completada",
+      "configBackupFailed": "Copia de configuración fallida",
+      "configBackupStopped": "Copia de configuración detenida"
     },
     "rate": {
       "averageTransfer": "Velocidad de transferencia promedio",
@@ -427,7 +438,9 @@
       "toTarget": "Al destino",
       "storedRepo": "Almacenado · repo"
     },
-    "triggered": "Desencadenada {{by}}."
+    "triggered": "Desencadenada {{by}}.",
+    "storingConfiguration": "Guardando la configuración en los repositorios",
+    "progressLabelConfigBackup": "Progreso de la copia de configuración {{job}}"
   },
   "summary": {
     "reviewChanges": "Revisar cambios",
@@ -1138,6 +1151,89 @@
       "partial_other": "La retención de {{name}} no pudo eliminar {{count}} puntos de restauración; se conservan para la próxima pasada",
       "done_one": "La retención de {{name}} eliminó {{count}} punto de restauración",
       "done_other": "La retención de {{name}} eliminó {{count}} puntos de restauración"
+    }
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Configuración, sin repositorio",
+      "single": "Configuración en {{repository}}",
+      "more_one": "Configuración en {{repository}} y {{count}} más",
+      "more_other": "Configuración en {{repository}} y {{count}} más"
+    },
+    "form": {
+      "title": "Nuevo trabajo de copia de configuración",
+      "editTitle": "Editar trabajo de copia de configuración",
+      "description": "Guarde la configuración de este dispositivo, cifrada, en uno o varios repositorios: trabajos, puntos de restauración, repositorios, entornos y usuarios.",
+      "editDescription": "Los cambios se aplican desde la próxima ejecución.",
+      "descriptionLabel": "Descripción (opcional)",
+      "repositories": "Seleccione repositorios",
+      "repositoriesHint": "Cada ejecución guarda una copia en cada repositorio seleccionado. Elija al menos uno que no esté en este dispositivo: una copia en su propio disco se pierde con él.",
+      "heldByLock_one": "Object Lock retiene cada copia {{count}} día",
+      "heldByLock_other": "Object Lock retiene cada copia {{count}} días",
+      "password": "Contraseña",
+      "newPassword": "Nueva contraseña",
+      "keepPassword": "Déjelo vacío para conservar la contraseña actual.",
+      "oldCopies": "Las copias ya guardadas solo se abren con la contraseña con la que se hicieron.",
+      "periodic": "Periódico",
+      "every": "Cada",
+      "noSchedule": "Sin programación",
+      "noScheduleHint": "El trabajo solo se ejecuta cuando usted lo inicia.",
+      "enabled": "Trabajo habilitado",
+      "enabledHint": "Se ejecuta según su programación y cuando usted lo inicia.",
+      "disabledHint": "No se ejecuta hasta que lo habilite."
+    },
+    "passwordWarning": "La copia contiene las credenciales y las claves de cifrado del catálogo, protegidas solo por esta contraseña. La contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Guárdela fuera de este dispositivo.",
+    "confirmLabel": "Repita la contraseña",
+    "passwordHint": "Al menos {{count}} caracteres.",
+    "previousKept": "la copia que había se conserva como la anterior",
+    "noPrevious": "no se conservó ninguna copia anterior",
+    "lockedUntil": "Protegida por Object Lock hasta el",
+    "encryption": "Con la contraseña del trabajo",
+    "errors": {
+      "repository": "Seleccione al menos un repositorio.",
+      "tooShort": "Introduzca una contraseña de al menos {{count}} caracteres.",
+      "mismatch": "Las contraseñas no coinciden."
+    },
+    "firstRun": {
+      "disabled": "cuando lo habilite"
+    },
+    "summary": {
+      "stores": "Guarda",
+      "configuration": "Configuración del dispositivo",
+      "repositories": "Repositorios",
+      "nextRun": "Próxima ejecución",
+      "copies": "Copias conservadas",
+      "copiesValue": "Actual y anterior"
+    },
+    "interval": {
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días"
+    },
+    "stats": {
+      "lastCopies": "Últimas copias",
+      "stored": "{{taken}} de {{total}} guardadas",
+      "lastCopiesHint": "En la última ejecución",
+      "passwordSet": "Definida",
+      "passwordMissing": "Sin definir",
+      "passwordHint": "Cifra cada copia"
+    },
+    "results": {
+      "title": "Último resultado en cada repositorio",
+      "description": "Para restaurar una copia, abra su repositorio en Repositorios.",
+      "none": "Aún sin ejecuciones",
+      "ok": "Guardada",
+      "failed": "No guardada"
+    },
+    "history": {
+      "empty": "Cuando el trabajo se ejecute, aquí aparecerá cada ejecución con lo que guardó cada repositorio."
+    },
+    "delete": {
+      "body": "Las copias de configuración que guardó permanecen en sus repositorios. Esta acción no se puede deshacer.",
+      "kept": "Las copias de configuración que guardó siguen en sus repositorios."
     }
   }
 }

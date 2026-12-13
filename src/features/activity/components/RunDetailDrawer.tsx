@@ -36,7 +36,7 @@ import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
 import { ApiError, getSession, getSessionLog } from "@/services/api.http";
 import type { LogLevel, LogLine, Session, VmRunResult } from "@/types";
-import { isDelete, isRestore, isVerify, runKind, runKindIcon, TRIGGER_META } from "../lib";
+import { isConfigBackup, isDelete, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
   success: "success",
@@ -154,10 +154,11 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   // A verification re-reads a stored chain in place: the appliance reports only
   // percent + a stage message for it, so every byte and rate figure below is
   // hidden rather than printed as a zero the operator has to interpret.
-  const verify = isVerify(s);
+  const noTransfer = movesNoVmData(s);
   // A deletion moves no bytes either — it removes them. Same treatment as a
   // verify for every byte and rate figure below.
-  const noByteTelemetry = verify || isDelete(s);
+  const noByteTelemetry = noTransfer || isDelete(s);
+  const configRun = isConfigBackup(s);
   const KindIcon = runKindIcon(s);
   // Null for a run that writes no restore point (restore / verify / delete):
   // those carry the appliance's default "full" and printing it labelled a
@@ -170,7 +171,7 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   // into which — or that there was nothing new.
   const resultMessage = failedSynthetic
     ? syntheticFullFailureMessage(s.message ?? "")
-    : (s.message ?? (s.type === "backup-copy" || s.type === "replication" ? s.outcome : undefined));
+    : (s.message ?? (s.type === "backup-copy" || s.type === "replication" || configRun ? s.outcome : undefined));
   const consistencyNote = useConsistencyExplanation(copyRun ? undefined : s.consistency, s.consistencyReason);
   /* The same sentence for the per-VM row. It used to print the appliance's own
    * text while the banner above it printed the console's, so one failed merge
@@ -247,12 +248,12 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
 
             {/* Live throughput waveform — the run's "beautiful graph", now inside
                 the detail slide-over instead of a standalone widget over the feed. */}
-            {!verify && s.noByteCounters && (
+            {!noTransfer && s.noByteCounters && (
               <p className="border border-info/20 bg-info/[0.04] p-3 text-xs text-muted-foreground" data-testid="no-byte-counters">
                 {t("common:runs.noByteCounters")}
               </p>
             )}
-            {!verify && !s.noByteCounters && (
+            {!noTransfer && !s.noByteCounters && (
               <div className="border border-info/20 bg-info/[0.04] p-3">
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="label-overline flex items-center gap-1.5">
@@ -283,7 +284,7 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
             />
           )}
           <Metric label={t("drawer.stat.duration")} value={running ? "—" : formatDuration(s.durationSec)} />
-          <Metric label={t("objectNouns.vm.compact")} value={s.vmCount} />
+          {!configRun && <Metric label={t("objectNouns.vm.compact")} value={s.vmCount} />}
           {s.consistency && !copyRun && (
             <Metric
               label={t("drawer.stat.consistency")}
@@ -334,57 +335,59 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
         {s.diskAccess && <DiskAccessFacts access={s.diskAccess} />}
 
         {/* Per-VM breakdown */}
-        <section>
-          <h4 className="label-overline mb-2">
-            {t("objectNouns.vm.plural")}
-          </h4>
-          <div className="overflow-hidden border border-border">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border/50 text-left text-[11px] text-muted-foreground">
-                  <th className="py-1.5 pl-3 font-medium">{t("objectNouns.vm.singular")}</th>
-                  <th className="py-1.5 pr-3 font-medium">{t("drawer.table.result")}</th>
-                  {!noByteTelemetry && (
-                    <>
-                      <th className="hidden py-1.5 pr-3 font-medium sm:table-cell">{t("drawer.table.read")}</th>
-                      <th className="hidden py-1.5 pr-3 font-medium sm:table-cell">{t("drawer.table.sent")}</th>
-                    </>
-                  )}
-                  <th className="py-1.5 pr-3 text-right font-medium">{t("drawer.table.duration")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {s.vmResults.map((r) => (
-                  <tr key={r.vmId} className="border-b border-border/40 last:border-0">
-                    <td className="py-1.5 pl-3">
-                      <span className="flex items-center gap-2">
-                        <StatusDot tone={VM_TONE[r.status]} />
-                        <span className="truncate" title={r.vmName}>
-                          {r.vmName}
-                        </span>
-                      </span>
-                    </td>
-                    {/* The appliance's own per-VM message wins; the status is
-                        the fallback, and it needs translating rather than
-                        printing the raw enum with a capital letter on it. */}
-                    <td className="py-1.5 pr-3 text-muted-foreground">{vmMessage(r.message) ?? resultLabel(r.status)}</td>
+        {!configRun && (
+          <section>
+            <h4 className="label-overline mb-2">
+              {t("objectNouns.vm.plural")}
+            </h4>
+            <div className="overflow-hidden border border-border">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-border/50 text-left text-[11px] text-muted-foreground">
+                    <th className="py-1.5 pl-3 font-medium">{t("objectNouns.vm.singular")}</th>
+                    <th className="py-1.5 pr-3 font-medium">{t("drawer.table.result")}</th>
                     {!noByteTelemetry && (
                       <>
-                        <td className="nums hidden py-1.5 pr-3 text-muted-foreground sm:table-cell">
-                          {r.processedGB > 0 ? formatStorage(r.processedGB) : "—"}
-                        </td>
-                        <td className="nums hidden py-1.5 pr-3 text-muted-foreground sm:table-cell">
-                          {r.transferredGB > 0 ? formatStorage(r.transferredGB) : "—"}
-                        </td>
+                        <th className="hidden py-1.5 pr-3 font-medium sm:table-cell">{t("drawer.table.read")}</th>
+                        <th className="hidden py-1.5 pr-3 font-medium sm:table-cell">{t("drawer.table.sent")}</th>
                       </>
                     )}
-                    <td className="nums py-1.5 pr-3 text-right text-muted-foreground">{formatDuration(r.durationSec)}</td>
+                    <th className="py-1.5 pr-3 text-right font-medium">{t("drawer.table.duration")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {s.vmResults.map((r) => (
+                    <tr key={r.vmId} className="border-b border-border/40 last:border-0">
+                      <td className="py-1.5 pl-3">
+                        <span className="flex items-center gap-2">
+                          <StatusDot tone={VM_TONE[r.status]} />
+                          <span className="truncate" title={r.vmName}>
+                            {r.vmName}
+                          </span>
+                        </span>
+                      </td>
+                      {/* The appliance's own per-VM message wins; the status is
+                          the fallback, and it needs translating rather than
+                          printing the raw enum with a capital letter on it. */}
+                      <td className="py-1.5 pr-3 text-muted-foreground">{vmMessage(r.message) ?? resultLabel(r.status)}</td>
+                      {!noByteTelemetry && (
+                        <>
+                          <td className="nums hidden py-1.5 pr-3 text-muted-foreground sm:table-cell">
+                            {r.processedGB > 0 ? formatStorage(r.processedGB) : "—"}
+                          </td>
+                          <td className="nums hidden py-1.5 pr-3 text-muted-foreground sm:table-cell">
+                            {r.transferredGB > 0 ? formatStorage(r.transferredGB) : "—"}
+                          </td>
+                        </>
+                      )}
+                      <td className="nums py-1.5 pr-3 text-right text-muted-foreground">{formatDuration(r.durationSec)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {/* Log */}
         <section>

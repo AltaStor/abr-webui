@@ -5,6 +5,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ## Unreleased
 
 ### Added
+- Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
+  Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.
+  - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started
+    by hand. The job list names every repository and filters by job type; the job page shows the last result in each
+    repository, with the reason where one refused the copy. Creating one takes the permission `system.export`.
 - Rebuild a repository's part of the catalog from the repository itself, as after the loss of the appliance's database:
   "Rebuild from repository" in a repository's menu (permission `repository.rebuild`). A check that changes nothing
   says what would come back, with or without the repository's configuration backup, then the rebuild registers it.

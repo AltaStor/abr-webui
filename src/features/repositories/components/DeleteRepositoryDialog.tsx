@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/sonner";
+import { jobRepositoryIds } from "@/lib/config-backup";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { RepoDeleteResult } from "@/store/world.types";
@@ -66,7 +67,8 @@ export function DeleteRepositoryDialog({
     if (!repo) return [];
     const byId = new Map<string, { id: string; name: string }>();
     for (const job of repo.deleteBlock?.jobs ?? []) byId.set(job.id, job);
-    for (const job of jobs) if (job.repositoryId === repo.id) byId.set(job.id, { id: job.id, name: job.name });
+    for (const job of jobs)
+      if (jobRepositoryIds(job).includes(repo.id)) byId.set(job.id, { id: job.id, name: job.name });
     return [...byId.values()];
   }, [repo, jobs]);
 

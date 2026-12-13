@@ -13,6 +13,7 @@ import {
   Layers,
   RotateCcw,
   RotateCw,
+  ServerCog,
   ShieldCheck,
   Trash2,
   Zap,
@@ -54,8 +55,20 @@ export function isDelete(session: Session): boolean {
   return session.type === "delete";
 }
 
+/** A config-backup job's run stores the appliance's configuration in its
+ *  repositories: it acts on no VM (ABR-786). */
+export function isConfigBackup(session: Session): boolean {
+  return session.type === "config-backup";
+}
+
+/** A run that moves no VM data, so it has no rate and no read or sent figures:
+ *  live-run UI shows its percent and message alone. */
+export function movesNoVmData(session: Session): boolean {
+  return isVerify(session) || isConfigBackup(session);
+}
+
 /** Human label for the kind of run — restore / verify / delete / backup copy /
- *  replication / backup. */
+ *  replication / configuration backup / backup. */
 export function runKind(session: Session): string {
   if (isRestore(session)) return i18n.t("activity:runKind.restore");
   if (session.type === "verify") return i18n.t("activity:runKind.verify");
@@ -63,6 +76,7 @@ export function runKind(session: Session): string {
   if (session.type === "backup-copy") return i18n.t("activity:runKind.backupCopy");
   if (session.type === "replication") return i18n.t("activity:runKind.replication");
   if (session.type === "file_browse") return i18n.t("activity:runKind.fileRestore");
+  if (isConfigBackup(session)) return i18n.t("activity:runKind.configBackup");
   return i18n.t("activity:runKind.backup");
 }
 
@@ -76,6 +90,7 @@ export function runKindIcon(session: Session): LucideIcon {
   if (session.type === "backup-copy") return HardDriveDownload;
   if (session.type === "replication") return CopyPlus;
   if (session.type === "file_browse") return FolderOpen;
+  if (isConfigBackup(session)) return ServerCog;
   return DatabaseBackup;
 }
 

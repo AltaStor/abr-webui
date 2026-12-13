@@ -19,6 +19,7 @@ import { RepositoryCard } from "./components/RepositoryCard";
 import { RepositoryDetailDialog } from "./components/RepositoryDetailDialog";
 import { EditRepositoryDialog } from "./components/EditRepositoryDialog";
 import { DeleteRepositoryDialog } from "./components/DeleteRepositoryDialog";
+import { jobRepositoryIds } from "@/lib/config-backup";
 import { RebuildRepositoryDialog } from "./components/RebuildRepositoryDialog";
 import type { RepositoryActions } from "./components/RepositoryActionsMenu";
 import { useRepositoryManagement } from "./useRepositoryManagement";
@@ -51,9 +52,7 @@ export default function RepositoriesPage() {
   const jobsByRepo = useMemo(() => {
     const map = new Map<string, typeof jobs>();
     for (const job of jobs) {
-      const list = map.get(job.repositoryId) ?? [];
-      list.push(job);
-      map.set(job.repositoryId, list);
+      for (const id of jobRepositoryIds(job)) map.set(id, [...(map.get(id) ?? []), job]);
     }
     return map;
   }, [jobs]);

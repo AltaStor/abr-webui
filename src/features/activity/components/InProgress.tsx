@@ -16,7 +16,7 @@ import { formatDuration, formatFullDateTime, formatRelative, formatStorage, form
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { Session } from "@/types";
-import { currentVmName, isRestore, isVerify, runKind, runKindIcon } from "../lib";
+import { currentVmName, isRestore, movesNoVmData, runKind, runKindIcon } from "../lib";
 import { utcTitle } from "@/lib/time";
 
 /**
@@ -97,7 +97,7 @@ function RunningCard({ session: s }: { session: Session }) {
   // A verification only re-reads what is already stored: it has no rate and no
   // byte counters behind it, so the card drops the meter and the read/sent
   // tiles rather than animating a flatline and two dashes.
-  const verify = isVerify(s);
+  const noTransfer = movesNoVmData(s);
   const current = currentVmName(s);
   // A file-level restore session opens in its file browser (ABR-735).
   const target =
@@ -150,9 +150,9 @@ function RunningCard({ session: s }: { session: Session }) {
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground" title={s.stageMessage}>
             <Server className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{s.stageMessage ?? t("inProgress.processing", { name: current })}</span>
+            <span className="truncate">{s.stageMessage ?? (current ? t("inProgress.processing", { name: current }) : runKind(s))}</span>
           </span>
-          {!verify && !s.noByteCounters && (
+          {!noTransfer && !s.noByteCounters && (
             <span className="nums shrink-0 font-semibold text-info">
               <CountUp value={s.throughputMBps} format={(n) => formatThroughput(n)} durationMs={1100} />
             </span>
@@ -161,7 +161,7 @@ function RunningCard({ session: s }: { session: Session }) {
         {/* A source without byte counters has no rate to draw: the percent
             and the message above are what it reports, so a flat "0 MB/s"
             would only make a healthy run look stalled. */}
-        {!verify &&
+        {!noTransfer &&
           (s.noByteCounters ? (
             <p className="mt-1 text-[11px] text-muted-foreground" data-testid="no-byte-counters">
               {t("common:runs.noByteCounters")}
@@ -173,8 +173,8 @@ function RunningCard({ session: s }: { session: Session }) {
           ))}
       </div>
 
-      <div className={cn("mt-3 grid gap-2 border-t border-info/15 pt-3", verify ? "grid-cols-2" : "grid-cols-4")}>
-        {!verify && (
+      <div className={cn("mt-3 grid gap-2 border-t border-info/15 pt-3", noTransfer ? "grid-cols-2" : "grid-cols-4")}>
+        {!noTransfer && (
           <>
             <Metric
               icon={Gauge}
@@ -207,7 +207,7 @@ function RunningCard({ session: s }: { session: Session }) {
         {s.vmCount > 1 ? (
           <Metric icon={Server} label={t("objectNouns.vm.compact")} value={`${doneVms}/${s.vmCount}`} />
         ) : (
-          <Metric icon={Server} label={t("objectNouns.vm.singular")} value={current ?? "—"} />
+          s.vmCount === 1 && <Metric icon={Server} label={t("objectNouns.vm.singular")} value={current ?? "—"} />
         )}
         <Metric icon={Timer} label={t("inProgress.elapsed")} value={formatDuration(s.durationSec)} />
       </div>

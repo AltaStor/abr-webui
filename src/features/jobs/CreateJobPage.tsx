@@ -84,6 +84,7 @@ import {
   scheduleLabel,
   uniqueJobName,
 } from "./lib";
+import ConfigBackupJobPage from "./ConfigBackupJobPage";
 import { ScopePicker } from "./components/ScopePicker";
 import { ProxmoxScopeNote } from "@/features/inventory/components/ProxmoxVmMarks";
 import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel";
@@ -276,6 +277,8 @@ export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice
   const ready = useWorldStore((s) => s.ready);
   const existingJob = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const permitted = useCan(jobId ? "job.edit" : "job.create");
+  // Another form altogether: it has no VMs, retention or options (ABR-786).
+  if (existingJob?.type === "config-backup") return <ConfigBackupJobPage />;
   if (!permitted) return <NotPermitted />;
 
   // Edit mode seeds the form from the job via one-shot useState initializers, so

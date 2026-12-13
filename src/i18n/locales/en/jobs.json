@@ -68,7 +68,8 @@
   "type": {
     "replication": "Replication",
     "backupCopy": "Backup copy",
-    "backup": "Backup"
+    "backup": "Backup",
+    "configBackup": "Configuration backup"
   },
   "runType": {
     "full": "Full",
@@ -176,7 +177,9 @@
     "addCopyJobNeedsBackups": "There is nothing to copy yet: create a backup job first.",
     "addCopyJobNeedsRepo": "Add a second repository first: copies can't go where the backups they copy are.",
     "addReplicationJob": "Add replication job",
-    "addReplicationJobNeedsSource": "A replica is built from a backup job of one VM that has a restore point. Create such a job and run it first."
+    "addReplicationJobNeedsSource": "A replica is built from a backup job of one VM that has a restore point. Create such a job and run it first.",
+    "addConfigJob": "Add configuration backup job",
+    "addConfigJobNeedsRepo": "Add a repository first: configuration backups are stored in repositories."
   },
   "addMenu": {
     "vm": {
@@ -208,6 +211,9 @@
       "all": "All schedules",
       "enabled": "Schedule enabled",
       "disabled": "Schedule disabled"
+    },
+    "type": {
+      "all": "All job types"
     }
   },
   "table": {
@@ -254,7 +260,8 @@
     "searchPlaceholder": "Search jobs by name or scope…",
     "searchLabel": "Search jobs",
     "filterByStatus": "Filter by last run status",
-    "filterBySchedule": "Filter by schedule state"
+    "filterBySchedule": "Filter by schedule state",
+    "filterByType": "Filter by job type"
   },
   "bulk": {
     "selected": "{{count}} selected",
@@ -292,7 +299,8 @@
     "applyRetention": "Apply retention now…",
     "applyRetentionHint": "Remove now the restore points this job's retention no longer keeps, instead of after its next run. You see what goes before anything is removed.",
     "runFullCopy": "Run full copy",
-    "runFullCopyHint": "Copy the newest state from the sources again as a new full, from their stored backups."
+    "runFullCopyHint": "Copy the newest state from the sources again as a new full, from their stored backups.",
+    "runNowConfigHint": "Store the configuration in every repository of this job now."
   },
   "toast": {
     "started": "Started {{name}}",
@@ -401,7 +409,10 @@
       "replicatingToTarget": "Replicating to target",
       "streamingToRepository": "Streaming to repository",
       "inProgress": "Run in progress",
-      "replicationCompleted": "Replication completed"
+      "replicationCompleted": "Replication completed",
+      "configBackupCompleted": "Configuration backup completed",
+      "configBackupFailed": "Configuration backup failed",
+      "configBackupStopped": "Configuration backup stopped"
     },
     "rate": {
       "averageTransfer": "Average transfer rate",
@@ -435,7 +446,9 @@
       "toTarget": "To target",
       "storedRepo": "Stored · repo"
     },
-    "triggered": "Triggered {{by}}."
+    "triggered": "Triggered {{by}}.",
+    "storingConfiguration": "Storing the configuration in the repositories",
+    "progressLabelConfigBackup": "{{job}} configuration backup progress"
   },
   "summary": {
     "reviewChanges": "Review changes",
@@ -1449,6 +1462,89 @@
       "confirmWithReplica": "Delete job and replica",
       "replicaKept": "Replica {{name}} stays on {{target}} as an ordinary powered-off VM.",
       "noReplica": "It hadn't created a replica yet."
+    }
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Configuration, no repository",
+      "single": "Configuration to {{repository}}",
+      "more_one": "Configuration to {{repository}} and {{count}} more",
+      "more_other": "Configuration to {{repository}} and {{count}} more"
+    },
+    "form": {
+      "title": "New configuration backup job",
+      "editTitle": "Edit configuration backup job",
+      "description": "Store the configuration of this appliance, encrypted, in one or more repositories: its jobs, restore points, repositories, environments and users.",
+      "editDescription": "Changes apply from the next run.",
+      "descriptionLabel": "Description (optional)",
+      "repositories": "Select repositories",
+      "repositoriesHint": "Each run stores one copy in every repository you select. Pick at least one that is not on this appliance: a copy on its own disk is lost together with it.",
+      "heldByLock_one": "Object Lock keeps each copy for {{count}} day",
+      "heldByLock_other": "Object Lock keeps each copy for {{count}} days",
+      "password": "Password",
+      "newPassword": "New password",
+      "keepPassword": "Leave empty to keep the current password.",
+      "oldCopies": "Copies already stored still open only with the password they were made with.",
+      "periodic": "Periodic",
+      "every": "Every",
+      "noSchedule": "No schedule",
+      "noScheduleHint": "The job runs only when you start it.",
+      "enabled": "Job enabled",
+      "enabledHint": "It runs on its schedule, and when you start it.",
+      "disabledHint": "It does not run until you enable it."
+    },
+    "passwordWarning": "The backup holds the credentials and encryption keys in the catalog, protected only by this password. The password cannot be recovered, and without it the backup cannot be restored. Keep it somewhere other than this appliance.",
+    "confirmLabel": "Repeat the password",
+    "passwordHint": "At least {{count}} characters.",
+    "previousKept": "the copy before it is kept as the previous one",
+    "noPrevious": "no earlier copy was kept",
+    "lockedUntil": "Protected by Object Lock until",
+    "encryption": "With the job’s password",
+    "errors": {
+      "repository": "Select at least one repository.",
+      "tooShort": "Enter a password of at least {{count}} characters.",
+      "mismatch": "The passwords don't match."
+    },
+    "firstRun": {
+      "disabled": "after you enable it"
+    },
+    "summary": {
+      "stores": "Stores",
+      "configuration": "Appliance configuration",
+      "repositories": "Repositories",
+      "nextRun": "Next run",
+      "copies": "Copies kept",
+      "copiesValue": "Current and previous"
+    },
+    "interval": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "stats": {
+      "lastCopies": "Last copies",
+      "stored": "{{taken}} of {{total}} stored",
+      "lastCopiesHint": "In the last run",
+      "passwordSet": "Set",
+      "passwordMissing": "Not set",
+      "passwordHint": "Encrypts every copy"
+    },
+    "results": {
+      "title": "Last result in each repository",
+      "description": "To restore a copy, open its repository under Repositories.",
+      "none": "No run yet",
+      "ok": "Stored",
+      "failed": "Not stored"
+    },
+    "history": {
+      "empty": "Once this job runs, every run is listed here with what each repository took."
+    },
+    "delete": {
+      "body": "The configuration backups it stored stay in their repositories. This can't be undone.",
+      "kept": "The configuration backups it stored are still in their repositories."
     }
   }
 }

@@ -14,7 +14,8 @@
     "serverBackup": "Server backup",
     "backup": "Backup",
     "replication": "Replication",
-    "fileRestore": "File-level restore"
+    "fileRestore": "File-level restore",
+    "configBackup": "Configuration backup"
   },
   "objectNouns": {
     "disk": {

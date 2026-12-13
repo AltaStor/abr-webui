@@ -37,13 +37,15 @@ export function LastRunSummary({ session }: { session: Session }) {
       : session.status === "warning" || session.status === "stopped"
         ? "text-warning"
         : "text-success";
+  // A run that stored the configuration moved no VM data.
+  const configRun = session.type === "config-backup";
   // The same sentence the run's detail panel and the manual-run dialog show for
   // a failed merge, instead of the appliance's log line — one failure, one
   // reason, whichever screen it is read on.
   const message =
     session.synthetic && session.status === "failed" && session.message
       ? syntheticFullFailureMessage(session.message)
-      : (session.message ?? (session.type === "replication" ? session.outcome : undefined));
+      : (session.message ?? (session.type === "replication" || configRun ? session.outcome : undefined));
 
   return (
     <Card className="p-5">
@@ -68,27 +70,33 @@ export function LastRunSummary({ session }: { session: Session }) {
       {message && <p className="mt-3 text-sm text-muted-foreground">{message}</p>}
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric surface="inset" label={t("objects.vms")} value={`${session.vmCount}`} />
-        <Metric surface="inset" label={t("metrics.processed")} value={formatStorage(session.processedGB)} />
-        <Metric surface="inset" label={t("metrics.transferred")} value={formatStorage(session.transferredGB)} />
-        <Metric surface="inset" label={t("metrics.duration")} value={formatDuration(session.durationSec)} />
-      </div>
-      <p className="mt-3 text-[11px] text-muted-foreground">
-        {t("lastRun.avgPrefix")} {formatThroughput(session.throughputMBps)} ·{" "}
-        {session.type === "replication" ? (
-          // "Updated" says it all; before the appliance reports what the run
-          // did, it is simply a replication.
-          (backupTypeLabel(session) ?? t("lastRun.kindReplication"))
-        ) : (
+        {!configRun && (
           <>
-            {backupTypeLabel(session) ?? t("runType.full")}
-            {/* "Nothing copied" is the whole story; "Full copy" needs its noun. */}
-            {session.type === "backup-copy"
-              ? !session.typeUnknown && ` ${t("lastRun.kindCopy")}`
-              : ` ${t("lastRun.kindBackup")}`}
+            <Metric surface="inset" label={t("objects.vms")} value={`${session.vmCount}`} />
+            <Metric surface="inset" label={t("metrics.processed")} value={formatStorage(session.processedGB)} />
+            <Metric surface="inset" label={t("metrics.transferred")} value={formatStorage(session.transferredGB)} />
           </>
         )}
-      </p>
+        <Metric surface="inset" label={t("metrics.duration")} value={formatDuration(session.durationSec)} />
+      </div>
+      {!configRun && (
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          {t("lastRun.avgPrefix")} {formatThroughput(session.throughputMBps)} ·{" "}
+          {session.type === "replication" ? (
+            // "Updated" says it all; before the appliance reports what the run
+            // did, it is simply a replication.
+            (backupTypeLabel(session) ?? t("lastRun.kindReplication"))
+          ) : (
+            <>
+              {backupTypeLabel(session) ?? t("runType.full")}
+              {/* "Nothing copied" is the whole story; "Full copy" needs its noun. */}
+              {session.type === "backup-copy"
+                ? !session.typeUnknown && ` ${t("lastRun.kindCopy")}`
+                : ` ${t("lastRun.kindBackup")}`}
+            </>
+          )}
+        </p>
+      )}
     </Card>
   );
 }

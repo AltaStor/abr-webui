@@ -47,7 +47,7 @@ import { LastRunCounts } from "./components/RunOutcome";
 import { apiErrorMessage } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
-import type { BackupJob, Repository, Session, SessionStatus } from "@/types";
+import type { BackupJob, JobType, Repository, Session, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, vmPlatformLookup } from "@/lib/replication";
@@ -87,6 +87,9 @@ const SCHEDULE_FILTERS: { value: ScheduleFilter; labelKey: string }[] = [
   { value: "disabled", labelKey: "filters.schedule.disabled" },
 ];
 
+/** The kinds of job, filtered and listed by the names `jobTypeMeta` gives them. */
+const JOB_TYPES: JobType[] = ["backup", "backup-copy", "replication", "config-backup"];
+
 function matchesRunStatus(job: BackupJob, filter: RunStatusFilter): boolean {
   if (filter === "all") return true;
   if (filter === "never") return job.lastStatus === null;
@@ -117,6 +120,10 @@ export default function JobsPage() {
   const canCreate = useCan("job.create");
   const canStart = useCan("job.start");
   const canEdit = useCan("job.edit");
+  // A config-backup job writes the whole configuration under a password of
+  // its editor's, so the appliance also asks for the right to export it.
+  const canExport = useCan("system.export");
+  const mayEdit = (job: BackupJob) => canEdit && (job.type !== "config-backup" || canExport);
   const canDelete = useCan("job.delete");
   const canStop = useCan("session.stop");
 
@@ -136,6 +143,7 @@ export default function JobsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<RunStatusFilter>("all");
   const [scheduleFilter, setScheduleFilter] = useState<ScheduleFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<JobType | "all">("all");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [deleteTarget, setDeleteTarget] = useState<BackupJob | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Session | null>(null);
@@ -210,8 +218,14 @@ export default function JobsPage() {
   }, [sessions]);
 
   const filtered = useMemo(
-    () => jobs.filter((j) => matchesRunStatus(j, statusFilter) && matchesSchedule(j, scheduleFilter)),
-    [jobs, statusFilter, scheduleFilter],
+    () =>
+      jobs.filter(
+        (j) =>
+          (typeFilter === "all" || j.type === typeFilter) &&
+          matchesRunStatus(j, statusFilter) &&
+          matchesSchedule(j, scheduleFilter),
+      ),
+    [jobs, typeFilter, statusFilter, scheduleFilter],
   );
 
   /* Labels come from the same metas the pills use, so the option a reader picks
@@ -297,6 +311,7 @@ export default function JobsPage() {
   // the reason) rather than being silently skipped, so the toast can never
   // report a count that doesn't match what the user selected.
   const alreadyDisabled = selectedJobs.filter((j) => j.state === "disabled");
+  const canEditSelection = selectedJobs.every(mayEdit);
   const disableBlocked = alreadyDisabled.length > 0;
   const bulkDisable = async () => {
     if (disableBlocked || selectedJobs.length === 0) return;
@@ -326,6 +341,12 @@ export default function JobsPage() {
     }
     setRowSelection({});
   };
+
+  /* Where a job writes: one repository, or each of a config-backup job's. */
+  const repositoryNames = (job: BackupJob): string[] =>
+    job.configBackup
+      ? job.configBackup.repositories.map((r) => repoById.get(r.id)?.name ?? r.name ?? r.id)
+      : [repoById.get(job.repositoryId)?.name ?? ""].filter(Boolean);
 
   /* ------------------------------- columns ------------------------------- */
   const columns = useMemo<ColumnDef<BackupJob, unknown>[]>(() => {
@@ -515,8 +536,14 @@ export default function JobsPage() {
         header: t("table.objects"),
         meta: { tooltip: t("table.objectsHint") },
         accessorFn: (j) => vmCountByJob.get(j.id) ?? j.vmIds.length,
+        // The configuration is no VM: a 0 there would read as a job that
+        // protects nothing.
         cell: ({ row }) => (
-          <span className="nums text-sm tabular-nums">{vmCountByJob.get(row.original.id) ?? row.original.vmIds.length}</span>
+          <span className="nums text-sm tabular-nums">
+            {row.original.type === "config-backup"
+              ? "—"
+              : (vmCountByJob.get(row.original.id) ?? row.original.vmIds.length)}
+          </span>
         ),
       },
       {
@@ -524,12 +551,13 @@ export default function JobsPage() {
         header: t("table.repository"),
         meta: { tooltip: t("table.repositoryHint") },
         enableSorting: false,
-        accessorFn: (j) => repoById.get(j.repositoryId)?.name ?? "—",
+        accessorFn: (j) => repositoryNames(j).join(" ") || "—",
         cell: ({ row }) => {
-          const repo = repoById.get(row.original.repositoryId);
+          const names = repositoryNames(row.original);
           return (
-            <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm text-muted-foreground">{repo?.name ?? t("common:generic.na")}</span>
+            <div className="flex items-center gap-1.5" title={names.join(", ")}>
+              <span className="truncate text-sm text-muted-foreground">{names[0] ?? t("common:generic.na")}</span>
+              {names.length > 1 && <span className="nums shrink-0 text-xs text-muted-foreground">+{names.length - 1}</span>}
             </div>
           );
         },
@@ -553,8 +581,8 @@ export default function JobsPage() {
                 // already closed but whose row hasn't caught up.
                 running && canStop ? () => setCancelTarget(running) : undefined
               }
-              onEdit={canEdit ? () => navigate(`/jobs/${row.original.id}/edit`) : undefined}
-              onToggleEnabled={canEdit ? (enabled) => handleToggle(row.original, enabled) : undefined}
+              onEdit={mayEdit(row.original) ? () => navigate(`/jobs/${row.original.id}/edit`) : undefined}
+              onToggleEnabled={mayEdit(row.original) ? (enabled) => handleToggle(row.original, enabled) : undefined}
               onDelete={canDelete ? () => setDeleteTarget(row.original) : undefined}
               deleteBlocked={jobHasActiveRun(row.original, sessions)}
             />
@@ -565,29 +593,43 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canDelete]);
+  }, [repoById, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canDelete]);
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={t("page.title")}
         description={t("page.description")}
+        /* Four buttons need the whole line until the window is wide. */
+        className="sm:flex-col sm:items-start xl:flex-row xl:items-end"
         actions={
-          tab === "jobs" && canCreate ? (
+          tab === "jobs" && (canCreate || canExport) ? (
             <>
-              <AddJobButton
-                blockedReason={addReplicationJobBlockedReason}
-                onClick={() => navigate("/jobs/new/replication")}
-                label={t("page.addReplicationJob")}
-                variant="outline"
-              />
-              <AddJobButton
-                blockedReason={addCopyJobBlockedReason}
-                onClick={() => navigate("/jobs/new/backup-copy")}
-                label={t("page.addCopyJob")}
-                variant="outline"
-              />
-              <AddJobButton blockedReason={addJobBlockedReason} onClick={() => navigate("/jobs/new/backup")} />
+              {canExport && (
+                <AddJobButton
+                  blockedReason={noRepositories ? t("page.addConfigJobNeedsRepo") : null}
+                  onClick={() => navigate("/jobs/new/config-backup")}
+                  label={t("page.addConfigJob")}
+                  variant="outline"
+                />
+              )}
+              {canCreate && (
+                <>
+                  <AddJobButton
+                    blockedReason={addReplicationJobBlockedReason}
+                    onClick={() => navigate("/jobs/new/replication")}
+                    label={t("page.addReplicationJob")}
+                    variant="outline"
+                  />
+                  <AddJobButton
+                    blockedReason={addCopyJobBlockedReason}
+                    onClick={() => navigate("/jobs/new/backup-copy")}
+                    label={t("page.addCopyJob")}
+                    variant="outline"
+                  />
+                  <AddJobButton blockedReason={addJobBlockedReason} onClick={() => navigate("/jobs/new/backup")} />
+                </>
+              )}
             </>
           ) : undefined
         }
@@ -653,6 +695,19 @@ export default function JobsPage() {
             aria-label={t("toolbar.searchLabel")}
           />
         </div>
+        <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as JobType | "all")}>
+          <SelectTrigger className="w-full sm:w-48" aria-label={t("toolbar.filterByType")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("filters.type.all")}</SelectItem>
+            {JOB_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {jobTypeMeta(type).label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as RunStatusFilter)}>
           <SelectTrigger className="w-full sm:w-48" aria-label={t("toolbar.filterByStatus")}>
             <SelectValue />
@@ -696,7 +751,7 @@ export default function JobsPage() {
               {t("bulk.run")}
             </Button>
           )}
-          {canEdit && (
+          {canEditSelection && (
             <BulkDisableButton
               blockedCount={alreadyDisabled.length}
               selectedCount={selectedIds.length}
@@ -734,7 +789,7 @@ export default function JobsPage() {
         pageSize={12}
         // `search` already resets the page through `globalFilter`; the status
         // chips filter `data` before the table sees it, so they need this.
-        resetPageKey={`${statusFilter}:${scheduleFilter}`}
+        resetPageKey={`${typeFilter}:${statusFilter}:${scheduleFilter}`}
         emptyState={
           jobs.length === 0 ? (
             <EmptyState
@@ -773,6 +828,7 @@ export default function JobsPage() {
         onOpenChange={(o) => !o && setDeleteTarget(null)}
         label={deleteTarget?.name ?? ""}
         replica={replicaOf(liveDeleteTarget)}
+        configBackup={liveDeleteTarget?.type === "config-backup"}
         runningCount={liveDeleteTarget && jobHasActiveRun(liveDeleteTarget, sessions) ? 1 : 0}
         onConfirm={({ deleteReplica }) => deleteTarget && handleDelete(deleteTarget, deleteReplica)}
       />

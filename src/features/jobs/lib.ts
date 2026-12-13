@@ -5,6 +5,7 @@ import {
   CopyPlus,
   DatabaseBackup,
   HardDriveDownload,
+  ServerCog,
   type LucideIcon,
 } from "@/lib/icons";
 import type {
@@ -107,13 +108,15 @@ export function scheduleLabel(schedule: Schedule, disabled = false): string {
  * only when started by hand.
  */
 export function jobScheduleLabel(
-  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual"> & {
+  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual" | "configBackup"> & {
     replication?: Pick<ReplicationSettings, "scheduled" | "runAfterSource" | "sourceJob">;
   },
 ): string {
   const disabled = job.state === "disabled";
   // A backup job without a regular schedule (ABR-596).
   if (job.manual && !disabled) return i18n.t("jobs:schedule.manual");
+  // Monthly and every few minutes are only told by its own settings.
+  if (job.configBackup?.schedule && !disabled) return fullSchedulePattern(job.configBackup.schedule);
   const repl = job.replication;
   if (repl && !disabled) {
     const after = repl.runAfterSource
@@ -302,6 +305,8 @@ export function jobTypeMeta(type: JobType): JobTypeMeta {
       return { label: i18n.t("jobs:type.replication"), icon: CopyPlus };
     case "backup-copy":
       return { label: i18n.t("jobs:type.backupCopy"), icon: HardDriveDownload };
+    case "config-backup":
+      return { label: i18n.t("jobs:type.configBackup"), icon: ServerCog };
     case "backup":
     default:
       return { label: i18n.t("jobs:type.backup"), icon: DatabaseBackup };

@@ -13,7 +13,8 @@
     "fileBackup": "Datei-Backup",
     "serverBackup": "Server-Backup",
     "backup": "Backup",
-    "fileRestore": "Wiederherstellung auf Dateiebene"
+    "fileRestore": "Wiederherstellung auf Dateiebene",
+    "configBackup": "Konfigurationssicherung"
   },
   "objectNouns": {
     "disk": {

@@ -13,7 +13,7 @@ import { TimeStamp } from "@/components/TimeStamp";
 import { SESSION_META, toneFg } from "@/lib/status";
 import { formatDuration, formatFullDateTime, formatRelative, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
-import { isVerify, runKind } from "@/features/activity/lib";
+import { isConfigBackup, movesNoVmData, runKind } from "@/features/activity/lib";
 import { utcTitle } from "@/lib/time";
 
 export function LiveActivityPanel() {
@@ -116,12 +116,12 @@ export function LiveActivityPanel() {
                   />
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="truncate" title={s.stageMessage}>
-                      {s.stageMessage ?? t("live.processing", { name: current })}
+                      {s.stageMessage ?? (current ? t("live.processing", { name: current }) : runKind(s))}
                     </span>
                     {/* A verification moves no data — the appliance reports only
                         percent for it, so the rate and read figures are dropped
                         rather than shown as a permanent "0.0 MB/s · 0 GB". */}
-                    {!isVerify(s) && !s.noByteCounters && (
+                    {!movesNoVmData(s) && !s.noByteCounters && (
                       <span className="flex shrink-0 items-center gap-3 nums">
                         <span className="flex items-center gap-1">
                           <Gauge className="h-3 w-3" />
@@ -157,7 +157,7 @@ export function LiveActivityPanel() {
                       falling through a chained ternary and painting red. */}
                   <Icon className={`h-4 w-4 shrink-0 ${toneFg(meta.tone)}`} />
                   <span className="min-w-0 flex-1 truncate text-sm">{s.jobName}</span>
-                  <span className="nums hidden shrink-0 text-xs text-muted-foreground sm:block">{formatStorage(s.processedGB)}</span>
+                  <span className="nums hidden shrink-0 text-xs text-muted-foreground sm:block">{isConfigBackup(s) ? "—" : formatStorage(s.processedGB)}</span>
                   <span className="nums hidden shrink-0 text-xs text-muted-foreground md:block">{formatDuration(s.durationSec)}</span>
                   <TimeStamp value={s.finishedAt} size="xs" align="right" className="shrink-0" />
                 </Link>

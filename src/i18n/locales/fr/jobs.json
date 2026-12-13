@@ -69,7 +69,8 @@
   "type": {
     "replication": "Réplication",
     "backupCopy": "Copie de sauvegarde",
-    "backup": "Sauvegarde"
+    "backup": "Sauvegarde",
+    "configBackup": "Sauvegarde de configuration"
   },
   "runType": {
     "full": "Complète",
@@ -170,7 +171,9 @@
     "addJob": "Ajouter une tâche de sauvegarde",
     "addJobNeedsBoth": "Connectez un environnement et ajoutez un dépôt avant de créer une tâche de sauvegarde.",
     "addJobNeedsEnv": "Connectez un environnement avant de créer une tâche de sauvegarde.",
-    "addJobNeedsRepo": "Ajoutez un dépôt avant de créer une tâche de sauvegarde."
+    "addJobNeedsRepo": "Ajoutez un dépôt avant de créer une tâche de sauvegarde.",
+    "addConfigJob": "Ajouter une tâche de sauvegarde de configuration",
+    "addConfigJobNeedsRepo": "Ajoutez d’abord un référentiel : les sauvegardes de configuration sont stockées dans des référentiels."
   },
   "addMenu": {
     "vm": {
@@ -202,6 +205,9 @@
       "all": "Toutes les planifications",
       "enabled": "Planification activée",
       "disabled": "Planification désactivée"
+    },
+    "type": {
+      "all": "Tous les types de tâche"
     }
   },
   "table": {
@@ -248,7 +254,8 @@
     "searchPlaceholder": "Rechercher des tâches par nom ou périmètre…",
     "searchLabel": "Rechercher des tâches",
     "filterByStatus": "Filtrer par statut de la dernière exécution",
-    "filterBySchedule": "Filtrer par état de planification"
+    "filterBySchedule": "Filtrer par état de planification",
+    "filterByType": "Filtrer par type de tâche"
   },
   "bulk": {
     "selected": "{{count}} sélectionné(s)",
@@ -286,7 +293,8 @@
     "runOptions": "Options d'exécution",
     "deleteJob": "Supprimer la tâche",
     "applyRetention": "Appliquer la rétention maintenant…",
-    "applyRetentionHint": "Supprimer maintenant les points de restauration que la rétention de cette tâche ne garde plus, au lieu d’attendre sa prochaine exécution. Vous voyez ce qui part avant toute suppression."
+    "applyRetentionHint": "Supprimer maintenant les points de restauration que la rétention de cette tâche ne garde plus, au lieu d’attendre sa prochaine exécution. Vous voyez ce qui part avant toute suppression.",
+    "runNowConfigHint": "Enregistrer maintenant la configuration dans tous les référentiels de cette tâche."
   },
   "toast": {
     "started": "{{name}} démarrée",
@@ -393,7 +401,10 @@
       "readingStaging": "Lecture et préparation de la source",
       "replicatingToTarget": "Réplication vers la cible",
       "streamingToRepository": "Diffusion vers le référentiel",
-      "inProgress": "Exécution en cours"
+      "inProgress": "Exécution en cours",
+      "configBackupCompleted": "Sauvegarde de configuration terminée",
+      "configBackupFailed": "Échec de la sauvegarde de configuration",
+      "configBackupStopped": "Sauvegarde de configuration arrêtée"
     },
     "rate": {
       "averageTransfer": "Débit de transfert moyen",
@@ -427,7 +438,9 @@
       "toTarget": "Vers la cible",
       "storedRepo": "Stocké · réf."
     },
-    "triggered": "Déclenchée {{by}}."
+    "triggered": "Déclenchée {{by}}.",
+    "storingConfiguration": "Enregistrement de la configuration dans les référentiels",
+    "progressLabelConfigBackup": "Progression de la sauvegarde de configuration {{job}}"
   },
   "summary": {
     "reviewChanges": "Vérifier les modifications",
@@ -1138,6 +1151,89 @@
       "partial_other": "La rétention de {{name}} n’a pas pu supprimer {{count}} points de restauration ; ils sont conservés pour le prochain passage",
       "done_one": "La rétention de {{name}} a supprimé {{count}} point de restauration",
       "done_other": "La rétention de {{name}} a supprimé {{count}} points de restauration"
+    }
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Configuration, aucun référentiel",
+      "single": "Configuration vers {{repository}}",
+      "more_one": "Configuration vers {{repository}} et {{count}} autre",
+      "more_other": "Configuration vers {{repository}} et {{count}} autres"
+    },
+    "form": {
+      "title": "Nouvelle tâche de sauvegarde de configuration",
+      "editTitle": "Modifier la tâche de sauvegarde de configuration",
+      "description": "Enregistrez la configuration de cette appliance, chiffrée, dans un ou plusieurs référentiels : tâches, points de restauration, référentiels, environnements et utilisateurs.",
+      "editDescription": "Les modifications s’appliquent dès la prochaine exécution.",
+      "descriptionLabel": "Description (facultatif)",
+      "repositories": "Sélectionner les référentiels",
+      "repositoriesHint": "Chaque exécution enregistre une copie dans chaque référentiel sélectionné. Choisissez-en au moins un qui n’est pas sur cette appliance : une copie sur son propre disque est perdue avec elle.",
+      "heldByLock_one": "Object Lock conserve chaque copie pendant {{count}} jour",
+      "heldByLock_other": "Object Lock conserve chaque copie pendant {{count}} jours",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "keepPassword": "Laissez vide pour conserver le mot de passe actuel.",
+      "oldCopies": "Les copies déjà enregistrées ne s’ouvrent qu’avec le mot de passe avec lequel elles ont été faites.",
+      "periodic": "Périodique",
+      "every": "Toutes les",
+      "noSchedule": "Sans planification",
+      "noScheduleHint": "La tâche ne s’exécute que lorsque vous la lancez.",
+      "enabled": "Tâche activée",
+      "enabledHint": "Elle s’exécute selon sa planification et quand vous la lancez.",
+      "disabledHint": "Elle ne s’exécute pas tant que vous ne l’activez pas."
+    },
+    "passwordWarning": "La sauvegarde contient les identifiants et les clés de chiffrement du catalogue, protégés uniquement par ce mot de passe. Il est impossible de le récupérer et, sans lui, la sauvegarde ne peut pas être restaurée. Conservez-le ailleurs que sur cette appliance.",
+    "confirmLabel": "Répéter le mot de passe",
+    "passwordHint": "Au moins {{count}} caractères.",
+    "previousKept": "la copie qui existait est conservée comme précédente",
+    "noPrevious": "aucune copie antérieure n’a été conservée",
+    "lockedUntil": "Protégée par Object Lock jusqu’au",
+    "encryption": "Avec le mot de passe de la tâche",
+    "errors": {
+      "repository": "Sélectionnez au moins un référentiel.",
+      "tooShort": "Saisissez un mot de passe d’au moins {{count}} caractères.",
+      "mismatch": "Les mots de passe ne correspondent pas."
+    },
+    "firstRun": {
+      "disabled": "une fois activée"
+    },
+    "summary": {
+      "stores": "Enregistre",
+      "configuration": "Configuration de l’appliance",
+      "repositories": "Référentiels",
+      "nextRun": "Prochaine exécution",
+      "copies": "Copies conservées",
+      "copiesValue": "Actuelle et précédente"
+    },
+    "interval": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} heure",
+      "hours_other": "{{count}} heures",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    },
+    "stats": {
+      "lastCopies": "Dernières copies",
+      "stored": "{{taken}} sur {{total}} enregistrées",
+      "lastCopiesHint": "Lors de la dernière exécution",
+      "passwordSet": "Défini",
+      "passwordMissing": "Non défini",
+      "passwordHint": "Chiffre chaque copie"
+    },
+    "results": {
+      "title": "Dernier résultat dans chaque référentiel",
+      "description": "Pour restaurer une copie, ouvrez son référentiel sous Référentiels.",
+      "none": "Aucune exécution",
+      "ok": "Enregistrée",
+      "failed": "Non enregistrée"
+    },
+    "history": {
+      "empty": "Dès que la tâche s’exécute, chaque exécution est listée ici avec le résultat par référentiel."
+    },
+    "delete": {
+      "body": "Les sauvegardes de configuration enregistrées restent dans leurs référentiels. Cette action est irréversible.",
+      "kept": "Les sauvegardes de configuration enregistrées sont toujours dans leurs référentiels."
     }
   }
 }

@@ -40,7 +40,7 @@ export function RunRow({ session: s, onOpen }: { session: Session; onOpen: (sess
       ? t("row.aria.percentComplete", { percent: Math.round(s.progress) })
       : t("row.aria.ranIn", { duration: formatDuration(s.durationSec) }),
     ...(running && s.stageMessage ? [s.stageMessage] : []),
-    t("row.aria.objects", { count: s.vmCount }),
+    ...(s.vmCount > 0 ? [t("row.aria.objects", { count: s.vmCount })] : []),
     ...(s.transferredGB > 0 ? [t("row.aria.transferred", { size: formatStorage(s.transferredGB, 0) })] : []),
   ].join(", ");
 
@@ -105,7 +105,7 @@ export function RunRow({ session: s, onOpen }: { session: Session; onOpen: (sess
         </span>
 
         {/* Objects (VMs) */}
-        <span className="nums text-xs text-muted-foreground">{s.vmCount}</span>
+        <span className="nums text-xs text-muted-foreground">{s.vmCount || "—"}</span>
 
         {/* Processed — 0 means untracked (no byte-level telemetry for this run),
             not "nothing moved", so it reads as unknown rather than a false zero. */}

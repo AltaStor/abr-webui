@@ -19,7 +19,7 @@ import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
 import type { Session, VmRunResult } from "@/types";
 import { PipelineStages } from "@/components/PipelineStages";
-import { isVerify, TRIGGER_META } from "@/features/activity/lib";
+import { isConfigBackup, movesNoVmData, TRIGGER_META } from "@/features/activity/lib";
 import i18n from "@/i18n";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
@@ -76,7 +76,8 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // reports only percent + a message for it. Without this the panel would show
   // a dead rate meter — or, since the rate is permanently 0, sit in the
   // "preparing" state for the whole run — and two byte tiles stuck at 0 GB.
-  const verify = isVerify(session);
+  const noTransfer = movesNoVmData(session);
+  const configRun = isConfigBackup(session);
   // "storing": the guest read is done and real bytes are streaming into the
   // repository (agent-backed VMs) — a distinct, honest phase so the run
   // isn't reported "done" while gigabytes are still moving to disk.
@@ -88,7 +89,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // "preparing": an agent-backed run whose real guest read hasn't started yet
   // (the agent is taking a VSS snapshot) — no pipeline and no rate. Once real
   // bytes move, hasPipeline lights up and we show the live graph instead.
-  const preparing = !terminal && !storing && !hasPipeline && !verify && (session.throughputMBps ?? 0) === 0;
+  const preparing = !terminal && !storing && !hasPipeline && !noTransfer && (session.throughputMBps ?? 0) === 0;
   // No byte counters from the source (yet): the figures are missing, not 0.
   const noCounters = !terminal && !!session.noByteCounters;
 
@@ -103,7 +104,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // A backup copy reads stored backups, never the guest (ABR-590).
   const copyRun = session.type === "backup-copy";
   // What the run is called in its headline: a replication, a copy or a backup.
-  const runKind = replication ? "replication" : copyRun ? "copy" : "backup";
+  const runKind = replication ? "replication" : copyRun ? "copy" : configRun ? "configBackup" : "backup";
   const headline = terminal
     ? session.status === "success"
       ? t(`run.headline.${runKind}Completed`)
@@ -134,7 +135,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
       <div className={cn("h-0.5 w-full", tc.rail)} />
 
       <p className="sr-only" aria-live="polite">
-        {t("run.sr.status", {
+        {configRun ? `${session.jobName} — ${headline.toLowerCase()}` : t("run.sr.status", {
           job: session.jobName,
           state: terminal || storing ? headline.toLowerCase() : t("run.sr.running"),
           done: doneCount,
@@ -171,11 +172,13 @@ export function ActiveRunPanel({ session }: { session: Session }) {
             >
               {terminal ? (
                 session.message ??
-                (replication ? session.outcome : undefined) ?? (
+                (replication || configRun ? session.outcome : undefined) ?? (
                   <>{t("run.protected", { done: doneCount, total: session.vmCount, noun: objectNoun })}</>
                 )
               ) : session.stageMessage ? (
                 session.stageMessage
+              ) : configRun ? (
+                t("run.storingConfiguration")
               ) : storing ? (
                 <Trans i18nKey="run.storingBackup" ns="jobs" components={{ 1: <span className="font-medium text-foreground" /> }} />
               ) : (
@@ -194,7 +197,9 @@ export function ActiveRunPanel({ session }: { session: Session }) {
               ? t("run.progressLabelReplication", { job: session.jobName })
               : copyRun
                 ? t("run.progressLabelCopy", { job: session.jobName })
-                : t("run.progressLabelBackup", { job: session.jobName })
+                : configRun
+                  ? t("run.progressLabelConfigBackup", { job: session.jobName })
+                  : t("run.progressLabelBackup", { job: session.jobName })
           } />
         </div>
 
@@ -204,7 +209,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
             storing — so the graph isn't dark while gigabytes stream. */}
         {hasPipeline && <PipelineStages session={session} />}
 
-        {verify ? null : preparing ? (
+        {noTransfer ? null : preparing ? (
           /* Before the first bytes move — no honest rate yet. A backup is
              snapshotting the guest; a copy is opening the restore points it
              copies, and never touches the guest (ABR-590). */
@@ -231,10 +236,10 @@ export function ActiveRunPanel({ session }: { session: Session }) {
           </div>
         )}
 
-        <div className={cn("grid gap-3", verify ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
-          <Metric className="bg-muted/30 px-3 py-2" icon={Radio} label={t("run.metrics.objectsDone", { objects: objectsShort })} value={`${doneCount}/${session.vmCount}`} />
+        <div className={cn("grid gap-3", noTransfer ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
+          {!configRun && <Metric className="bg-muted/30 px-3 py-2" icon={Radio} label={t("run.metrics.objectsDone", { objects: objectsShort })} value={`${doneCount}/${session.vmCount}`} />}
           <Metric className="bg-muted/30 px-3 py-2" icon={Timer} label={t("run.metrics.elapsed")} value={formatDuration(session.durationSec)} />
-          {!verify && (
+          {!noTransfer && (
             <>
               <Metric className="bg-muted/30 px-3 py-2" label={t(copyRun ? "run.metrics.readSource" : "run.metrics.readGuest")} value={noCounters ? "—" : <CountUp value={session.processedGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
               <Metric className="bg-muted/30 px-3 py-2" label={t("run.metrics.storedRepo")} value={noCounters ? "—" : <CountUp value={session.transferredGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
@@ -243,16 +248,18 @@ export function ActiveRunPanel({ session }: { session: Session }) {
         </div>
 
         {/* Per-VM list — each machine ripples as it completes. */}
-        <div className="border border-border">
-          <div className="label-overline border-b border-border px-3 py-1.5">
-            {objectsHeading}
+        {!configRun && (
+          <div className="border border-border">
+            <div className="label-overline border-b border-border px-3 py-1.5">
+              {objectsHeading}
+            </div>
+            <div className="max-h-44 divide-y divide-border/50 overflow-y-auto">
+              {session.vmResults.map((r) => (
+                <VmRunRow key={r.vmId} r={r} hideBytes={noTransfer} />
+              ))}
+            </div>
           </div>
-          <div className="max-h-44 divide-y divide-border/50 overflow-y-auto">
-            {session.vmResults.map((r) => (
-              <VmRunRow key={r.vmId} r={r} hideBytes={verify} />
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* Streaming log */}
         <LogViewer lines={liveLogs} live height={240} />

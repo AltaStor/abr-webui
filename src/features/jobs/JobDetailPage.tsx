@@ -61,6 +61,7 @@ import { RunHistoryTable } from "./components/RunHistoryTable";
 import { JobObjectsTab } from "./components/JobObjectsTab";
 import { JobSettingsTab } from "./components/JobSettingsTab";
 import { DeleteJobDialog, deletedDescription, replicaOf } from "./components/DeleteJobDialog";
+import { ConfigBackupResults, ConfigBackupRuns, ConfigBackupTiles } from "./components/ConfigBackupJobDetails";
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
 import { utcTitle } from "@/lib/time";
@@ -84,7 +85,8 @@ export default function JobDetailPage() {
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canStart = useCan("job.start");
-  const canEdit = useCan("job.edit");
+  const mayEdit = useCan("job.edit");
+  const mayExport = useCan("system.export");
   const canDelete = useCan("job.delete");
   const canRetention = useCan("job.retention");
 
@@ -173,6 +175,10 @@ export default function JobDetailPage() {
   const runsFull = job.type === "backup" || job.type === "backup-copy";
   /* A replication job keeps no backups: its tiles are about the replica. */
   const repl = job.replication;
+  /* A config-backup job has no VMs, retention or options either, and changing
+   * one takes the right to export the configuration it writes (ABR-786). */
+  const config = job.configBackup;
+  const canEdit = mayEdit && (!config || mayExport);
 
   /* ------------------------------- actions ------------------------------- */
   /* Console-owned sentence first, the appliance's own words underneath — they
@@ -299,7 +305,7 @@ export default function JobDetailPage() {
                 variant="default"
                 onClick={() => handleRun()}
                 disabled={running}
-                title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
+                title={config ? t("actions.runNowConfigHint") : t("actions.runNowHint")}
               >
                 <Play className="h-4 w-4" />
                 {t("actions.runNow")}
@@ -398,7 +404,9 @@ export default function JobDetailPage() {
           value={<span className="nums">{job.lastRunAt && job.successRate !== null ? `${job.successRate}%` : "—"}</span>}
           hint={t("detailStats.recentRuns")}
         />
-        {repl ? (
+        {config ? (
+          <ConfigBackupTiles settings={config} />
+        ) : repl ? (
           <>
             <KpiCard
               density="compact"
@@ -466,7 +474,7 @@ export default function JobDetailPage() {
           hint={job.nextRunAt ? formatFullDateTime(job.nextRunAt) : t("detailStats.notScheduled")}
           hintTitle={utcTitle(job.nextRunAt)}
         />
-        {repl ? (
+        {config ? null : repl ? (
           /* When the replica was last brought up to date, and to which restore
              point of the source: how old the replica is if it is needed now. */
           <KpiCard
@@ -501,9 +509,9 @@ export default function JobDetailPage() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">{t("detailTabs.overview")}</TabsTrigger>
-          <TabsTrigger value="objects">{t("detailTabs.objects")}</TabsTrigger>
+          {!config && <TabsTrigger value="objects">{t("detailTabs.objects")}</TabsTrigger>}
           <TabsTrigger value="history">{t("detailTabs.history")}</TabsTrigger>
-          <TabsTrigger value="settings">{t("detailTabs.settings")}</TabsTrigger>
+          {!config && <TabsTrigger value="settings">{t("detailTabs.settings")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -516,7 +524,11 @@ export default function JobDetailPage() {
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <ThroughputChart sessions={jobSessions} accent={job.accent} />
+              {config ? (
+                <ConfigBackupResults settings={config} />
+              ) : (
+                <ThroughputChart sessions={jobSessions} accent={job.accent} />
+              )}
             </div>
             <div className="lg:col-span-5">
               <Card className="flex h-full flex-col p-5">
@@ -536,7 +548,17 @@ export default function JobDetailPage() {
                       <Detail label={t("copy.about.window")} value={copyWindowLabel(copy.window)} />
                     </>
                   )}
-                  {repl ? (
+                  {config ? (
+                    <>
+                      <Detail
+                        label={t("configBackup.summary.repositories")}
+                        value={config.repositories.map((r) => r.name ?? r.id).join(", ")}
+                      />
+                      <Detail label={t("configBackup.summary.stores")} value={t("configBackup.summary.configuration")} />
+                      <Detail label={t("configBackup.summary.copies")} value={t("configBackup.summary.copiesValue")} />
+                      <Detail label={t("about.encryption")} value={t("configBackup.encryption")} />
+                    </>
+                  ) : repl ? (
                     <ReplicationAbout replication={repl} />
                   ) : (
                     <>
@@ -562,19 +584,21 @@ export default function JobDetailPage() {
         </TabsContent>
 
         <TabsContent value="objects">
-          <JobObjectsTab job={job} />
+          {!config && <JobObjectsTab job={job} />}
         </TabsContent>
 
         <TabsContent value="history">
-          <RunHistoryTable sessions={jobSessions} />
+          {config ? <ConfigBackupRuns sessions={jobSessions} /> : <RunHistoryTable sessions={jobSessions} />}
         </TabsContent>
 
         <TabsContent value="settings">
-          <JobSettingsTab
-            job={job}
-            repository={repository}
-            onApplyRetention={runsFull && canRetention ? () => setRetentionOpen(true) : undefined}
-          />
+          {!config && (
+            <JobSettingsTab
+              job={job}
+              repository={repository}
+              onApplyRetention={runsFull && canRetention ? () => setRetentionOpen(true) : undefined}
+            />
+          )}
         </TabsContent>
       </Tabs>
 
@@ -584,6 +608,7 @@ export default function JobDetailPage() {
         label={job.name}
         runningCount={deleteBlocked ? 1 : 0}
         replica={replicaOf(job)}
+        configBackup={Boolean(config)}
         onConfirm={({ deleteReplica }) => handleDelete(deleteReplica)}
       />
       {runsFull && <RetentionDialog job={job} open={retentionOpen} onOpenChange={setRetentionOpen} />}
