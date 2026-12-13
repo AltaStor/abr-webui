@@ -43,6 +43,8 @@ const NO_WORLD_WRITE: RepositoryWriteResult = {
   checks: [],
 };
 
+const NO_WORLD_CONFIG_BACKUP = { ok: false as const, message: "world not started", code: null };
+
 function resolveInitialMode(): WorldMode {
   const fromUrl = new URLSearchParams(window.location.search).get("world");
   if (fromUrl === "sim" || fromUrl === "live") {
@@ -77,6 +79,10 @@ export const useWorldStore = create<WorldState>(() => ({
       : Promise.reject(new Error("world not started")),
   updateJob: (jobId, patch) =>
     driver?.actions.updateJob(jobId, patch) ?? Promise.resolve(),
+  createConfigBackupJob: (input) =>
+    driver?.actions.createConfigBackupJob(input) ?? Promise.reject(new Error("world not started")),
+  updateConfigBackupJob: (jobId, patch) =>
+    driver?.actions.updateConfigBackupJob(jobId, patch) ?? Promise.reject(new Error("world not started")),
   setJobEnabled: (jobId, enabled) =>
     driver?.actions.setJobEnabled(jobId, enabled) ?? Promise.resolve(),
   deleteJob: (jobId, opts) =>
@@ -139,7 +145,13 @@ export const useWorldStore = create<WorldState>(() => ({
   deleteRepository: (id) =>
     driver?.actions.deleteRepository(id) ??
     Promise.resolve({ ok: false, reason: "error", message: "world not started" } as const),
-  rescanRepository: (id) => driver?.actions.rescanRepository(id) ?? Promise.resolve(),
+  rescanRepository: (id) =>
+    driver?.actions.rescanRepository(id) ?? Promise.resolve({ ok: false as const, message: "world not started" }),
+  listConfigBackups: (id) => driver?.actions.listConfigBackups(id) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  storeConfigBackup: (id, password) =>
+    driver?.actions.storeConfigBackup(id, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  restoreConfigBackup: (id, password, which) =>
+    driver?.actions.restoreConfigBackup(id, password, which) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   rebuildRepository: (id, input) =>
     driver?.actions.rebuildRepository(id, input) ?? Promise.resolve({ ok: false, message: "world not started" }),
   addBackupKeys: (backupId, keys) =>

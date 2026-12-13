@@ -18,6 +18,7 @@ import type { ApplianceEventMessage } from "@/services/api.http";
 import type { BackupJob, LogLine, RepositoryValidationResult, Session, VM } from "@/types";
 import type {
   BlockingJobRef,
+  ConfigBackupOutcome,
   EnvDeleteResult,
   JobPatch,
   RepoDeleteResult,
@@ -59,6 +60,15 @@ function apiFailureMessage(err: unknown): string {
     return api.apiErrorMessage(err) ?? `Request failed (${err.status})`;
   }
   return "Appliance unreachable";
+}
+
+/** A configuration backup request, with the appliance's refusal as a value. */
+async function configBackupOutcome<T>(send: () => Promise<T>): Promise<ConfigBackupOutcome<T>> {
+  try {
+    return { ok: true, value: await send() };
+  } catch (err) {
+    return { ok: false, message: apiFailureMessage(err), code: err instanceof api.ApiError ? api.apiErrorCode(err) : null };
+  }
 }
 
 /** A rejected repository create/edit, with the probes the appliance blamed. */
@@ -901,6 +911,25 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }));
     },
 
+    createConfigBackupJob: async (input) => {
+      const job = await api.createConfigBackupJob(input);
+      if (stopped) return job;
+      handle.set((s) => ({
+        jobs: [job, ...s.jobs.filter((j) => j.id !== job.id)],
+        revision: s.revision + 1,
+      }));
+      return job;
+    },
+
+    updateConfigBackupJob: async (jobId, patch) => {
+      const job = await api.updateConfigBackupJob(jobId, patch);
+      if (stopped) return;
+      handle.set((s) => ({
+        jobs: s.jobs.map((j) => (j.id === jobId ? job : j)),
+        revision: s.revision + 1,
+      }));
+    },
+
     setJobEnabled: async (jobId, enabled) => {
       const current = handle.get().jobs.find((j) => j.id === jobId);
       if (!current) return;
@@ -1378,18 +1407,40 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     },
 
     rescanRepository: async (id) => {
-      // Server flips to "scanning" now and emits repository.updated when it
-      // settles; the SSE handler refreshes the row — no optimistic patch needed.
-      try {
-        const repo = await api.rescanRepository(id);
-        if (stopped) return;
-        handle.set((s) => ({
-          repositories: s.repositories.map((r) => (r.id === id ? repo : r)),
-          revision: s.revision + 1,
-        }));
-      } catch {
-        if (!stopped) await refreshRepositories();
+      // The answer comes when the scan is over, with what it found; the scan
+      // also updates the repository's record and, where it stored manifests,
+      // its restore points'.
+      const scan = await configBackupOutcome(() => api.rescanRepository(id));
+      if (!stopped) {
+        try {
+          const repo = await api.getRepository(id);
+          if (!stopped)
+            handle.set((s) => ({
+              repositories: s.repositories.map((r) => (r.id === id ? repo : r)),
+              revision: s.revision + 1,
+            }));
+        } catch {
+          if (!stopped) await refreshRepositories();
+        }
+        if (scan.ok && scan.value.manifests?.saved && !stopped) void runHydrate(true).catch(() => undefined);
       }
+      return scan.ok ? { ok: true, report: scan.value } : { ok: false, message: scan.message };
+    },
+
+    listConfigBackups: (id) => configBackupOutcome(() => api.listConfigBackups(id)),
+
+    storeConfigBackup: (id, password) => configBackupOutcome(() => api.storeConfigBackup(id, password)),
+
+    restoreConfigBackup: async (id, password, which) => {
+      const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, which));
+      // Every record the archive holds may have changed, the repository it was
+      // read from included: its restored record can take the place of this one.
+      // A hydrate already under way may have read them before they did.
+      if (outcome.ok && !stopped) {
+        await hydrateInFlight?.catch(() => undefined);
+        await runHydrate().catch(() => undefined);
+      }
+      return outcome;
     },
 
     rebuildRepository: async (id, input) => {
@@ -1473,6 +1524,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // appliance updates the record's status from what it found, so pull the
         // list back before the panel renders a verdict next to a stale badge.
         if (!stopped) await refreshRepositories();
+        // Manifests it stored are no longer pending on their restore points.
+        if (result.manifests?.saved && !stopped) void runHydrate(true).catch(() => undefined);
         return result;
       } catch (err) {
         return repositoryValidationFailure(err);

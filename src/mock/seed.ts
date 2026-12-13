@@ -5,6 +5,7 @@ import { seededRandom } from "@/lib/utils";
 import { simChainId, simCompressionRatio } from "@/lib/restore-points";
 import { nextFullBackupRun } from "@/lib/schedule";
 import { fileRestoreRunName } from "@/lib/format";
+import { seedConfigJob, seedConfigSessions } from "@/mock/configBackups";
 import type {
   Alert,
   BackupJob,
@@ -583,6 +584,10 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
   const vmName = (id: string) => vms.find((v) => v.id === id)?.name ?? id;
 
   for (const job of jobs) {
+    if (job.type === "config-backup") {
+      sessions.push(...seedConfigSessions(job));
+      continue;
+    }
     // History depth depends on cadence.
     const runsBack =
       job.schedule.frequency === "hourly" ? 16 : job.schedule.frequency === "weekly" ? 4 : 10;
@@ -942,14 +947,33 @@ function buildReplicas(jobs: BackupJob[], vms: VM[], environments: Environment[]
   return out;
 }
 
+/** The repository whose bucket did not answer when the last backups in it
+ *  ended: their manifests are still to be stored there (ABR-786). */
+const PENDING_MANIFESTS = { repositoryId: "repo-objlock", points: 2, error: "the bucket did not answer within 60 seconds" };
+
+function withPendingManifests(points: RestorePoint[], repositories: Repository[]): RestorePoint[] {
+  const newest = new Set(
+    points
+      .filter((p) => p.repositoryId === PENDING_MANIFESTS.repositoryId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, PENDING_MANIFESTS.points)
+      .map((p) => p.id),
+  );
+  for (const repo of repositories) if (repo.id === PENDING_MANIFESTS.repositoryId) repo.pendingManifests = newest.size;
+  return points.map((p) => (newest.has(p.id) ? { ...p, manifestPending: true, manifestError: PENDING_MANIFESTS.error } : p));
+}
+
 export function createSeedWorld(): World {
   const environments = buildEnvironments();
   const hosts = buildHosts(environments);
   const vms = buildVms(environments, hosts);
   const repositories = buildRepositories();
   const baseJobs = buildJobs(vms);
-  const restorePoints = withObjectLocks(withSessionLocks(buildRestorePoints(vms, baseJobs), repositories), repositories);
-  const jobs = withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints);
+  const restorePoints = withPendingManifests(
+    withObjectLocks(withSessionLocks(buildRestorePoints(vms, baseJobs), repositories), repositories),
+    repositories,
+  );
+  const jobs = [...withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints), seedConfigJob()];
   const sessions = buildSessions(jobs, vms);
   const alerts = buildAlerts();
   const threats = buildThreats();

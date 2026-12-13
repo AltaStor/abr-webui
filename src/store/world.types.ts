@@ -20,6 +20,9 @@ import type {
   AuditEvent,
   BackupCopySettings,
   BackupJob,
+  CatalogImportResult,
+  ConfigBackupJobInput,
+  ConfigBackupWhich,
   CreateEnvironmentInput,
   CreateRepositoryInput,
   Environment,
@@ -53,6 +56,10 @@ import type {
   KeyResult,
   RebuildRequest,
   RebuildResult,
+  RepositoryConfigBackups,
+  RepositoryScanResult,
+  StoredConfigBackup,
+  VmJobType,
 } from "@/types";
 
 export type WorldMode = "live" | "sim";
@@ -232,9 +239,13 @@ export type RestorePointDeleteResult =
   | { ok: false; reason: "gfs-protected" }
   | { ok: false; reason: "error"; message: string };
 
+/** A configuration backup action on a repository: what it answered, or the
+ *  appliance's refusal, whose `code` tells a wrong password from the rest. */
+export type ConfigBackupOutcome<T> = { ok: true; value: T } | { ok: false; message: string; code: string | null };
+
 export interface CreateJobInput {
   name: string;
-  type: BackupJob["type"];
+  type: VmJobType;
   description?: string;
   vmIds: string[];
   scopeSummary: string;
@@ -258,7 +269,10 @@ export interface CreateJobInput {
 
 /** A change to a job. A replication job's settings go as the form's input,
  *  which the appliance resolves into the job's `replication`. */
-export type JobPatch = Partial<Omit<BackupJob, "replication">> & { replication?: ReplicationInput };
+export type JobPatch = Partial<Omit<BackupJob, "replication" | "type" | "configBackup">> & {
+  type?: VmJobType;
+  replication?: ReplicationInput;
+};
 
 /** What deleting a job did beyond removing it. */
 export interface JobDeleteOutcome {
@@ -329,6 +343,10 @@ export interface WorldState extends WorldData {
   stopSession(sessionId: string): Promise<boolean>;
   createJob(input: CreateJobInput): Promise<BackupJob>;
   updateJob(jobId: string, patch: JobPatch): Promise<void>;
+  /** A job that stores the appliance's configuration in repositories
+   *  (ABR-786). Both reject as the appliance does. */
+  createConfigBackupJob(input: ConfigBackupJobInput): Promise<BackupJob>;
+  updateConfigBackupJob(jobId: string, patch: Partial<ConfigBackupJobInput>): Promise<void>;
   setJobEnabled(jobId: string, enabled: boolean): Promise<void>;
   /** `deleteReplica` (replication jobs only) deletes the replica VM too. */
   deleteJob(jobId: string, opts?: { deleteReplica?: boolean }): Promise<JobDeleteOutcome>;
@@ -391,7 +409,19 @@ export interface WorldState extends WorldData {
   setRepositoryShareProtected(id: string, protectedShare: boolean): Promise<ShareProtectionResult>;
   editRepository(id: string, patch: RepositoryEdit): Promise<RepositoryWriteResult>;
   deleteRepository(id: string): Promise<RepoDeleteResult>;
-  rescanRepository(id: string): Promise<void>;
+  /** Read a repository again. Answers what it found: manifests it stored or
+   *  still refuses, and sessions the catalog does not know. Never rejects. */
+  rescanRepository(id: string): Promise<RepositoryScanResult>;
+  /* ----- configuration backups in a repository (ABR-786); never reject ----- */
+  listConfigBackups(repositoryId: string): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
+  /** Export the configuration into a repository now. */
+  storeConfigBackup(repositoryId: string, password: string): Promise<ConfigBackupOutcome<StoredConfigBackup>>;
+  /** Import a repository's configuration backup over this appliance's records. */
+  restoreConfigBackup(
+    repositoryId: string,
+    password: string,
+    which: ConfigBackupWhich,
+  ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
   /** Register the sessions of a repository the catalog does not hold, or with a dry run say what would be. Never
    *  rejects: a refusal comes back with the appliance's words. */
   rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildResult>;
@@ -427,6 +457,8 @@ export type WorldActions = Pick<
   | "stopSession"
   | "createJob"
   | "updateJob"
+  | "createConfigBackupJob"
+  | "updateConfigBackupJob"
   | "setJobEnabled"
   | "deleteJob"
   | "markAllAlertsRead"
@@ -453,6 +485,9 @@ export type WorldActions = Pick<
   | "editRepository"
   | "deleteRepository"
   | "rescanRepository"
+  | "listConfigBackups"
+  | "storeConfigBackup"
+  | "restoreConfigBackup"
   | "rebuildRepository"
   | "addBackupKeys"
   | "setRepositoryMaintenance"

@@ -46,8 +46,8 @@ import {
   apiErrorMessage,
   exportCatalogSnapshot,
   importCatalogSnapshot,
-  type CatalogImportResult,
 } from "@/services/api.http";
+import type { CatalogImportResult } from "@/types";
 import { useCan } from "@/store/permissions";
 import { refreshWorld, useWorldStore } from "@/store/world";
 import { SettingsSection } from "../SettingsSection";

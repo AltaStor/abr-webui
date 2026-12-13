@@ -33,6 +33,7 @@ import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from
 import { readableApplianceText } from "@/lib/applianceText";
 import { uniqueVms } from "@/lib/vmSize";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
+import { configBackupScopeSummary } from "@/lib/config-backup";
 import {
   mapReplication,
   mapReplicationReport,
@@ -47,6 +48,17 @@ import type {
   AuditEvent,
   BackupConsistency,
   BackupCopySettings,
+  CatalogImportResult,
+  ConfigBackupCopy,
+  ConfigBackupJobInput,
+  ConfigBackupResult,
+  ConfigBackupSettings,
+  ConfigBackupWhich,
+  ManifestOutcome,
+  RepositoryConfigBackups,
+  RepositoryScanReport,
+  StoredConfigBackup,
+  VmJobType,
   KeyReport,
   RebuildRecord,
   RebuildReport,
@@ -697,6 +709,9 @@ function mapSession(s: Dict): Session {
   // A file-level restore session (ABR-735): it opens a restore point's file
   // systems for browsing and downloads, with no job and no backup type.
   const isFileBrowse = str(s.type) === "file_browse";
+  // A config-backup job's run stores the appliance's configuration in its
+  // repositories: it names its job, and acts on no VM (ABR-786).
+  const isConfigBackup = str(s.type) === "config-backup";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -758,7 +773,9 @@ function mapSession(s: Dict): Session {
             ? "replication"
             : isFileBrowse
               ? "file_browse"
-              : "backup",
+              : isConfigBackup
+                ? "config-backup"
+                : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -778,7 +795,7 @@ function mapSession(s: Dict): Session {
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.
     throughputMBps: 0,
-    vmCount: 1,
+    vmCount: isConfigBackup ? 0 : 1,
     vmResults: vmId
       ? [
           {
@@ -1015,7 +1032,8 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const repo = asDict(job.repository);
   const inventory = asDict(job.inventory);
   const jobType = str(job.job_type);
-  const type: JobType = jobType === "backup-copy" || jobType === "replication" ? jobType : "backup";
+  const type: JobType =
+    jobType === "backup-copy" || jobType === "replication" || jobType === "config-backup" ? jobType : "backup";
   const vmIds = Array.isArray(job.vm_ids) ? (job.vm_ids as string[]) : [];
   const vmCount = num(job.vm_count, vmIds.length);
   const activeCount = num(job.active_session_count);
@@ -1026,8 +1044,11 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   // A copy job may have no schedule at all; the appliance reports null then.
   const copy = type === "backup-copy" ? mapBackupCopy(job.backup_copy, job.schedule != null) : undefined;
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
+  const configBackup = type === "config-backup" ? mapConfigBackup(job) : undefined;
 
-  const scopeSummary = copy
+  const scopeSummary = configBackup
+    ? configBackupScopeSummary(configBackup)
+    : copy
     ? copyScopeSummary(copy, vmIds.length)
     : replication
       ? replicationScopeSummary(replication)
@@ -1042,7 +1063,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
-    ...(type === "backup" && job.schedule == null ? { manual: true } : {}),
+    ...((type === "backup" || configBackup) && job.schedule == null ? { manual: true } : {}),
     activeFullSchedule: mapFullSchedule(job.active_full_schedule),
     syntheticFullSchedule: mapFullSchedule(job.synthetic_full_schedule),
     // The appliance keeps these stamps while the job is disabled, but nothing
@@ -1057,7 +1078,9 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     // `jobHasActiveRun` still keeps such a job from being deleted.
     state: !enabled ? "disabled" : activeCount > 0 ? "running" : "idle",
     lastStatus,
-    lastRun,
+    // It counts VMs. A config-backup job has none: its run counts as one
+    // nameless VM, and `configBackup.lastResults` says what went where.
+    lastRun: configBackup ? null : lastRun,
     lastRunAt: strOrNull(job.last_run_at),
     clockWarnings: (Array.isArray(job.clock_anomalies) ? job.clock_anomalies : [])
       .map((anomaly) => str(asDict(anomaly).message))
@@ -1069,6 +1092,32 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     accent: accentFor(id),
     ...(copy ? { copy } : {}),
     ...(replication ? { replication } : {}),
+    ...(configBackup ? { configBackup } : {}),
+  };
+}
+
+/** A config-backup job's `config_backup` and schedule → the console shape. */
+function mapConfigBackup(job: Dict): ConfigBackupSettings {
+  const raw = asDict(job.config_backup);
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  return {
+    repositories: list(raw.repositories).map((r) => ({ id: str(r.id), name: strOrNull(r.name) })),
+    passwordSet: raw.password_set === true,
+    schedule: mapFullSchedule(job.schedule),
+    lastResults: list(raw.last_results).map(
+      (entry): ConfigBackupResult => ({
+        repositoryId: str(entry.repository_id),
+        repositoryName: strOrNull(entry.repository_name),
+        ok: str(entry.status) === "ok",
+        message: strOrNull(entry.message),
+        location: strOrNull(entry.location),
+        previousKept: entry.previous_kept === true,
+        heldUntil: strOrNull(asDict(entry.object_lock).held_until),
+        sizeBytes: num(entry.size_bytes),
+        createdAt: strOrNull(entry.created_at),
+        at: strOrNull(entry.at),
+      }),
+    ),
   };
 }
 
@@ -1105,6 +1154,7 @@ function mapRepository(r: Dict): Repository {
     capacityGB,
     usedGB,
     backupGB: storage.backup_bytes == null ? null : num(storage.backup_bytes) / GB,
+    pendingManifests: num(asDict(r.catalog).pending_manifests),
     volumeId: strOrNull(storage.volume_id),
     dedupRatio: 1,
     status: repositoryStatusOf(r, status, warnings),
@@ -1201,6 +1251,8 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     copySource: mapCopySource(point.copy_source),
     sessionLock: mapPointSessionLock(point.session_lock),
     lockedUntil: strOrNull(point.immutability_expires_at),
+    manifestPending: point.manifest_pending === true,
+    manifestError: strOrNull(point.manifest_error),
   };
 }
 
@@ -2045,7 +2097,7 @@ export const listAuditEvents = async (_q: AuditQuery = {}): Promise<AuditEvent[]
 
 export interface CreateJobPayload {
   name: string;
-  type?: BackupJob["type"];
+  type?: VmJobType;
   description?: string;
   vmIds: string[];
   scopeSummary: string;
@@ -2290,7 +2342,7 @@ function jobBodyFor(type: BackupJob["type"] | undefined, payload: Partial<Create
   return createJobBody(payload);
 }
 
-const CREATE_PATH: Record<BackupJob["type"], string> = {
+const CREATE_PATH: Record<VmJobType, string> = {
   backup: "/jobs",
   "backup-copy": "/jobs/backup-copy",
   replication: "/jobs/replication",
@@ -2316,6 +2368,43 @@ export async function updateJob(id: string, patch: Partial<CreateJobPayload>): P
   // switches the job on with it — so saving any change to a disabled job used
   // to turn it back on. Its schedule goes out as off, the way it is.
   if (body.schedule && current?.state === "disabled") body.schedule = { ...asDict(body.schedule), enabled: false };
+  const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
+  return mapJob(updated, useWorldStore.getState().sessions);
+}
+
+/** A new config-backup job (`POST /jobs/config-backup`). Its schedule carries
+ *  its own `enabled`; without one the job's own flag says whether it is on. */
+export async function createConfigBackupJob(input: ConfigBackupJobInput): Promise<BackupJob> {
+  const created = asDict(
+    await request<Dict>("/jobs/config-backup", {
+      method: "POST",
+      body: JSON.stringify({
+        name: input.name,
+        description: input.description,
+        repo_ids: input.repositoryIds,
+        password: input.password,
+        schedule: input.schedule ? fullScheduleToWire({ ...input.schedule, enabled: input.enabled }) : null,
+        enabled: input.enabled,
+      }),
+    }),
+  );
+  return mapJob(created, useWorldStore.getState().sessions);
+}
+
+/** Changes a config-backup job. What the form leaves out stays: the password
+ *  when none was typed, and an unchanged schedule, whose next run would move. */
+export async function updateConfigBackupJob(id: string, patch: Partial<ConfigBackupJobInput>): Promise<BackupJob> {
+  const current = useWorldStore.getState().jobs.find((j) => j.id === id);
+  const enabled = patch.enabled ?? current?.state !== "disabled";
+  const body: Dict = {};
+  if (patch.name !== undefined) body.name = patch.name;
+  if (patch.description !== undefined) body.description = patch.description;
+  if (patch.repositoryIds) body.repo_ids = patch.repositoryIds;
+  if (patch.password) body.password = patch.password;
+  if (patch.schedule !== undefined) {
+    body.schedule = patch.schedule && fullScheduleToWire({ ...patch.schedule, enabled });
+  }
+  if (patch.enabled !== undefined) body.enabled = patch.enabled;
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
   return mapJob(updated, useWorldStore.getState().sessions);
 }
@@ -3049,8 +3138,34 @@ export async function patchRepository(
 
 export const deleteRepository = (id: string) => request<void>(`/repositories/${id}`, { method: "DELETE" });
 
-export async function rescanRepository(id: string): Promise<Repository> {
-  await request(`/repositories/${id}/rescan`, { method: "POST", body: "{}" }).catch(() => undefined);
+/** What a rescan or verify did about manifests a repository did not hold: the
+ *  ones it had refused, and those of sessions from 26.11 and earlier. Null
+ *  when there were none. */
+function mapManifestOutcome(res: Dict): ManifestOutcome | null {
+  const reasons = new Map<string, number>();
+  let saved = 0;
+  for (const key of ["pending_manifests", "migrated_manifests"]) {
+    const outcome = asDict(res[key]);
+    saved += Array.isArray(outcome.saved) ? outcome.saved.length : 0;
+    for (const item of Array.isArray(outcome.failed) ? outcome.failed : []) {
+      const message = str(asDict(item).message);
+      reasons.set(message, (reasons.get(message) ?? 0) + 1);
+    }
+  }
+  if (saved === 0 && reasons.size === 0) return null;
+  return { saved, failed: [...reasons].map(([message, count]) => ({ message, count })) };
+}
+
+export async function rescanRepository(id: string): Promise<RepositoryScanReport> {
+  const res = asDict(await request<Dict>(`/repositories/${id}/rescan`, { method: "POST", body: "{}" }));
+  return {
+    manifests: mapManifestOutcome(res),
+    sessionsNotInCatalog: num(res.sessions_not_in_catalog),
+    warnings: strList(res.warnings),
+  };
+}
+
+export async function getRepository(id: string): Promise<Repository> {
   return mapRepository(asDict(await request<Dict>(`/repositories/${id}`)));
 }
 
@@ -3164,6 +3279,7 @@ export async function verifyRepository(id: string): Promise<RepositoryValidation
     ok: str(res.status) === "success",
     message: str(res.message) || (str(res.status) === "success" ? "Repository verified" : "Repository check failed"),
     checks: mapChecks(res.checks),
+    manifests: mapManifestOutcome(res),
   };
 }
 
@@ -3413,29 +3529,70 @@ export async function exportCatalogSnapshot(
   const binary = atob(archiveBase64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  const manifest = asDict(res.manifest);
-  const rawCounts = asDict(manifest.counts);
-  const counts: Record<string, number> = {};
-  for (const [table, value] of Object.entries(rawCounts)) counts[table] = num(value, 0);
   return {
     blob: new Blob([bytes], { type: "application/octet-stream" }),
     filename: `altastor-catalog-${fileStamp()}.abrsnap`,
-    counts,
+    counts: mapCounts(asDict(res.manifest).counts),
   };
 }
 
-export interface CatalogImportResult {
-  /** Records written, by table: jobs, backups, repositories, hypervisors,
-   *  users, roles, tasks, resources. */
-  restored: Record<string, number>;
-  /** Accounts of this appliance the archive replaced with a same-named one
-   *  (their sessions ended). */
-  replacedUsers: string[];
-  /** The exporting appliance's server settings, secrets masked. An import
-   *  does not apply them. */
-  configuration: Record<string, string>;
-  exportedAt: string | null;
-  productVersion: string | null;
+/** Records by table. */
+function mapCounts(raw: unknown): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const [table, value] of Object.entries(asDict(raw))) counts[table] = num(value, 0);
+  return counts;
+}
+
+/**
+ * The same export, stored in a repository (`POST /system/catalog-snapshot` with
+ * `repo_id`) as its current configuration backup. The one it replaces is kept
+ * as the previous one, both under the repository's Object Lock when it has one.
+ */
+export async function storeConfigBackup(repositoryId: string, password: string): Promise<StoredConfigBackup> {
+  const res = asDict(
+    await request<Dict>("/system/catalog-snapshot", {
+      method: "POST",
+      body: JSON.stringify({ password, repo_id: repositoryId }),
+    }),
+  );
+  const stored = asDict(res.config_backup);
+  const lock = stored.object_lock ? asDict(stored.object_lock) : null;
+  return {
+    repositoryId: str(stored.repository_id) || repositoryId,
+    repositoryName: str(stored.repository_name),
+    location: str(stored.location),
+    previousKept: stored.previous_kept === true,
+    createdAt: strOrNull(stored.created_at),
+    sizeBytes: num(stored.size_bytes),
+    objectLock: lock && {
+      mode: str(lock.mode),
+      retentionDays: num(lock.retention_days),
+      heldUntil: strOrNull(lock.held_until),
+    },
+    counts: mapCounts(asDict(res.manifest).counts),
+  };
+}
+
+/** The configuration backups a repository holds, as they read without their
+ *  password (`GET /system/config-backups`). */
+export async function listConfigBackups(repositoryId: string): Promise<RepositoryConfigBackups> {
+  const res = asDict(await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`));
+  const which = (value: unknown): ConfigBackupWhich => (value === "previous" ? "previous" : "current");
+  return {
+    repositoryId,
+    copies: (Array.isArray(res.copies) ? res.copies.map(asDict) : []).map(
+      (copy): ConfigBackupCopy => ({
+        which: which(copy.copy),
+        error: strOrNull(copy.error),
+        createdAt: strOrNull(copy.created_at),
+        serverId: strOrNull(copy.server_id),
+        productVersion: strOrNull(copy.product_version),
+        counts: mapCounts(copy.counts),
+        sizeBytes: num(copy.size_bytes),
+      }),
+    ),
+    missing: strList(res.missing).map(which),
+  };
 }
 
 /** A file's bytes as base64, without holding a second binary-string copy. */
@@ -3457,23 +3614,30 @@ function fileAsBase64(file: Blob): Promise<string> {
  * or `incompatible_export`.
  */
 export async function importCatalogSnapshot(file: Blob, password: string): Promise<CatalogImportResult> {
-  const res = asDict(
-    await request<Dict>("/system/catalog-restore", {
-      method: "POST",
-      body: JSON.stringify({ password, archive_base64: await fileAsBase64(file) }),
-    }),
-  );
-  const restored: Record<string, number> = {};
-  for (const [table, value] of Object.entries(asDict(res.restored))) restored[table] = num(value, 0);
+  return restoreCatalog({ password, archive_base64: await fileAsBase64(file) });
+}
+
+/** The same import, of a configuration backup a repository holds. */
+export async function restoreConfigBackup(
+  repositoryId: string,
+  password: string,
+  which: ConfigBackupWhich,
+): Promise<CatalogImportResult> {
+  return restoreCatalog({ password, repo_id: repositoryId, which });
+}
+
+async function restoreCatalog(body: Dict): Promise<CatalogImportResult> {
+  const res = asDict(await request<Dict>("/system/catalog-restore", { method: "POST", body: JSON.stringify(body) }));
   const configuration: Record<string, string> = {};
   for (const [key, value] of Object.entries(asDict(res.configuration))) configuration[key] = str(value);
   const manifest = asDict(res.manifest);
   return {
-    restored,
+    restored: mapCounts(res.restored),
     replacedUsers: strList(res.replaced_users),
     configuration,
     exportedAt: strOrNull(manifest.exported_at),
     productVersion: strOrNull(manifest.product_version),
+    readThroughReplacedBy: strOrNull(asDict(res.config_backup).read_through_repository_replaced_by),
   };
 }
 

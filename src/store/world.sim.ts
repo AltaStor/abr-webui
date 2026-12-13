@@ -22,12 +22,15 @@ import {
 import { formatDateTime, verifyRunName } from "@/lib/format";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
+import { jobRepositoryIds } from "@/lib/config-backup";
+import { createSimConfigBackups, DEMO_USERS, demoConfigJob, demoConfigSettings, type DemoCounts } from "@/mock/configBackups";
 import { createSimHistory } from "@/mock/history";
 import { nextFullBackupRun } from "@/lib/schedule";
 import type {
   Alert,
   ApplyImmutabilityResult,
   BackupJob,
+  ConfigBackupResult,
   Environment,
   EnvironmentType,
   FullBackupSchedule,
@@ -35,6 +38,7 @@ import type {
   Hypervisor,
   ImmutabilityEffect,
   LogLine,
+  ManifestOutcome,
   ReplicationInput,
   ReplicationSettings,
   Repository,
@@ -197,6 +201,17 @@ function simImmutabilityEffect(
     effect,
     limitations,
     warnings,
+  };
+}
+
+/** What an export of the demo world counts. */
+function simCatalogCounts(state: WorldState): DemoCounts {
+  return {
+    jobs: state.jobs.length,
+    backups: state.restorePoints.length,
+    repositories: state.repositories.length,
+    hypervisors: state.environments.length,
+    users: DEMO_USERS,
   };
 }
 
@@ -440,6 +455,26 @@ function simReplicationSettings(
 
 export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
+  const simConfigBackups = createSimConfigBackups();
+
+  /** A rescan or a verify stores the manifests the repository had not taken. */
+  const storePendingManifests = (repositoryId: string): ManifestOutcome | null => {
+    const pending = new Set(
+      handle
+        .get()
+        .restorePoints.filter((p) => p.repositoryId === repositoryId && p.manifestPending)
+        .map((p) => p.id),
+    );
+    if (pending.size === 0) return null;
+    handle.set((s) => ({
+      restorePoints: s.restorePoints.map((p) =>
+        pending.has(p.id) ? { ...p, manifestPending: false, manifestError: null } : p,
+      ),
+      repositories: s.repositories.map((r) => (r.id === repositoryId ? { ...r, pendingManifests: 0 } : r)),
+      revision: s.revision + 1,
+    }));
+    return { saved: pending.size, failed: [] };
+  };
   let intervalId: ReturnType<typeof setInterval> | null = null;
   let autoRunAt: number | null = null;
 
@@ -465,6 +500,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     // jobId → the VM ids that actually synced this run (the run's scoped VMs),
     // so we only resync/create replicas for VMs the run touched (as the server does).
     const syncedReplicaJobs = new Map<string, Set<string>>();
+    const configResults = new Map<string, ConfigBackupResult[]>();
 
     for (let i = 0; i < sessions.length; i++) {
       const s = sessions[i];
@@ -475,6 +511,56 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       const step = 5 + Math.random() * 6;
       const progress = clamp(s.progress + step, 0, 100);
       const done = progress >= 100;
+
+      // A config-backup job's run acts on no VM: it stores one copy in each of
+      // its repositories (ABR-786).
+      if (job?.configBackup) {
+        const names = job.configBackup.repositories.map((r) => r.name ?? r.id);
+        const stage = `Storing the configuration backup in repository ${
+          names[Math.min(names.length - 1, Math.floor((progress / 100) * names.length))]
+        }`;
+        const log = [...(liveLogs[s.id] ?? [])];
+        if (!done) {
+          if (s.stageMessage !== stage) log.push(makeLog("info", stage));
+          sessions[i] = { ...s, progress, stageMessage: stage, durationSec: s.durationSec + TICK_SECONDS };
+          liveLogs[s.id] = log;
+          continue;
+        }
+        finishedAny = true;
+        const results = simConfigBackups.run(job, state.repositories, simCatalogCounts(state));
+        const stored = results.filter((r) => r.ok);
+        const refused = results.filter((r) => !r.ok);
+        const outcome = `Configuration backup stored in ${stored.length} of ${results.length} repositories: ${stored
+          .map((r) => r.repositoryName)
+          .join(", ")}`;
+        configResults.set(job.id, results);
+        sessions[i] = {
+          ...s,
+          status: stored.length === 0 ? "failed" : refused.length ? "warning" : "success",
+          progress: 100,
+          finishedAt: nowIso(),
+          durationSec: Math.round(s.durationSec + TICK_SECONDS),
+          throughputMBps: 0,
+          stageMessage: undefined,
+          ...(refused.length ? { message: refused[0].message ?? undefined } : {}),
+          outcome,
+        };
+        for (const r of refused) log.push(makeLog("warn", r.message ?? ""));
+        log.push(makeLog("success", outcome));
+        liveLogs[s.id] = log;
+        newAlerts.push({
+          id: uid("al"),
+          severity: refused.length ? "warning" : "success",
+          category: "job",
+          title: `${job.name} ${refused.length ? "finished with warnings" : "completed"}`,
+          message: outcome,
+          createdAt: nowIso(),
+          read: false,
+          entityType: "job",
+          entityId: job.id,
+        });
+        continue;
+      }
 
       const processedGB = Math.round((totalUsed * progress) / 100);
       // A full backup transfers most of what it reads (compression only); an
@@ -643,14 +729,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         const fin = justFinished.find((s) => s.jobId === jb.id);
         if (!fin) return jb;
         const recentRuns = [...jb.recentRuns.filter((r) => r !== "running"), fin.status].slice(-8);
-        return {
-          ...jb,
-          state: "idle" as const,
-          lastStatus: fin.status,
-          lastRunAt: fin.finishedAt,
-          nextRunAt: computeNextRun(jb.schedule),
-          recentRuns,
-        };
+        const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt, recentRuns };
+        const lastResults = configResults.get(jb.id);
+        if (jb.configBackup && lastResults) return demoConfigJob(ended, { ...jb.configBackup, lastResults }, true);
+        return { ...ended, nextRunAt: computeNextRun(jb.schedule) };
       });
     }
 
@@ -801,13 +883,16 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         progress: 0,
         processedGB: 0,
         transferredGB: 0,
-        throughputMBps: 480,
+        throughputMBps: job.configBackup ? 0 : 480,
+        ...(job.configBackup ? { typeUnknown: true, noByteCounters: true } : {}),
         vmCount: scope.length,
         vmResults,
         triggeredBy,
       };
 
-      const startLog: LogLine[] = [
+      const startLog: LogLine[] = job.configBackup
+        ? [makeLog("info", `Starting ${job.name}`)]
+        : [
         makeLog("info", `Starting ${job.name}`),
         makeLog("info", `Connecting to environment · ${scope.length} VM(s) in scope`),
         makeLog("info", job.options.appAware ? "Application-aware processing enabled (VSS / pre-freeze scripts)" : "Crash-consistent snapshot mode"),
@@ -945,20 +1030,51 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve();
     },
 
-    setJobEnabled: (jobId, enabled) => {
+    createConfigBackupJob: (input) => {
+      const state = handle.get();
+      const job = demoConfigJob(
+        { id: uid("job"), name: input.name, description: input.description || undefined, createdAt: nowIso() },
+        demoConfigSettings(input, state.repositories),
+        input.enabled,
+      );
+      handle.set({ jobs: [job, ...state.jobs], revision: state.revision + 1 });
+      return Promise.resolve(job);
+    },
+
+    updateConfigBackupJob: (jobId, patch) => {
       handle.set((state) => ({
         jobs: state.jobs.map((j) =>
-          j.id === jobId
-            ? {
-                ...j,
-                state: enabled ? "idle" : "disabled",
-                nextRunAt: enabled && !j.manual ? computeNextRun(j.schedule) : null,
-                // The full schedules ride along with the job's own switch.
-                activeFullNextRunAt: enabled ? fullNextRun(j.activeFullSchedule) : null,
-                syntheticFullNextRunAt: enabled ? fullNextRun(j.syntheticFullSchedule) : null,
-              }
+          j.id === jobId && j.configBackup
+            ? demoConfigJob(
+                {
+                  ...j,
+                  name: patch.name ?? j.name,
+                  description: patch.description === undefined ? j.description : patch.description || undefined,
+                },
+                demoConfigSettings(patch, state.repositories, j.configBackup),
+                patch.enabled ?? j.state !== "disabled",
+              )
             : j,
         ),
+        revision: state.revision + 1,
+      }));
+      return Promise.resolve();
+    },
+
+    setJobEnabled: (jobId, enabled) => {
+      handle.set((state) => ({
+        jobs: state.jobs.map((j) => {
+          if (j.id !== jobId) return j;
+          if (j.configBackup) return demoConfigJob(j, j.configBackup, enabled);
+          return {
+            ...j,
+            state: enabled ? "idle" : "disabled",
+            nextRunAt: enabled && !j.manual ? computeNextRun(j.schedule) : null,
+            // The full schedules ride along with the job's own switch.
+            activeFullNextRunAt: enabled ? fullNextRun(j.activeFullSchedule) : null,
+            syntheticFullNextRunAt: enabled ? fullNextRun(j.syntheticFullSchedule) : null,
+          };
+        }),
         revision: state.revision + 1,
       }));
       return Promise.resolve();
@@ -1716,7 +1832,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       const state = handle.get();
       const points = state.restorePoints.filter((p) => p.repositoryId === id);
       const jobs: BlockingJobRef[] = state.jobs
-        .filter((j) => j.repositoryId === id)
+        .filter((j) => jobRepositoryIds(j).includes(id))
         .map((j) => ({ id: j.id, name: j.name }));
       if (jobs.length > 0) return Promise.resolve<RepoDeleteResult>({ ok: false, reason: "jobs", jobs });
       const removedVmIds = new Set(points.map((p) => p.vmId));
@@ -1779,23 +1895,51 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         revision: state.revision + 1,
       }));
       // Settle the scan a couple of seconds later, guarded against a mode switch.
-      setTimeout(() => {
-        if (intervalId === null) return;
-        handle.set((state) => ({
-          repositories: state.repositories.map((r) => {
-            if (r.id !== id) return r;
-            const frag = Math.max(0, Math.round((r.fragmentationPct ?? 8) * 0.7));
-            return {
-              ...r,
-              fragmentationPct: frag,
-              integrityStatus: frag > 25 ? "issues" : "verified",
-              lastScanAt: nowIso(),
-            };
-          }),
-          revision: state.revision + 1,
-        }));
-      }, 2500);
-      return Promise.resolve();
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          if (intervalId === null) return resolve({ ok: false, message: "world not started" });
+          const manifests = storePendingManifests(id);
+          handle.set((state) => ({
+            repositories: state.repositories.map((r) => {
+              if (r.id !== id) return r;
+              const frag = Math.max(0, Math.round((r.fragmentationPct ?? 8) * 0.7));
+              return {
+                ...r,
+                fragmentationPct: frag,
+                integrityStatus: frag > 25 ? "issues" : "verified",
+                lastScanAt: nowIso(),
+              };
+            }),
+            revision: state.revision + 1,
+          }));
+          resolve({ ok: true, report: { manifests, sessionsNotInCatalog: 0, warnings: [] } });
+        }, 2500);
+      });
+    },
+
+    /* --------------------- configuration backups ----------------------- */
+    listConfigBackups: (id) => Promise.resolve({ ok: true, value: simConfigBackups.list(id) }),
+    storeConfigBackup: (id) => {
+      const state = handle.get();
+      const repository = state.repositories.find((r) => r.id === id);
+      if (!repository) return Promise.resolve({ ok: false, message: "Repository not found", code: "not_found" });
+      const value = simConfigBackups.store(repository, simCatalogCounts(state));
+      handle.set((s) => ({ revision: s.revision + 1 }));
+      return new Promise((resolve) => setTimeout(() => resolve({ ok: true, value }), 800));
+    },
+    restoreConfigBackup: (id, _password, which) => {
+      const value = simConfigBackups.restore(id, which);
+      return new Promise((resolve) =>
+        setTimeout(
+          () =>
+            resolve(
+              value
+                ? { ok: true, value }
+                : { ok: false, message: "The repository holds no such configuration backup", code: "config_backup_not_found" },
+            ),
+          800,
+        ),
+      );
     },
 
     setRepositoryMaintenance: (id, maintenance) => {
@@ -1899,6 +2043,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           checks: [],
         });
       }
+      const manifests = storePendingManifests(id);
       const lock = repo.immutability;
       const locked = Boolean(lock && lock.mode !== "none" && lock.retentionDays > 0);
       const checks: S3ConnectionCheck[] = [
@@ -1940,6 +2085,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
                 locked ? `${lock!.mode} for ${lock!.retentionDays} day(s)` : "disabled, backups stay deletable"
               }`,
               checks,
+              manifests,
             }),
           700,
         ),

@@ -542,7 +542,10 @@ export interface SystemClockStatus {
   timezone: string | null;
 }
 
-export type JobType = "backup" | "replication" | "backup-copy";
+export type JobType = "backup" | "replication" | "backup-copy" | "config-backup";
+/** A job that works on VMs; a config-backup job stores the appliance's own
+ *  configuration instead and has a form and API of its own (ABR-786). */
+export type VmJobType = Exclude<JobType, "config-backup">;
 /** A session's run kind — everything a job can be, plus the three the appliance
  *  runs without a job behind them: "restore", "verify" (an integrity check over
  *  one stored backup chain) and "delete" (removing a chain or one of its
@@ -626,6 +629,109 @@ export interface BackupJob {
    *  Their `vmIds` are the VMs picked from the sources; empty copies every VM
    *  the sources back up. */
   copy?: BackupCopySettings;
+  /** For config-backup jobs (type === "config-backup"): the repositories the
+   *  appliance's configuration goes into, and when. Such a job has no VMs,
+   *  retention, full schedules or options; `repositoryId` is the first of its
+   *  repositories. */
+  configBackup?: ConfigBackupSettings;
+}
+
+/** What a config-backup job does (ABR-786): it stores the encrypted catalog
+ *  export, with the server's credentials and encryption keys, in each of its
+ *  repositories. */
+export interface ConfigBackupSettings {
+  repositories: { id: string; name: string | null }[];
+  /** The stored password encrypts every copy. It is never returned. */
+  passwordSet: boolean;
+  /** Null: the job runs only when started. */
+  schedule: FullBackupSchedule | null;
+  /** How the last run went in each repository; empty before the first. */
+  lastResults: ConfigBackupResult[];
+}
+
+/** One repository's share of a config-backup job's last run. */
+export interface ConfigBackupResult {
+  repositoryId: string;
+  repositoryName: string | null;
+  ok: boolean;
+  /** Why this repository refused it. */
+  message: string | null;
+  location: string | null;
+  /** The copy it replaced is kept as the previous one. */
+  previousKept: boolean;
+  /** Under the repository's Object Lock until then. */
+  heldUntil: string | null;
+  sizeBytes: number;
+  createdAt: string | null;
+  /** When the job wrote this result. */
+  at: string | null;
+}
+
+/** A config-backup job as its form sends it (POST /jobs/config-backup, PATCH). */
+export interface ConfigBackupJobInput {
+  name: string;
+  description: string;
+  repositoryIds: string[];
+  /** Null: leave the stored one, on an edit only. */
+  password: string | null;
+  /** Null: no schedule. Omitted on an edit that does not change it, which
+   *  would otherwise move the next run. */
+  schedule?: FullBackupSchedule | null;
+  enabled: boolean;
+}
+
+export type ConfigBackupWhich = "current" | "previous";
+
+/** A configuration backup stored in a repository, read without its password
+ *  (GET /system/config-backups). `error` says why a copy cannot be read; it
+ *  then has nothing else. */
+export interface ConfigBackupCopy {
+  which: ConfigBackupWhich;
+  error: string | null;
+  createdAt: string | null;
+  serverId: string | null;
+  productVersion: string | null;
+  /** Records by table, as in an export's manifest. */
+  counts: Record<string, number>;
+  sizeBytes: number;
+}
+
+export interface RepositoryConfigBackups {
+  repositoryId: string;
+  copies: ConfigBackupCopy[];
+  missing: ConfigBackupWhich[];
+}
+
+/** Where an export into a repository went (`config_backup` of POST
+ *  /system/catalog-snapshot). */
+export interface StoredConfigBackup {
+  repositoryId: string;
+  repositoryName: string;
+  location: string;
+  previousKept: boolean;
+  createdAt: string | null;
+  sizeBytes: number;
+  /** Null without Object Lock. */
+  objectLock: { mode: string; retentionDays: number; heldUntil: string | null } | null;
+  counts: Record<string, number>;
+}
+
+/** What an import of a catalog export did. */
+export interface CatalogImportResult {
+  /** Records written, by table: jobs, backups, repositories, hypervisors,
+   *  users, roles, tasks, resources. */
+  restored: Record<string, number>;
+  /** Accounts of this appliance the archive replaced with a same-named one
+   *  (their sessions ended). */
+  replacedUsers: string[];
+  /** The exporting appliance's server settings, secrets masked. An import
+   *  does not apply them. */
+  configuration: Record<string, string>;
+  exportedAt: string | null;
+  productVersion: string | null;
+  /** From a repository: the ID of the restored repository record that took
+   *  the place of the one it was read through, when they differ. */
+  readThroughReplacedBy?: string | null;
 }
 
 export type AccentKey = "emerald" | "cyan" | "blue" | "violet" | "amber";
@@ -864,6 +970,12 @@ export interface RestorePoint {
    *  until then the storage refuses to change or delete it. null when it was
    *  written without a lock. */
   lockedUntil?: string | null;
+  /** The repository has not taken this point's manifest (`manifest_pending`):
+   *  it restores from here, but a rebuild of the catalog from the repository
+   *  would not find it. The appliance saves it again in a rescan or verify. */
+  manifestPending?: boolean;
+  /** Why the repository refused the manifest. */
+  manifestError?: string | null;
 }
 
 /** A target-environment datastore, scoped to the hosts it's actually mounted on. */
@@ -1024,6 +1136,8 @@ export interface Repository {
   /** What its backups take, from the appliance's catalog (`backup_bytes`);
    *  absent from older appliances and the demo. */
   backupGB?: number | null;
+  /** Restore points whose manifest it has not taken (`catalog.pending_manifests`). */
+  pendingManifests?: number;
   /** The volume it is on (`volume_id`), so totals count a shared disk once;
    *  null for S3 and absent from older appliances. */
   volumeId?: string | null;
@@ -1312,7 +1426,27 @@ export interface RepositoryValidationResult {
   checks: S3ConnectionCheck[];
   /** Only from the immutability endpoint. */
   immutabilityEffect?: ImmutabilityEffect | null;
+  /** What a verify did about manifests the repository had not taken. */
+  manifests?: ManifestOutcome | null;
 }
+
+/** Manifests a verify or rescan stored in a repository that did not hold them,
+ *  and the restore points whose manifest it still refuses. */
+export interface ManifestOutcome {
+  saved: number;
+  /** The reasons, each once, with how many restore points have it. */
+  failed: { message: string; count: number }[];
+}
+
+/** What a rescan found (`POST /repositories/{id}/rescan`). */
+export interface RepositoryScanReport {
+  manifests: ManifestOutcome | null;
+  /** Backup sessions in its folder that the catalog does not know. */
+  sessionsNotInCatalog: number;
+  warnings: string[];
+}
+
+export type RepositoryScanResult = { ok: true; report: RepositoryScanReport } | { ok: false; message: string };
 
 /** Result of `POST /repositories/{id}/apply-immutability`: putting the backups
  *  ALREADY stored in a repository under its current Object Lock setting. */
