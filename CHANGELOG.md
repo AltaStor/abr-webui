@@ -100,6 +100,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Needs abr-core with file-level restore (`/api/v1/restore/files`).
 
 ### Changed
+- The buttons of a page's header wrap on a narrow window instead of running off its edge.
 - The console says "restore" and "restore point" where it said "recover", "recovery" or "recovery point" in places: on
   the Restore page, in notifications, Replication, Inventory and Jobs, and after a rebuild from a repository.
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
