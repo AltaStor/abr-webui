@@ -11,6 +11,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
 import { Hint } from "@/components/ui/tooltip";
 import { formatDateTime, formatStorage } from "@/lib/format";
+import { vmSizeGB } from "@/lib/vmSize";
 import { lockSummary } from "@/lib/objectLock";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
@@ -121,10 +122,10 @@ export function JobObjectsTab({ job }: Props) {
       {
         id: "vmSize",
         header: t("objects.vmSize"),
-        accessorFn: (vm) => vm.usedGB || vm.provisionedGB,
+        accessorFn: vmSizeGB,
         cell: ({ row }) => (
           <span className="nums text-sm">
-            {formatStorage(row.original.usedGB || row.original.provisionedGB, 0)}
+            {formatStorage(vmSizeGB(row.original), 0)}
           </span>
         ),
       },

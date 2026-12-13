@@ -31,6 +31,7 @@ import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
+import { uniqueVms } from "@/lib/vmSize";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import {
   mapReplication,
@@ -2165,10 +2166,17 @@ function optionsToTaskParams(o: JobOptions): Dict {
  * selected VMs via the world store and pass VM names alongside ids.
  */
 function resolveJobScope(vmIds: string[]): { inventoryId: string; vmNames: string[] } {
-  const vms = useWorldStore.getState().vms;
-  const selected = vms.filter((v) => vmIds.includes(v.id));
-  const inventoryId = selected[0]?.environmentId ?? "";
-  return { inventoryId, vmNames: selected.map((v) => v.name) };
+  const ids = new Set(vmIds);
+  const selected = useWorldStore.getState().vms.filter((v) => ids.has(v.id));
+  // A VM can be in two environments, an ESXi host and the vCenter that manages
+  // it (ABR-785). The job takes the one that has most of its VMs, the first of
+  // equals, and each VM's name once.
+  const perInventory = new Map<string, number>();
+  for (const vm of selected) perInventory.set(vm.environmentId, (perInventory.get(vm.environmentId) ?? 0) + 1);
+  let inventoryId = "";
+  for (const [id, count] of perInventory)
+    if (count > (perInventory.get(inventoryId) ?? 0)) inventoryId = id;
+  return { inventoryId, vmNames: uniqueVms(selected).map((v) => v.name) };
 }
 
 function createJobBody(payload: Partial<CreateJobPayload>): Dict {

@@ -31,6 +31,7 @@ import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
+import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
 import { countByProtection } from "@/store/selectors";
@@ -328,10 +329,10 @@ export default function InventoryPage() {
          * unlabelled column that silently changes meaning between the two is
          * exactly the kind of thing an operator sizes a repository against. */
         meta: { tooltip: t("table.vmSizeHint") },
-        accessorFn: (vm) => vm.usedGB || vm.provisionedGB,
+        accessorFn: vmSizeGB,
         cell: ({ row }) => (
           <span className="nums text-sm">
-            {formatStorage(row.original.usedGB || row.original.provisionedGB, 0)}
+            {formatStorage(vmSizeGB(row.original), 0)}
           </span>
         ),
       },
@@ -461,11 +462,7 @@ export default function InventoryPage() {
   // magnitude. Used bytes where the orchestrator reports them, provisioned
   // where it doesn't, matching the VM size column's own fallback.
   const exposedGB = useMemo(
-    () =>
-      vms.reduce(
-        (gb, v) => (v.protection === "protected" ? gb : gb + (v.usedGB || v.provisionedGB)),
-        0,
-      ),
+    () => totalVmSizeGB(vms.filter((v) => v.protection !== "protected")),
     [vms],
   );
 
@@ -631,7 +628,8 @@ export default function InventoryPage() {
           <DataTable
             columns={columns}
             data={filtered}
-            getRowId={(v) => v.id}
+            // Two environments can list one VM (an ESXi host and its vCenter).
+            getRowId={(v) => `${v.environmentId}:${v.id}`}
             onRowClick={(v) => navigate(`/inventory/${v.id}`)}
             initialSorting={[{ id: "protection", desc: true }]}
             pageSize={10}

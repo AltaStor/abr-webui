@@ -41,6 +41,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
+import { totalVmSizeGB, uniqueVms } from "@/lib/vmSize";
 import { PLATFORM_META } from "@/lib/platform";
 import {
   repositorySupportsSyntheticFull,
@@ -596,7 +597,7 @@ function JobWizard({
    * bandwidth limit) and a repository rule of its own. PVE freezes a running
    * guest through the QEMU guest agent by itself and goes on crash-consistent
    * when it cannot, so the quiescing fallback says nothing for its VMs. */
-  const selectedVms = useMemo(() => vms.filter((v) => selected.has(v.id)), [vms, selected]);
+  const selectedVms = useMemo(() => uniqueVms(vms.filter((v) => selected.has(v.id))), [vms, selected]);
   const selectedPlatforms = new Set(
     selectedVms.map((v) => environments.find((e) => e.id === v.environmentId)?.hypervisor),
   );
@@ -726,10 +727,7 @@ function JobWizard({
   // applyProtection) — exactly the common case here, since this page exists to
   // protect VMs for the first time. Fall back to provisioned capacity so the
   // estimate reflects the VM's real current size instead of reading as 0 B.
-  const totalSizeGB = useMemo(
-    () => vms.filter((v) => selected.has(v.id)).reduce((a, v) => a + (v.usedGB || v.provisionedGB), 0),
-    [vms, selected],
-  );
+  const totalSizeGB = useMemo(() => totalVmSizeGB(selectedVms), [selectedVms]);
 
   // Effective throughput used to estimate the backup window. Self-calibrate from
   // measured reality instead of a hardcoded rate: a real agent-over-LAN backup

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
 import { PROTECTION_META, toneFg } from "@/lib/status";
+import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
 import { useWorldStore } from "@/store/world";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
 import { ProxmoxVmMarks } from "@/features/inventory/components/ProxmoxVmMarks";
@@ -71,13 +72,8 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
     onChange(next);
   };
 
-  // usedGB stays 0 until a VM's first full backup lands — fall back to
-  // provisioned capacity so a never-backed-up VM's real current size still
-  // counts toward the tally instead of reading as 0 B.
-  const totalSize = useMemo(
-    () => vms.filter((v) => selected.has(v.id)).reduce((a, v) => a + (v.usedGB || v.provisionedGB), 0),
-    [vms, selected],
-  );
+  // Each VM once, also one that two environments list (ABR-785).
+  const totalSize = useMemo(() => totalVmSizeGB(vms.filter((v) => selected.has(v.id))), [vms, selected]);
 
   let rendered = 0;
   const capped = q ? false : matches.length > RENDER_CAP;
@@ -158,7 +154,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
                         <ProtIcon className={cn("h-3 w-3", toneFg(meta.tone))} />
                       </span>
                       <span className="nums w-16 shrink-0 text-right text-xs text-muted-foreground">
-                        {formatStorage(vm.usedGB || vm.provisionedGB, 0)}
+                        {formatStorage(vmSizeGB(vm), 0)}
                       </span>
                     </label>
                   );

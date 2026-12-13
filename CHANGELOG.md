@@ -150,6 +150,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Offline, which covered the last two. The restore points of a Critical or Unavailable repository stay out of reach, as
   an Offline one's were.
 
+### Fixed
+- A VM that is in the inventory twice, through its ESXi host and through the vCenter that manages it, counts once in the
+  size of a job's selection and in the totals of the inventory (ABR-785).
+
 ## [v26.11] - 2026-11-27
 
 Hyper-V support, backup copy and replication jobs, SMB repositories, users, roles and two-factor sign-in, notifications,
