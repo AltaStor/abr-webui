@@ -554,5 +554,33 @@
     "tryKeys": "Schlüssel versuchen",
     "keyResult": "{{keyed}} Wiederherstellungspunkt(e) haben ihren Schlüssel erhalten, {{unmatched}} öffnet keiner der Schlüssel, {{unreadable}} sind nicht lesbar.",
     "nothingLeft": "Weiter ist nichts zu tun."
+  },
+  "configBackups": {
+    "title": "Konfigurationssicherungen",
+    "description": "Verschlüsselte Kopien der Konfiguration dieser Appliance. Das Repository behält die aktuelle und die vorherige.",
+    "storeOpen": "Jetzt sichern…",
+    "store": "Jetzt sichern",
+    "storeTitle": "Konfiguration nach {{name}} sichern",
+    "storeDescription": "Legt eine neue aktuelle Kopie an. Die aktuelle wird zur vorherigen, und die vorherige wird ersetzt.",
+    "stored": "Konfiguration in {{name}} gesichert",
+    "restoreOpen": "Wiederherstellen…",
+    "restore": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "restoreTitle": "Konfiguration aus {{name}} wiederherstellen",
+    "restoredFrom": "Konfiguration aus {{name}} wiederhergestellt",
+    "restoreDescription": "Die Jobs, Wiederherstellungspunkte samt Verschlüsselungsschlüsseln, Repositories, Umgebungen und Benutzer der Sicherung kommen in den Katalog dieser Appliance.",
+    "restoreWarning": "Einträge mit derselben ID werden durch die der Sicherung überschrieben, alles andere bleibt. Ein Konto mit demselben Namen wie eines in der Sicherung wird durch dieses ersetzt und abgemeldet, auch Ihres, falls es dabei ist. Servereinstellungen der Sicherung werden nicht übernommen.",
+    "restoredToast": "Konfiguration wiederhergestellt",
+    "passwordRequired": "Geben Sie das Kennwort ein, mit dem die Kopie erstellt wurde.",
+    "repositoryReplaced": "Die Sicherung enthält einen eigenen Eintrag dieses Repositorys, der den bisherigen ersetzt hat.",
+    "copyLabel": "Wiederherzustellende Kopie",
+    "which": {
+      "current": "Aktuelle",
+      "previous": "Vorherige"
+    },
+    "missing": "Keine",
+    "unreadable": "Nicht lesbar: {{reason}}",
+    "unreadableShort": "nicht lesbar",
+    "madeBy": "Version {{version}} · Server {{server}}"
   }
 }

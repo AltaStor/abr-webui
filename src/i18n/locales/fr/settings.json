@@ -365,6 +365,21 @@
         "settings_other": "L’archive contient aussi {{count}} paramètres du serveur, qu’une importation n’applique pas.",
         "downloadSettings": "Les télécharger",
         "settingsHeader": "# Paramètres du serveur issus d’une archive du catalogue. Les secrets apparaissent comme *** : renseignez-les avant usage."
+      },
+      "repositoryOption": "Référentiel : {{name}}",
+      "target": {
+        "label": "Exporter vers",
+        "file": "Fichier (téléchargement)",
+        "repositoryHint": "Enregistrée comme sauvegarde de configuration actuelle du référentiel ; celle qui existait est conservée comme précédente."
+      },
+      "source": {
+        "label": "Importer depuis",
+        "file": "Fichier d’archive"
+      },
+      "schedule": {
+        "title": "Exporter selon une planification",
+        "description": "Une tâche de sauvegarde de configuration enregistre la même archive dans un ou plusieurs référentiels chaque jour, chaque semaine, chaque mois ou à intervalle régulier.",
+        "create": "Nouvelle tâche de sauvegarde de configuration"
       }
     }
   },

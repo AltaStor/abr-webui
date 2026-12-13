@@ -10,6 +10,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started
     by hand. The job list names every repository and filters by job type; the job page shows the last result in each
     repository, with the reason where one refused the copy. Creating one takes the permission `system.export`.
+  - The repository details list the current and the previous copy, with Back up now and Restore.
+  - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
+    links to the jobs that do it on a schedule.
 - Rebuild a repository's part of the catalog from the repository itself, as after the loss of the appliance's database:
   "Rebuild from repository" in a repository's menu (permission `repository.rebuild`). A check that changes nothing
   says what would come back, with or without the repository's configuration backup, then the rebuild registers it.

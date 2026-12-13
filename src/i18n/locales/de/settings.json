@@ -365,6 +365,21 @@
         "settings_other": "Das Archiv enthält außerdem {{count}} Servereinstellungen, die ein Import nicht anwendet.",
         "downloadSettings": "Herunterladen",
         "settingsHeader": "# Servereinstellungen aus einem Katalogarchiv. Geheimnisse erscheinen als ***: vor der Verwendung eintragen."
+      },
+      "repositoryOption": "Repository: {{name}}",
+      "target": {
+        "label": "Exportieren nach",
+        "file": "Datei (Download)",
+        "repositoryHint": "Wird als aktuelle Konfigurationssicherung des Repositorys abgelegt; die bisherige bleibt als vorherige erhalten."
+      },
+      "source": {
+        "label": "Importieren aus",
+        "file": "Archivdatei"
+      },
+      "schedule": {
+        "title": "Nach Zeitplan exportieren",
+        "description": "Ein Konfigurationssicherungs-Job legt dasselbe Archiv täglich, wöchentlich, monatlich oder in festen Abständen in einem oder mehreren Repositories ab.",
+        "create": "Neuer Konfigurationssicherungs-Job"
       }
     }
   },

@@ -554,5 +554,33 @@
     "tryKeys": "Probar las claves",
     "keyResult": "{{keyed}} punto(s) de restauración recibieron su clave, {{unmatched}} no se abren con ninguna y {{unreadable}} no se pueden leer.",
     "nothingLeft": "No queda nada más por hacer."
+  },
+  "configBackups": {
+    "title": "Copias de configuración",
+    "description": "Copias cifradas de la configuración de este dispositivo. El repositorio conserva la actual y la anterior.",
+    "storeOpen": "Copiar ahora…",
+    "store": "Copiar ahora",
+    "storeTitle": "Copiar la configuración en {{name}}",
+    "storeDescription": "Guarda una nueva copia actual. La actual pasa a ser la anterior, y la anterior se sustituye.",
+    "stored": "Configuración guardada en {{name}}",
+    "restoreOpen": "Restaurar…",
+    "restore": "Restaurar",
+    "restoring": "Restaurando…",
+    "restoreTitle": "Restaurar la configuración desde {{name}}",
+    "restoredFrom": "Configuración restaurada desde {{name}}",
+    "restoreDescription": "Los trabajos, los puntos de restauración con sus claves de cifrado, los repositorios, los entornos y los usuarios de la copia pasan al catálogo de este dispositivo.",
+    "restoreWarning": "Los registros con el mismo ID se sobrescriben con los de la copia, y todo lo demás se conserva. Una cuenta con el mismo nombre que otra de la copia se sustituye por esta y se cierra su sesión, también la suya si está entre ellas. Los ajustes del servidor de la copia no se aplican.",
+    "restoredToast": "Configuración restaurada",
+    "passwordRequired": "Introduzca la contraseña con la que se hizo la copia.",
+    "repositoryReplaced": "La copia contiene su propio registro de este repositorio, que ha ocupado el lugar del que había.",
+    "copyLabel": "Copia que se restaura",
+    "which": {
+      "current": "Actual",
+      "previous": "Anterior"
+    },
+    "missing": "Ninguna",
+    "unreadable": "No se puede leer: {{reason}}",
+    "unreadableShort": "no se puede leer",
+    "madeBy": "Versión {{version}} · servidor {{server}}"
   }
 }

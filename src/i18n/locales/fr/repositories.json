@@ -554,5 +554,33 @@
     "tryKeys": "Essayer les clés",
     "keyResult": "{{keyed}} point(s) de restauration ont reçu leur clé, {{unmatched}} ne s'ouvrent avec aucune et {{unreadable}} sont illisibles.",
     "nothingLeft": "Il ne reste rien d'autre à faire."
+  },
+  "configBackups": {
+    "title": "Sauvegardes de configuration",
+    "description": "Copies chiffrées de la configuration de cette appliance. Le référentiel conserve l’actuelle et la précédente.",
+    "storeOpen": "Sauvegarder…",
+    "store": "Sauvegarder",
+    "storeTitle": "Sauvegarder la configuration vers {{name}}",
+    "storeDescription": "Enregistre une nouvelle copie actuelle. L’actuelle devient la précédente, et la précédente est remplacée.",
+    "stored": "Configuration enregistrée dans {{name}}",
+    "restoreOpen": "Restaurer…",
+    "restore": "Restaurer",
+    "restoring": "Restauration…",
+    "restoreTitle": "Restaurer la configuration depuis {{name}}",
+    "restoredFrom": "Configuration restaurée depuis {{name}}",
+    "restoreDescription": "Les tâches, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs de la sauvegarde entrent dans le catalogue de cette appliance.",
+    "restoreWarning": "Les enregistrements de même ID sont remplacés par ceux de la sauvegarde, tout le reste est conservé. Un compte portant le même nom qu’un compte de la sauvegarde est remplacé par celui-ci et déconnecté, le vôtre aussi s’il en fait partie. Les paramètres serveur de la sauvegarde ne sont pas appliqués.",
+    "restoredToast": "Configuration restaurée",
+    "passwordRequired": "Saisissez le mot de passe avec lequel la copie a été faite.",
+    "repositoryReplaced": "La sauvegarde contient son propre enregistrement de ce référentiel, qui a pris la place de l’existant.",
+    "copyLabel": "Copie à restaurer",
+    "which": {
+      "current": "Actuelle",
+      "previous": "Précédente"
+    },
+    "missing": "Aucune",
+    "unreadable": "Illisible : {{reason}}",
+    "unreadableShort": "illisible",
+    "madeBy": "Version {{version}} · serveur {{server}}"
   }
 }

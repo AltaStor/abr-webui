@@ -19,6 +19,8 @@ import { RepositoryCard } from "./components/RepositoryCard";
 import { RepositoryDetailDialog } from "./components/RepositoryDetailDialog";
 import { EditRepositoryDialog } from "./components/EditRepositoryDialog";
 import { DeleteRepositoryDialog } from "./components/DeleteRepositoryDialog";
+import { StoreConfigBackupDialog } from "@/features/config-backup/CatalogExportForm";
+import { CatalogImportDialog } from "@/features/config-backup/CatalogImportDialog";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { RebuildRepositoryDialog } from "./components/RebuildRepositoryDialog";
 import type { RepositoryActions } from "./components/RepositoryActionsMenu";
@@ -38,6 +40,16 @@ export default function RepositoriesPage() {
   const canVerify = useCan("repository.verify");
   const canDelete = useCan("repository.delete");
   const canRebuild = useCan("repository.rebuild");
+  const canExport = useCan("system.export");
+  const canImport = useCan("system.import");
+  /* The configuration backup dialogs. The repository is kept as it was when
+   * one opened: a restore can replace its record, and with it the ID. */
+  const [configDialog, setConfigDialog] = useState<"store" | "restore" | null>(null);
+  const [configRepo, setConfigRepo] = useState<Repository | null>(null);
+  const openConfigDialog = (kind: "store" | "restore", repo: Repository) => {
+    setConfigRepo(repo);
+    setConfigDialog(kind);
+  };
   const threatLocks = useThreatLockedRepos();
 
   // Per-repository live counts.
@@ -193,6 +205,8 @@ export default function RepositoriesPage() {
         scanning={selected ? mgmt.isScanning(selected) : false}
         verifying={selected ? mgmt.isVerifying(selected) : false}
         verification={selected ? mgmt.verificationFor(selected) : null}
+        onStoreConfig={selected && canExport ? () => openConfigDialog("store", selected) : undefined}
+        onRestoreConfig={selected && canImport ? () => openConfigDialog("restore", selected) : undefined}
         threatLock={selected ? threatLocks.get(selected.id) : null}
       />
 
@@ -208,6 +222,21 @@ export default function RepositoriesPage() {
         open={mgmt.dialog?.kind === "rebuild"}
         onOpenChange={(open) => !open && mgmt.closeDialog()}
       />
+      <StoreConfigBackupDialog
+        repository={configRepo}
+        open={configDialog === "store"}
+        onClose={() => setConfigDialog(null)}
+      />
+      {configRepo && (
+        <CatalogImportDialog
+          repository={configRepo}
+          open={configDialog === "restore"}
+          onOpenChange={(open) => !open && setConfigDialog(null)}
+          onImported={({ readThroughReplacedBy }) => {
+            if (readThroughReplacedBy && selectedId === configRepo.id) setSelectedId(readThroughReplacedBy);
+          }}
+        />
+      )}
       <DeleteRepositoryDialog
         repo={dialogRepo}
         jobs={jobs}

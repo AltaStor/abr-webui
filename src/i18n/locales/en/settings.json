@@ -421,6 +421,21 @@
         "settings_other": "The archive also holds {{count}} server settings, which an import does not apply.",
         "downloadSettings": "Download them",
         "settingsHeader": "# Server settings from a catalog archive. Secrets show as ***: fill them in before use."
+      },
+      "repositoryOption": "Repository: {{name}}",
+      "target": {
+        "label": "Export to",
+        "file": "File (download)",
+        "repositoryHint": "Stored as the current configuration backup of the repository; the one before it is kept as the previous one."
+      },
+      "source": {
+        "label": "Import from",
+        "file": "Archive file"
+      },
+      "schedule": {
+        "title": "Export on a schedule",
+        "description": "A configuration backup job stores the same archive in one or more repositories daily, weekly, monthly or at a set interval.",
+        "create": "New configuration backup job"
       }
     }
   },

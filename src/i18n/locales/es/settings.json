@@ -365,6 +365,21 @@
         "settings_other": "El archivo también contiene {{count}} ajustes del servidor, que una importación no aplica.",
         "downloadSettings": "Descargarlos",
         "settingsHeader": "# Configuración del servidor de un archivo del catálogo. Los secretos aparecen como ***: complételos antes de usarla."
+      },
+      "repositoryOption": "Repositorio: {{name}}",
+      "target": {
+        "label": "Exportar a",
+        "file": "Archivo (descarga)",
+        "repositoryHint": "Se guarda como la copia de configuración actual del repositorio; la que había se conserva como la anterior."
+      },
+      "source": {
+        "label": "Importar desde",
+        "file": "Archivo exportado"
+      },
+      "schedule": {
+        "title": "Exportar de forma programada",
+        "description": "Un trabajo de copia de configuración guarda el mismo archivo en uno o varios repositorios cada día, cada semana, cada mes o a intervalos regulares.",
+        "create": "Nuevo trabajo de copia de configuración"
       }
     }
   },

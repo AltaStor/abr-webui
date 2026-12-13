@@ -554,5 +554,33 @@
     "tryKeys": "Try the keys",
     "keyResult": "{{keyed}} restore point(s) got their key, {{unmatched}} open with no key given, {{unreadable}} cannot be read.",
     "nothingLeft": "Nothing else is left to do."
+  },
+  "configBackups": {
+    "title": "Configuration backups",
+    "description": "Encrypted copies of this appliance's configuration. The repository keeps the current one and the one before it.",
+    "storeOpen": "Back up now…",
+    "store": "Back up now",
+    "storeTitle": "Back up the configuration to {{name}}",
+    "storeDescription": "Stores a new current copy. The current one becomes the previous one, and the previous one is replaced.",
+    "stored": "Configuration stored in {{name}}",
+    "restoreOpen": "Restore…",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "restoreTitle": "Restore the configuration from {{name}}",
+    "restoredFrom": "Configuration restored from {{name}}",
+    "restoreDescription": "The backup's jobs, restore points with their encryption keys, repositories, environments and users go into this appliance's catalog.",
+    "restoreWarning": "Records with the same ID are overwritten by the backup's, and everything else here is kept. An account with the same name as one in the backup is replaced by it and signed out, yours too if it is among them. Server settings in the backup are not applied.",
+    "restoredToast": "Configuration restored",
+    "passwordRequired": "Enter the password the copy was made with.",
+    "repositoryReplaced": "The backup holds a record of this repository of its own, which took this one's place.",
+    "copyLabel": "Copy to restore",
+    "which": {
+      "current": "Current",
+      "previous": "Previous"
+    },
+    "missing": "None",
+    "unreadable": "Cannot be read: {{reason}}",
+    "unreadableShort": "cannot be read",
+    "madeBy": "Version {{version}} · server {{server}}"
   }
 }

@@ -36,6 +36,9 @@ import { useCapacityLevel } from "@/lib/capacity";
 import { formatInt, formatRelative, formatStorage, usagePercent } from "@/lib/format";
 import type { RepoThreatLock } from "@/lib/threatLock";
 import type { BackupJob, Repository, RepositoryValidationResult } from "@/types";
+import { ConfigBackupsSection } from "@/features/config-backup/ConfigBackupsSection";
+import { jobTypeMeta } from "@/features/jobs/lib";
+import { countOf } from "@/lib/count";
 import { immutabilityLabel, REPO_STATUS_META, REPO_TYPE_META } from "./repoMeta";
 import { RepositoryActionsMenu, type RepositoryActions } from "./RepositoryActionsMenu";
 import { ValidationResultPanel } from "./ValidationResultPanel";
@@ -54,21 +57,15 @@ interface RepositoryDetailDialogProps {
   /** The last validation verdict for this repository, or null if none has been
    *  run in this session. Owned by the page, so it survives closing the panel. */
   verification: RepositoryValidationResult | null;
+  /** The configuration backups' dialogs, owned by the page; each absent for a
+   *  role that may not export or import the configuration. */
+  onStoreConfig?: () => void;
+  onRestoreConfig?: () => void;
   /** Set when auto-lock-on-threat has sealed this repo (derived, presentational). */
   threatLock?: RepoThreatLock | null;
 }
 
-export function RepositoryDetailDialog({
-  repo,
-  jobs,
-  restorePointCount,
-  onClose,
-  actions,
-  scanning,
-  verifying,
-  verification,
-  threatLock,
-}: RepositoryDetailDialogProps) {
+export function RepositoryDetailDialog({ repo, onClose, ...details }: RepositoryDetailDialogProps) {
   return (
     <Dialog open={!!repo} onOpenChange={(open) => !open && onClose()}>
       {/* `hideClose`: the floating `right-4 top-4` close landed on top of this
@@ -76,18 +73,7 @@ export function RepositoryDetailDialog({
           header renders the close as the last control in that row instead, so
           status / manage / close share one baseline and one button size. */}
       <DialogContent className="max-w-xl p-0" hideClose>
-        {repo && (
-          <RepositoryDetailBody
-            repo={repo}
-            jobs={jobs}
-            restorePointCount={restorePointCount}
-            actions={actions}
-            scanning={scanning}
-            verifying={verifying}
-            verification={verification}
-            threatLock={threatLock}
-          />
-        )}
+        {repo && <RepositoryDetailBody repo={repo} {...details} />}
       </DialogContent>
     </Dialog>
   );
@@ -101,17 +87,10 @@ function RepositoryDetailBody({
   scanning,
   verifying,
   verification,
+  onStoreConfig,
+  onRestoreConfig,
   threatLock,
-}: {
-  repo: Repository;
-  jobs: BackupJob[];
-  restorePointCount: number;
-  actions: RepositoryActions;
-  scanning: boolean;
-  verifying: boolean;
-  verification: RepositoryValidationResult | null;
-  threatLock?: RepoThreatLock | null;
-}) {
+}: Omit<RepositoryDetailDialogProps, "repo" | "onClose"> & { repo: Repository }) {
   const { t } = useTranslation("repositories");
   const { t: tCommon } = useTranslation("common");
   const typeMeta = REPO_TYPE_META[repo.type];
@@ -339,6 +318,8 @@ function RepositoryDetailBody({
             </div>
           )}
 
+          <ConfigBackupsSection repo={repo} onStore={onStoreConfig} onRestore={onRestoreConfig} />
+
           {/* Jobs writing here */}
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -372,7 +353,7 @@ function RepositoryDetailBody({
                           {job.name}
                         </span>
                         <span className="nums shrink-0 text-xs text-muted-foreground">
-                          {job.vmIds.length} VMs
+                          {job.type === "config-backup" ? jobTypeMeta(job.type).label : countOf("vm", job.vmIds.length)}
                         </span>
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
