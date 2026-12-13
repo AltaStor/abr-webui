@@ -7,7 +7,7 @@ import i18n from "@/i18n";
 import { useWorldStore } from "@/store/world";
 import type { Repository, RepositoryValidationResult } from "@/types";
 
-type DialogKind = "edit" | "delete";
+type DialogKind = "edit" | "delete" | "rebuild";
 
 interface DialogState {
   kind: DialogKind;
@@ -47,6 +47,10 @@ export function useRepositoryManagement() {
   );
   const openDelete = useCallback(
     (repo: Repository) => openAfterMenu({ kind: "delete", repoId: repo.id }),
+    [openAfterMenu],
+  );
+  const openRebuild = useCallback(
+    (repo: Repository) => openAfterMenu({ kind: "rebuild", repoId: repo.id }),
     [openAfterMenu],
   );
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -129,6 +133,7 @@ export function useRepositoryManagement() {
     dialog,
     openEdit,
     openDelete,
+    openRebuild,
     closeDialog,
     rescan,
     verify,

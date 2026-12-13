@@ -50,6 +50,9 @@ import type {
   VM,
   VsphereApi,
   WinrmProtocol,
+  KeyResult,
+  RebuildRequest,
+  RebuildResult,
 } from "@/types";
 
 export type WorldMode = "live" | "sim";
@@ -184,8 +187,10 @@ export type RepositoryWriteResult =
       /** Create only: why a new local repository could not be shared (it is
        *  added unshared). */
       shareError?: string | null;
+      /** Create only: the backup sessions the location already held. */
+      foundSessions?: number;
     }
-  | { ok: false; message: string; checks: S3ConnectionCheck[] };
+  | { ok: false; message: string; checks: S3ConnectionCheck[]; code?: string };
 
 /** Outcome of protecting a local repository's share, or of taking the
  *  protection off: the repository read back, what the appliance found when it
@@ -387,6 +392,11 @@ export interface WorldState extends WorldData {
   editRepository(id: string, patch: RepositoryEdit): Promise<RepositoryWriteResult>;
   deleteRepository(id: string): Promise<RepoDeleteResult>;
   rescanRepository(id: string): Promise<void>;
+  /** Register the sessions of a repository the catalog does not hold, or with a dry run say what would be. Never
+   *  rejects: a refusal comes back with the appliance's words. */
+  rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildResult>;
+  /** Try encryption keys on the restore points of a chain that have none. */
+  addBackupKeys(backupId: string, keys: string[]): Promise<KeyResult>;
   setRepositoryMaintenance(id: string, maintenance: boolean): Promise<void>;
   /** Real S3 connectivity test before a repository exists — probes the given
    *  credentials/endpoint, it doesn't just check the fields are non-empty. */
@@ -443,6 +453,8 @@ export type WorldActions = Pick<
   | "editRepository"
   | "deleteRepository"
   | "rescanRepository"
+  | "rebuildRepository"
+  | "addBackupKeys"
   | "setRepositoryMaintenance"
   | "testS3Connection"
   | "testSmbConnection"

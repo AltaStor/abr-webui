@@ -1,0 +1,407 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+import { useEffect, useState, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { AlertTriangle, ArrowRight, History, Loader2 } from "@/lib/icons";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { DateTime } from "@/components/DateTime";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
+import { useWorldStore } from "@/store/world";
+import { useCan } from "@/store/permissions";
+import type { KeyReport, RebuildRecord, RebuildReport, Repository } from "@/types";
+
+interface RebuildRepositoryDialogProps {
+  repo: Repository | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const LIST_LIMIT = 20;
+
+/**
+ * Rebuild the catalog's part of a repository from what the repository holds:
+ * first a check that changes nothing and says what would come back, then the
+ * rebuild, and after it what still needs a hand — inventory credentials, the
+ * jobs to enable and the keys of encrypted chains.
+ */
+export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRepositoryDialogProps) {
+  const { t } = useTranslation("repositories");
+  const rebuildRepository = useWorldStore((s) => s.rebuildRepository);
+  const [useConfigBackup, setUseConfigBackup] = useState(false);
+  const [password, setPassword] = useState("");
+  const [previous, setPrevious] = useState(false);
+  const [adoptServerId, setAdoptServerId] = useState("");
+  const [report, setReport] = useState<RebuildReport | null>(null);
+  const [busy, setBusy] = useState<"checking" | "rebuilding" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // A password must not outlive the dialog it was typed into.
+  useEffect(() => {
+    setUseConfigBackup(false);
+    setPassword("");
+    setPrevious(false);
+    setAdoptServerId("");
+    setReport(null);
+    setBusy(null);
+    setError(null);
+  }, [open, repo?.id]);
+
+  if (!repo) return null;
+
+  const done = report !== null && !report.dryRun;
+
+  const run = async (dryRun: boolean, adopt = adoptServerId) => {
+    setBusy(dryRun ? "checking" : "rebuilding");
+    setError(null);
+    const result = await rebuildRepository(repo.id, {
+      dryRun,
+      configBackupPassword: useConfigBackup ? password : undefined,
+      configBackup: previous ? "previous" : "current",
+      adoptServerId: adopt || undefined,
+    });
+    setBusy(null);
+    if (result.ok) setReport(result.report);
+    else setError(result.message);
+  };
+
+  // A changed option makes the last check say nothing about the next run.
+  const change = (apply: () => void) => {
+    apply();
+    setReport(null);
+    setError(null);
+  };
+
+  const ready = !useConfigBackup || password.length > 0;
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => busy !== "rebuilding" && onOpenChange(next)}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{t("rebuild.title", { name: repo.name })}</DialogTitle>
+          <DialogDescription>{t("rebuild.description")}</DialogDescription>
+        </DialogHeader>
+
+        {!done && (
+          <div className="space-y-3">
+            <label className="flex items-start gap-2.5 text-sm">
+              <Checkbox
+                checked={useConfigBackup}
+                onCheckedChange={(checked) => change(() => setUseConfigBackup(checked === true))}
+                disabled={busy !== null}
+              />
+              <span>
+                {t("rebuild.configBackup")}
+                <span className="block text-xs text-muted-foreground">{t("rebuild.configBackupHint")}</span>
+              </span>
+            </label>
+            {useConfigBackup && (
+              <div className="space-y-2 pl-7">
+                <Label htmlFor="rebuild-password">{t("rebuild.password")}</Label>
+                <PasswordInput
+                  id="rebuild-password"
+                  value={password}
+                  onChange={(e) => change(() => setPassword(e.target.value))}
+                  autoComplete="off"
+                  disabled={busy !== null}
+                />
+                <label className="flex items-center gap-2.5 text-sm">
+                  <Checkbox
+                    checked={previous}
+                    onCheckedChange={(checked) => change(() => setPrevious(checked === true))}
+                    disabled={busy !== null}
+                  />
+                  {t("rebuild.previousCopy")}
+                </label>
+              </div>
+            )}
+          </div>
+        )}
+
+        {error && (
+          <Note tone="danger">
+            <p>{error}</p>
+          </Note>
+        )}
+
+        {busy && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t(busy === "checking" ? "rebuild.checking" : "rebuild.rebuilding")}
+          </p>
+        )}
+
+        {report && !busy && (
+          <ReportView
+            report={report}
+            onAdopt={(serverId) => {
+              setAdoptServerId(serverId);
+              void run(true, serverId);
+            }}
+          />
+        )}
+
+        {done && report && !busy && <NextSteps report={report} onNavigate={() => onOpenChange(false)} />}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy === "rebuilding"}>
+            {t(done ? "common:actions.close" : "common:actions.cancel")}
+          </Button>
+          {!done && (
+            <>
+              <Button variant="outline" disabled={!ready || busy !== null} onClick={() => void run(true)}>
+                {t("rebuild.check")}
+              </Button>
+              <Button disabled={!ready || busy !== null || !report || report.points === 0} onClick={() => void run(false)}>
+                <History className="h-4 w-4" />
+                {t("rebuild.run")}
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ReportView({ report, onAdopt }: { report: RebuildReport; onAdopt: (serverId: string) => void }) {
+  const { t } = useTranslation("repositories");
+  const dry = report.dryRun;
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="font-medium">
+        {t(dry ? "rebuild.wouldRegister" : "rebuild.registered", {
+          points: report.points,
+          chains: report.chains,
+          sessions: report.sessionsFound,
+          known: report.alreadyRegistered,
+        })}
+      </p>
+      {report.fromConfigBackup > 0 && <p>{t("rebuild.fromConfigBackup", { count: report.fromConfigBackup })}</p>}
+      {report.jobDefinitionsAt && (
+        <p>
+          <Trans
+            i18nKey="rebuild.jobDefinitions"
+            ns="repositories"
+            components={{ 1: <DateTime value={report.jobDefinitionsAt} /> }}
+          />
+        </p>
+      )}
+      {(report.gfsRestored > 0 || report.binRestored > 0) && (
+        <p>{t(dry ? "rebuild.states" : "rebuild.statesDone", { gfs: report.gfsRestored, bin: report.binRestored })}</p>
+      )}
+      {(report.missing > 0 || report.chainBroken > 0) && (
+        <Note tone="warning">
+          <p>{t("rebuild.broken", { missing: report.missing, broken: report.chainBroken })}</p>
+        </Note>
+      )}
+      {dry && report.hasConfigBackup && !report.usedConfigBackup && (
+        <Note tone="warning">
+          <p>{t("rebuild.configBackupThere")}</p>
+        </Note>
+      )}
+      {report.foreignServers.map((server) => (
+        <Note tone="warning" key={server.serverId}>
+          <p>{t("rebuild.foreign", { count: server.sessions, server: server.serverId })}</p>
+          {dry && (
+            <Button variant="outline" size="sm" onClick={() => onAdopt(server.serverId)}>
+              {t("rebuild.adopt")}
+            </Button>
+          )}
+        </Note>
+      ))}
+      {report.repositorySettings.map((hint) => (
+        <Note tone="warning" key={hint}>
+          <p>{hint}</p>
+        </Note>
+      ))}
+      <Records title={t("rebuild.jobs", { count: report.jobs.length })} records={report.jobs} />
+      <Records title={t("rebuild.inventories", { count: report.inventories.length })} records={report.inventories} />
+      {report.chainsWithoutKeys.length > 0 && (
+        <p>{t("rebuild.withoutKeys", { count: report.chainsWithoutKeys.length })}</p>
+      )}
+      <Problems
+        title={t("rebuild.skipped", { orphan: report.orphan, foreign: report.foreign, unreadable: report.unreadable })}
+        items={report.skipped.map((item) => ({ session: item.session, reason: item.reason }))}
+      />
+      <Problems title={t("rebuild.brokenLinks", { count: report.brokenLinks.length })} items={report.brokenLinks} />
+    </div>
+  );
+}
+
+function Records({ title, records }: { title: string; records: RebuildRecord[] }) {
+  const { t } = useTranslation("repositories");
+  if (records.length === 0) return null;
+  return (
+    <div>
+      <p className="label-overline">{title}</p>
+      <ul className="mt-1 space-y-0.5">
+        {records.slice(0, LIST_LIMIT).map((record) => (
+          <li key={record.id} className="flex justify-between gap-3">
+            <span className="truncate">{record.name}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{t(`rebuild.source.${record.source}`)}</span>
+          </li>
+        ))}
+      </ul>
+      {records.length > LIST_LIMIT && (
+        <p className="text-xs text-muted-foreground">{t("rebuild.more", { count: records.length - LIST_LIMIT })}</p>
+      )}
+    </div>
+  );
+}
+
+function Problems({ title, items }: { title: string; items: { session: string; reason: string }[] }) {
+  const { t } = useTranslation("repositories");
+  if (items.length === 0) return null;
+  return (
+    <details>
+      <summary className="cursor-pointer label-overline">{title}</summary>
+      <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+        {items.slice(0, LIST_LIMIT).map((item) => (
+          <li key={`${item.session}-${item.reason}`} className="break-all">
+            {item.session}: {item.reason}
+          </li>
+        ))}
+      </ul>
+      {items.length > LIST_LIMIT && (
+        <p className="text-xs text-muted-foreground">{t("rebuild.more", { count: items.length - LIST_LIMIT })}</p>
+      )}
+    </details>
+  );
+}
+
+/** What the rebuild leaves to the admin, with the keys given right here. */
+function NextSteps({ report, onNavigate }: { report: RebuildReport; onNavigate: () => void }) {
+  const { t } = useTranslation("repositories");
+  const canGiveKeys = useCan("backup.import");
+  const hasWork = report.jobs.length > 0 || report.inventories.length > 0;
+  return (
+    <div className="space-y-3 border-t border-border pt-3 text-sm">
+      {report.inventories.length > 0 && (
+        <Step to="/inventory" label={t("rebuild.openInventories")} onNavigate={onNavigate}>
+          {t("rebuild.completeInventories")}
+        </Step>
+      )}
+      {report.jobs.length > 0 && (
+        <Step to="/jobs" label={t("rebuild.openJobs")} onNavigate={onNavigate}>
+          {t("rebuild.enableJobs")}
+        </Step>
+      )}
+      {report.chainsWithoutKeys.length > 0 && canGiveKeys && <KeyEntry chains={report.chainsWithoutKeys} />}
+      {!hasWork && report.chainsWithoutKeys.length === 0 && <p>{t("rebuild.nothingLeft")}</p>}
+    </div>
+  );
+}
+
+function Step({
+  to,
+  label,
+  onNavigate,
+  children,
+}: {
+  to: string;
+  label: string;
+  onNavigate: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p>{children}</p>
+      <Button variant="outline" size="sm" asChild>
+        <Link to={to} onClick={onNavigate}>
+          {label}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+/** Keys for the encrypted chains: each is tried on every chain without one. */
+function KeyEntry({ chains }: { chains: string[] }) {
+  const { t } = useTranslation("repositories");
+  const addBackupKeys = useWorldStore((s) => s.addBackupKeys);
+  const [keys, setKeys] = useState<string[]>([""]);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<KeyReport | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const given = keys.map((key) => key.trim()).filter(Boolean);
+
+  const apply = async () => {
+    setBusy(true);
+    setError(null);
+    const total: KeyReport = { restorePoints: 0, alreadyKeyed: 0, keyed: 0, unmatched: 0, unreadable: 0 };
+    for (const chain of chains) {
+      const answer = await addBackupKeys(chain, given);
+      if (!answer.ok) {
+        setError(answer.message);
+        break;
+      }
+      for (const name of Object.keys(total) as (keyof KeyReport)[]) total[name] += answer.report[name];
+    }
+    setResult(total);
+    setBusy(false);
+  };
+
+  return (
+    <div className="space-y-2">
+      <p>{t("rebuild.keys", { count: chains.length })}</p>
+      {keys.map((key, index) => (
+        <PasswordInput
+          key={index}
+          aria-label={t("rebuild.key", { number: index + 1 })}
+          placeholder={t("rebuild.key", { number: index + 1 })}
+          value={key}
+          autoComplete="off"
+          disabled={busy}
+          onChange={(e) => setKeys(keys.map((other, at) => (at === index ? e.target.value : other)))}
+        />
+      ))}
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => setKeys([...keys, ""])}>
+          {t("rebuild.anotherKey")}
+        </Button>
+        <Button size="sm" disabled={busy || given.length === 0} onClick={() => void apply()}>
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          {t("rebuild.tryKeys")}
+        </Button>
+      </div>
+      {error && (
+        <Note tone="danger">
+          <p>{error}</p>
+        </Note>
+      )}
+      {result && (
+        <p>
+          {t("rebuild.keyResult", {
+            keyed: result.keyed,
+            unmatched: result.unmatched,
+            unreadable: result.unreadable,
+          })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Note({ tone, children }: { tone: "warning" | "danger"; children: ReactNode }) {
+  const toneClass =
+    tone === "danger" ? "border-danger/30 bg-danger-subtle text-danger" : "border-warning/30 bg-warning-subtle";
+  return (
+    <div className={`flex items-start gap-2.5 border px-3 py-2.5 ${toneClass}`}>
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="space-y-2 text-xs">{children}</div>
+    </div>
+  );
+}

@@ -63,7 +63,8 @@ function apiFailureMessage(err: unknown): string {
 
 /** A rejected repository create/edit, with the probes the appliance blamed. */
 function repositoryWriteFailure(err: unknown): RepositoryWriteResult {
-  return { ok: false, message: repositoryFailureMessage(err), checks: api.apiErrorChecks(err) };
+  const code = err instanceof api.ApiError ? (api.apiErrorCode(err) ?? undefined) : undefined;
+  return { ok: false, message: repositoryFailureMessage(err), checks: api.apiErrorChecks(err), code };
 }
 
 /** The appliance's refusal, with the repository it names in its details when
@@ -1293,14 +1294,14 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     createRepository: async (input) => {
       try {
-        const { repository, immutabilityEffect, shareError } = await api.createRepository(input);
+        const { repository, immutabilityEffect, shareError, foundSessions } = await api.createRepository(input);
         if (!stopped) {
           handle.set((s) => ({
             repositories: [...s.repositories, repository],
             revision: s.revision + 1,
           }));
         }
-        return { ok: true, repository, immutabilityEffect, shareError };
+        return { ok: true, repository, immutabilityEffect, shareError, foundSessions };
       } catch (err) {
         return repositoryWriteFailure(err);
       }
@@ -1388,6 +1389,27 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         }));
       } catch {
         if (!stopped) await refreshRepositories();
+      }
+    },
+
+    rebuildRepository: async (id, input) => {
+      try {
+        const report = await api.rebuildRepository(id, input);
+        // Jobs, inventories and restore points may all have come back
+        if (!input.dryRun && !stopped) await runHydrate();
+        return { ok: true, report };
+      } catch (err) {
+        return { ok: false, message: apiFailureMessage(err) };
+      }
+    },
+
+    addBackupKeys: async (backupId, keys) => {
+      try {
+        const report = await api.addBackupKeys(backupId, keys);
+        if (report.keyed > 0 && !stopped) await runHydrate();
+        return { ok: true, report };
+      } catch (err) {
+        return { ok: false, message: apiFailureMessage(err) };
       }
     },
 

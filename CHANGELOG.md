@@ -5,6 +5,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ## Unreleased
 
 ### Added
+- Rebuild a repository's part of the catalog from the repository itself, as after the loss of the appliance's database:
+  "Rebuild from repository" in a repository's menu (permission `repository.rebuild`). A check that changes nothing
+  says what would come back, with or without the repository's configuration backup, then the rebuild registers it.
+  Afterwards the dialog leads to the inventories and jobs to complete and takes the keys of encrypted chains. Needs
+  abr-core with `POST /repositories/{id}/rebuild`, the `rebuild` report of its sessions and `POST /backups/{id}/keys`.
 - Proxmox VE support: back up and restore Proxmox VE 9 VMs from the console, through the abr-pve-backup package that
   abr-core installs on the nodes.
   - Add environment offers Proxmox VE: the address of one node, port 8006, and root@pam's password, which the appliance

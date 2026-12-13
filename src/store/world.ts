@@ -140,6 +140,10 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.deleteRepository(id) ??
     Promise.resolve({ ok: false, reason: "error", message: "world not started" } as const),
   rescanRepository: (id) => driver?.actions.rescanRepository(id) ?? Promise.resolve(),
+  rebuildRepository: (id, input) =>
+    driver?.actions.rebuildRepository(id, input) ?? Promise.resolve({ ok: false, message: "world not started" }),
+  addBackupKeys: (backupId, keys) =>
+    driver?.actions.addBackupKeys(backupId, keys) ?? Promise.resolve({ ok: false, message: "world not started" }),
   setRepositoryMaintenance: (id, maintenance) =>
     driver?.actions.setRepositoryMaintenance(id, maintenance) ?? Promise.resolve(),
   testS3Connection: (config) =>

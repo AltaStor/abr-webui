@@ -4,6 +4,7 @@
 import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
+  History,
   MoreHorizontal,
   Pencil,
   RefreshCw,
@@ -31,6 +32,9 @@ export interface RepositoryActions {
    *  stored backups still consistent. Distinct from rescan, which only re-reads
    *  the catalog to find what is there. */
   onVerify?: () => void;
+  /** Register the sessions the catalog does not hold, as after the loss of
+   *  the catalog database. */
+  onRebuild?: () => void;
   onDelete?: () => void;
 }
 
@@ -54,6 +58,7 @@ export function RepositoryActionsMenu({
   onSetDefault,
   onRescan,
   onVerify,
+  onRebuild,
   onDelete,
   scanning = false,
   verifying = false,
@@ -61,7 +66,7 @@ export function RepositoryActionsMenu({
   repoName,
 }: RepositoryActionsMenuProps) {
   const { t } = useTranslation("repositories");
-  if (!onEdit && !onSetDefault && !onRescan && !onVerify && !onDelete) return null;
+  if (!onEdit && !onSetDefault && !onRescan && !onVerify && !onRebuild && !onDelete) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -101,6 +106,12 @@ export function RepositoryActionsMenu({
           <DropdownMenuItem onSelect={onVerify} disabled={verifying}>
             <ShieldCheck className={verifying ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             {verifying ? t("actions.verifying") : t("actions.verify")}
+          </DropdownMenuItem>
+        )}
+        {onRebuild && (
+          <DropdownMenuItem onSelect={onRebuild}>
+            <History className="h-4 w-4" />
+            {t("actions.rebuild")}
           </DropdownMenuItem>
         )}
         {onDelete && (

@@ -131,7 +131,9 @@ function AddRepositoryDialogBody() {
    * those are the actionable part — "the bucket has no Object Lock" and "the
    * bucket's own default rule is stronger than what you asked for" need
    * completely different fixes. */
-  const [createError, setCreateError] = useState<{ message: string; checks: S3ConnectionCheck[] } | null>(null);
+  const [createError, setCreateError] = useState<
+    { message: string; checks: S3ConnectionCheck[]; code?: string } | null
+  >(null);
   // A required field is only *wrong* once the operator has been to it and left
   // it empty. Without this the dialog opened with the bucket already outlined
   // in red and a refusal underneath it, before anything had been asked for.
@@ -282,6 +284,11 @@ function AddRepositoryDialogBody() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    await submit(false);
+  }
+
+  /** force: add a location another server wrote into lately, which the appliance refused without it. */
+  async function submit(force: boolean) {
     if (!canSubmit) return;
     const label = name || t("add.defaultName");
     setSubmitting(true);
@@ -305,13 +312,14 @@ function AddRepositoryDialogBody() {
         : undefined,
       share: isSmb ? (draftToShare(shareDraft) ?? undefined) : undefined,
       hostAccount: isSmb && shareDraft.hostUsername.trim() ? draftToHostAccount(shareDraft) : undefined,
+      force: force || undefined,
     });
     setSubmitting(false);
     if (!result.ok) {
       // Kept in the dialog rather than fired off as a toast: the operator has
       // to change a field in front of them to fix this, and a refusal that
       // names a failing probe deserves more than four seconds on screen.
-      setCreateError({ message: result.message, checks: result.checks });
+      setCreateError({ message: result.message, checks: result.checks, code: result.code });
       toast.error(t("add.toast.failed.title"), { description: result.message });
       return;
     }
@@ -330,6 +338,13 @@ function AddRepositoryDialogBody() {
     // in its effect report, and that is worth more than a toast — carry it into
     // a second toast rather than dropping it on the floor.
     reportImmutabilityEffect(result.immutabilityEffect, repo.name);
+    // A location that held backups already: they are registered by a rebuild.
+    if (result.foundSessions) {
+      toast.info(t("add.toast.found.title", { name: repo.name }), {
+        description: t("add.toast.found.description", { count: result.foundSessions }),
+        duration: 12000,
+      });
+    }
     // A new local repository is shared right away; when the appliance could
     // not (no Samba, or its broker is not running), the repository is still
     // added, and the operator should know why Hyper-V hosts cannot reach it.
@@ -656,6 +671,14 @@ function AddRepositoryDialogBody() {
 
           {createError && (
             <ValidationResultPanel ok={false} message={createError.message} checks={createError.checks} />
+          )}
+          {createError?.code === "repository_used_by_another_server" && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">{t("add.otherServer.hint")}</p>
+              <Button type="button" variant="outline" size="sm" disabled={submitting} onClick={() => void submit(true)}>
+                {t("add.otherServer.add")}
+              </Button>
+            </div>
           )}
           {/* "Path does not exist" names the folder, not the share: the share
               has to be mounted there by the administrator first. */}

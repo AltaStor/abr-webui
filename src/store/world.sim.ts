@@ -1733,6 +1733,44 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve<RepoDeleteResult>({ ok: true });
     },
 
+    // The demo world has lost nothing: a rebuild finds every session registered already
+    rebuildRepository: (id, input) => {
+      const state = handle.get();
+      const sessions = state.restorePoints.filter((point) => point.repositoryId === id).length;
+      return Promise.resolve({
+        ok: true,
+        report: {
+          dryRun: input.dryRun,
+          sessionId: null,
+          sessionsFound: sessions,
+          alreadyRegistered: sessions,
+          points: 0,
+          fromConfigBackup: 0,
+          missing: 0,
+          chainBroken: 0,
+          chains: 0,
+          orphan: 0,
+          foreign: 0,
+          unreadable: 0,
+          jobs: [],
+          inventories: [],
+          chainsWithoutKeys: [],
+          brokenLinks: [],
+          skipped: [],
+          foreignServers: [],
+          hasConfigBackup: false,
+          usedConfigBackup: false,
+          jobDefinitionsAt: null,
+          gfsRestored: 0,
+          binRestored: 0,
+          repositorySettings: [],
+        },
+      });
+    },
+
+    addBackupKeys: () =>
+      Promise.resolve({ ok: true, report: { restorePoints: 0, alreadyKeyed: 0, keyed: 0, unmatched: 0, unreadable: 0 } }),
+
     rescanRepository: (id) => {
       handle.set((state) => ({
         repositories: state.repositories.map((r) =>

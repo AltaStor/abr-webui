@@ -179,7 +179,8 @@
     "verifying": "Wird überprüft…",
     "exitMaintenance": "Wartung beenden",
     "enterMaintenance": "Wartung starten",
-    "delete": "Repository löschen"
+    "delete": "Repository löschen",
+    "rebuild": "Aus Repository wiederherstellen…"
   },
   "toast": {
     "rescanStarted": {
@@ -312,6 +313,10 @@
       },
       "notShared": {
         "title": "{{name}} wurde hinzugefügt, ist aber nicht freigegeben"
+      },
+      "found": {
+        "title": "{{name}} enthält bereits Sicherungen",
+        "description": "{{count}} Sicherungssitzung(en) sind dort gespeichert. Registrieren Sie sie über „Aus Repository wiederherstellen“ im Menü."
       }
     },
     "trigger": "Repository hinzufügen",
@@ -399,6 +404,10 @@
     "smb": {
       "test": "Verbindung testen",
       "testing": "Wird getestet…"
+    },
+    "otherServer": {
+      "hint": "Nur hinzufügen, wenn jener Server diesen Speicherort nicht mehr nutzt, etwa weil diese Appliance ihn ersetzt.",
+      "add": "Trotzdem hinzufügen"
     }
   },
   "delete": {
@@ -501,5 +510,48 @@
   "default": {
     "chip": "Standard",
     "chipTitle": "Neue Backup-Jobs sichern hierhin, sofern Sie kein anderes Repository wählen"
+  },
+  "rebuild": {
+    "title": "Katalog aus {{name}} neu aufbauen",
+    "description": "Registriert die Sicherungssitzungen dieses Repositorys, die der Katalog nicht kennt, etwa nach Verlust der Datenbank. Zuerst prüfen: dabei wird nichts geändert.",
+    "configBackup": "Konfigurationssicherung des Repositorys verwenden",
+    "configBackupHint": "Stellt ihren Inhalt wieder her, einschließlich Schlüsseln und Zugangsdaten.",
+    "password": "Kennwort der Konfigurationssicherung",
+    "previousCopy": "Die vorherige statt der aktuellen Kopie verwenden",
+    "check": "Prüfen",
+    "run": "Neu aufbauen",
+    "checking": "Repository wird gelesen…",
+    "rebuilding": "Katalog wird neu aufgebaut…",
+    "wouldRegister": "Registriert würden {{points}} Wiederherstellungspunkt(e) in {{chains}} Kette(n) aus {{sessions}} Sitzungsordner(n); {{known}} bereits im Katalog.",
+    "registered": "{{points}} Wiederherstellungspunkt(e) in {{chains}} Kette(n) aus {{sessions}} Sitzungsordner(n) registriert; {{known}} bereits im Katalog.",
+    "fromConfigBackup": "{{count}} davon stammen aus der Konfigurationssicherung.",
+    "jobDefinitions": "Jobs erhalten ihre Einstellungen aus den Jobdefinitionen vom <1></1>.",
+    "states": "{{gfs}} Wiederherstellungspunkt(e) erhalten ihre GFS-Markierungen zurück, {{bin}} kommen wieder in den Papierkorb.",
+    "statesDone": "{{gfs}} Wiederherstellungspunkt(e) haben ihre GFS-Markierungen zurück, {{bin}} liegen wieder im Papierkorb.",
+    "broken": "{{missing}} Wiederherstellungspunkt(en) fehlt eine Datenträgersicherung, {{broken}} haben eine unterbrochene Kette.",
+    "configBackupThere": "Das Repository enthält eine Konfigurationssicherung. Mit ihrem Kennwort kommen auch Schlüssel, Zugangsdaten und Einstellungen zurück.",
+    "foreign": "{{count}} Sitzung(en) wurden vom Server {{server}} geschrieben und werden übersprungen.",
+    "adopt": "Dieser Server ersetzt ihn",
+    "jobs": "Wiederhergestellte Jobs, deaktiviert ({{count}})",
+    "inventories": "Wiederhergestellte Inventare ({{count}})",
+    "source": {
+      "config-backup": "Konfigurationssicherung",
+      "job-definitions": "Jobdefinitionen",
+      "manifest": "nur Manifeste"
+    },
+    "withoutKeys": "Für {{count}} verschlüsselte Kette(n) fehlt der Schlüssel im Katalog.",
+    "skipped": "Übersprungen: {{orphan}} verwaist, {{foreign}} von einem anderen Server, {{unreadable}} unlesbar",
+    "brokenLinks": "Sitzungen ohne Vorgänger ({{count}})",
+    "more": "und {{count}} weitere",
+    "openInventories": "Inventar",
+    "openJobs": "Jobs",
+    "completeInventories": "Geben Sie den wiederhergestellten Inventaren Adresse und Zugangsdaten.",
+    "enableJobs": "Prüfen Sie die wiederhergestellten Jobs und aktivieren Sie sie dann.",
+    "keys": "{{count}} verschlüsselte Kette(n) benötigen ihre Schlüssel. Jeder Schlüssel wird an jeder Kette versucht.",
+    "key": "Verschlüsselungsschlüssel {{number}}",
+    "anotherKey": "Schlüssel hinzufügen",
+    "tryKeys": "Schlüssel versuchen",
+    "keyResult": "{{keyed}} Wiederherstellungspunkt(e) haben ihren Schlüssel erhalten, {{unmatched}} öffnet keiner der Schlüssel, {{unreadable}} sind nicht lesbar.",
+    "nothingLeft": "Weiter ist nichts zu tun."
   }
 }

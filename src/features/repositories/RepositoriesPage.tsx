@@ -19,6 +19,7 @@ import { RepositoryCard } from "./components/RepositoryCard";
 import { RepositoryDetailDialog } from "./components/RepositoryDetailDialog";
 import { EditRepositoryDialog } from "./components/EditRepositoryDialog";
 import { DeleteRepositoryDialog } from "./components/DeleteRepositoryDialog";
+import { RebuildRepositoryDialog } from "./components/RebuildRepositoryDialog";
 import type { RepositoryActions } from "./components/RepositoryActionsMenu";
 import { useRepositoryManagement } from "./useRepositoryManagement";
 import { useCan } from "@/store/permissions";
@@ -35,6 +36,7 @@ export default function RepositoriesPage() {
   const canRescan = useCan("repository.rescan");
   const canVerify = useCan("repository.verify");
   const canDelete = useCan("repository.delete");
+  const canRebuild = useCan("repository.rebuild");
   const threatLocks = useThreatLockedRepos();
 
   // Per-repository live counts.
@@ -87,6 +89,7 @@ export default function RepositoriesPage() {
     onSetDefault: canEdit && !repo.isDefault ? () => void mgmt.setDefault(repo) : undefined,
     onRescan: canRescan ? () => mgmt.rescan(repo) : undefined,
     onVerify: canVerify ? () => void mgmt.verify(repo) : undefined,
+    onRebuild: canRebuild ? () => mgmt.openRebuild(repo) : undefined,
     onDelete: canDelete ? () => mgmt.openDelete(repo) : undefined,
   });
 
@@ -199,6 +202,11 @@ export default function RepositoriesPage() {
         repo={dialogRepo}
         restorePointCount={dialogRepo ? (rpByRepo.get(dialogRepo.id) ?? 0) : 0}
         open={mgmt.dialog?.kind === "edit"}
+        onOpenChange={(open) => !open && mgmt.closeDialog()}
+      />
+      <RebuildRepositoryDialog
+        repo={dialogRepo}
+        open={mgmt.dialog?.kind === "rebuild"}
         onOpenChange={(open) => !open && mgmt.closeDialog()}
       />
       <DeleteRepositoryDialog

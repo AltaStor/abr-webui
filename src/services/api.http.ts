@@ -46,6 +46,10 @@ import type {
   AuditEvent,
   BackupConsistency,
   BackupCopySettings,
+  KeyReport,
+  RebuildRecord,
+  RebuildReport,
+  RebuildRequest,
   BackupJob,
   CreateEnvironmentInput,
   CreateRepositoryInput,
@@ -2841,7 +2845,12 @@ function mapImmutabilityEffect(raw: unknown): ImmutabilityEffect | null {
 
 export async function createRepository(
   input: CreateRepositoryInput,
-): Promise<{ repository: Repository; immutabilityEffect: ImmutabilityEffect | null; shareError: string | null }> {
+): Promise<{
+  repository: Repository;
+  immutabilityEffect: ImmutabilityEffect | null;
+  shareError: string | null;
+  foundSessions: number;
+}> {
   const wireType =
     input.type === "object-lock-s3" ? "s3" : input.type === "nfs" || input.type === "smb" ? input.type : "local";
   const body: Dict = { name: input.name, type: wireType, address: input.path, description: "" };
@@ -2856,6 +2865,7 @@ export async function createRepository(
     Object.assign(body, { path: input.path }, shareWireFields(input.share));
     if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   }
+  if (input.force) body.force = true;
   const created = asDict(await request<Dict>("/repositories", { method: "POST", body: JSON.stringify(body) }));
   // Creating an S3 repository with Object Lock on comes back with the same
   // effect report an edit does — what the setting does to data written from
@@ -2867,6 +2877,7 @@ export async function createRepository(
     // A new local repository is shared right away; when that fails it is
     // still added, unshared, and this says why.
     shareError: strOrNull(created.share_error),
+    foundSessions: num(asDict(created.found).sessions),
   };
 }
 
@@ -3033,6 +3044,102 @@ export const deleteRepository = (id: string) => request<void>(`/repositories/${i
 export async function rescanRepository(id: string): Promise<Repository> {
   await request(`/repositories/${id}/rescan`, { method: "POST", body: "{}" }).catch(() => undefined);
   return mapRepository(asDict(await request<Dict>(`/repositories/${id}`)));
+}
+
+function mapRebuildReport(raw: Dict): RebuildReport {
+  const registered = asDict(raw.registered);
+  const classes = asDict(raw.classes);
+  const config = asDict(raw.config_backup);
+  const definitions = asDict(raw.job_definitions);
+  const states = asDict(raw.restore_point_states);
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  const texts = (value: unknown): string[] => (Array.isArray(value) ? value.map((item) => str(item)).filter(Boolean) : []);
+  const record = (item: Dict): RebuildRecord => ({
+    id: str(item.id),
+    name: str(item.name, str(item.id)),
+    source: str(item.source, "manifest") as RebuildRecord["source"],
+    kind: str(item.kind) || undefined,
+  });
+  return {
+    dryRun: raw.dry_run === true,
+    sessionId: strOrNull(raw.session_id),
+    sessionsFound: num(raw.sessions_found),
+    alreadyRegistered: num(raw.already_registered),
+    points: num(registered.points),
+    fromConfigBackup: num(registered.from_config_backup),
+    missing: num(registered.missing),
+    chainBroken: num(registered.chain_broken),
+    chains: num(raw.chains),
+    orphan: num(classes.orphan),
+    foreign: num(classes.foreign),
+    unreadable: num(classes.unreadable),
+    jobs: list(raw.jobs).map(record),
+    inventories: list(raw.inventories).map(record),
+    chainsWithoutKeys: texts(raw.encrypted_chains_without_keys),
+    brokenLinks: list(raw.broken_links).map((item) => ({ session: str(item.session), reason: str(item.reason) })),
+    skipped: list(raw.skipped).map((item) => ({
+      session: str(item.session),
+      kind: str(item.class),
+      reason: str(item.reason),
+    })),
+    foreignServers: Object.entries(asDict(asDict(raw.server).foreign)).map(([serverId, count]) => ({
+      serverId,
+      sessions: num(count),
+    })),
+    hasConfigBackup: Object.keys(config).length > 0,
+    usedConfigBackup: config.used === true,
+    jobDefinitionsAt: definitions.used === true ? strOrNull(definitions.created_at) : null,
+    gfsRestored: num(states.gfs),
+    binRestored: num(states.recycle_bin),
+    repositorySettings: texts(raw.repository_settings),
+  };
+}
+
+const REBUILD_POLL_MS = 1500;
+
+/**
+ * `POST /repositories/{id}/rebuild`. A dry run answers its report at once. A
+ * rebuild runs as a session, which is polled until it ends, so a large
+ * repository does not hold one request open for its whole run.
+ */
+export async function rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildReport> {
+  const body: Dict = { dry_run: input.dryRun, wait: input.dryRun };
+  if (input.configBackupPassword) {
+    body.config_backup_password = input.configBackupPassword;
+    body.config_backup = input.configBackup ?? "current";
+  }
+  if (input.adoptServerId) body.adopt_server_id = input.adoptServerId;
+  const res = asDict(
+    await request<Dict>(`/repositories/${id}/rebuild`, { method: "POST", body: JSON.stringify(body) }),
+  );
+  if (input.dryRun) return mapRebuildReport(res);
+  const sessionId = str(res.session_id);
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, REBUILD_POLL_MS));
+    const session = asDict(await request<Dict>(`/sessions/${sessionId}`));
+    const state = str(session.state);
+    if (state === "failed" || state === "stopped") {
+      throw new ApiError(500, { error: { code: "rebuild_failed", message: str(session.message) } });
+    }
+    if (session.rebuild && state !== "running" && state !== "queued") return mapRebuildReport(asDict(session.rebuild));
+  }
+}
+
+/** `POST /backups/{id}/keys`: try keys on a chain's restore points that have none. */
+export async function addBackupKeys(backupId: string, keys: string[]): Promise<KeyReport> {
+  const res = asDict(
+    await request<Dict>(`/backups/${encodeURIComponent(backupId)}/keys`, {
+      method: "POST",
+      body: JSON.stringify({ encryption_keys: keys }),
+    }),
+  );
+  return {
+    restorePoints: num(res.restore_points),
+    alreadyKeyed: num(res.already_keyed),
+    keyed: num(res.keyed_count),
+    unmatched: num(res.unmatched_count),
+    unreadable: num(res.errors_count),
+  };
 }
 
 /**

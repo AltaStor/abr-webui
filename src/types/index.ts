@@ -1244,6 +1244,8 @@ export interface CreateRepositoryInput {
   share?: RepositoryShareInput;
   /** SMB repositories only, optional: the host account. */
   hostAccount?: RepositoryHostAccountInput;
+  /** Add a location another server wrote into lately, as when this one replaces it. */
+  force?: boolean;
 }
 
 /** What the SMB connection test sends: the share as the hosts reach it, the
@@ -1703,3 +1705,65 @@ export interface HistoryUpdateResult {
   settings: HistorySettings;
   toRemove: { sessions: number; audit: number };
 }
+
+/* -------------------------- repository rebuild --------------------------- */
+
+/** What the rebuild of a repository takes: a dry run changes nothing. */
+export interface RebuildRequest {
+  dryRun: boolean;
+  /** The password of the repository's configuration backup, to take what it recorded. */
+  configBackupPassword?: string;
+  configBackup?: "current" | "previous";
+  /** A server without restore points goes on as this one, and takes its sessions. */
+  adoptServerId?: string;
+}
+
+export interface RebuildRecord {
+  id: string;
+  name: string;
+  /** Where its settings come from. */
+  source: "config-backup" | "job-definitions" | "manifest";
+  kind?: string;
+}
+
+export interface RebuildReport {
+  dryRun: boolean;
+  sessionId: string | null;
+  sessionsFound: number;
+  alreadyRegistered: number;
+  points: number;
+  fromConfigBackup: number;
+  missing: number;
+  chainBroken: number;
+  chains: number;
+  orphan: number;
+  foreign: number;
+  unreadable: number;
+  jobs: RebuildRecord[];
+  inventories: RebuildRecord[];
+  /** Chain IDs of encrypted backups whose key the catalog lacks. */
+  chainsWithoutKeys: string[];
+  brokenLinks: { session: string; reason: string }[];
+  skipped: { session: string; kind: string; reason: string }[];
+  /** Sessions of other servers, by server ID. */
+  foreignServers: { serverId: string; sessions: number }[];
+  /** The repository holds a configuration backup that was not opened. */
+  hasConfigBackup: boolean;
+  usedConfigBackup: boolean;
+  jobDefinitionsAt: string | null;
+  gfsRestored: number;
+  binRestored: number;
+  repositorySettings: string[];
+}
+
+/** What trying encryption keys on a chain's restore points did. */
+export interface KeyReport {
+  restorePoints: number;
+  alreadyKeyed: number;
+  keyed: number;
+  unmatched: number;
+  unreadable: number;
+}
+
+export type RebuildResult = { ok: true; report: RebuildReport } | { ok: false; message: string };
+export type KeyResult = { ok: true; report: KeyReport } | { ok: false; message: string };

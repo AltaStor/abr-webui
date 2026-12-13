@@ -179,7 +179,8 @@
     "verifying": "Verifying…",
     "exitMaintenance": "Exit maintenance",
     "enterMaintenance": "Enter maintenance",
-    "delete": "Delete repository"
+    "delete": "Delete repository",
+    "rebuild": "Rebuild from repository…"
   },
   "toast": {
     "rescanStarted": {
@@ -312,6 +313,10 @@
       },
       "notShared": {
         "title": "{{name}} was added, but isn't shared"
+      },
+      "found": {
+        "title": "{{name}} already holds backups",
+        "description": "{{count}} backup session(s) are stored there. Register them with Rebuild from repository in its menu."
       }
     },
     "trigger": "Add repository",
@@ -399,6 +404,10 @@
     "smb": {
       "test": "Test connection",
       "testing": "Testing…"
+    },
+    "otherServer": {
+      "hint": "Add it only when that server no longer uses this location, as when this appliance replaces it.",
+      "add": "Add anyway"
     }
   },
   "delete": {
@@ -501,5 +510,48 @@
   "default": {
     "chip": "Default",
     "chipTitle": "New backup jobs store here unless you pick another repository"
+  },
+  "rebuild": {
+    "title": "Rebuild from {{name}}",
+    "description": "Register the backup sessions of this repository that the catalog does not hold, as after the loss of the database. Check first: it changes nothing.",
+    "configBackup": "Use the repository's configuration backup",
+    "configBackupHint": "Brings back what it recorded, keys and credentials included.",
+    "password": "Password of the configuration backup",
+    "previousCopy": "Take the previous copy instead of the current one",
+    "check": "Check",
+    "run": "Rebuild",
+    "checking": "Reading the repository…",
+    "rebuilding": "Rebuilding the catalog…",
+    "wouldRegister": "Would register {{points}} restore point(s) in {{chains}} chain(s) from {{sessions}} session folder(s); {{known}} already in the catalog.",
+    "registered": "Registered {{points}} restore point(s) in {{chains}} chain(s) from {{sessions}} session folder(s); {{known}} already in the catalog.",
+    "fromConfigBackup": "{{count}} of them come from the configuration backup.",
+    "jobDefinitions": "Jobs take their settings from the job definitions written <1></1>.",
+    "states": "{{gfs}} restore point(s) get their GFS marks back and {{bin}} go back to the recycle bin.",
+    "statesDone": "{{gfs}} restore point(s) got their GFS marks back and {{bin}} went back to the recycle bin.",
+    "broken": "{{missing}} restore point(s) lack a disk backup and {{broken}} have a broken chain.",
+    "configBackupThere": "The repository holds a configuration backup. With its password, keys, credentials and settings come back too.",
+    "foreign": "{{count}} session(s) were written by server {{server}} and are skipped.",
+    "adopt": "This server replaces it",
+    "jobs": "Jobs that come back, disabled ({{count}})",
+    "inventories": "Inventories that come back ({{count}})",
+    "source": {
+      "config-backup": "configuration backup",
+      "job-definitions": "job definitions",
+      "manifest": "manifests only"
+    },
+    "withoutKeys": "{{count}} encrypted chain(s) have no key in the catalog.",
+    "skipped": "Skipped: {{orphan}} orphan, {{foreign}} of another server, {{unreadable}} unreadable",
+    "brokenLinks": "Sessions without a parent ({{count}})",
+    "more": "and {{count}} more",
+    "openInventories": "Inventory",
+    "openJobs": "Jobs",
+    "completeInventories": "Give the recovered inventories their address and credentials.",
+    "enableJobs": "Check the recovered jobs, then enable them.",
+    "keys": "{{count}} encrypted chain(s) need their keys. Each key is tried on every chain.",
+    "key": "Encryption key {{number}}",
+    "anotherKey": "Add a key",
+    "tryKeys": "Try the keys",
+    "keyResult": "{{keyed}} restore point(s) got their key, {{unmatched}} open with no key given, {{unreadable}} cannot be read.",
+    "nothingLeft": "Nothing else is left to do."
   }
 }

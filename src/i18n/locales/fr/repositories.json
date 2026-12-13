@@ -179,7 +179,8 @@
     "verifying": "Vérification…",
     "exitMaintenance": "Quitter la maintenance",
     "enterMaintenance": "Passer en maintenance",
-    "delete": "Supprimer le référentiel"
+    "delete": "Supprimer le référentiel",
+    "rebuild": "Reconstruire depuis le dépôt…"
   },
   "toast": {
     "rescanStarted": {
@@ -312,6 +313,10 @@
       },
       "notShared": {
         "title": "{{name}} a été ajouté, mais n’est pas partagé"
+      },
+      "found": {
+        "title": "{{name}} contient déjà des sauvegardes",
+        "description": "{{count}} session(s) de sauvegarde y sont stockées. Enregistrez-les avec « Reconstruire depuis le dépôt » dans son menu."
       }
     },
     "trigger": "Ajouter un référentiel",
@@ -399,6 +404,10 @@
     "smb": {
       "test": "Tester la connexion",
       "testing": "Test en cours…"
+    },
+    "otherServer": {
+      "hint": "Ajoutez-le seulement si ce serveur n'utilise plus cet emplacement, par exemple parce que cette appliance le remplace.",
+      "add": "Ajouter quand même"
     }
   },
   "delete": {
@@ -501,5 +510,48 @@
   "default": {
     "chip": "Par défaut",
     "chipTitle": "Les nouvelles tâches de sauvegarde y stockent, sauf si vous choisissez un autre référentiel"
+  },
+  "rebuild": {
+    "title": "Reconstruire depuis {{name}}",
+    "description": "Enregistre les sessions de sauvegarde de ce dépôt que le catalogue ne contient pas, par exemple après la perte de la base de données. Vérifiez d'abord : rien n'est modifié.",
+    "configBackup": "Utiliser la sauvegarde de configuration du dépôt",
+    "configBackupHint": "Restitue ce qu'elle a enregistré, clés et identifiants compris.",
+    "password": "Mot de passe de la sauvegarde de configuration",
+    "previousCopy": "Prendre la copie précédente au lieu de l'actuelle",
+    "check": "Vérifier",
+    "run": "Reconstruire",
+    "checking": "Lecture du dépôt…",
+    "rebuilding": "Reconstruction du catalogue…",
+    "wouldRegister": "{{points}} point(s) de restauration seraient enregistrés en {{chains}} chaîne(s) à partir de {{sessions}} dossier(s) de session ; {{known}} déjà au catalogue.",
+    "registered": "{{points}} point(s) de restauration enregistrés en {{chains}} chaîne(s) à partir de {{sessions}} dossier(s) de session ; {{known}} déjà au catalogue.",
+    "fromConfigBackup": "{{count}} d'entre eux viennent de la sauvegarde de configuration.",
+    "jobDefinitions": "Les tâches reprennent leurs réglages des définitions écrites le <1></1>.",
+    "states": "{{gfs}} point(s) de restauration retrouvent leurs marques GFS et {{bin}} retournent à la corbeille.",
+    "statesDone": "{{gfs}} point(s) de restauration ont retrouvé leurs marques GFS et {{bin}} sont retournés à la corbeille.",
+    "broken": "Il manque une sauvegarde de disque à {{missing}} point(s) et {{broken}} ont une chaîne rompue.",
+    "configBackupThere": "Le dépôt contient une sauvegarde de configuration. Avec son mot de passe, les clés, identifiants et réglages reviennent aussi.",
+    "foreign": "{{count}} session(s) ont été écrites par le serveur {{server}} et sont ignorées.",
+    "adopt": "Ce serveur le remplace",
+    "jobs": "Tâches restituées, désactivées ({{count}})",
+    "inventories": "Inventaires restitués ({{count}})",
+    "source": {
+      "config-backup": "sauvegarde de configuration",
+      "job-definitions": "définitions de tâches",
+      "manifest": "manifestes seuls"
+    },
+    "withoutKeys": "{{count}} chaîne(s) chiffrée(s) sans clé au catalogue.",
+    "skipped": "Ignorées : {{orphan}} orphelines, {{foreign}} d'un autre serveur, {{unreadable}} illisibles",
+    "brokenLinks": "Sessions sans précédente ({{count}})",
+    "more": "et {{count}} de plus",
+    "openInventories": "Inventaire",
+    "openJobs": "Tâches",
+    "completeInventories": "Indiquez l'adresse et les identifiants des inventaires restitués.",
+    "enableJobs": "Vérifiez les tâches restituées, puis activez-les.",
+    "keys": "{{count}} chaîne(s) chiffrée(s) attendent leurs clés. Chaque clé est essayée sur chaque chaîne.",
+    "key": "Clé de chiffrement {{number}}",
+    "anotherKey": "Ajouter une clé",
+    "tryKeys": "Essayer les clés",
+    "keyResult": "{{keyed}} point(s) de restauration ont reçu leur clé, {{unmatched}} ne s'ouvrent avec aucune et {{unreadable}} sont illisibles.",
+    "nothingLeft": "Il ne reste rien d'autre à faire."
   }
 }

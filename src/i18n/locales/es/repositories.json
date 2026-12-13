@@ -179,7 +179,8 @@
     "verifying": "Verificando…",
     "exitMaintenance": "Salir de mantenimiento",
     "enterMaintenance": "Entrar en mantenimiento",
-    "delete": "Eliminar repositorio"
+    "delete": "Eliminar repositorio",
+    "rebuild": "Reconstruir desde el repositorio…"
   },
   "toast": {
     "rescanStarted": {
@@ -312,6 +313,10 @@
       },
       "notShared": {
         "title": "{{name}} se añadió, pero no está compartido"
+      },
+      "found": {
+        "title": "{{name}} ya contiene copias",
+        "description": "Hay {{count}} sesión(es) de copia almacenadas. Regístrelas con «Reconstruir desde el repositorio» en su menú."
       }
     },
     "trigger": "Añadir repositorio",
@@ -399,6 +404,10 @@
     "smb": {
       "test": "Probar la conexión",
       "testing": "Probando…"
+    },
+    "otherServer": {
+      "hint": "Añádalo solo si ese servidor ya no usa esta ubicación, por ejemplo porque este dispositivo lo sustituye.",
+      "add": "Añadir de todos modos"
     }
   },
   "delete": {
@@ -501,5 +510,48 @@
   "default": {
     "chip": "Predeterminado",
     "chipTitle": "Los trabajos de copia de seguridad nuevos guardan aquí, salvo que elija otro repositorio"
+  },
+  "rebuild": {
+    "title": "Reconstruir desde {{name}}",
+    "description": "Registra las sesiones de copia de este repositorio que el catálogo no contiene, por ejemplo tras perder la base de datos. Compruebe primero: no cambia nada.",
+    "configBackup": "Usar la copia de configuración del repositorio",
+    "configBackupHint": "Recupera lo que registró, incluidas claves y credenciales.",
+    "password": "Contraseña de la copia de configuración",
+    "previousCopy": "Usar la copia anterior en lugar de la actual",
+    "check": "Comprobar",
+    "run": "Reconstruir",
+    "checking": "Leyendo el repositorio…",
+    "rebuilding": "Reconstruyendo el catálogo…",
+    "wouldRegister": "Se registrarían {{points}} punto(s) de restauración en {{chains}} cadena(s) a partir de {{sessions}} carpeta(s) de sesión; {{known}} ya están en el catálogo.",
+    "registered": "Registrados {{points}} punto(s) de restauración en {{chains}} cadena(s) a partir de {{sessions}} carpeta(s) de sesión; {{known}} ya estaban en el catálogo.",
+    "fromConfigBackup": "{{count}} de ellos proceden de la copia de configuración.",
+    "jobDefinitions": "Los trabajos toman sus ajustes de las definiciones escritas el <1></1>.",
+    "states": "{{gfs}} punto(s) de restauración recuperan sus marcas GFS y {{bin}} vuelven a la papelera.",
+    "statesDone": "{{gfs}} punto(s) de restauración recuperaron sus marcas GFS y {{bin}} volvieron a la papelera.",
+    "broken": "A {{missing}} punto(s) les falta una copia de disco y {{broken}} tienen la cadena rota.",
+    "configBackupThere": "El repositorio contiene una copia de configuración. Con su contraseña también se recuperan claves, credenciales y ajustes.",
+    "foreign": "{{count}} sesión(es) las escribió el servidor {{server}} y se omiten.",
+    "adopt": "Este servidor lo sustituye",
+    "jobs": "Trabajos recuperados, desactivados ({{count}})",
+    "inventories": "Inventarios recuperados ({{count}})",
+    "source": {
+      "config-backup": "copia de configuración",
+      "job-definitions": "definiciones de trabajos",
+      "manifest": "solo manifiestos"
+    },
+    "withoutKeys": "{{count}} cadena(s) cifrada(s) no tienen clave en el catálogo.",
+    "skipped": "Omitidas: {{orphan}} huérfanas, {{foreign}} de otro servidor, {{unreadable}} ilegibles",
+    "brokenLinks": "Sesiones sin anterior ({{count}})",
+    "more": "y {{count}} más",
+    "openInventories": "Inventario",
+    "openJobs": "Trabajos",
+    "completeInventories": "Indique la dirección y las credenciales de los inventarios recuperados.",
+    "enableJobs": "Revise los trabajos recuperados y actívelos.",
+    "keys": "{{count}} cadena(s) cifrada(s) necesitan sus claves. Cada clave se prueba en todas las cadenas.",
+    "key": "Clave de cifrado {{number}}",
+    "anotherKey": "Añadir una clave",
+    "tryKeys": "Probar las claves",
+    "keyResult": "{{keyed}} punto(s) de restauración recibieron su clave, {{unmatched}} no se abren con ninguna y {{unreadable}} no se pueden leer.",
+    "nothingLeft": "No queda nada más por hacer."
   }
 }
