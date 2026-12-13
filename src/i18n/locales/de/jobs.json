@@ -938,6 +938,8 @@
     "freeSuffix": "{{free}} frei",
     "elasticCapacity": "Elastischer Speicher",
     "howOften": "Zeitplan festlegen",
+    "scheduleDescription": "Der erste Lauf sichert jede VM vollständig, ob nach Zeitplan oder manuell gestartet. Spätere Läufe sind inkrementell und kopieren nur die Änderungen, außer wenn ein aktives oder synthetisches Vollbackup fällig ist (unter „Vollbackups“ festgelegt).",
+    "scheduleRetentionNote": "Die Aufbewahrung wird am Ende des Backups jeder VM angewendet. Sie läuft nicht im Hintergrund: Solange der Job nicht läuft, wird nichts entfernt.",
     "preset": {
       "hourly": "Stündlich",
       "every4h": "Alle 4 h",
@@ -966,7 +968,7 @@
       "title": "Vollbackups",
       "term": "Vollbackups",
       "help": "Wenn mehrere Zeitpläne gleichzeitig fällig sind, läuft der Job nur einmal: Ein aktives Vollbackup hat Vorrang vor einem synthetischen, ein synthetisches vor dem regulären Backup. Solange der Job deaktiviert ist, laufen auch diese Zeitpläne nicht.",
-      "description": "Jedes Vollbackup beginnt eine neue Sicherungskette. Die Aufbewahrung kann eine alte Kette erst löschen, wenn ein neueres Vollbackup existiert. Ein Job mit Aufbewahrung braucht daher mindestens einen dieser Zeitpläne.",
+      "description": "Jedes Vollbackup beginnt eine neue Sicherungskette. Die Aufbewahrung entfernt eine Kette als Ganzes, sobald jeder Wiederherstellungspunkt darin abgelaufen ist. Mit „Neueste Vollbackups immer behalten“ weiter unten bleibt die letzte Kette erhalten, wenn keine Backups mehr laufen.",
       "active": "Aktives Vollbackup",
       "activeHint": "Liest die VMs erneut vollständig. Dauert am längsten, und die neue Kette hängt nicht von früheren Backups ab.",
       "synthetic": "Synthetisches Vollbackup",
@@ -1081,7 +1083,12 @@
       "explainNextDay": "{{time}} ist auf Ihrer Uhr {{viewer}} am Folgetag.",
       "explainPreviousDay": "{{time}} ist auf Ihrer Uhr {{viewer}} am Vortag."
     },
-    "manualNote": "Der Job läuft nur, wenn ihn jemand startet, und nach den Vollsicherungsplänen unten, solange sie eingeschaltet sind."
+    "manualNote": "Der Job läuft nur, wenn ihn jemand startet, und nach den Vollsicherungsplänen unten, solange sie eingeschaltet sind.",
+    "minFulls": "Neueste Vollbackups immer behalten",
+    "minFullsAria": "Anzahl der neuesten Vollbackups, die immer behalten werden",
+    "minFullsOff": "Aus: Die Aufbewahrung richtet sich nur nach Tagen, und eine VM ohne neue Backups kann alle Wiederherstellungspunkte verlieren.",
+    "minFullsOn_one": "Das neueste Vollbackup jeder VM mit seinen inkrementellen Backups wird nie entfernt, egal wie alt es wird.",
+    "minFullsOn_other": "Die {{count}} neuesten Vollbackups jeder VM mit ihren inkrementellen Backups werden nie entfernt, egal wie alt sie werden."
   },
   "hyperv": {
     "consistency": {

@@ -940,6 +940,8 @@
     "freeSuffix": "{{free}} free",
     "elasticCapacity": "Elastic storage",
     "howOften": "Set a schedule",
+    "scheduleDescription": "The first run backs up each VM in full, whether it starts by schedule or manually. Later runs are incremental and copy only the changes, except when an active or synthetic full is due (set under Full backups).",
+    "scheduleRetentionNote": "Retention is applied at the end of each VM's backup. It does not run in the background, so nothing is removed while the job does not run.",
     "preset": {
       "hourly": "Hourly",
       "hourlySub": "Every hour",
@@ -969,7 +971,7 @@
       "title": "Full backups",
       "term": "full backups",
       "help": "If more than one schedule falls due at the same time, the job runs once: an active full takes priority over a synthetic full, and a synthetic full over the regular backup. While the job is disabled, these schedules don't run either.",
-      "description": "Each full backup starts a new backup chain. Retention can delete an old chain only after a newer full exists, so a job with retention needs at least one of these schedules.",
+      "description": "Each full backup starts a new backup chain. Retention removes a chain as a whole, once every restore point in it has expired. Set “Always keep the newest full backups” below to protect the last chain if backups stop.",
       "active": "Active full backup",
       "activeHint": "Reads the VMs in full again. Takes the longest, and the new chain doesn't depend on earlier backups.",
       "synthetic": "Synthetic full backup",
@@ -1286,7 +1288,7 @@
       "manual": "When you start it"
     },
     "full": {
-      "description": "The first copy of each VM is a full one. Retention can delete an old chain of copies only after a newer full exists, so a job with retention needs at least one of these schedules.",
+      "description": "The first copy of each VM is a full one, and each full starts a new chain of copies. Retention removes a chain as a whole, once every restore point in it has expired. Set “Always keep the newest full backups” below to protect the last chain if copies stop.",
       "activeHint": "Copies the newest state from the source again as a new full. Reads the source's stored backups, not the VM.",
       "syntheticHint": "Copies what is new, then merges the copied chain into a new full inside the destination, without reading the source."
     },

@@ -938,6 +938,8 @@
     "freeSuffix": "{{free}} libre",
     "elasticCapacity": "Stockage élastique",
     "howOften": "Définir une planification",
+    "scheduleDescription": "La première exécution sauvegarde chaque VM en entier, qu’elle démarre par planification ou manuellement. Les suivantes sont incrémentielles et ne copient que les changements, sauf lorsqu’une complète active ou synthétique est prévue (à définir sous « Sauvegardes complètes »).",
+    "scheduleRetentionNote": "La rétention s’applique à la fin de la sauvegarde de chaque VM. Elle ne s’exécute pas en arrière-plan : tant que la tâche ne tourne pas, rien n’est supprimé.",
     "preset": {
       "hourly": "Toutes les heures",
       "every4h": "Toutes les 4 h",
@@ -966,7 +968,7 @@
       "title": "Sauvegardes complètes",
       "term": "sauvegardes complètes",
       "help": "Si plusieurs planifications arrivent à échéance en même temps, la tâche ne s’exécute qu’une fois : une complète active l’emporte sur une complète synthétique, et une complète synthétique sur la sauvegarde habituelle. Tant que la tâche est désactivée, ces planifications ne s’exécutent pas non plus.",
-      "description": "Chaque sauvegarde complète démarre une nouvelle chaîne de sauvegarde. La rétention ne peut supprimer une ancienne chaîne qu’une fois qu’une complète plus récente existe : une tâche avec rétention a donc besoin d’au moins une de ces planifications.",
+      "description": "Chaque sauvegarde complète démarre une nouvelle chaîne de sauvegarde. La rétention supprime une chaîne entière, une fois que tous ses points de restauration ont expiré. Utilisez « Toujours conserver les sauvegardes complètes les plus récentes » ci-dessous pour protéger la dernière chaîne si les sauvegardes s’arrêtent.",
       "active": "Sauvegarde complète active",
       "activeHint": "Relit entièrement les VM. C’est la plus longue, et la nouvelle chaîne ne dépend pas des sauvegardes précédentes.",
       "synthetic": "Sauvegarde complète synthétique",
@@ -1081,7 +1083,12 @@
       "explainNextDay": "{{time}} correspond à {{viewer}} le lendemain sur votre horloge.",
       "explainPreviousDay": "{{time}} correspond à {{viewer}} la veille sur votre horloge."
     },
-    "manualNote": "La tâche ne s’exécute que lorsque quelqu’un la lance, et selon les planifications de sauvegarde complète ci-dessous tant qu’elles sont activées."
+    "manualNote": "La tâche ne s’exécute que lorsque quelqu’un la lance, et selon les planifications de sauvegarde complète ci-dessous tant qu’elles sont activées.",
+    "minFulls": "Toujours conserver les sauvegardes complètes les plus récentes",
+    "minFullsAria": "Nombre de sauvegardes complètes les plus récentes toujours conservées",
+    "minFullsOff": "Désactivé : la rétention ne tient compte que des jours, et une VM dont les sauvegardes se sont arrêtées peut perdre tous ses points de restauration.",
+    "minFullsOn_one": "La sauvegarde complète la plus récente de chaque VM, avec ses incrémentielles, n’est jamais supprimée, quel que soit son âge.",
+    "minFullsOn_other": "Les {{count}} sauvegardes complètes les plus récentes de chaque VM, avec leurs incrémentielles, ne sont jamais supprimées, quel que soit leur âge."
   },
   "hyperv": {
     "consistency": {

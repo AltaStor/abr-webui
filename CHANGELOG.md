@@ -100,6 +100,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Needs abr-core with file-level restore (`/api/v1/restore/files`).
 
 ### Changed
+- The Schedule card of the job form says what the first and the later runs copy, and that retention runs at the end of
+  each VM's backup and never in the background (ABR-784).
+- The Full backups card says when retention removes a chain, and points to "Always keep the newest full backups"
+  (ABR-783). It no longer says that a job with retention needs one of these schedules.
 - The buttons of a page's header wrap on a narrow window instead of running off its edge.
 - The console says "restore" and "restore point" where it said "recover", "recovery" or "recovery point" in places: on
   the Restore page, in notifications, Replication, Inventory and Jobs, and after a rebuild from a repository.

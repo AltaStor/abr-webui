@@ -1798,6 +1798,14 @@ function JobWizard({
                 <Repeat className="h-4 w-4 text-muted-foreground" />
                 {isCopy ? t("copy.form.when") : isReplication ? t("repl.form.when") : t("create.howOften")}
               </CardTitle>
+              {/* A backup job only: when it runs in full, and that retention
+                  goes with its runs, not on its own as in some other products */}
+              {!isCopy && !isReplication && (
+                <CardDescription className="space-y-1 text-xs">
+                  <span className="block">{t("create.scheduleDescription")}</span>
+                  <span className="block">{t("create.scheduleRetentionNote")}</span>
+                </CardDescription>
+              )}
             </CardHeader>
             <CardContent className="space-y-3 pt-0">
               {isReplication && (

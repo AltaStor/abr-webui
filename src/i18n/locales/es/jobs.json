@@ -938,6 +938,8 @@
     "freeSuffix": "{{free}} libre",
     "elasticCapacity": "Almacenamiento elástico",
     "howOften": "Define la programación",
+    "scheduleDescription": "La primera ejecución copia cada VM por completo, tanto si se inicia por programación como manualmente. Las siguientes son incrementales y copian solo los cambios, salvo cuando toca una copia completa activa o sintética (se define en «Copias completas»).",
+    "scheduleRetentionNote": "La retención se aplica al final de la copia de cada VM. No se ejecuta en segundo plano: mientras el trabajo no se ejecuta, no se elimina nada.",
     "preset": {
       "hourly": "Cada hora",
       "every4h": "Cada 4 h",
@@ -966,7 +968,7 @@
       "title": "Copias completas",
       "term": "copias completas",
       "help": "Si varias programaciones coinciden a la misma hora, el trabajo se ejecuta una sola vez: un completo activo tiene prioridad sobre uno sintético, y uno sintético sobre la copia habitual. Mientras el trabajo está deshabilitado, estas programaciones tampoco se ejecutan.",
-      "description": "Cada copia completa inicia una nueva cadena de copias. La retención solo puede eliminar una cadena antigua cuando ya existe una copia completa más reciente, así que un trabajo con retención necesita al menos una de estas programaciones.",
+      "description": "Cada copia completa inicia una nueva cadena de copias. La retención elimina una cadena entera cuando todos sus puntos de restauración han caducado. Usa «Conservar siempre las copias completas más recientes», más abajo, para proteger la última cadena si las copias se detienen.",
       "active": "Copia completa activa",
       "activeHint": "Vuelve a leer las VM por completo. Es la que más tarda, y la nueva cadena no depende de copias anteriores.",
       "synthetic": "Copia completa sintética",
@@ -1081,7 +1083,12 @@
       "explainNextDay": "{{time}} son las {{viewer}} del día siguiente en su reloj.",
       "explainPreviousDay": "{{time}} son las {{viewer}} del día anterior en su reloj."
     },
-    "manualNote": "El trabajo se ejecuta solo cuando alguien lo inicia, y según las programaciones de copia completa de abajo mientras estén activadas."
+    "manualNote": "El trabajo se ejecuta solo cuando alguien lo inicia, y según las programaciones de copia completa de abajo mientras estén activadas.",
+    "minFulls": "Conservar siempre las copias completas más recientes",
+    "minFullsAria": "Número de copias completas más recientes que se conservan siempre",
+    "minFullsOff": "Desactivado: la retención se rige solo por los días, y una VM cuyas copias se detuvieron puede perder todos sus puntos de restauración.",
+    "minFullsOn_one": "La copia completa más reciente de cada VM, con sus incrementales, no se elimina nunca, por antigua que sea.",
+    "minFullsOn_other": "Las {{count}} copias completas más recientes de cada VM, con sus incrementales, no se eliminan nunca, por antiguas que sean."
   },
   "hyperv": {
     "consistency": {
