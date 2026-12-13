@@ -5,7 +5,8 @@ import { useCallback, useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import i18n from "@/i18n";
 import { useWorldStore } from "@/store/world";
-import type { Repository, RepositoryValidationResult } from "@/types";
+import type { Repository, RepositoryScanReport, RepositoryValidationResult } from "@/types";
+import { scanNotes } from "./components/scanNotes";
 
 type DialogKind = "edit" | "delete" | "rebuild";
 
@@ -30,6 +31,8 @@ export function useRepositoryManagement() {
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [verifying, setVerifying] = useState<Set<string>>(() => new Set());
   const [verifications, setVerifications] = useState<Record<string, RepositoryValidationResult>>({});
+
+  const [scans, setScans] = useState<Record<string, RepositoryScanReport>>({});
 
   const rescanRepository = useWorldStore((s) => s.rescanRepository);
   const setDefaultRepository = useWorldStore((s) => s.setDefaultRepository);
@@ -56,14 +59,20 @@ export function useRepositoryManagement() {
   const closeDialog = useCallback(() => setDialog(null), []);
 
   const rescan = useCallback(
-    (repo: Repository) => {
+    async (repo: Repository) => {
       toast.info(i18n.t("repositories:toast.rescanStarted.title"), {
         description: i18n.t("repositories:toast.rescanStarted.description", { name: repo.name }),
       });
-      void rescanRepository(repo.id).catch(() => {
-        toast.error(i18n.t("repositories:toast.rescanFailed.title"), {
-          description: i18n.t("repositories:toast.rescanFailed.description", { name: repo.name }),
-        });
+      const result = await rescanRepository(repo.id);
+      if (!result.ok) {
+        toast.error(i18n.t("repositories:toast.rescanFailed.title"), { description: result.message });
+        return;
+      }
+      setScans((prev) => ({ ...prev, [repo.id]: result.report }));
+      const notes = scanNotes(result.report);
+      const show = notes.some((note) => note.problem) ? toast.warning : toast.success;
+      show(i18n.t("repositories:toast.rescanDone.title", { name: repo.name }), {
+        description: notes.map((note) => note.text).join(" ") || undefined,
       });
     },
     [rescanRepository],
@@ -128,6 +137,7 @@ export function useRepositoryManagement() {
     (repo: Repository): RepositoryValidationResult | null => verifications[repo.id] ?? null,
     [verifications],
   );
+  const scanFor = useCallback((repo: Repository): RepositoryScanReport | null => scans[repo.id] ?? null, [scans]);
 
   return {
     dialog,
@@ -141,5 +151,6 @@ export function useRepositoryManagement() {
     isScanning,
     isVerifying,
     verificationFor,
+    scanFor,
   };
 }

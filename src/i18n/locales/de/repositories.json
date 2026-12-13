@@ -215,6 +215,9 @@
     "maintenanceFailed": {
       "title": "Wartungsmodus konnte nicht geändert werden",
       "description": "Der Wartungsstatus von {{name}} wurde nicht aktualisiert. Versuchen Sie es erneut."
+    },
+    "rescanDone": {
+      "title": "{{name}} geprüft"
     }
   },
   "card": {
@@ -554,6 +557,23 @@
     "tryKeys": "Schlüssel versuchen",
     "keyResult": "{{keyed}} Wiederherstellungspunkt(e) haben ihren Schlüssel erhalten, {{unmatched}} öffnet keiner der Schlüssel, {{unreadable}} sind nicht lesbar.",
     "nothingLeft": "Weiter ist nichts zu tun."
+  },
+  "scan": {
+    "title": "Ergebnis der letzten Prüfung",
+    "nothing": "Nichts, was Aufmerksamkeit erfordert.",
+    "notInCatalog_one": "{{count}} Backup-Sitzung in diesem Repository ist nicht im Katalog. Mit der Wiederherstellung aus dem Repository lässt sie sich registrieren.",
+    "notInCatalog_other": "{{count}} Backup-Sitzungen in diesem Repository sind nicht im Katalog. Mit der Wiederherstellung aus dem Repository lassen sie sich registrieren."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} Wiederherstellungspunkt hat kein Manifest in diesem Repository",
+    "pendingTitle_other": "{{count}} Wiederherstellungspunkte haben kein Manifest in diesem Repository",
+    "pendingBody": "Das Manifest ist der eigene Eintrag des Repositorys zu einem Wiederherstellungspunkt. Ohne es lässt sich der Punkt wie gewohnt wiederherstellen, ein Wiederaufbau des Katalogs aus diesem Repository würde ihn aber nicht finden. Eine Prüfung oder Verifizierung speichert fehlende Manifeste.",
+    "pendingChip_one": "{{count}} ohne Manifest",
+    "pendingChip_other": "{{count}} ohne Manifest",
+    "saved_one": "Das fehlende Manifest von {{count}} Wiederherstellungspunkt wurde gespeichert.",
+    "saved_other": "Die fehlenden Manifeste von {{count}} Wiederherstellungspunkten wurden gespeichert.",
+    "failed_one": "Das Manifest von {{count}} Wiederherstellungspunkt konnte nicht gespeichert werden: {{reason}}",
+    "failed_other": "Die Manifeste von {{count}} Wiederherstellungspunkten konnten nicht gespeichert werden: {{reason}}"
   },
   "configBackups": {
     "title": "Konfigurationssicherungen",

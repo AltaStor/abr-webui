@@ -655,5 +655,9 @@
       "passthrough": "Physischer Datenträger",
       "passthroughTip": "Über seinen Pfad durchgereicht. Eine Sicherung nimmt ihn wie einen Datenträger auf; eine Wiederherstellung als neue VM legt ihn als Volume auf einem Speicher an, und eine Wiederherstellung am Ursprungsort lässt den physischen Datenträger der VM unverändert."
     }
+  },
+  "manifestPending": {
+    "label": "Kein Manifest im Repository",
+    "tip": "Dieser Punkt lässt sich wie gewohnt wiederherstellen, ein Wiederaufbau des Katalogs aus seinem Repository würde ihn aber nicht finden. Prüfen oder verifizieren Sie das Repository, um sein Manifest zu speichern."
   }
 }

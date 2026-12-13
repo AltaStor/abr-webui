@@ -215,6 +215,9 @@
     "maintenanceFailed": {
       "title": "No se pudo cambiar el modo de mantenimiento",
       "description": "El estado de mantenimiento de {{name}} no se actualizó. Vuelva a intentarlo."
+    },
+    "rescanDone": {
+      "title": "{{name}} analizado"
     }
   },
   "card": {
@@ -554,6 +557,23 @@
     "tryKeys": "Probar las claves",
     "keyResult": "{{keyed}} punto(s) de restauración recibieron su clave, {{unmatched}} no se abren con ninguna y {{unreadable}} no se pueden leer.",
     "nothingLeft": "No queda nada más por hacer."
+  },
+  "scan": {
+    "title": "Resultado del último análisis",
+    "nothing": "Nada que requiera atención.",
+    "notInCatalog_one": "{{count}} sesión de copia de este repositorio no está en el catálogo. La reconstrucción desde el repositorio puede registrarla.",
+    "notInCatalog_other": "{{count}} sesiones de copia de este repositorio no están en el catálogo. La reconstrucción desde el repositorio puede registrarlas."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} punto de restauración no tiene manifiesto en este repositorio",
+    "pendingTitle_other": "{{count}} puntos de restauración no tienen manifiesto en este repositorio",
+    "pendingBody": "El manifiesto es el registro propio del repositorio de un punto de restauración. Sin él, el punto se restaura como siempre, pero una reconstrucción del catálogo desde este repositorio no lo encontraría. Un análisis o una verificación guarda los manifiestos que faltan.",
+    "pendingChip_one": "{{count}} sin manifiesto",
+    "pendingChip_other": "{{count}} sin manifiesto",
+    "saved_one": "Se guardó el manifiesto que faltaba de {{count}} punto de restauración.",
+    "saved_other": "Se guardaron los manifiestos que faltaban de {{count}} puntos de restauración.",
+    "failed_one": "No se pudo guardar el manifiesto de {{count}} punto de restauración: {{reason}}",
+    "failed_other": "No se pudieron guardar los manifiestos de {{count}} puntos de restauración: {{reason}}"
   },
   "configBackups": {
     "title": "Copias de configuración",

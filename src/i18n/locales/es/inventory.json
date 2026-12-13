@@ -655,5 +655,9 @@
       "passthrough": "Disco físico",
       "passthroughTip": "Pasado por su ruta. Una copia lo toma como un disco; una restauración a una VM nueva lo pone en un volumen de almacenamiento, y una restauración en el lugar original deja el disco físico de la VM como está."
     }
+  },
+  "manifestPending": {
+    "label": "Sin manifiesto en el repositorio",
+    "tip": "Este punto se restaura como siempre, pero una reconstrucción del catálogo desde su repositorio no lo encontraría. Analice o verifique el repositorio para guardar su manifiesto."
   }
 }

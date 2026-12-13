@@ -655,5 +655,9 @@
       "passthrough": "Disque physique",
       "passthroughTip": "Transmis par son chemin. Une sauvegarde le prend comme un disque ; une restauration vers une nouvelle VM le place sur un volume de stockage, et une restauration sur place laisse le disque physique de la VM tel quel."
     }
+  },
+  "manifestPending": {
+    "label": "Pas de manifeste dans le référentiel",
+    "tip": "Ce point se restaure normalement, mais une reconstruction du catalogue depuis son référentiel ne le trouverait pas. Analysez ou vérifiez le référentiel pour enregistrer son manifeste."
   }
 }

@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useTranslation } from "react-i18next";
-import { DatabaseBackup, Lock, LockKeyhole, RestorePoint, ShieldAlert } from "@/lib/icons";
+import { AlertTriangle, DatabaseBackup, Lock, LockKeyhole, RestorePoint, ShieldAlert } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Metric } from "@/components/Metric";
 import { StatusPill } from "@/components/StatusPill";
@@ -61,6 +61,7 @@ export function RepositoryCard({
         lockedSessions.failed > 0 && t("detail.sessionLock.countFailed", { count: lockedSessions.failed }),
       ].filter(Boolean)
     : [];
+  const pendingManifests = repo.pendingManifests ?? 0;
   const sessionLockTip = sessionLock
     ? sessionLock.enabled
       ? t("detail.sessionLock.locked", { account: sessionLock.hostsAccount ?? "" })
@@ -116,7 +117,7 @@ export function RepositoryCard({
         {/* Status chips row: default / immutability / threat-lock / scanning.
             Default is the one label a repository carries for itself, and it
             stands out: it is where new backup jobs go. */}
-        {(repo.isDefault || lockLabel || sessionLock || threatLock || scanning || verifying) && (
+        {(repo.isDefault || lockLabel || sessionLock || pendingManifests > 0 || threatLock || scanning || verifying) && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {repo.isDefault && (
               <span
@@ -144,6 +145,16 @@ export function RepositoryCard({
               >
                 <LockKeyhole className="h-3 w-3" />
                 {sessionLock.enabled ? t("card.sessionsLocked") : t("card.sessionsNotLocked")}
+              </span>
+            )}
+            {pendingManifests > 0 && (
+              <span
+                className="inline-flex items-center gap-1 bg-warning-subtle px-2 py-0.5 text-[11px] font-medium text-warning-text"
+                title={`${t("manifests.pendingTitle", { count: pendingManifests })}. ${t("manifests.pendingBody")}`}
+                data-testid="repository-card-pending-manifests"
+              >
+                <AlertTriangle className="h-3 w-3" />
+                {t("manifests.pendingChip", { count: pendingManifests })}
               </span>
             )}
             {threatLock && (

@@ -215,6 +215,9 @@
     "maintenanceFailed": {
       "title": "Couldn't change maintenance mode",
       "description": "{{name}}'s maintenance state was not updated. Try again."
+    },
+    "rescanDone": {
+      "title": "{{name}} scanned"
     }
   },
   "card": {
@@ -554,6 +557,23 @@
     "tryKeys": "Try the keys",
     "keyResult": "{{keyed}} restore point(s) got their key, {{unmatched}} open with no key given, {{unreadable}} cannot be read.",
     "nothingLeft": "Nothing else is left to do."
+  },
+  "scan": {
+    "title": "Last rescan found",
+    "nothing": "Nothing that needs attention.",
+    "notInCatalog_one": "{{count}} backup session in this repository is not in the catalog. Rebuild from repository can register it.",
+    "notInCatalog_other": "{{count}} backup sessions in this repository are not in the catalog. Rebuild from repository can register them."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} restore point has no manifest in this repository",
+    "pendingTitle_other": "{{count}} restore points have no manifest in this repository",
+    "pendingBody": "The manifest is the repository's own record of a restore point. Without it the point restores as usual, but a rebuild of the catalog from this repository would not find it. A rescan or a verify saves the missing manifests.",
+    "pendingChip_one": "{{count}} without manifest",
+    "pendingChip_other": "{{count}} without manifest",
+    "saved_one": "Saved the missing manifest of {{count}} restore point.",
+    "saved_other": "Saved the missing manifests of {{count}} restore points.",
+    "failed_one": "The manifest of {{count}} restore point could not be saved: {{reason}}",
+    "failed_other": "The manifests of {{count}} restore points could not be saved: {{reason}}"
   },
   "configBackups": {
     "title": "Configuration backups",

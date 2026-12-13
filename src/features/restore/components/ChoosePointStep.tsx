@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
+import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
@@ -206,6 +207,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                                 <ConsistencyBadge consistency={p.consistency} reason={p.consistencyReason} />
                                 <SessionLockBadge lock={p.sessionLock} />
                                 <ObjectLockBadge point={p} />
+                                <ManifestPendingBadge point={p} />
                               </span>
                               <span className="mt-1 block truncate text-xs text-muted-foreground">
                                 {p.jobName} · {formatRelative(p.createdAt)}

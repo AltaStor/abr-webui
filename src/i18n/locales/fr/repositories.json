@@ -215,6 +215,9 @@
     "maintenanceFailed": {
       "title": "Impossible de changer le mode maintenance",
       "description": "L'état de maintenance de {{name}} n'a pas été mis à jour. Réessayez."
+    },
+    "rescanDone": {
+      "title": "{{name}} analysé"
     }
   },
   "card": {
@@ -554,6 +557,23 @@
     "tryKeys": "Essayer les clés",
     "keyResult": "{{keyed}} point(s) de restauration ont reçu leur clé, {{unmatched}} ne s'ouvrent avec aucune et {{unreadable}} sont illisibles.",
     "nothingLeft": "Il ne reste rien d'autre à faire."
+  },
+  "scan": {
+    "title": "Résultat de la dernière analyse",
+    "nothing": "Rien qui demande votre attention.",
+    "notInCatalog_one": "{{count}} session de sauvegarde de ce référentiel n’est pas dans le catalogue. La reconstruction depuis le référentiel peut l’enregistrer.",
+    "notInCatalog_other": "{{count}} sessions de sauvegarde de ce référentiel ne sont pas dans le catalogue. La reconstruction depuis le référentiel peut les enregistrer."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} point de restauration n’a pas de manifeste dans ce référentiel",
+    "pendingTitle_other": "{{count}} points de restauration n’ont pas de manifeste dans ce référentiel",
+    "pendingBody": "Le manifeste est l’enregistrement propre au référentiel d’un point de restauration. Sans lui, le point se restaure normalement, mais une reconstruction du catalogue depuis ce référentiel ne le trouverait pas. Une analyse ou une vérification enregistre les manifestes manquants.",
+    "pendingChip_one": "{{count}} sans manifeste",
+    "pendingChip_other": "{{count}} sans manifeste",
+    "saved_one": "Manifeste manquant de {{count}} point de restauration enregistré.",
+    "saved_other": "Manifestes manquants de {{count}} points de restauration enregistrés.",
+    "failed_one": "Le manifeste de {{count}} point de restauration n’a pas pu être enregistré : {{reason}}",
+    "failed_other": "Les manifestes de {{count}} points de restauration n’ont pas pu être enregistrés : {{reason}}"
   },
   "configBackups": {
     "title": "Sauvegardes de configuration",

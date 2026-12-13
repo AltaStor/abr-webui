@@ -28,6 +28,7 @@ import { CopyBadge } from "@/components/CopyBadge";
 import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
+import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
 import { PointEncryptionBadge, VmEncryptionBadge } from "./EncryptionBadge";
 import { utcTitle } from "@/lib/time";
 import { DateTime } from "@/components/DateTime";
@@ -317,6 +318,7 @@ function BackupPointRow({
           <ConsistencyBadge consistency={point.consistency} reason={point.consistencyReason} />
           <SessionLockBadge lock={point.sessionLock} />
           <ObjectLockBadge point={point} />
+          <ManifestPendingBadge point={point} />
         </div>
         <p className="text-xs text-muted-foreground">
           {formatRelative(point.createdAt)}

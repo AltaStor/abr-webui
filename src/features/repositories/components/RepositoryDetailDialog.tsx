@@ -35,10 +35,11 @@ import { cn } from "@/lib/utils";
 import { useCapacityLevel } from "@/lib/capacity";
 import { formatInt, formatRelative, formatStorage, usagePercent } from "@/lib/format";
 import type { RepoThreatLock } from "@/lib/threatLock";
-import type { BackupJob, Repository, RepositoryValidationResult } from "@/types";
+import type { BackupJob, Repository, RepositoryScanReport, RepositoryValidationResult } from "@/types";
 import { ConfigBackupsSection } from "@/features/config-backup/ConfigBackupsSection";
 import { jobTypeMeta } from "@/features/jobs/lib";
 import { countOf } from "@/lib/count";
+import { manifestNotes, scanNotes, type ScanNote } from "./scanNotes";
 import { immutabilityLabel, REPO_STATUS_META, REPO_TYPE_META } from "./repoMeta";
 import { RepositoryActionsMenu, type RepositoryActions } from "./RepositoryActionsMenu";
 import { ValidationResultPanel } from "./ValidationResultPanel";
@@ -57,6 +58,8 @@ interface RepositoryDetailDialogProps {
   /** The last validation verdict for this repository, or null if none has been
    *  run in this session. Owned by the page, so it survives closing the panel. */
   verification: RepositoryValidationResult | null;
+  /** What the last rescan found, kept like the validation. */
+  scan: RepositoryScanReport | null;
   /** The configuration backups' dialogs, owned by the page; each absent for a
    *  role that may not export or import the configuration. */
   onStoreConfig?: () => void;
@@ -87,6 +90,7 @@ function RepositoryDetailBody({
   scanning,
   verifying,
   verification,
+  scan,
   onStoreConfig,
   onRestoreConfig,
   threatLock,
@@ -163,6 +167,21 @@ function RepositoryDetailBody({
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        )}
+        {/* Restore points a rebuild from this repository would not find yet. */}
+        {(repo.pendingManifests ?? 0) > 0 && (
+          <div
+            className="mt-3 flex items-start gap-2 border border-warning/30 bg-warning/10 px-3 py-2.5"
+            data-testid="repository-pending-manifests"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-warning-text">
+                {t("manifests.pendingTitle", { count: repo.pendingManifests })}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{t("manifests.pendingBody")}</p>
             </div>
           </div>
         )}
@@ -300,6 +319,7 @@ function RepositoryDetailBody({
               )}
             </span>
           </Field>
+          {scan && <ScanNotes title={t("scan.title")} notes={scanNotes(scan)} empty={t("scan.nothing")} />}
 
           {/* Validation — the appliance's verdict on this repository, kept on
               screen rather than only flashed as a toast: the failing check is
@@ -315,6 +335,7 @@ function RepositoryDetailBody({
                 message={verification.message}
                 checks={verification.checks}
               />
+              <ScanNotes notes={manifestNotes(verification.manifests)} />
             </div>
           )}
 
@@ -399,6 +420,22 @@ function RepositoryDetailBody({
         </div>
       )}
     </>
+  );
+}
+
+/** What a rescan or a verify found and did, under its field. */
+function ScanNotes({ title, notes, empty }: { title?: string; notes: ScanNote[]; empty?: string }) {
+  if (!notes.length && !empty) return null;
+  return (
+    <div className="space-y-1 border border-border bg-muted/20 px-3 py-2.5 text-xs" data-testid="scan-notes">
+      {title && <p className="font-medium">{title}</p>}
+      {notes.length === 0 && <p className="text-muted-foreground">{empty}</p>}
+      {notes.map((note) => (
+        <p key={note.text} className={cn("break-words", note.problem ? "text-warning-text" : "text-muted-foreground")}>
+          {note.text}
+        </p>
+      ))}
+    </div>
   );
 }
 

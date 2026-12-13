@@ -98,7 +98,7 @@ export default function RepositoriesPage() {
   const actionsFor = (repo: Repository): RepositoryActions => ({
     onEdit: canEdit ? () => mgmt.openEdit(repo) : undefined,
     onSetDefault: canEdit && !repo.isDefault ? () => void mgmt.setDefault(repo) : undefined,
-    onRescan: canRescan ? () => mgmt.rescan(repo) : undefined,
+    onRescan: canRescan ? () => void mgmt.rescan(repo) : undefined,
     onVerify: canVerify ? () => void mgmt.verify(repo) : undefined,
     onRebuild: canRebuild ? () => mgmt.openRebuild(repo) : undefined,
     onDelete: canDelete ? () => mgmt.openDelete(repo) : undefined,
@@ -205,6 +205,7 @@ export default function RepositoriesPage() {
         scanning={selected ? mgmt.isScanning(selected) : false}
         verifying={selected ? mgmt.isVerifying(selected) : false}
         verification={selected ? mgmt.verificationFor(selected) : null}
+        scan={selected ? mgmt.scanFor(selected) : null}
         onStoreConfig={selected && canExport ? () => openConfigDialog("store", selected) : undefined}
         onRestoreConfig={selected && canImport ? () => openConfigDialog("restore", selected) : undefined}
         threatLock={selected ? threatLocks.get(selected.id) : null}

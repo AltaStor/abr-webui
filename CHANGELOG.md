@@ -13,6 +13,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - The repository details list the current and the previous copy, with Back up now and Restore.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
+- Restore points whose manifest is not in their repository yet are marked as such (ABR-786), on the VM page, in a job's
+  backups and in the restore wizard; the repository card counts them. The result of Rescan and Verify repository says
+  how many manifests were saved, and which were not. Needs abr-core with `manifest_pending` and `pending_manifests`.
 - Rebuild a repository's part of the catalog from the repository itself, as after the loss of the appliance's database:
   "Rebuild from repository" in a repository's menu (permission `repository.rebuild`). A check that changes nothing
   says what would come back, with or without the repository's configuration backup, then the rebuild registers it.

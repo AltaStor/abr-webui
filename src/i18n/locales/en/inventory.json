@@ -669,5 +669,9 @@
       "passthrough": "Physical disk",
       "passthroughTip": "Passed through by its path. A backup takes it like a disk; a restore to a new VM puts it on a storage volume, and an in-place restore leaves the VM's physical disk as it is."
     }
+  },
+  "manifestPending": {
+    "label": "No manifest in repository",
+    "tip": "This restore point restores as usual, but a rebuild of the catalog from its repository would not find it. Rescan or verify the repository to save its manifest."
   }
 }
