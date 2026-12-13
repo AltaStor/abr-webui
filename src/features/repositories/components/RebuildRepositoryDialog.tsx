@@ -39,6 +39,8 @@ const LIST_LIMIT = 20;
 export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRepositoryDialogProps) {
   const { t } = useTranslation("repositories");
   const rebuildRepository = useWorldStore((s) => s.rebuildRepository);
+  // The configuration backup holds keys and credentials, so taking them is an import of the catalog.
+  const canImport = useCan("system.import");
   const [useConfigBackup, setUseConfigBackup] = useState(false);
   const [password, setPassword] = useState("");
   const [previous, setPrevious] = useState(false);
@@ -93,7 +95,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
           <DialogDescription>{t("rebuild.description")}</DialogDescription>
         </DialogHeader>
 
-        {!done && (
+        {!done && canImport && (
           <div className="space-y-3">
             <label className="flex items-start gap-2.5 text-sm">
               <Checkbox
@@ -145,6 +147,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
         {report && !busy && (
           <ReportView
             report={report}
+            canImport={canImport}
             onAdopt={(serverId) => {
               setAdoptServerId(serverId);
               void run(true, serverId);
@@ -175,7 +178,15 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
   );
 }
 
-function ReportView({ report, onAdopt }: { report: RebuildReport; onAdopt: (serverId: string) => void }) {
+function ReportView({
+  report,
+  canImport,
+  onAdopt,
+}: {
+  report: RebuildReport;
+  canImport: boolean;
+  onAdopt: (serverId: string) => void;
+}) {
   const { t } = useTranslation("repositories");
   const dry = report.dryRun;
   return (
@@ -208,7 +219,7 @@ function ReportView({ report, onAdopt }: { report: RebuildReport; onAdopt: (serv
       )}
       {dry && report.hasConfigBackup && !report.usedConfigBackup && (
         <Note tone="warning">
-          <p>{t("rebuild.configBackupThere")}</p>
+          <p>{t(canImport ? "rebuild.configBackupThere" : "rebuild.configBackupForAdmin")}</p>
         </Note>
       )}
       {report.foreignServers.map((server) => (
