@@ -437,6 +437,9 @@ export default function InventoryPage() {
             );
           }
           const coveringJob = jobForVm.get(vm.id);
+          // A template is kept to clone VMs from and never runs, so it is not
+          // offered for protection (ABR-741); a job can still include it.
+          if (!coveringJob && vm.proxmox?.template) return null;
           if (coveringJob ? !canViewJobs : !canProtect) return null;
           return (
             <Button asChild variant="subtle" size="sm">

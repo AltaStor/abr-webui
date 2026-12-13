@@ -163,6 +163,9 @@ export default function VmDetailPage() {
   const powerMeta = POWER_META[vm.powerState];
   // "Back up now" runs a backup, never a copy or a replication of one.
   const primaryJob = coveringJobs.find((j) => j.type === "backup");
+  // A template is kept to clone VMs from and never runs, so it is not offered
+  // for protection (ABR-741); a job can still include it.
+  const canProtect = canCreateJob && !vm.proxmox?.template;
   const isRunning = primaryJob?.state === "running";
   // Arriving from a job's Objects tab is a one-way trip unless the header says
   // so: the URL is the same /inventory/:vmId either way, so the origin job is
@@ -234,7 +237,7 @@ export default function VmDetailPage() {
                 </Button>
               )
             ) : (
-              canCreateJob && (
+              canProtect && (
                 <Button asChild>
                   <Link to={`/jobs/new/backup?vm=${vm.id}`}>
                     <Shield className="h-4 w-4" />
@@ -350,7 +353,7 @@ export default function VmDetailPage() {
                   <p className="text-sm text-muted-foreground">
                     {t("vmDetail.noJob")}
                   </p>
-                  {canCreateJob && (
+                  {canProtect && (
                     <Button size="sm" asChild>
                       <Link to={`/jobs/new/backup?vm=${vm.id}`}>
                         <Shield className="h-3.5 w-3.5" />
