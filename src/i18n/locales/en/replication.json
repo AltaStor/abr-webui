@@ -223,7 +223,7 @@
     "drifting": "Drifting",
     "breached": "Breached",
     "lastSync": "Last sync",
-    "recoveryPoints": "Recovery points",
+    "recoveryPoints": "Restore points",
     "replicaSize": "Replica size",
     "failBack": "Fail back",
     "undo": "Undo",
@@ -241,8 +241,8 @@
   },
   "delete": {
     "title": "Delete replica?",
-    "pointsPhrase_one": "its {{count}} recovery point",
-    "pointsPhrase_other": "all {{count}} recovery points",
+    "pointsPhrase_one": "its {{count}} restore point",
+    "pointsPhrase_other": "all {{count}} restore points",
     "targetFallback": "the target host",
     "confirm": "Delete replica",
     "pending": "Deleting…",
@@ -295,11 +295,11 @@
     },
     "unplanned": {
       "title": "Unplanned",
-      "description": "Disaster. The source is gone — boot the replica from a recovery point now."
+      "description": "Disaster. The source is gone — boot the replica from a restore point now."
     },
-    "recoveryPoint": "Recovery point",
-    "noPoints": "No recovery points available yet — this replica has nothing to boot from.",
-    "choosePoint": "Choose a recovery point…",
+    "recoveryPoint": "Restore point",
+    "noPoints": "No restore points available yet — this replica has nothing to boot from.",
+    "choosePoint": "Choose a restore point…",
     "pointType": {
       "full": "Full",
       "incremental": "Incremental"

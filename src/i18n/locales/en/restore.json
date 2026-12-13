@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Restore",
-    "description": "Recover a whole machine from a restore point."
+    "description": "Restore a whole machine from a restore point."
   },
   "actions": {
     "continue": "Continue",
@@ -10,13 +10,13 @@
   },
   "steps": {
     "source": {
-      "label": "Select object to recover"
+      "label": "Select object to restore"
     },
     "point": {
       "label": "Select restore point"
     },
     "recover": {
-      "label": "Recover"
+      "label": "Restore"
     }
   },
   "stepper": {
@@ -35,9 +35,9 @@
   },
   "cta": {
     "downloadSelected": "Download {{count}} selected",
-    "recoverSelected": "Recover {{count}} selected",
+    "recoverSelected": "Restore {{count}} selected",
     "bootFromBackup": "Boot from backup",
-    "recoverServer": "Recover server",
+    "recoverServer": "Restore server",
     "exportDisk": "Export disk",
     "restoreDisk": "Restore disk",
     "startRestore": "Start restore"
@@ -45,7 +45,7 @@
   "toast": {
     "downloading_one": "Downloading {{count}} file",
     "downloading_other": "Downloading {{count}} files",
-    "downloadingDesc": "Recovered from {{name}} · {{id}}.",
+    "downloadingDesc": "Restored from {{name}} · {{id}}.",
     "instantStarted": {
       "title": "Instant restore started",
       "desc": "Booting {{name}} directly off the backup…"
@@ -61,9 +61,9 @@
     },
     "started": {
       "title": "Restore started",
-      "desc": "Recovering {{name}}. Watch it run live in Activity.",
-      "descFiles_one": "Recovering {{count}} file from {{name}}. Watch it run live in Activity.",
-      "descFiles_other": "Recovering {{count}} files from {{name}}. Watch it run live in Activity."
+      "desc": "Restoring {{name}}. Watch it run live in Activity.",
+      "descFiles_one": "Restoring {{count}} file from {{name}}. Watch it run live in Activity.",
+      "descFiles_other": "Restoring {{count}} files from {{name}}. Watch it run live in Activity."
     },
     "insufficientSpace": {
       "title": "Not enough datastore space",
@@ -76,8 +76,8 @@
   },
   "confirm": {
     "host": {
-      "title": "Recover {{name}} from bare metal?",
-      "confirmLabel": "Recover {{name}}"
+      "title": "Restore {{name}} to bare metal?",
+      "confirmLabel": "Restore {{name}}"
     },
     "disk": {
       "title": "Overwrite {{name}}?",
@@ -90,7 +90,7 @@
   "filesSelected_one": "{{count}} file selected",
   "filesSelected_other": "{{count}} files selected",
   "chooseVm": {
-    "title": "Select the VM you would like to recover",
+    "title": "Select the VM you would like to restore",
     "subtitle": "Select any protected machine. The list of restore points will be shown next.",
     "searchPlaceholder": "Search by name or OS…",
     "searchAria": "Search protected VMs",
@@ -99,12 +99,12 @@
       "desc": "Try a different name, OS, IP address or tag."
     },
     "empty": {
-      "desc": "Run a backup job first — protected VMs with restore points will appear here, ready to recover."
+      "desc": "Run a backup job first — protected VMs with restore points will appear here, ready to restore."
     },
     "unknownEnv": "Unknown env"
   },
   "chooseHost": {
-    "title": "Select the server you would like to recover",
+    "title": "Select the server you would like to restore",
     "subtitle": "Select any protected physical server. The list of restore points will be shown next.",
     "searchPlaceholder": "Search by name or OS…",
     "searchAria": "Search protected physical servers",
@@ -113,12 +113,12 @@
       "desc": "Try a different name, OS, IP address or tag."
     },
     "empty": {
-      "desc": "Run a server or file backup job first — protected servers with restore points will appear here, ready to recover."
+      "desc": "Run a server or file backup job first — protected servers with restore points will appear here, ready to restore."
     },
     "agentLabel": "agent {{status}}"
   },
   "chooseDisk": {
-    "title": "Select the disk you would like to recover",
+    "title": "Select the disk you would like to restore",
     "subtitle": "Select any protected disk — virtual or physical. The list of restore points will be shown next.",
     "searchPlaceholder": "Search by disk, device, VM or server…",
     "searchAria": "Search protected disks",
@@ -127,7 +127,7 @@
       "desc": "Try a different disk, device, VM or server name."
     },
     "empty": {
-      "desc": "Run a disk backup job first — protected disks with restore points will appear here, ready to recover."
+      "desc": "Run a disk backup job first — protected disks with restore points will appear here, ready to restore."
     },
     "ownerKind": {
       "physicalServer": "physical server",
@@ -137,7 +137,7 @@
   },
   "emptyPointsTitle": "No restore points yet",
   "point": {
-    "title": "Pick a point in time to recover from",
+    "title": "Pick a point in time to restore from",
     "countFor_one": "{{count}} restore point for <1>{{name}}</1>.",
     "countFor_other": "{{count}} restore points for <1>{{name}}</1>.",
     "allUnreachable": "None can be selected while their repository is offline.",
@@ -148,7 +148,7 @@
     "blockedCallout_other": "<1>{{count}} restore points</1> failed a file health check or are not fully written, so they're visible here but cannot be restored.",
     "empty": {
       "title": "This {{noun}} has no restore points yet",
-      "desc": "Once a backup job protects this machine, recovery points will line up here on a timeline."
+      "desc": "Once a backup job protects this machine, restore points will line up here on a timeline."
     },
     "today": "Today",
     "yesterday": "Yesterday",
@@ -182,7 +182,7 @@
       "notVerified": "Not verified"
     }
   },
-  "howToRecover": "How would you like to recover?",
+  "howToRecover": "How would you like to restore?",
   "whereLand": "Choose location",
   "review": {
     "title": "Review and confirm"
@@ -192,7 +192,7 @@
     "server": "Server",
     "disk": "Disk",
     "restorePoint": "Restore point",
-    "recoveryMode": "Recovery mode",
+    "recoveryMode": "Restore mode",
     "destination": "Destination",
     "placement": "Placement",
     "placementSub": "Datastore: {{datastore}}",
@@ -218,10 +218,10 @@
     "subtitle": "Choose whether to bring back the whole machine or just a few files. You'll confirm before anything runs.",
     "entireVm": {
       "title": "Entire VM",
-      "desc": "Recover the full machine — every disk, exactly as it was at this point."
+      "desc": "Restore the full machine — every disk, exactly as it was at this point."
     },
     "fileLevel": {
-      "title": "File-level recovery",
+      "title": "File-level restore",
       "desc": "Browse the snapshot and pull back just the files or folders you need."
     },
     "instant": {
@@ -354,8 +354,8 @@
   "bareMetal": {
     "subtitle": "This is a full-server image — it comes back as one piece. You'll confirm before anything runs.",
     "mode": {
-      "title": "Bare-metal recovery",
-      "desc": "Boots recovery media on the server, then restores every volume and the system state exactly as they were at this point."
+      "title": "Bare-metal restore",
+      "desc": "Boots restore media on the server, then restores every volume and the system state exactly as they were at this point."
     },
     "lockedDest": "A bare-metal image goes back to <1>{{name}}</1> — the original server, its original disks. Restoring it to different hardware isn't supported, so the destination is locked.",
     "summarySub": "Every volume + system state",
@@ -366,7 +366,7 @@
     "overwriteWarning": "This restores in place and <1>overwrites everything on</1> <2>{{name}}</2> — every volume and the system state are replaced by this restore point. You'll confirm before anything runs."
   },
   "files": {
-    "title": "Pick the files to recover",
+    "title": "Pick the files to restore",
     "subtitle": "Browse the backed-up folders from <1>{{name}}</1> and tick what you need. They download straight from the backup — nothing on the server changes.",
     "dest": {
       "value": "Downloaded to you",
@@ -374,7 +374,7 @@
     }
   },
   "disk": {
-    "title": "How would you like to recover this disk?",
+    "title": "How would you like to restore this disk?",
     "subtitle": "Put the disk back where it was, or export it as a file to attach elsewhere. You'll confirm before anything runs.",
     "original": {
       "title": "Restore in place",
@@ -382,7 +382,7 @@
     },
     "export": {
       "title": "Export as a file",
-      "desc": "Materialize the disk as a virtual-disk file you can attach to any machine — safe for inspection or side-by-side recovery."
+      "desc": "Materialize the disk as a virtual-disk file you can attach to any machine — safe for inspection or side-by-side restore."
     },
     "exportCallout": "The disk is reconstructed into a <1>{{format}}</1> file on the appliance — nothing on {{owner}} is touched. Download it when it's ready.",
     "rawImage": "raw disk image",
@@ -546,7 +546,7 @@
     "hide": "Hide key"
   },
   "flr": {
-    "title": "File-level recovery",
+    "title": "File-level restore",
     "titleVm": "Files of {{vm}}",
     "pointOf": "Restore point of {{when}}",
     "loading": "Loading the session…",
@@ -556,7 +556,7 @@
     "latest": "Closes at {{when}} at the latest",
     "noKvm": "The server runs this session emulated, without KVM, so it is slower than usual.",
     "mode": {
-      "title": "How to recover",
+      "title": "How to restore",
       "explain": "Opens the restore point's file systems read-only on the server, so you can browse them and download files and folders without restoring the VM. It is ready in seconds from a local or SMB repository and takes longer from S3."
     },
     "open": {

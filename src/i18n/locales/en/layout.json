@@ -64,9 +64,9 @@
         "stopped": "{{name}} stopped"
       },
       "restore": {
-        "done": "Recovery finished — {{name}}",
-        "failed": "Recovery failed — {{name}}",
-        "stopped": "Recovery stopped — {{name}}"
+        "done": "Restore finished — {{name}}",
+        "failed": "Restore failed — {{name}}",
+        "stopped": "Restore stopped — {{name}}"
       },
       "body": {
         "success": "The run finished with no errors.",

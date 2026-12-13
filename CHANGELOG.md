@@ -77,8 +77,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   backup recorded it or it is the VM's current address. The summary says whether the MAC addresses are kept, and, for a
   point that records a vTPM, that the VM gets a new, empty one and BitLocker will ask for its recovery key. Needs
   abr-core with ABR-737.
-- File-level recovery in the restore wizard (ABR-735): for a user whose role has `restore.files_browse`, step 3 offers
-  "File-level recovery" next to "Entire VM", and "Open restore point" opens the point's file systems on the appliance
+- File-level restore in the restore wizard (ABR-735): for a user whose role has `restore.files_browse`, step 3 offers
+  "File-level restore" next to "Entire VM", and "Open restore point" opens the point's file systems on the appliance
   (with the copy's repository for a backup copy, and the key the wizard asks for an encrypted point). The file browser
   has a route of its own (`/restore/files/<session>`), so a reload returns to the session while it is open:
   - while it opens, the stage and the time so far; a failed session's reason, its log and Try again; a closed one's
@@ -100,6 +100,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Needs abr-core with file-level restore (`/api/v1/restore/files`).
 
 ### Changed
+- The console says "restore" and "restore point" where it said "recover", "recovery" or "recovery point" in places: on
+  the Restore page, in notifications, Replication, Inventory and Jobs, and after a rebuild from a repository.
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
   was typed is not lost (ABR-686). The command palette and the mobile menu still close on either.
 - Remove environment counts what really blocks it (ABR-689): its backup jobs and the runs in progress on its VMs, no

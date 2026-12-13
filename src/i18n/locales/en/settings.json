@@ -128,7 +128,7 @@
       },
       "restoreCompleted": {
         "label": "Restore completed",
-        "blurb": "A recovery finishes"
+        "blurb": "A restore finishes"
       }
     }
   },
