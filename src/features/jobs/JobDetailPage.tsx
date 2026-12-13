@@ -458,9 +458,7 @@ export default function JobDetailPage() {
             <span className="nums text-base font-semibold">
               {job.nextRunAt
                 ? formatRelative(job.nextRunAt)
-                : (copy || repl) && !disabled
-                  ? jobScheduleLabel(job)
-                  : t("status.disabled")}
+                : jobScheduleLabel(job)}
             </span>
           }
           // The value above is already the countdown; the hint slot is free to

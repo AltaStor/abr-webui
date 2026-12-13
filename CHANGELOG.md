@@ -154,6 +154,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A VM that is in the inventory twice, through its ESXi host and through the vCenter that manages it, counts once in the
   size of a job's selection and in the totals of the inventory (ABR-785).
 - A Proxmox VE template without a job is not offered Protect, on the inventory list and on its own page (ABR-741).
+- A job without a schedule reads "When started by hand" as its next run; it read "Disabled".
 
 ## [v26.11] - 2026-11-27
 
