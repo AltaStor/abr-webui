@@ -314,3 +314,17 @@ export const ACCENT_CYCLE: AccentKey[] = ["emerald", "cyan", "blue", "violet", "
 export function pickAccent(seed: number): AccentKey {
   return ACCENT_CYCLE[seed % ACCENT_CYCLE.length];
 }
+
+/**
+ * First free name in the "New job", "New job 2", "New job 3", … series. The
+ * suffix is " 2" rather than " (2)" because parentheses are not allowed in a job name.
+ * `taken` is finite, so a free slot always exists within this range.
+ */
+export function uniqueJobName(base: string, taken: Set<string>): string {
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let n = 2; n <= taken.size + 2; n++) {
+    const candidate = `${base} ${n}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return base;
+}

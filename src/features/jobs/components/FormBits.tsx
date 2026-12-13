@@ -97,3 +97,23 @@ export function ToggleRow({
     </label>
   );
 }
+
+/** Placeholder shown while the world hydrates on a cold deep-link to an edit URL,
+ *  so the form only mounts (and seeds itself) once the job is actually loaded. */
+export function WizardSkeleton({ title }: { title: string }) {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label={title}>
+      <div className="h-8 w-56 animate-pulse bg-muted" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-32 animate-pulse bg-muted/50" />
+          ))}
+        </div>
+        <div className="lg:col-span-4">
+          <div className="h-80 animate-pulse bg-muted/50" />
+        </div>
+      </div>
+    </div>
+  );
+}

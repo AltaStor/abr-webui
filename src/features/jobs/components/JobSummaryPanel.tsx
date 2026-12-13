@@ -109,37 +109,37 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
       <div className="space-y-3 p-4">
         {data.replication ? (
           <>
-            <Row icon={DatabaseBackup} label={t("repl.summary.source")} wrap>
+            <SummaryRow icon={DatabaseBackup} label={t("repl.summary.source")} wrap>
               <span className="font-medium">{data.replication.source || t("common:generic.na")}</span>
-            </Row>
-            <Row icon={Layers} label={t("repl.summary.startPoint")} wrap>
+            </SummaryRow>
+            <SummaryRow icon={Layers} label={t("repl.summary.startPoint")} wrap>
               <span className="font-medium">{data.replication.startPoint}</span>
-            </Row>
+            </SummaryRow>
           </>
         ) : data.copy ? (
           <>
-            <Row icon={HardDriveDownload} label={t("summary.copyFrom")} wrap>
+            <SummaryRow icon={HardDriveDownload} label={t("summary.copyFrom")} wrap>
               <span className="font-medium">{data.copy.sources}</span>
-            </Row>
-            <Row icon={Server} label={t("summary.objects")}>
+            </SummaryRow>
+            <SummaryRow icon={Server} label={t("summary.objects")}>
               <span className="nums font-medium">
                 {data.copy.allVms ? t("summary.copyAllVms", { count: data.vmCount }) : data.vmCount}
               </span>
-            </Row>
-            <Row icon={Layers} label={t("summary.copyMode")}>
+            </SummaryRow>
+            <SummaryRow icon={Layers} label={t("summary.copyMode")}>
               <span className="font-medium">{data.copy.mode}</span>
-            </Row>
+            </SummaryRow>
           </>
         ) : (
           <>
-            <Row icon={Server} label={t("summary.objects")}>
+            <SummaryRow icon={Server} label={t("summary.objects")}>
               <span className="nums font-medium">{data.vmCount}</span>
               <span className="text-muted-foreground"> · {formatStorage(data.totalSizeGB)}</span>
-            </Row>
+            </SummaryRow>
 
-            <Row icon={Timer} label={t("summary.estBackupWindow")}>
+            <SummaryRow icon={Timer} label={t("summary.estBackupWindow")}>
               <span className="nums font-medium">{estSeconds > 0 ? `~${formatDuration(estSeconds)}` : t("common:generic.na")}</span>
-            </Row>
+            </SummaryRow>
             {/* What the estimate stands on: a figure with no basis read as a
                 promise (ABR-691). */}
             {estSeconds > 0 && (
@@ -153,40 +153,40 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
           </>
         )}
 
-        <Row icon={Clock} label={t("summary.schedule")} wrap>
+        <SummaryRow icon={Clock} label={t("summary.schedule")} wrap>
           <span className="font-medium">{data.scheduleLabel}</span>
-        </Row>
+        </SummaryRow>
 
         {data.fullBackups && (
           <>
-            <Row icon={DatabaseBackup} label={t("fullSchedule.active")} wrap>
+            <SummaryRow icon={DatabaseBackup} label={t("fullSchedule.active")} wrap>
               <span className="font-medium">{data.fullBackups.active}</span>
-            </Row>
-            <Row icon={Layers} label={t("fullSchedule.synthetic")} wrap>
+            </SummaryRow>
+            <SummaryRow icon={Layers} label={t("fullSchedule.synthetic")} wrap>
               <span className="font-medium">{data.fullBackups.synthetic}</span>
-            </Row>
+            </SummaryRow>
           </>
         )}
 
         {data.copy && (
-          <Row icon={Clock} label={t("summary.copyWindow")} wrap>
+          <SummaryRow icon={Clock} label={t("summary.copyWindow")} wrap>
             <span className="font-medium">{data.copy.window}</span>
-          </Row>
+          </SummaryRow>
         )}
 
-        <Row icon={Play} label={t("summary.firstRun")} wrap>
+        <SummaryRow icon={Play} label={t("summary.firstRun")} wrap>
           <span className="font-medium">{data.firstRunLabel}</span>
-        </Row>
+        </SummaryRow>
 
         {!isReplication && (
-          <Row icon={Layers} label={t("summary.retention")}>
+          <SummaryRow icon={Layers} label={t("summary.retention")}>
             <span className="font-medium">{data.retentionLabel}</span>
-          </Row>
+          </SummaryRow>
         )}
 
         {isReplication ? (
           <>
-            <Row icon={Globe} label={t("summary.target")}>
+            <SummaryRow icon={Globe} label={t("summary.target")}>
               <span className="flex min-w-0 items-center justify-end gap-1.5">
                 <span className="truncate font-medium">{data.replication!.targetEnvName || t("common:generic.na")}</span>
                 {data.replication!.targetPlatform && (
@@ -195,26 +195,26 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
                   </span>
                 )}
               </span>
-            </Row>
+            </SummaryRow>
 
-            <Row icon={Server} label={t("summary.host")}>
+            <SummaryRow icon={Server} label={t("summary.host")}>
               <span className="truncate font-medium">{data.replication!.targetHostName || t("common:generic.na")}</span>
-            </Row>
+            </SummaryRow>
 
-            <Row icon={Database} label={t("repl.summary.datastore")}>
+            <SummaryRow icon={Database} label={t("repl.summary.datastore")}>
               <span className="truncate font-medium">{data.replication!.datastoreName || t("common:generic.na")}</span>
-            </Row>
+            </SummaryRow>
 
-            <Row icon={CopyPlus} label={t("summary.replicaName")}>
+            <SummaryRow icon={CopyPlus} label={t("summary.replicaName")}>
               <span className="truncate font-medium">{data.replication!.replicaName || t("common:generic.na")}</span>
-            </Row>
+            </SummaryRow>
           </>
         ) : (
-          <Row icon={Database} label={t("summary.repository")}>
+          <SummaryRow icon={Database} label={t("summary.repository")}>
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="truncate font-medium">{data.repository?.name ?? t("common:generic.na")}</span>
             </span>
-          </Row>
+          </SummaryRow>
         )}
 
         {isReplication && (
@@ -260,7 +260,7 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
 
 /** `wrap`: a value that must be read whole (a time with its zone and the
  *  viewer's equivalent) wraps instead of being cut off. */
-function Row({
+export function SummaryRow({
   icon: Icon,
   label,
   children,
