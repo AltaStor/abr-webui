@@ -4557,7 +4557,7 @@ export const flrHttp: FlrClient = {
       url: `${BASE}${str(res.url)}`,
       filename: str(res.filename),
       expiresAt: strOrNull(res.expires_at),
-      format: str(res.format) === "zip" ? "zip" : "tar",
+      format: str(res.format) === "zip" ? "zip" : "tar.gz",
     };
   },
   async close(sessionId) {

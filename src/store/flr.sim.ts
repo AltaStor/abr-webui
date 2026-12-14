@@ -279,8 +279,8 @@ function seed(): void {
     busy.download = {
       startedAt: now - 40_000,
       user: busy.owner,
-      filename: `${busy.vmName}-var-log.tar`,
-      format: "tar",
+      filename: `${busy.vmName}-var-log.tar.gz`,
+      format: "tar.gz",
       items: 2,
       bytes: 9_400_000_000,
     };
@@ -555,7 +555,7 @@ export const flrSim: FlrClient = {
     const s = using(sessionId, { download: true });
     const resolved = items.map((item: FileItem) => ({ item, n: node(s, item.volume, item.path) }));
     const allWindows = items.every((item) => !!s.volumes.find((v) => v.id === item.volume)?.drive);
-    const chosen = format ?? (allWindows ? "zip" : "tar");
+    const chosen = format ?? (allWindows ? "zip" : "tar.gz");
     let bytes = 0;
     for (const { n } of resolved) {
       if (n.kind === "file") bytes += n.size;

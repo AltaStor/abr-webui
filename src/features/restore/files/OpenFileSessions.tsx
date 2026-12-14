@@ -33,7 +33,7 @@ export function useOpenFileSessions(enabled = true) {
   });
 }
 
-/** "Download of var-log.tar by alice, 4.2 GB so far", or what else holds the session. */
+/** "Download of var-log.tar.gz by alice, 4.2 GB so far", or what else holds the session. */
 export function BusyText({ busy }: { busy: NonNullable<FileSession["busy"]> }) {
   const { t } = useTranslation("restore");
   if (busy.request === "download")

@@ -5,7 +5,7 @@
  * The file browser of a ready file-level restore session (ABR-735): its
  * volumes, a folder at a time in pages of up to 1,000 entries, search below a
  * folder, the details of one entry, and a selection kept across folders,
- * volumes and search results that downloads as one tar or zip.
+ * volumes and search results that downloads as one tar.gz or zip.
  *
  * The session serves one request at a time. While a download runs it refuses
  * everything else (409 flr_session_busy): the browser then keeps its place,
@@ -38,7 +38,7 @@ import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { useCan } from "@/store/permissions";
-import type { FileEntry, FileItem, FileSession, FileVolume, FindResult, SelectionSize } from "@/types/flr";
+import type { ArchiveFormat, FileEntry, FileItem, FileSession, FileVolume, FindResult, SelectionSize, ZipCompression } from "@/types/flr";
 import { BusyText } from "./OpenFileSessions";
 import { DownloadDialog } from "./DownloadDialog";
 import { FileDetailsSheet } from "./FileDetailsSheet";
@@ -257,7 +257,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   const selectedItems = [...selected.values()];
   const allOnDrives = selectedItems.every((s) => !!volumes.find((v) => v.id === s.item.volume)?.drive);
 
-  const startDownload = async (format: "tar" | "zip", compression?: "deflate" | "store") => {
+  const startDownload = async (format: ArchiveFormat, compression?: ZipCompression) => {
     try {
       const link = await flr.download(session.id, {
         items: selectedItems.map((s) => s.item),
@@ -567,7 +567,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
         onOpenChange={setDownloadOpen}
         items={selectedItems}
         size={size}
-        defaultFormat={allOnDrives ? "zip" : "tar"}
+        defaultFormat={allOnDrives ? "zip" : "tar.gz"}
         onDownload={startDownload}
       />
       <FileDetailsSheet

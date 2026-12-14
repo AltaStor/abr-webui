@@ -685,7 +685,7 @@
       "title_other": "Download {{count}} items",
       "sizeUnknown": "The size is not counted yet.",
       "format": "Archive format",
-      "tarKeeps": "tar keeps owners, modes, times, extended attributes, ACLs and links.",
+      "tarKeeps": "tar.gz keeps owners, modes, times, extended attributes, ACLs and links.",
       "zipKeeps": "zip keeps only times, and leaves links, devices and pipes out (the session log lists them).",
       "advanced": "Compression…",
       "compression": "zip compression",

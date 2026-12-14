@@ -684,7 +684,7 @@
       "title_other": "Descargar {{count}} elementos",
       "sizeUnknown": "El tamaño aún no se ha contado.",
       "format": "Formato de archivo comprimido",
-      "tarKeeps": "tar conserva propietarios, permisos, fechas, atributos extendidos, ACL y enlaces.",
+      "tarKeeps": "tar.gz conserva propietarios, permisos, fechas, atributos extendidos, ACL y enlaces.",
       "zipKeeps": "zip solo conserva las fechas y omite enlaces, dispositivos y tuberías (el registro de la sesión los enumera).",
       "advanced": "Compresión…",
       "compression": "Compresión zip",

@@ -169,7 +169,7 @@ export interface SelectionSize {
   complete: boolean;
 }
 
-export type ArchiveFormat = "tar" | "zip";
+export type ArchiveFormat = "tar.gz" | "zip";
 export type ZipCompression = "deflate" | "store";
 
 export interface DownloadLink {

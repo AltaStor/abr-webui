@@ -684,7 +684,7 @@
       "title_other": "{{count}} Elemente herunterladen",
       "sizeUnknown": "Die Größe ist noch nicht gezählt.",
       "format": "Archivformat",
-      "tarKeeps": "tar behält Besitzer, Rechte, Zeiten, erweiterte Attribute, ACLs und Verknüpfungen.",
+      "tarKeeps": "tar.gz behält Besitzer, Rechte, Zeiten, erweiterte Attribute, ACLs und Verknüpfungen.",
       "zipKeeps": "zip behält nur die Zeiten und lässt Verknüpfungen, Geräte und Pipes weg (das Sitzungsprotokoll nennt sie).",
       "advanced": "Komprimierung…",
       "compression": "zip-Komprimierung",

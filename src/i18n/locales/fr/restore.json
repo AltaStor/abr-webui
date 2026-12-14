@@ -684,7 +684,7 @@
       "title_other": "Télécharger {{count}} éléments",
       "sizeUnknown": "La taille n’est pas encore calculée.",
       "format": "Format d’archive",
-      "tarKeeps": "tar conserve les propriétaires, les droits, les dates, les attributs étendus, les ACL et les liens.",
+      "tarKeeps": "tar.gz conserve les propriétaires, les droits, les dates, les attributs étendus, les ACL et les liens.",
       "zipKeeps": "zip ne conserve que les dates et omet les liens, périphériques et tubes (le journal de la session les liste).",
       "advanced": "Compression…",
       "compression": "Compression zip",

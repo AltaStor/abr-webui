@@ -3,7 +3,7 @@
 
 /**
  * Download a selection as one archive (ABR-735). The format starts where the
- * appliance's own default is (zip when everything is on Windows drives, tar
+ * appliance's own default is (zip when everything is on Windows drives, tar.gz
  * otherwise), and says what each keeps; zip compression is an advanced choice.
  */
 import { useEffect, useState } from "react";
@@ -79,17 +79,17 @@ export function DownloadDialog({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="flr-format">{t("flr.download.format")}</Label>
-            <Select value={format} onValueChange={(v) => setFormat(v === "zip" ? "zip" : "tar")}>
+            <Select value={format} onValueChange={(v) => setFormat(v === "zip" ? "zip" : "tar.gz")}>
               <SelectTrigger id="flr-format" className="max-w-[200px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="tar">tar</SelectItem>
+                <SelectItem value="tar.gz">tar.gz</SelectItem>
                 <SelectItem value="zip">zip</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-[11px] text-muted-foreground">
-              {t(format === "tar" ? "flr.download.tarKeeps" : "flr.download.zipKeeps")}
+              {t(format === "tar.gz" ? "flr.download.tarKeeps" : "flr.download.zipKeeps")}
             </p>
           </div>
           {format === "zip" &&

@@ -100,8 +100,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - details of one entry (times, owner, mode, link target, extended attributes, ACLs), and search below a folder by
     name or pattern, saying when it stopped at its result or time limit;
   - a selection kept across folders, volumes and search results, its size counted a moment after it changes ("at
-    least" when counting ran out of time), and Download as tar or zip, starting at once from the one-time link so the
-    archive streams to disk; disabled with a hint without `restore.files_download`;
+    least" when counting ran out of time), and Download as tar.gz or zip, starting at once from the one-time link so
+    the archive streams to disk; disabled with a hint without `restore.files_download`;
   - while a download runs, its file name, who started it and the bytes so far, the browser keeping its place until
     the session takes requests again.
   The Restore page lists the open file-level sessions (everyone's for an administrator) to open or close, also when a
