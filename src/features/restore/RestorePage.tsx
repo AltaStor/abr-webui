@@ -33,6 +33,7 @@ import {
   type RestoreRefusal,
 } from "./refusals";
 import { RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
+import { isRemovedSource, removedSourceVms } from "./removed-sources";
 import { useCan } from "@/store/permissions";
 import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
 import { FILE_SESSIONS_KEY, OpenFileSessions, useOpenFileSessions } from "./files/OpenFileSessions";
@@ -61,6 +62,14 @@ export default function RestorePage() {
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");
+  /* VMs gone from the inventory whose points still restore, to a new location
+   * only. Without the inventory every VM would look gone, so only a role that
+   * sees it gets them. */
+  const seesInventory = useCan("inventory.view");
+  const removedSources = useMemo(
+    () => (seesInventory ? removedSourceVms(vms, restorePoints) : []),
+    [seesInventory, vms, restorePoints],
+  );
   /* File-level recovery (ABR-735) needs restore.files_browse, which an
    * appliance without file-level restore does not have: the mode stays hidden
    * there. */
@@ -135,9 +144,11 @@ export default function RestorePage() {
   const handledPreselect = useRef(false);
   useEffect(() => {
     if (handledPreselect.current || !preselectVmId) return;
-    const target = vms.find((v) => v.id === preselectVmId);
+    const target =
+      vms.find((v) => v.id === preselectVmId) ?? removedSources.find((v) => v.id === preselectVmId);
     if (!target) return;
     handledPreselect.current = true;
+    if (seesInventory && isRemovedSource(target, vms)) setDestination("new-location");
     if (target.restorePointCount === 0 || target.protection === "unprotected") {
       // Still let the user see why — drop them on step 2 with the VM chosen.
       setVm(target);
@@ -163,7 +174,7 @@ export default function RestorePage() {
     // point is on offline storage, stay on step 2 so the wizard shows why.
     setStep(chosen ? 3 : 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectVmId, preselectPointId, vms, restorePoints, offlineRepoIds]);
+  }, [preselectVmId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds]);
 
   // Default-select the most recent restore point whenever a VM is chosen.
   const vmId = vm?.id;
@@ -178,6 +189,7 @@ export default function RestorePage() {
 
   const onSelectVm = (next: VM) => {
     setVm(next);
+    if (seesInventory && isRemovedSource(next, vms)) setDestination("new-location");
     // Select the most recent point up front so step 2 lands with a choice made
     // and Continue enabled — matching the "most recent is selected for you" copy.
     // (Done synchronously here rather than leaning on the post-render effect,
@@ -237,6 +249,14 @@ export default function RestorePage() {
   // new_vm restore, no confirmation needed.
   const originalLocationOverwrite = destination === "original" && !!vm && vms.some((v) => v.id === vm.id);
 
+  /* The VM is no longer in the inventory: there is nothing to restore over,
+   * and the appliance refuses an in-place restore without it, so it goes to a
+   * new location. */
+  const sourceRemoved = !!vm && seesInventory && isRemovedSource(vm, vms);
+  useEffect(() => {
+    if (sourceRemoved && destination === "original") setDestination("new-location");
+  }, [sourceRemoved, destination]);
+
   // Reset the typed confirmation whenever the thing it's confirming changes
   // underneath the user, so a stale "yes, overwrite" never survives a VM or
   // destination switch.
@@ -259,6 +279,7 @@ export default function RestorePage() {
 
   const canStart = useMemo(() => {
     if (!vm || !point) return false;
+    if (destination === "original" && sourceRemoved) return false;
     if (destination === "new-location") {
       if (crossHypervisorBlocked) return false;
       if (placementBlocked) return false;
@@ -266,7 +287,7 @@ export default function RestorePage() {
       return !!targetEnvId && !validateRestoredVmName(newName, undefined, targetPlatform) && !nameConflict;
     }
     return !originalLocationOverwrite || overwriteConfirmed;
-  }, [vm, point, destination, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked, environments]);
+  }, [vm, point, destination, sourceRemoved, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked, environments]);
 
   /* One refusal, one toast: a console-owned headline that names what was
    * refused, the console's own explanation, and — only underneath both — the
@@ -501,6 +522,7 @@ export default function RestorePage() {
                 onKeepMacChange={setKeepMac}
                 originalLocationOverwrite={originalLocationOverwrite}
                 onOverwriteConfirmedChange={setOverwriteConfirmed}
+                sourceRemoved={sourceRemoved}
               />
             )}
             {/* Only for a point that is, or might be, encrypted: `encrypted` is

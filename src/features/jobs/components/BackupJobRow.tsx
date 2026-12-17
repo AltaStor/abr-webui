@@ -57,10 +57,6 @@ export function BackupJobRow({
   onDeleteVm: (vm: RestorePointJobVmGroup) => void;
 }) {
   const { t } = useTranslation("jobs");
-  /** Why a source-less backup can't be restored from here — shown, not hidden.
-   *  The restore wizard resolves its target VM from inventory, so a point whose
-   *  VM is gone has nothing to restore onto until that VM is re-added. */
-  const removedRestoreTip = t("backupsTab.removedTip");
   /* Copies stay copies after their job is deleted: the points say so
    * themselves, so an orphaned group keeps its copy glyph and label. */
   const copies = job ? job.type === "backup-copy" : group.points.some((p) => p.copySource);
@@ -155,7 +151,6 @@ export function BackupJobRow({
                 onToggle={() => onToggleVm(vm.vmId)}
                 sortDir={sortDir}
                 offlineRepoIds={offlineRepoIds}
-                restoreBlockedReason={vm.removed ? removedRestoreTip : undefined}
                 verifying={verifyingVmIds.has(vm.vmId)}
                 onVerify={() => onVerifyVm(vm)}
                 onSyntheticFull={() => onSyntheticFullVm(vm)}

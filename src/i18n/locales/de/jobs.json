@@ -635,7 +635,7 @@
     "restore": "Wiederherstellen"
   },
   "backupsTab": {
-    "removedTip": "Die Quelle dieses Backups ist nicht im Bestand (entfernt oder von einer anderen Appliance importiert). Fügen Sie dieselbe Quelle erneut hinzu – bei Hyper-V-VMs sind die IDs stabil – und diese Punkte werden normal wiederhergestellt.",
+    "removedTip": "Die VM ist nicht mehr im Bestand: Sie oder ihre Umgebung wurde entfernt, oder das Backup stammt von einer anderen Appliance. Ihre Wiederherstellungspunkte werden an einem neuen Ort wiederhergestellt, in einer Umgebung derselben Plattform.",
     "emptyTitle": "Noch keine Backups gespeichert",
     "emptyDescription": "Während Ihre Jobs ausgeführt werden, werden die erstellten Wiederherstellungspunkte hier aufgeführt – gruppiert nach Job und dann nach der VM, die sie schützen. Punkte bleiben auch dann aufgeführt, wenn ihr Job später gelöscht wird.",
     "import": "Backups importieren",

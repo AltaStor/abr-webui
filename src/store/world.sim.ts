@@ -456,6 +456,9 @@ function simReplicationSettings(
 export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
   const simConfigBackups = createSimConfigBackups();
+  /* The VMs of removed environments, with their platform: what the appliance
+   * keeps in each point, so their points still restore to a new location. */
+  const removedVms = new Map<string, { vm: VM; platform: Hypervisor }>();
 
   /** A rescan or a verify stores the manifests the repository had not taken. */
   const storePendingManifests = (repositoryId: string): ManifestOutcome | null => {
@@ -1180,10 +1183,20 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       if (jobs.length > 0 || sessions > 0) {
         return Promise.resolve<EnvDeleteResult>({ ok: false, reason: "jobs", jobs, sessions });
       }
+      const removedEnv = state.environments.find((e) => e.id === id);
+      if (removedEnv) {
+        for (const vm of state.vms) {
+          if (vm.environmentId === id) removedVms.set(vm.id, { vm, platform: removedEnv.hypervisor });
+        }
+      }
       handle.set((s) => ({
         environments: s.environments.filter((e) => e.id !== id),
         hosts: s.hosts.filter((h) => h.environmentId !== id),
         vms: s.vms.filter((v) => v.environmentId !== id),
+        // A point keeps the environment it came from, as the appliance's do.
+        restorePoints: s.restorePoints.map((p) =>
+          envVmIds.has(p.vmId) ? { ...p, environmentId: id, environmentName: removedEnv?.name ?? null } : p,
+        ),
         revision: s.revision + 1,
       }));
       return Promise.resolve<EnvDeleteResult>({ ok: true });
@@ -1259,8 +1272,11 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     getRestorePlacementOptions: (restorePointId) => {
       const state = handle.get();
       const point = state.restorePoints.find((p) => p.id === restorePointId);
-      const vm = point ? state.vms.find((v) => v.id === point.vmId) : undefined;
-      const platform = vm ? state.environments.find((e) => e.id === vm.environmentId)?.hypervisor : undefined;
+      const removed = point ? removedVms.get(point.vmId) : undefined;
+      const vm = point ? (state.vms.find((v) => v.id === point.vmId) ?? removed?.vm) : undefined;
+      const platform = vm
+        ? (state.environments.find((e) => e.id === vm.environmentId)?.hypervisor ?? removed?.platform)
+        : undefined;
       const recording = point ? pointRecording(point, platform) : { platform, records: false };
       const sourceNics = vm ? vmSourceNics(vm, recording) : [];
       const macProblem = point ? preserveMacProblem(point, recording) : "No restore point";
@@ -1339,6 +1355,12 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         // environment that isn't the restore point's own.
         defaultDatastoreMappings: [],
         preserveMac: { available: macProblem === null, reason: macProblem, default: false },
+        // Mirrors `_restore_target_kind_matches`: the environments of the
+        // point's own platform; for a point whose platform is unknown, any
+        // but Hyper-V, whose restore needs a Hyper-V manifest.
+        targetEnvironmentIds: state.environments
+          .filter((e) => (platform ? e.hypervisor === platform : e.hypervisor !== "hyperv"))
+          .map((e) => e.id),
         // Some recent Windows points of vSphere VMs record a vTPM.
         tpmEnabled:
           platform === "vmware" && recording.records

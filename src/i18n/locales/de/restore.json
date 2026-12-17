@@ -101,7 +101,10 @@
     "empty": {
       "desc": "Führen Sie zuerst einen Backup-Job aus — geschützte VMs mit Wiederherstellungspunkten erscheinen hier, bereit zur Wiederherstellung."
     },
-    "unknownEnv": "Unbekannte Umgebung"
+    "unknownEnv": "Unbekannte Umgebung",
+    "sourceRemoved": "Quelle entfernt",
+    "sourceRemovedTip": "Diese VM ist nicht mehr im Bestand. Ihre Wiederherstellungspunkte werden an einem neuen Ort wiederhergestellt.",
+    "removedFrom": "Gesichert aus {{env}}"
   },
   "chooseHost": {
     "title": "Wählen Sie den Server, den Sie wiederherstellen möchten",
@@ -231,7 +234,8 @@
       "title": "Ursprünglicher Speicherort",
       "desc": "Stellt die VM unter ihrem ursprünglichen Namen, Host und Datastore wieder her. Falls die VM noch existiert, wird sie an Ort und Stelle überschrieben, sobald die Wiederherstellung fertig geschrieben ist.",
       "desc_hyperv": "Stellt die Datenträger der VM in der VM selbst auf ihrem aktuellen Host wieder her. Sie behält ihre Identität, ihre Netzwerkadapter und ihre Clusterrolle; Datenträger, Prozessoren und Arbeitsspeicher kehren zum Stand des Backups zurück, ihre Adapter zu den im Backup erfassten virtuellen Switches und VLANs.",
-      "desc_proxmox": "Stellt über die VM selbst wieder her, auf ihrem Knoten. Sie behält ihre VMID, MAC-Adressen und SMBIOS-UUID; jeder Datenträger kommt zurück auf den Speicher, auf dem die VM ihn jetzt hat, und ihre Konfiguration auf die im Backup erfasste."
+      "desc_proxmox": "Stellt über die VM selbst wieder her, auf ihrem Knoten. Sie behält ihre VMID, MAC-Adressen und SMBIOS-UUID; jeder Datenträger kommt zurück auf den Speicher, auf dem die VM ihn jetzt hat, und ihre Konfiguration auf die im Backup erfasste.",
+      "sourceRemoved": "Nicht verfügbar: Die VM ist nicht mehr im Bestand, es gibt also nichts, worüber wiederhergestellt werden könnte. Stellen Sie sie an einem neuen Ort wieder her."
     },
     "newLocation": {
       "title": "Neuer Speicherort",
@@ -242,6 +246,7 @@
     "targetEnv": "Zielumgebung",
     "targetPlaceholder": "Wählen Sie das Wiederherstellungsziel…",
     "targetEnvFirst": "Wählen Sie zuerst die Umgebung: Host, Datastores und Netzwerke unten gehören zu ihr.",
+    "noTargetEnvForRemoved": "Keine verbundene Umgebung kann diese VM aufnehmen. Fügen Sie eine Umgebung der Plattform hinzu, von der sie gesichert wurde, und kommen Sie dann zurück.",
     "crossPlatform": "Plattformübergreifende Wiederherstellung",
     "sub": {
       "instant": "Läuft über iSCSI aus dem Backup — keine Kopie",

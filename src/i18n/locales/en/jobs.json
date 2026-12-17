@@ -648,7 +648,7 @@
     "restore": "Restore"
   },
   "backupsTab": {
-    "removedTip": "The source of this backup isn't in inventory (removed, or imported from another appliance). Re-add the same source — for Hyper-V VMs the IDs are stable — and these points restore normally.",
+    "removedTip": "The VM is no longer in the inventory: it was removed, its environment was, or the backup came from another appliance. Its restore points restore to a new location, in an environment of the same platform.",
     "emptyTitle": "No backups stored yet",
     "emptyDescription": "As your jobs run, the restore points they create are listed here — grouped by job, then by the VM each protects. Points stay listed even after their job is deleted.",
     "import": "Import backups",

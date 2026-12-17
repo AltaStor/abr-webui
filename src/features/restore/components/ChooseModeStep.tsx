@@ -39,6 +39,7 @@ import type { Hypervisor, RestoreDatastoreMapping, RestorePoint, VM } from "@/ty
 import { DatastoreMappingFields } from "./DatastoreMappingFields";
 import { resolveDatastoreMappings, sourceDatastoreGroups, datastoreMappingProblems } from "../datastore-mapping";
 import { restoreTermsOf } from "../terms";
+import { sourcePlatformOf } from "../removed-sources";
 
 export type RestoreDestination = "original" | "new-location";
 
@@ -147,6 +148,10 @@ interface ChooseModeStepProps {
   /** Reported whenever the typed-confirmation input starts/stops matching
    *  the VM's name — same one-way reporting shape as onNameConflictChange. */
   onOverwriteConfirmedChange: (confirmed: boolean) => void;
+  /** The VM is no longer in the inventory: "Original location" is shut, and
+   *  the target environments are the ones the appliance offers for the point,
+   *  those of its own platform. */
+  sourceRemoved?: boolean;
 }
 
 export function ChoiceCard({
@@ -155,23 +160,27 @@ export function ChoiceCard({
   title,
   description,
   onClick,
+  disabled = false,
 }: {
   active: boolean;
   icon: typeof Server;
   title: string;
   description: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      disabled={disabled}
       className={cn(
         "group relative flex flex-col gap-2 border p-4 text-left transition-colors duration-250",
         active
           ? "border-primary/50 bg-primary/[0.06]"
           : "border-border bg-card hover:border-primary/30 hover:bg-primary/[0.03]",
+        disabled && "cursor-not-allowed opacity-60 hover:border-border hover:bg-card",
       )}
     >
       <span
@@ -222,6 +231,7 @@ export function ChooseModeStep({
   onKeepMacChange,
   originalLocationOverwrite,
   onOverwriteConfirmedChange,
+  sourceRemoved = false,
 }: ChooseModeStepProps) {
   const { t } = useTranslation("restore");
 
@@ -253,6 +263,22 @@ export function ChooseModeStep({
     enabled: destination === "new-location",
   });
   const sourceNics = placement?.sourceNics ?? [];
+
+  /* A VM gone from the inventory can go only where the appliance offers its
+   * point: the environments of the platform it was backed up from. They are
+   * known once the restore context is in, so the list waits for it. An
+   * appliance that does not list them leaves every environment on offer. */
+  const offeredIds = placement?.targetEnvironmentIds;
+  const targetEnvs = useMemo(
+    () => (sourceRemoved && offeredIds ? connectedEnvs.filter((e) => offeredIds.includes(e.id)) : connectedEnvs),
+    [sourceRemoved, offeredIds, connectedEnvs],
+  );
+  const targetEnvsPending = sourceRemoved && placementLoading;
+  useEffect(() => {
+    if (!sourceRemoved || !targetEnvId || !offeredIds) return;
+    if (!offeredIds.includes(targetEnvId)) onTargetEnvChange("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceRemoved, targetEnvId, offeredIds]);
 
   /* Keep MAC addresses (ABR-738): available only where the restore context
    * says this point can keep them (a VMware point that records them), with its
@@ -477,12 +503,13 @@ export function ChooseModeStep({
   const updateNetworkTarget = (nicId: string, target: string) =>
     onNetworkMappingsChange(networkMappings.map((m) => (m.nicId === nicId ? { ...m, target } : m)));
 
-  // Source platform = the hypervisor of the VM's own environment.
-  const sourceEnv = useMemo(
-    () => environments.find((e) => e.id === vm.environmentId),
-    [environments, vm.environmentId],
+  /* Source platform = the hypervisor of the VM's own environment; for a VM
+   * whose environment is gone, the platform of the environments its point
+   * can go to. */
+  const sourcePlatform = useMemo(
+    () => sourcePlatformOf(vm, environments, placement?.targetEnvironmentIds),
+    [vm, environments, placement],
   );
-  const sourcePlatform = sourceEnv?.hypervisor;
 
   const targetEnv = useMemo(
     () => environments.find((e) => e.id === targetEnvId),
@@ -566,8 +593,11 @@ export function ChooseModeStep({
               active={destination === "original"}
               icon={MapPin}
               title={t("mode.original.title")}
-              description={t("mode.original.desc", { context: sourceTerms })}
+              description={
+                sourceRemoved ? t("mode.original.sourceRemoved") : t("mode.original.desc", { context: sourceTerms })
+              }
               onClick={() => onDestinationChange("original")}
+              disabled={sourceRemoved}
             />
             <ChoiceCard
               active={destination === "new-location"}
@@ -610,12 +640,12 @@ export function ChooseModeStep({
               <label htmlFor="restore-target-env" className="text-xs font-medium text-muted-foreground">
                 {t("mode.targetEnv")}
               </label>
-              <Select value={targetEnvId} onValueChange={onTargetEnvChange}>
+              <Select value={targetEnvId} onValueChange={onTargetEnvChange} disabled={targetEnvsPending}>
                 <SelectTrigger id="restore-target-env" className="max-w-md">
                   <SelectValue placeholder={t("mode.targetPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {connectedEnvs.map((e) => (
+                  {targetEnvs.map((e) => (
                     <SelectItem key={e.id} value={e.id}>
                       {e.name} · {PLATFORM_META[e.hypervisor].short} {e.version}
                     </SelectItem>
@@ -625,10 +655,16 @@ export function ChooseModeStep({
               {/* The host, datastore and network lists below come from the
                   environment, so they stay shut until one is picked: say so
                   where they are, not only in the review panel. */}
-              {!targetEnvId && (
-                <p className="text-[11px] text-muted-foreground" data-testid="restore-target-env-first">
-                  {t("mode.targetEnvFirst")}
+              {sourceRemoved && !targetEnvsPending && targetEnvs.length === 0 ? (
+                <p className="text-xs text-warning-text" data-testid="restore-no-target-env">
+                  {t("mode.noTargetEnvForRemoved")}
                 </p>
+              ) : (
+                !targetEnvId && (
+                  <p className="text-[11px] text-muted-foreground" data-testid="restore-target-env-first">
+                    {t("mode.targetEnvFirst")}
+                  </p>
+                )
               )}
               {crossHypervisorTarget && targetEnv && (
                 <CrossHypervisorBlockCard
@@ -858,7 +894,12 @@ export function ChooseModeStep({
         </CardHeader>
         <CardContent className="pt-0">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-            <SummaryRow icon={Server} label={t("summary.machine")} value={vm.name} sub={vm.guestOs} />
+            <SummaryRow
+              icon={Server}
+              label={t("summary.machine")}
+              value={vm.name}
+              sub={sourceRemoved ? t("chooseVm.sourceRemoved") : vm.guestOs}
+            />
             <SummaryRow
               icon={ShieldCheck}
               label={t("summary.restorePoint")}

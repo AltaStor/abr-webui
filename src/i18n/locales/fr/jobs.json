@@ -635,7 +635,7 @@
     "restore": "Restaurer"
   },
   "backupsTab": {
-    "removedTip": "La source de cette sauvegarde n’est pas dans l’inventaire (supprimée, ou importée depuis une autre appliance). Rajoutez la même source — pour les VM Hyper-V, les identifiants sont stables — et ces points se restaurent normalement.",
+    "removedTip": "La VM n’est plus dans l’inventaire : elle ou son environnement a été supprimé, ou la sauvegarde vient d’une autre appliance. Ses points de restauration se restaurent vers un nouvel emplacement, dans un environnement de la même plateforme.",
     "emptyTitle": "Aucune sauvegarde stockée pour le moment",
     "emptyDescription": "Au fur et à mesure de l’exécution de vos tâches, les points de restauration qu’elles créent sont répertoriés ici — regroupés par tâche, puis par la VM que chacune protège. Les points restent répertoriés même après la suppression de leur tâche.",
     "import": "Importer des sauvegardes",

@@ -1226,6 +1226,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
   const vm = asDict(chain.vm);
   const job = asDict(chain.job);
   const repo = asDict(chain.repository);
+  const inventory = asDict(chain.inventory);
   const execType = str(point.execution_type);
   return {
     id: str(point.id),
@@ -1253,6 +1254,8 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     lockedUntil: strOrNull(point.immutability_expires_at),
     manifestPending: point.manifest_pending === true,
     manifestError: strOrNull(point.manifest_error),
+    environmentId: strOrNull(inventory.id),
+    environmentName: strOrNull(inventory.name),
   };
 }
 
@@ -2691,6 +2694,9 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
   const hosts = (Array.isArray(targets.hosts) ? (targets.hosts as Dict[]) : [])
     .map((h) => ({ id: str(h.id), environmentId: str(h.inventory_id), name: str(h.name) || str(h.id) }))
     .filter((h) => h.id !== "");
+  const targetEnvironmentIds = Array.isArray(targets.inventories)
+    ? (targets.inventories as Dict[]).map((i) => str(i.id)).filter(Boolean)
+    : undefined;
 
   const defaults = asDict(res.defaults);
   const capabilities = asDict(res.capabilities);
@@ -2723,6 +2729,7 @@ export async function getRestorePlacementOptions(restorePointId: string): Promis
       default: defaults.preserve_mac_addresses === true,
     },
     tpmEnabled: typeof sourceVm.tpm_enabled === "boolean" ? sourceVm.tpm_enabled : null,
+    targetEnvironmentIds,
   };
 }
 

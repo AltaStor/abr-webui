@@ -50,7 +50,6 @@ export function BackupJobVmRow({
   onToggle,
   sortDir,
   offlineRepoIds,
-  restoreBlockedReason,
   verifying,
   onVerify,
   onSyntheticFull,
@@ -66,8 +65,6 @@ export function BackupJobVmRow({
   onToggle: () => void;
   sortDir: "asc" | "desc";
   offlineRepoIds: Set<string>;
-  /** Why restore is disabled — e.g. the source VM is gone from inventory. */
-  restoreBlockedReason?: string;
   /** A verification of this VM's chain(s) is running right now. */
   verifying: boolean;
   /** Re-read every artifact behind these points and check it against the
@@ -97,7 +94,7 @@ export function BackupJobVmRow({
   const offlineTip = t("point.offlineTip");
   const unreachable = vm.points.filter((p) => offlineRepoIds.has(p.repositoryId)).length;
   const allUnreachable = unreachable === vm.points.length;
-  const restoreDisabled = allUnreachable || restoreBlockedReason !== undefined;
+  const restoreDisabled = allUnreachable;
   const orderedPoints = sortDir === "asc" ? [...vm.points].reverse() : vm.points;
   /* The points don't all share one encryption state (some encrypted, or some
    * the appliance never reported), so each point row says which it is. */
@@ -131,7 +128,7 @@ export function BackupJobVmRow({
                 <Badge
                   variant="outline"
                   className="shrink-0 font-normal text-muted-foreground"
-                  title={restoreBlockedReason}
+                  title={t("backupsTab.removedTip")}
                 >
                   {t("backupsTab.sourceRemoved")}
                 </Badge>
@@ -222,7 +219,7 @@ export function BackupJobVmRow({
               variant="ghost"
               size="icon-sm"
               aria-label={t("backupsTab.restoreVmAria", { vm: vm.name, job: jobName })}
-              title={restoreBlockedReason ?? (allUnreachable ? offlineTip : t("rp.restore"))}
+              title={allUnreachable ? offlineTip : t("rp.restore")}
               className="text-muted-foreground"
               onClick={onRestore}
               disabled={restoreDisabled}
@@ -252,7 +249,6 @@ export function BackupJobVmRow({
               point={point}
               mixedEncryption={mixedEncryption}
               unavailable={offlineRepoIds.has(point.repositoryId)}
-              restoreBlockedReason={restoreBlockedReason}
               onRestore={() => onRestorePoint(point)}
             />
           ))}
@@ -266,20 +262,18 @@ function BackupPointRow({
   point,
   mixedEncryption,
   unavailable,
-  restoreBlockedReason,
   onRestore,
 }: {
   point: RestorePoint;
   /** The VM's chain mixes encryption states, so each point says which it is. */
   mixedEncryption: boolean;
   unavailable: boolean;
-  restoreBlockedReason?: string;
   onRestore: () => void;
 }) {
   const { t } = useTranslation("jobs");
   const canRestore = useCan("restore.start");
   const offlineTip = t("point.offlineTip");
-  const restoreDisabled = unavailable || restoreBlockedReason !== undefined;
+  const restoreDisabled = unavailable;
   return (
     <li className={cn("flex items-center gap-3 py-2", unavailable && "opacity-60")}>
       <span
@@ -336,7 +330,7 @@ function BackupPointRow({
           variant="ghost"
           size="icon-sm"
           aria-label={t("point.restoreAria")}
-          title={unavailable ? offlineTip : (restoreBlockedReason ?? t("rp.restore"))}
+          title={unavailable ? offlineTip : t("rp.restore")}
           className="shrink-0 text-muted-foreground"
           onClick={onRestore}
           disabled={restoreDisabled}

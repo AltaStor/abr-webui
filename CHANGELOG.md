@@ -166,6 +166,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- A VM that is no longer in the inventory, deleted or with its environment removed, can be restored again: the restore
+  wizard lists it as "Source removed" and restores it to a new location, in a connected environment of the platform it
+  was backed up from, and Restore in a job's backups opens the wizard for it instead of being disabled. Original
+  location is shut for such a VM, since there is nothing to restore over. Uses `targets.inventories` of the restore
+  context and `inventory` of the backup chains, which abr-core already sends.
 - A VM that is in the inventory twice, through its ESXi host and through the vCenter that manages it, counts once in the
   size of a job's selection and in the totals of the inventory (ABR-785).
 - A Proxmox VE template without a job is not offered Protect, on the inventory list and on its own page (ABR-741).

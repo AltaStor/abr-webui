@@ -101,7 +101,10 @@
     "empty": {
       "desc": "Ejecute primero un trabajo de copia de seguridad — las VMs protegidas con puntos de restauración aparecerán aquí, listas para recuperar."
     },
-    "unknownEnv": "Entorno desconocido"
+    "unknownEnv": "Entorno desconocido",
+    "sourceRemoved": "Fuente eliminada",
+    "sourceRemovedTip": "Esta VM ya no está en el inventario. Sus puntos de restauración se restauran en una nueva ubicación.",
+    "removedFrom": "Respaldada desde {{env}}"
   },
   "chooseHost": {
     "title": "Seleccione el servidor que desea recuperar",
@@ -231,7 +234,8 @@
       "title": "Ubicación original",
       "desc": "Restaure la VM con su nombre, host y almacén de datos originales. Si la VM todavía existe, se sobrescribirá en el sitio en cuanto el proceso de restauración termine de escribir.",
       "desc_hyperv": "Restaura los discos de la VM en la propia VM, en su host actual. Conserva su identidad, sus adaptadores de red y su rol de clúster; sus discos, procesadores y memoria vuelven al estado de la copia, y sus adaptadores a los conmutadores virtuales y VLAN que registró la copia.",
-      "desc_proxmox": "Restaure sobre la propia VM, en su nodo. Conserva su VMID, sus direcciones MAC y su UUID de SMBIOS; cada disco vuelve al almacenamiento en que la VM lo tiene ahora, y su configuración a la que registró la copia."
+      "desc_proxmox": "Restaure sobre la propia VM, en su nodo. Conserva su VMID, sus direcciones MAC y su UUID de SMBIOS; cada disco vuelve al almacenamiento en que la VM lo tiene ahora, y su configuración a la que registró la copia.",
+      "sourceRemoved": "No disponible: la VM ya no está en el inventario, así que no hay nada sobre lo que restaurar. Restáurala en una nueva ubicación."
     },
     "newLocation": {
       "title": "Nueva ubicación",
@@ -242,6 +246,7 @@
     "targetEnv": "Entorno de destino",
     "targetPlaceholder": "Elija dónde restaurar…",
     "targetEnvFirst": "Elija primero el entorno: el host, los datastores y las redes de abajo son los suyos.",
+    "noTargetEnvForRemoved": "Ningún entorno conectado puede recibir esta VM. Añade un entorno de la plataforma desde la que se respaldó y vuelve aquí.",
     "crossPlatform": "Restauración multiplataforma",
     "sub": {
       "instant": "Se ejecuta desde la copia de seguridad a través de iSCSI — sin copia",

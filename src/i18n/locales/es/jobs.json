@@ -635,7 +635,7 @@
     "restore": "Restaurar"
   },
   "backupsTab": {
-    "removedTip": "La fuente de esta copia de seguridad no está en el inventario (eliminada o importada desde otro appliance). Vuelve a añadir la misma fuente (en las VMs de Hyper-V los ID son estables) y estos puntos se restaurarán con normalidad.",
+    "removedTip": "La VM ya no está en el inventario: se eliminó ella o su entorno, o la copia viene de otro appliance. Sus puntos de restauración se restauran en una nueva ubicación, en un entorno de la misma plataforma.",
     "emptyTitle": "Aún no hay copias de seguridad almacenadas",
     "emptyDescription": "A medida que se ejecutan tus trabajos, los puntos de restauración que crean se muestran aquí, agrupados por trabajo y luego por la VM que protege cada uno. Los puntos permanecen en la lista incluso después de eliminar su trabajo.",
     "import": "Importar copias de seguridad",

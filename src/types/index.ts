@@ -976,6 +976,11 @@ export interface RestorePoint {
   manifestPending?: boolean;
   /** Why the repository refused the manifest. */
   manifestError?: string | null;
+  /** The environment the VM was backed up from, as the point records it. It
+   *  outlives the environment: the name is what is left to show once the
+   *  environment has been removed. */
+  environmentId?: string | null;
+  environmentName?: string | null;
 }
 
 /** A target-environment datastore, scoped to the hosts it's actually mounted on. */
@@ -1110,6 +1115,11 @@ export interface RestorePlacementOptions {
   preserveMac?: { available: boolean; reason: string | null; default: boolean };
   /** The source VM had a vTPM, as the point records it; null when the point does not say. */
   tpmEnabled?: boolean | null;
+  /** The environments this point can be restored into (`targets.inventories`):
+   *  those of the platform it was backed up from. What tells the platform of a
+   *  VM whose own environment is gone. Absent from an appliance that does not
+   *  list them. */
+  targetEnvironmentIds?: string[];
 }
 
 export type RepositoryType =
