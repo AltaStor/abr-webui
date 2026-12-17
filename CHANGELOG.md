@@ -111,6 +111,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Needs abr-core with file-level restore (`/api/v1/restore/files`).
 
 ### Changed
+- Add environment and the setup wizard offer one VMware entry, "VMware vSphere", for a vCenter and an ESXi host alike:
+  both registered the same way, and the appliance itself tells which one answers at the address.
 - The Schedule card of the job form says what the first and the later runs copy, and that retention runs at the end of
   each VM's backup and never in the background (ABR-784).
 - The Full backups card says when retention removes a chain, and points to "Always keep the newest full backups"

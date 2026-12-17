@@ -19,7 +19,7 @@
     "apply": "Aplicar"
   },
   "hypervisorTypes": {
-    "vcenter": "VMware vCenter",
+    "vcenter": "VMware vSphere",
     "esxi-standalone": "ESXi (independiente)",
     "hyperv": "Microsoft Hyper-V",
     "proxmox": "Proxmox VE"
@@ -117,7 +117,7 @@
     "credentialHint": "p. ej., vault:secret/hv-lab: los secretos nunca residen en el manifiesto.",
     "partialWarning": "Rellene todos los campos o vacíe la fila: las filas incompletas no se aplican.",
     "addAnother": "Añadir otro",
-    "platforms": "Aquí se pueden añadir VMware vCenter, hosts ESXi independientes, Hyper-V y Proxmox VE."
+    "platforms": "Aquí se pueden añadir VMware vSphere (vCenter o un host ESXi independiente), Hyper-V y Proxmox VE."
   },
   "review": {
     "title": "Revisión",

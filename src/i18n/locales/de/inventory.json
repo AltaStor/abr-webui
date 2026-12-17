@@ -381,12 +381,8 @@
     "platformLabel": "Plattform",
     "type": {
       "vcenter": {
-        "label": "VMware vCenter",
-        "hint": "vCenter Server, der einen oder mehrere ESXi-Hosts verwaltet."
-      },
-      "esxiStandalone": {
-        "label": "VMware ESXi (eigenständig)",
-        "hint": "Ein einzelner ESXi-Host, direkt verwaltet."
+        "label": "VMware vSphere",
+        "hint": "Ein vCenter Server oder ein einzelner ESXi-Host: AltaStor erkennt, welcher unter der Adresse antwortet."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",

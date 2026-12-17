@@ -381,12 +381,8 @@
     "platformLabel": "Plataforma",
     "type": {
       "vcenter": {
-        "label": "VMware vCenter",
-        "hint": "Un vCenter Server que gestiona uno o varios hosts ESXi."
-      },
-      "esxiStandalone": {
-        "label": "VMware ESXi (independiente)",
-        "hint": "Un único host ESXi, gestionado directamente."
+        "label": "VMware vSphere",
+        "hint": "Un vCenter Server o un host ESXi independiente: AltaStor averigua cuál responde en la dirección."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",
