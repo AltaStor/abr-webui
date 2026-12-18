@@ -1325,8 +1325,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const { repository, immutabilityEffect, shareError, foundSessions } = await api.createRepository(input);
         if (!stopped) {
+          // A repository.updated event during the create (an S3 bucket's
+          // checks take a while) may have listed it already: replace it, never
+          // add it twice (ABR-839).
           handle.set((s) => ({
-            repositories: [...s.repositories, repository],
+            repositories: [...s.repositories.filter((r) => r.id !== repository.id), repository],
             revision: s.revision + 1,
           }));
         }
