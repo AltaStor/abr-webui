@@ -36,7 +36,7 @@ import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
 import { ApiError, getSession, getSessionLog } from "@/services/api.http";
 import type { LogLevel, LogLine, Session, VmRunResult } from "@/types";
-import { isConfigBackup, isDelete, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
+import { isConfigBackup, isInventoryBackup, isDelete, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
   success: "success",
@@ -158,7 +158,7 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   // A deletion moves no bytes either — it removes them. Same treatment as a
   // verify for every byte and rate figure below.
   const noByteTelemetry = noTransfer || isDelete(s);
-  const configRun = isConfigBackup(s);
+  const configRun = isConfigBackup(s) || isInventoryBackup(s);
   const KindIcon = runKindIcon(s);
   // Null for a run that writes no restore point (restore / verify / delete):
   // those carry the appliance's default "full" and printing it labelled a

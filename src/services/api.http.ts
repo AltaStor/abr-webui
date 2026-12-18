@@ -34,6 +34,7 @@ import { readableApplianceText } from "@/lib/applianceText";
 import { uniqueVms } from "@/lib/vmSize";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { configBackupScopeSummary } from "@/lib/config-backup";
+import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
 import {
   mapReplication,
   mapReplicationReport,
@@ -53,6 +54,21 @@ import type {
   ConfigBackupJobInput,
   ConfigBackupResult,
   ConfigBackupSettings,
+  InventoryBackup,
+  InventoryBackupChange,
+  InventoryBackupCheck,
+  InventoryBackupDiff,
+  InventoryBackupFiles,
+  InventoryBackupGuide,
+  InventoryBackupGuideRequest,
+  InventoryBackupJobInput,
+  InventoryBackupJobSaved,
+  InventoryBackupList,
+  InventoryBackupMember,
+  InventoryBackupOpenedWith,
+  InventoryBackupRef,
+  InventoryBackupResult,
+  InventoryBackupSettings,
   ConfigBackupWhich,
   ManifestOutcome,
   RepositoryConfigBackups,
@@ -331,6 +347,28 @@ function checkApiVersion(res: Response): void {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await send(path, init);
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
+
+/** A request whose answer is a file, such as a tar.gz: its bytes and the name
+ *  the appliance gives it in Content-Disposition, or `fallback`. */
+async function requestFile(path: string, init: RequestInit, fallback: string): Promise<{ filename: string; blob: Blob }> {
+  const res = await send(path, init);
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+  const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
+  let filename = fallback;
+  try {
+    filename = encoded ? decodeURIComponent(encoded) : (plain ?? fallback);
+  } catch {
+    filename = plain ?? fallback;
+  }
+  return { filename, blob: await res.blob() };
+}
+
+/** Sends a request with the console's headers; rejects with an ApiError on an error status. */
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "x-client-type": "web",
@@ -351,7 +389,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     unauthorizedHandler?.();
   }
   if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null));
-  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  return res;
 }
 
 /** Unwrap the orchestrator's `{items:[...]}` / `{nodes:[...]}` list envelopes. */
@@ -723,6 +761,9 @@ function mapSession(s: Dict): Session {
   // A config-backup job's run stores the appliance's configuration in its
   // repositories: it names its job, and acts on no VM (ABR-786).
   const isConfigBackup = str(s.type) === "config-backup";
+  // An inventory-backup job's run stores an inventory's configuration (a
+  // cluster's settings and keys) in its repositories: no VM either (ABR-813).
+  const isInventoryBackup = str(s.type) === "inventory-backup";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -786,7 +827,9 @@ function mapSession(s: Dict): Session {
               ? "file_browse"
               : isConfigBackup
                 ? "config-backup"
-                : "backup",
+                : isInventoryBackup
+                  ? "inventory-backup"
+                  : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -806,7 +849,7 @@ function mapSession(s: Dict): Session {
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.
     throughputMBps: 0,
-    vmCount: isConfigBackup ? 0 : 1,
+    vmCount: isConfigBackup || isInventoryBackup ? 0 : 1,
     vmResults: vmId
       ? [
           {
@@ -1044,7 +1087,12 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const inventory = asDict(job.inventory);
   const jobType = str(job.job_type);
   const type: JobType =
-    jobType === "backup-copy" || jobType === "replication" || jobType === "config-backup" ? jobType : "backup";
+    jobType === "backup-copy" ||
+    jobType === "replication" ||
+    jobType === "config-backup" ||
+    jobType === "inventory-backup"
+      ? jobType
+      : "backup";
   const vmIds = Array.isArray(job.vm_ids) ? (job.vm_ids as string[]) : [];
   const vmCount = num(job.vm_count, vmIds.length);
   const activeCount = num(job.active_session_count);
@@ -1056,9 +1104,12 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const copy = type === "backup-copy" ? mapBackupCopy(job.backup_copy, job.schedule != null) : undefined;
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
   const configBackup = type === "config-backup" ? mapConfigBackup(job) : undefined;
+  const inventoryBackup = type === "inventory-backup" ? mapInventoryBackupSettings(job) : undefined;
 
   const scopeSummary = configBackup
     ? configBackupScopeSummary(configBackup)
+    : inventoryBackup
+    ? inventoryBackupScopeSummary(inventoryBackup)
     : copy
     ? copyScopeSummary(copy, vmIds.length)
     : replication
@@ -1074,7 +1125,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
-    ...((type === "backup" || configBackup) && job.schedule == null ? { manual: true } : {}),
+    ...((type === "backup" || configBackup || inventoryBackup) && job.schedule == null ? { manual: true } : {}),
     activeFullSchedule: mapFullSchedule(job.active_full_schedule),
     syntheticFullSchedule: mapFullSchedule(job.synthetic_full_schedule),
     // The appliance keeps these stamps while the job is disabled, but nothing
@@ -1091,7 +1142,8 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     lastStatus,
     // It counts VMs. A config-backup job has none: its run counts as one
     // nameless VM, and `configBackup.lastResults` says what went where.
-    lastRun: configBackup ? null : lastRun,
+    // So does an inventory-backup job's (ABR-813), with `inventoryBackup.lastResults`.
+    lastRun: configBackup || inventoryBackup ? null : lastRun,
     lastRunAt: strOrNull(job.last_run_at),
     clockWarnings: (Array.isArray(job.clock_anomalies) ? job.clock_anomalies : [])
       .map((anomaly) => str(asDict(anomaly).message))
@@ -1104,6 +1156,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     ...(copy ? { copy } : {}),
     ...(replication ? { replication } : {}),
     ...(configBackup ? { configBackup } : {}),
+    ...(inventoryBackup ? { inventoryBackup } : {}),
   };
 }
 
@@ -1125,6 +1178,38 @@ function mapConfigBackup(job: Dict): ConfigBackupSettings {
         previousKept: entry.previous_kept === true,
         heldUntil: strOrNull(asDict(entry.object_lock).held_until),
         sizeBytes: num(entry.size_bytes),
+        createdAt: strOrNull(entry.created_at),
+        at: strOrNull(entry.at),
+      }),
+    ),
+  };
+}
+
+/** An inventory-backup job's `inventory_backup` and schedule → the console shape (ABR-813). */
+function mapInventoryBackupSettings(job: Dict): InventoryBackupSettings {
+  const raw = asDict(job.inventory_backup);
+  const inventory = asDict(raw.inventory);
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  return {
+    inventory: { id: strOrNull(inventory.id), name: strOrNull(inventory.name) },
+    repositories: list(raw.repositories).map((r) => ({ id: str(r.id), name: strOrNull(r.name) })),
+    passwordSet: raw.password_set === true,
+    recoveryKey: raw.recovery_key === true,
+    keep: num(raw.keep, 14),
+    schedule: mapFullSchedule(job.schedule),
+    lastResults: list(raw.last_results).map(
+      (entry): InventoryBackupResult => ({
+        repositoryId: str(entry.repository_id),
+        repositoryName: strOrNull(entry.repository_name),
+        ok: str(entry.status) === "ok",
+        message: strOrNull(entry.message),
+        name: strOrNull(entry.name),
+        location: strOrNull(entry.location),
+        sizeBytes: num(entry.size_bytes),
+        objectLock: Boolean(entry.object_lock),
+        removed: strList(entry.removed),
+        held: strList(entry.held),
+        warnings: strList(entry.warnings),
         createdAt: strOrNull(entry.created_at),
         at: strOrNull(entry.at),
       }),
@@ -2423,6 +2508,80 @@ export async function updateConfigBackupJob(id: string, patch: Partial<ConfigBac
   return mapJob(updated, useWorldStore.getState().sessions);
 }
 
+/** A new inventory-backup job (`POST /jobs/inventory-backup`, ABR-813), with
+ *  the recovery key the server made for it, which it shows this once. */
+export async function createInventoryBackupJob(input: InventoryBackupJobInput): Promise<InventoryBackupJobSaved> {
+  const body: Dict = {
+    name: input.name,
+    description: input.description,
+    inventory_id: input.inventoryId,
+    password: input.password,
+    keep: input.keep,
+    recovery_key: input.recoveryKey === true,
+    // Null is the server's own default, daily at 02:00, and a switched-off
+    // schedule would disable the job: one without a schedule is created with
+    // the default and has it taken off at once.
+    schedule: fullScheduleToWire({ ...(input.schedule ?? INVENTORY_BACKUP_SCHEDULE), enabled: input.enabled }),
+    enabled: input.enabled,
+  };
+  // Left out, the repositories of the inventory's backup jobs are taken.
+  if (input.repositoryIds.length) body.repo_ids = input.repositoryIds;
+  let created = asDict(await request<Dict>("/jobs/inventory-backup", { method: "POST", body: JSON.stringify(body) }));
+  const recoveryKey = strOrNull(created.new_recovery_key);
+  let warning: string | null = null;
+  if (input.schedule === null) {
+    // The job and its recovery key exist by now: a refusal here must not lose the key.
+    try {
+      created = asDict(
+        await request<Dict>(`/jobs/${encodeURIComponent(str(created.id))}`, {
+          method: "PATCH",
+          body: JSON.stringify({ schedule: null }),
+        }),
+      );
+    } catch (err) {
+      warning = apiErrorMessage(err) ?? (err instanceof ApiError ? `Request failed (${err.status})` : "Appliance unreachable");
+    }
+  }
+  return { job: mapJob(created, useWorldStore.getState().sessions), recoveryKey, warning };
+}
+
+/** The schedule a new inventory-backup job gets when it names none. */
+const INVENTORY_BACKUP_SCHEDULE: FullBackupSchedule = {
+  enabled: true,
+  frequency: "daily",
+  atTime: "02:00",
+  daysOfWeek: [],
+  dayOfMonth: 1,
+};
+
+/** Changes an inventory-backup job. Its inventory stays; so do the password
+ *  when none was typed, the recovery key when the form leaves it, and an
+ *  unchanged schedule, whose next run would move. */
+export async function updateInventoryBackupJob(
+  id: string,
+  patch: Partial<InventoryBackupJobInput>,
+): Promise<InventoryBackupJobSaved> {
+  const current = useWorldStore.getState().jobs.find((j) => j.id === id);
+  const enabled = patch.enabled ?? current?.state !== "disabled";
+  const body: Dict = {};
+  if (patch.name !== undefined) body.name = patch.name;
+  if (patch.description !== undefined) body.description = patch.description;
+  if (patch.repositoryIds?.length) body.repo_ids = patch.repositoryIds;
+  if (patch.password) body.password = patch.password;
+  if (patch.keep !== undefined) body.keep = patch.keep;
+  if (patch.recoveryKey !== undefined) body.recovery_key = patch.recoveryKey;
+  if (patch.schedule !== undefined) {
+    body.schedule = patch.schedule && fullScheduleToWire({ ...patch.schedule, enabled });
+  }
+  if (patch.enabled !== undefined) body.enabled = patch.enabled;
+  const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
+  return {
+    job: mapJob(updated, useWorldStore.getState().sessions),
+    recoveryKey: strOrNull(updated.new_recovery_key),
+    warning: null,
+  };
+}
+
 export interface JobDeleteOutcome {
   /** Replication jobs: the replica VM was deleted with the job. */
   replicaDeleted: boolean;
@@ -3200,7 +3359,9 @@ function mapRebuildReport(raw: Dict): RebuildReport {
     name: str(item.name, str(item.id)),
     source: str(item.source, "manifest") as RebuildRecord["source"],
     kind: str(item.kind) || undefined,
+    inventoryBackup: str(item.inventory_backup) || undefined,
   });
+  const inventoryBackups = asDict(raw.inventory_backups);
   return {
     dryRun: raw.dry_run === true,
     sessionId: strOrNull(raw.session_id),
@@ -3233,6 +3394,14 @@ function mapRebuildReport(raw: Dict): RebuildReport {
     gfsRestored: num(states.gfs),
     binRestored: num(states.recycle_bin),
     repositorySettings: texts(raw.repository_settings),
+    inventoryBackups:
+      raw.inventory_backups && typeof raw.inventory_backups === "object"
+        ? {
+            inventories: num(inventoryBackups.inventories),
+            used: num(inventoryBackups.used),
+            problems: texts(inventoryBackups.problems),
+          }
+        : null,
   };
 }
 
@@ -3588,6 +3757,216 @@ export async function storeConfigBackup(repositoryId: string, password: string):
       heldUntil: strOrNull(lock.held_until),
     },
     counts: mapCounts(asDict(res.manifest).counts),
+  };
+}
+
+/* ------------------------ inventory backups (ABR-813) ------------------------ */
+
+const inventoryBackupPath = (ref: InventoryBackupRef, action: string) =>
+  `/inventory-backups/${encodeURIComponent(ref.repositoryId)}/${encodeURIComponent(ref.name)}/${action}`;
+
+/** The body of a request that opens a backup. Without a password the server
+ *  tries those of its own jobs of the inventory. */
+const openBody = (password: string | null, extra: Dict = {}): string =>
+  JSON.stringify({ ...(password ? { password } : {}), ...extra });
+
+const openedWith = (value: unknown): InventoryBackupOpenedWith | null => {
+  const text = str(value);
+  return text === "password" || text === "recovery_key" || text === "job_password" ? text : null;
+};
+
+function mapInventoryBackup(raw: Dict): InventoryBackup {
+  const sizes = asDict(raw.sizes);
+  const counts = asDict(raw.counts);
+  return {
+    repositoryId: str(raw.repository_id),
+    repositoryName: strOrNull(raw.repository_name),
+    name: str(raw.name),
+    location: strOrNull(raw.location),
+    inventoryId: str(raw.inventory_id),
+    inventoryName: strOrNull(raw.inventory_name),
+    catalogInventoryName: strOrNull(raw.catalog_inventory_name),
+    inventoryInCatalog: raw.inventory_in_catalog === true,
+    createdAt: str(raw.created_at),
+    platform: strOrNull(raw.platform),
+    platformVersion: strOrNull(raw.platform_version),
+    productVersion: strOrNull(raw.product_version),
+    serverId: strOrNull(raw.server_id),
+    thisServer: raw.this_server === true,
+    clusterName: strOrNull(raw.cluster_name),
+    nodeNames: strList(raw.node_names),
+    parts: strList(raw.parts),
+    counts: Object.fromEntries(
+      Object.entries(counts).filter((entry): entry is [string, number] => typeof entry[1] === "number"),
+    ),
+    contentBytes: num(sizes.content_bytes),
+    archiveBytes: num(sizes.archive_bytes),
+    partial: raw.partial === true,
+    opensWith: strList(raw.opens_with),
+    error: strOrNull(raw.error),
+  };
+}
+
+/** The inventory backups of one inventory, or in one repository, newest first
+ *  (`GET /inventory-backups`). */
+export async function listInventoryBackups(filter: {
+  inventoryId?: string;
+  repositoryId?: string;
+}): Promise<InventoryBackupList> {
+  const query = new URLSearchParams();
+  if (filter.inventoryId) query.set("inventory_id", filter.inventoryId);
+  if (filter.repositoryId) query.set("repo_id", filter.repositoryId);
+  const res = asDict(await request<Dict>(`/inventory-backups?${query.toString()}`));
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  return {
+    items: list(res.items).map(mapInventoryBackup),
+    repositories: list(res.repositories).map((r) => ({
+      id: str(r.id),
+      name: strOrNull(r.name),
+      ok: str(r.status, "ok") === "ok",
+      backups: num(r.backups),
+      error: strOrNull(r.error),
+    })),
+  };
+}
+
+/** Opens a backup and checks every file against its manifest, and the
+ *  platform's own parts with the platform's own check. */
+export async function verifyInventoryBackup(ref: InventoryBackupRef, password: string | null): Promise<InventoryBackupCheck> {
+  const res = asDict(await request<Dict>(inventoryBackupPath(ref, "verify"), { method: "POST", body: openBody(password) }));
+  const result = str(res.result);
+  return {
+    result: result === "problems" || result === "damaged" ? result : "ok",
+    problems: strList(res.problems),
+    openedWith: openedWith(res.opened_with),
+    files: num(res.files),
+    links: num(res.links),
+    bytes: num(res.bytes),
+    partial: res.partial === true,
+    warnings: strList(res.warnings),
+  };
+}
+
+/** Opens a backup and lists its members. */
+export async function listInventoryBackupFiles(ref: InventoryBackupRef, password: string | null): Promise<InventoryBackupFiles> {
+  const res = asDict(await request<Dict>(inventoryBackupPath(ref, "files"), { method: "POST", body: openBody(password) }));
+  return {
+    openedWith: openedWith(res.opened_with),
+    manifest: asDict(res.manifest),
+    items: (Array.isArray(res.items) ? res.items.map(asDict) : []).map(
+      (item): InventoryBackupMember => ({
+        path: str(item.path),
+        type: str(item.type) === "link" ? "link" : "file",
+        size: num(item.size),
+        link: strOrNull(item.link),
+        mode: numOrNull(item.mode),
+        uid: numOrNull(item.uid),
+        gid: numOrNull(item.gid),
+        mtime: numOrNull(item.mtime),
+        how: strOrNull(item.how),
+        secret: item.secret === true,
+      }),
+    ),
+  };
+}
+
+/** The members of a backup, all or those under `paths`, as a tar.gz in clear. */
+export async function extractInventoryBackup(
+  ref: InventoryBackupRef,
+  password: string | null,
+  paths?: string[],
+): Promise<{ filename: string; blob: Blob }> {
+  return requestFile(
+    inventoryBackupPath(ref, "extract"),
+    { method: "POST", body: openBody(password, paths?.length ? { paths } : {}) },
+    `${ref.name}.tar.gz`,
+  );
+}
+
+/** Compares a backup with another, by default the one before it in the same
+ *  repository, from the older to the newer. */
+export async function diffInventoryBackup(
+  ref: InventoryBackupRef,
+  password: string | null,
+  other?: { name: string; repositoryId: string; password?: string | null },
+): Promise<InventoryBackupDiff> {
+  const extra: Dict = {};
+  if (other) {
+    extra.other = other.name;
+    if (other.repositoryId !== ref.repositoryId) extra.other_repository_id = other.repositoryId;
+    if (other.password) extra.other_password = other.password;
+  }
+  const res = asDict(await request<Dict>(inventoryBackupPath(ref, "diff"), { method: "POST", body: openBody(password, extra) }));
+  const side = (value: unknown) => {
+    const raw = asDict(value);
+    return {
+      repositoryId: str(raw.repository_id),
+      repositoryName: strOrNull(raw.repository_name),
+      name: str(raw.name),
+      createdAt: strOrNull(raw.created_at),
+    };
+  };
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  const pair = <T,>(from: unknown, to: unknown, is: (v: unknown) => v is T): [T, T] | null =>
+    is(from) && is(to) ? [from, to] : null;
+  const isNum = (v: unknown): v is number => typeof v === "number";
+  const isStr = (v: unknown): v is string => typeof v === "string";
+  return {
+    from: side(res.from),
+    to: side(res.to),
+    added: list(res.added).map((m) => ({ path: str(m.path), secret: m.secret === true })),
+    removed: list(res.removed).map((m) => ({ path: str(m.path), secret: m.secret === true })),
+    changed: list(res.changed).map(
+      (m): InventoryBackupChange => ({
+        path: str(m.path),
+        what: strList(m.what),
+        secret: m.secret === true,
+        sizes: pair(m.size_from, m.size_to, isNum),
+        links: pair(m.link_from, m.link_to, isStr),
+        modes: pair(m.mode_from, m.mode_to, isStr),
+        owners: pair(m.owner_from, m.owner_to, isStr),
+        diff: strList(m.diff),
+        diffNote: strOrNull(m.diff_note),
+      }),
+    ),
+    unchanged: num(res.unchanged),
+  };
+}
+
+/** The restore guide for one failure, written from the backup. */
+export async function inventoryBackupGuide(
+  ref: InventoryBackupRef,
+  password: string | null,
+  ask: InventoryBackupGuideRequest,
+): Promise<InventoryBackupGuide> {
+  const extra: Dict = { failure: ask.failure };
+  if (ask.node) extra.node = ask.node;
+  if (ask.path) extra.path = ask.path;
+  const res = asDict(await request<Dict>(inventoryBackupPath(ref, "guide"), { method: "POST", body: openBody(password, extra) }));
+  const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
+  return {
+    openedWith: openedWith(res.opened_with),
+    failure: str(res.failure, ask.failure),
+    title: str(res.title),
+    summary: strList(res.summary),
+    facts: list(res.facts).map((group) => ({
+      title: str(group.title),
+      facts: list(group.facts).map((fact) => ({ label: str(fact.label), value: str(fact.value) })),
+    })),
+    warnings: strList(res.warnings),
+    steps: list(res.steps).map((step) => ({
+      title: str(step.title),
+      where: strOrNull(step.where),
+      text: strList(step.text),
+      commands: strList(step.commands),
+    })),
+    failures: list(res.failures).map((failure) => ({
+      id: str(failure.id),
+      title: str(failure.title),
+      needs: strList(failure.needs),
+      optional: strList(failure.optional),
+    })),
+    text: str(res.text),
   };
 }
 

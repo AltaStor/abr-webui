@@ -36,6 +36,7 @@ import { useCapacityLevel } from "@/lib/capacity";
 import { formatInt, formatRelative, formatStorage, usagePercent } from "@/lib/format";
 import type { RepoThreatLock } from "@/lib/threatLock";
 import type { BackupJob, Repository, RepositoryScanReport, RepositoryValidationResult } from "@/types";
+import { InventoryBackupList } from "@/features/inventory-backups/InventoryBackupList";
 import { ConfigBackupsSection } from "@/features/config-backup/ConfigBackupsSection";
 import { jobTypeMeta } from "@/features/jobs/lib";
 import { countOf } from "@/lib/count";
@@ -341,6 +342,9 @@ function RepositoryDetailBody({
 
           <ConfigBackupsSection repo={repo} onStore={onStoreConfig} onRestore={onRestoreConfig} />
 
+          {/* Also a backup of an inventory the catalog no longer holds, reachable only here (ABR-813). */}
+          <InventoryBackupList filter={{ repositoryId: repo.id }} hideWhenEmpty />
+
           {/* Jobs writing here */}
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -374,7 +378,9 @@ function RepositoryDetailBody({
                           {job.name}
                         </span>
                         <span className="nums shrink-0 text-xs text-muted-foreground">
-                          {job.type === "config-backup" ? jobTypeMeta(job.type).label : countOf("vm", job.vmIds.length)}
+                          {job.type === "config-backup" || job.type === "inventory-backup"
+                            ? jobTypeMeta(job.type).label
+                            : countOf("vm", job.vmIds.length)}
                         </span>
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

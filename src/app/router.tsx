@@ -22,6 +22,7 @@ const JobsPage = lazyRoute(() => import("@/features/jobs/JobsPage"));
 const JobDetailPage = lazyRoute(() => import("@/features/jobs/JobDetailPage"));
 const CreateJobPage = lazyRoute(() => import("@/features/jobs/CreateJobPage"));
 const ConfigBackupJobPage = lazyRoute(() => import("@/features/jobs/ConfigBackupJobPage"));
+const InventoryBackupJobPage = lazyRoute(() => import("@/features/jobs/InventoryBackupJobPage"));
 const ActivityPage = lazyRoute(() => import("@/features/activity/ActivityPage"));
 const RestorePage = lazyRoute(() => import("@/features/restore/RestorePage"));
 const FileBrowserPage = lazyRoute(() => import("@/features/restore/files/FileBrowserPage"));
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
       { path: "jobs/new/backup-copy", element: <CreateJobPage kind="backup-copy" /> },
       { path: "jobs/new/replication", element: <CreateJobPage kind="replication" /> },
       { path: "jobs/new/config-backup", element: <ConfigBackupJobPage /> },
+      { path: "jobs/new/inventory-backup", element: <InventoryBackupJobPage /> },
       { path: "jobs/:jobId", element: <JobDetailPage /> },
       { path: "jobs/:jobId/edit", element: <CreateJobPage /> },
       // The standalone Backups page is now the "Backups" tab on Jobs.

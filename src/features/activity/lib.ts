@@ -14,6 +14,7 @@ import {
   RotateCcw,
   RotateCw,
   ServerCog,
+  Cluster,
   ShieldCheck,
   Trash2,
   Zap,
@@ -61,10 +62,16 @@ export function isConfigBackup(session: Session): boolean {
   return session.type === "config-backup";
 }
 
+/** An inventory-backup job's run stores an inventory's configuration (a
+ *  cluster's settings and keys) in its repositories: no VM either (ABR-813). */
+export function isInventoryBackup(session: Session): boolean {
+  return session.type === "inventory-backup";
+}
+
 /** A run that moves no VM data, so it has no rate and no read or sent figures:
  *  live-run UI shows its percent and message alone. */
 export function movesNoVmData(session: Session): boolean {
-  return isVerify(session) || isConfigBackup(session);
+  return isVerify(session) || isConfigBackup(session) || isInventoryBackup(session);
 }
 
 /** Human label for the kind of run — restore / verify / delete / backup copy /
@@ -77,6 +84,7 @@ export function runKind(session: Session): string {
   if (session.type === "replication") return i18n.t("activity:runKind.replication");
   if (session.type === "file_browse") return i18n.t("activity:runKind.fileRestore");
   if (isConfigBackup(session)) return i18n.t("activity:runKind.configBackup");
+  if (isInventoryBackup(session)) return i18n.t("activity:runKind.inventoryBackup");
   return i18n.t("activity:runKind.backup");
 }
 
@@ -91,6 +99,7 @@ export function runKindIcon(session: Session): LucideIcon {
   if (session.type === "replication") return CopyPlus;
   if (session.type === "file_browse") return FolderOpen;
   if (isConfigBackup(session)) return ServerCog;
+  if (isInventoryBackup(session)) return Cluster;
   return DatabaseBackup;
 }
 

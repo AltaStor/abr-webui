@@ -13,7 +13,7 @@ import { TimeStamp } from "@/components/TimeStamp";
 import { SESSION_META, toneFg } from "@/lib/status";
 import { formatDuration, formatFullDateTime, formatRelative, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
-import { isConfigBackup, movesNoVmData, runKind } from "@/features/activity/lib";
+import { isConfigBackup, isInventoryBackup, movesNoVmData, runKind } from "@/features/activity/lib";
 import { utcTitle } from "@/lib/time";
 
 export function LiveActivityPanel() {
@@ -157,7 +157,7 @@ export function LiveActivityPanel() {
                       falling through a chained ternary and painting red. */}
                   <Icon className={`h-4 w-4 shrink-0 ${toneFg(meta.tone)}`} />
                   <span className="min-w-0 flex-1 truncate text-sm">{s.jobName}</span>
-                  <span className="nums hidden shrink-0 text-xs text-muted-foreground sm:block">{isConfigBackup(s) ? "—" : formatStorage(s.processedGB)}</span>
+                  <span className="nums hidden shrink-0 text-xs text-muted-foreground sm:block">{isConfigBackup(s) || isInventoryBackup(s) ? "—" : formatStorage(s.processedGB)}</span>
                   <span className="nums hidden shrink-0 text-xs text-muted-foreground md:block">{formatDuration(s.durationSec)}</span>
                   <TimeStamp value={s.finishedAt} size="xs" align="right" className="shrink-0" />
                 </Link>

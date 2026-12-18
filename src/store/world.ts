@@ -83,6 +83,10 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.createConfigBackupJob(input) ?? Promise.reject(new Error("world not started")),
   updateConfigBackupJob: (jobId, patch) =>
     driver?.actions.updateConfigBackupJob(jobId, patch) ?? Promise.reject(new Error("world not started")),
+  createInventoryBackupJob: (input) =>
+    driver?.actions.createInventoryBackupJob(input) ?? Promise.reject(new Error("world not started")),
+  updateInventoryBackupJob: (jobId, patch) =>
+    driver?.actions.updateInventoryBackupJob(jobId, patch) ?? Promise.reject(new Error("world not started")),
   setJobEnabled: (jobId, enabled) =>
     driver?.actions.setJobEnabled(jobId, enabled) ?? Promise.resolve(),
   deleteJob: (jobId, opts) =>
@@ -152,6 +156,18 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.storeConfigBackup(id, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   restoreConfigBackup: (id, password, which) =>
     driver?.actions.restoreConfigBackup(id, password, which) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listInventoryBackups: (filter) =>
+    driver?.actions.listInventoryBackups(filter) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  verifyInventoryBackup: (ref, password) =>
+    driver?.actions.verifyInventoryBackup(ref, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listInventoryBackupFiles: (ref, password) =>
+    driver?.actions.listInventoryBackupFiles(ref, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  extractInventoryBackup: (ref, password, paths) =>
+    driver?.actions.extractInventoryBackup(ref, password, paths) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  diffInventoryBackup: (ref, password, other) =>
+    driver?.actions.diffInventoryBackup(ref, password, other) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  inventoryBackupGuide: (ref, password, ask) =>
+    driver?.actions.inventoryBackupGuide(ref, password, ask) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   rebuildRepository: (id, input) =>
     driver?.actions.rebuildRepository(id, input) ?? Promise.resolve({ ok: false, message: "world not started" }),
   addBackupKeys: (backupId, keys) =>

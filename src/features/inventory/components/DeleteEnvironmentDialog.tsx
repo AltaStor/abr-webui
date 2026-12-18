@@ -57,9 +57,15 @@ export function DeleteEnvironmentDialog({ environment, open, onOpenChange }: Del
   );
   // A backup copy job reads restore points, not the environment: the
   // appliance does not count it, so neither does the console.
+  // An inventory-backup job backs up the environment itself (ABR-813).
   const referencingJobs = useMemo(
-    () => jobs.filter((j) => j.type !== "backup-copy" && j.vmIds.some((vmId) => envVmIds.has(vmId))),
-    [jobs, envVmIds],
+    () =>
+      jobs.filter(
+        (j) =>
+          (j.type !== "backup-copy" && j.vmIds.some((vmId) => envVmIds.has(vmId))) ||
+          (environment !== null && j.inventoryBackup?.inventory.id === environment.id),
+      ),
+    [jobs, envVmIds, environment],
   );
   const activeRuns = useMemo(
     () =>

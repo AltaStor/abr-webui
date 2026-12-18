@@ -38,7 +38,7 @@ export function LastRunSummary({ session }: { session: Session }) {
         ? "text-warning"
         : "text-success";
   // A run that stored the configuration moved no VM data.
-  const configRun = session.type === "config-backup";
+  const configRun = session.type === "config-backup" || session.type === "inventory-backup";
   // The same sentence the run's detail panel and the manual-run dialog show for
   // a failed merge, instead of the appliance's log line — one failure, one
   // reason, whichever screen it is read on.

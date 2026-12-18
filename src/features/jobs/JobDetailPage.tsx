@@ -62,6 +62,8 @@ import { JobObjectsTab } from "./components/JobObjectsTab";
 import { JobSettingsTab } from "./components/JobSettingsTab";
 import { DeleteJobDialog, deletedDescription, replicaOf } from "./components/DeleteJobDialog";
 import { ConfigBackupResults, ConfigBackupRuns, ConfigBackupTiles } from "./components/ConfigBackupJobDetails";
+import { InventoryBackupResults, InventoryBackupTiles } from "./components/InventoryBackupJobDetails";
+import { InventoryBackupList } from "@/features/inventory-backups/InventoryBackupList";
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
 import { utcTitle } from "@/lib/time";
@@ -87,6 +89,8 @@ export default function JobDetailPage() {
   const canStart = useCan("job.start");
   const mayEdit = useCan("job.edit");
   const mayExport = useCan("system.export");
+  const mayOpenInventoryBackups = useCan("inventory_backup.open");
+  const mayListInventoryBackups = useCan("inventory_backup.view");
   const canDelete = useCan("job.delete");
   const canRetention = useCan("job.retention");
 
@@ -178,7 +182,12 @@ export default function JobDetailPage() {
   /* A config-backup job has no VMs, retention or options either, and changing
    * one takes the right to export the configuration it writes (ABR-786). */
   const config = job.configBackup;
-  const canEdit = mayEdit && (!config || mayExport);
+  /* An inventory-backup job (ABR-813) has none of them either, and changing
+   * one takes the right to open inventory backups, which hold a cluster's keys. */
+  const inventory = job.inventoryBackup;
+  /** A job that backs up configuration, not VMs. */
+  const noVms = Boolean(config || inventory);
+  const canEdit = mayEdit && (!config || mayExport) && (!inventory || mayOpenInventoryBackups);
 
   /* ------------------------------- actions ------------------------------- */
   /* Console-owned sentence first, the appliance's own words underneath — they
@@ -305,7 +314,7 @@ export default function JobDetailPage() {
                 variant="default"
                 onClick={() => handleRun()}
                 disabled={running}
-                title={config ? t("actions.runNowConfigHint") : t("actions.runNowHint")}
+                title={config ? t("actions.runNowConfigHint") : inventory ? t("inventoryBackups:details.runNowHint") : t("actions.runNowHint")}
               >
                 <Play className="h-4 w-4" />
                 {t("actions.runNow")}
@@ -406,6 +415,8 @@ export default function JobDetailPage() {
         />
         {config ? (
           <ConfigBackupTiles settings={config} />
+        ) : inventory ? (
+          <InventoryBackupTiles settings={inventory} />
         ) : repl ? (
           <>
             <KpiCard
@@ -474,7 +485,7 @@ export default function JobDetailPage() {
           hint={job.nextRunAt ? formatFullDateTime(job.nextRunAt) : t("detailStats.notScheduled")}
           hintTitle={utcTitle(job.nextRunAt)}
         />
-        {config ? null : repl ? (
+        {noVms ? null : repl ? (
           /* When the replica was last brought up to date, and to which restore
              point of the source: how old the replica is if it is needed now. */
           <KpiCard
@@ -509,9 +520,12 @@ export default function JobDetailPage() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">{t("detailTabs.overview")}</TabsTrigger>
-          {!config && <TabsTrigger value="objects">{t("detailTabs.objects")}</TabsTrigger>}
+          {!noVms && <TabsTrigger value="objects">{t("detailTabs.objects")}</TabsTrigger>}
+          {inventory && mayListInventoryBackups && (
+            <TabsTrigger value="backups">{t("inventoryBackups:details.backupsTab")}</TabsTrigger>
+          )}
           <TabsTrigger value="history">{t("detailTabs.history")}</TabsTrigger>
-          {!config && <TabsTrigger value="settings">{t("detailTabs.settings")}</TabsTrigger>}
+          {!noVms && <TabsTrigger value="settings">{t("detailTabs.settings")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -526,6 +540,8 @@ export default function JobDetailPage() {
             <div className="lg:col-span-7">
               {config ? (
                 <ConfigBackupResults settings={config} />
+              ) : inventory ? (
+                <InventoryBackupResults settings={inventory} />
               ) : (
                 <ThroughputChart sessions={jobSessions} accent={job.accent} />
               )}
@@ -558,6 +574,22 @@ export default function JobDetailPage() {
                       <Detail label={t("configBackup.summary.copies")} value={t("configBackup.summary.copiesValue")} />
                       <Detail label={t("about.encryption")} value={t("configBackup.encryption")} />
                     </>
+                  ) : inventory ? (
+                    <>
+                      <Detail
+                        label={t("inventoryBackups:form.inventory")}
+                        value={inventory.inventory.name ?? inventory.inventory.id ?? t("common:generic.na")}
+                      />
+                      <Detail
+                        label={t("configBackup.summary.repositories")}
+                        value={inventory.repositories.map((r) => r.name ?? r.id).join(", ")}
+                      />
+                      <Detail label={t("inventoryBackups:form.keep")} value={t("inventoryBackups:form.keepValue", { count: inventory.keep })} />
+                      <Detail
+                        label={t("about.encryption")}
+                        value={t(inventory.recoveryKey ? "inventoryBackups:facts.opensWithBoth" : "inventoryBackups:facts.opensWithPassword")}
+                      />
+                    </>
                   ) : repl ? (
                     <ReplicationAbout replication={repl} />
                   ) : (
@@ -584,15 +616,23 @@ export default function JobDetailPage() {
         </TabsContent>
 
         <TabsContent value="objects">
-          {!config && <JobObjectsTab job={job} />}
+          {!noVms && <JobObjectsTab job={job} />}
         </TabsContent>
 
+        {inventory?.inventory.id && mayListInventoryBackups && (
+          <TabsContent value="backups">
+            <Card className="p-5">
+              <InventoryBackupList filter={{ inventoryId: inventory.inventory.id }} />
+            </Card>
+          </TabsContent>
+        )}
+
         <TabsContent value="history">
-          {config ? <ConfigBackupRuns sessions={jobSessions} /> : <RunHistoryTable sessions={jobSessions} />}
+          {noVms ? <ConfigBackupRuns sessions={jobSessions} /> : <RunHistoryTable sessions={jobSessions} />}
         </TabsContent>
 
         <TabsContent value="settings">
-          {!config && (
+          {!noVms && (
             <JobSettingsTab
               job={job}
               repository={repository}
@@ -609,6 +649,7 @@ export default function JobDetailPage() {
         runningCount={deleteBlocked ? 1 : 0}
         replica={replicaOf(job)}
         configBackup={Boolean(config)}
+        inventoryBackup={Boolean(inventory)}
         onConfirm={({ deleteReplica }) => handleDelete(deleteReplica)}
       />
       {runsFull && <RetentionDialog job={job} open={retentionOpen} onOpenChange={setRetentionOpen} />}

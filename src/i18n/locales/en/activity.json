@@ -15,7 +15,8 @@
     "backup": "Backup",
     "replication": "Replication",
     "fileRestore": "File-level restore",
-    "configBackup": "Configuration backup"
+    "configBackup": "Configuration backup",
+    "inventoryBackup": "Inventory backup"
   },
   "objectNouns": {
     "disk": {

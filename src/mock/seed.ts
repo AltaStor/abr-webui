@@ -6,6 +6,7 @@ import { simChainId, simCompressionRatio } from "@/lib/restore-points";
 import { nextFullBackupRun } from "@/lib/schedule";
 import { fileRestoreRunName } from "@/lib/format";
 import { seedConfigJob, seedConfigSessions } from "@/mock/configBackups";
+import { seedInventoryJob, seedInventorySessions } from "@/mock/inventoryBackups";
 import type {
   Alert,
   BackupJob,
@@ -592,6 +593,10 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
       sessions.push(...seedConfigSessions(job));
       continue;
     }
+    if (job.type === "inventory-backup") {
+      sessions.push(...seedInventorySessions(job));
+      continue;
+    }
     // History depth depends on cadence.
     const runsBack =
       job.schedule.frequency === "hourly" ? 16 : job.schedule.frequency === "weekly" ? 4 : 10;
@@ -977,7 +982,11 @@ export function createSeedWorld(): World {
     withObjectLocks(withSessionLocks(buildRestorePoints(vms, baseJobs), repositories), repositories),
     repositories,
   );
-  const jobs = [...withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints), seedConfigJob()];
+  const jobs = [
+    ...withReplicationSettings(baseJobs, vms, environments, hosts, restorePoints),
+    seedConfigJob(),
+    seedInventoryJob(),
+  ];
   const sessions = buildSessions(jobs, vms);
   const alerts = buildAlerts();
   const threats = buildThreats();

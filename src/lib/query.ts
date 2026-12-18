@@ -40,4 +40,5 @@ export const qk = {
   messaging: ["messaging-notifications"] as const,
   vsphereSettings: ["vsphere-settings"] as const,
   configBackups: ["config-backups"] as const,
+  inventoryBackups: ["inventory-backups"] as const,
 };

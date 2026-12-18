@@ -1,0 +1,279 @@
+{
+  "scope": {
+    "none": "{{inventory}}, no repository",
+    "single": "{{inventory}} to {{repository}}",
+    "more_one": "{{inventory}} to {{repository}} and {{count}} more",
+    "more_other": "{{inventory}} to {{repository}} and {{count}} more"
+  },
+  "copyFailed": "Could not copy to the clipboard.",
+  "form": {
+    "title": "New inventory backup job",
+    "editTitle": "Edit inventory backup job",
+    "description": "Back up the configuration of a cluster, encrypted, to one or more repositories: storage, users, HA, firewall and SDN settings, the node network and the cluster's keys, so that a lost node or cluster can be rebuilt.",
+    "editDescription": "Changes apply from the next run. Backups already stored keep the password and recovery key they were made with.",
+    "inventory": "Inventory",
+    "inventoryHint": "The cluster whose configuration is backed up. Inventory backups are available for Proxmox VE today.",
+    "inventoryFixed": "The inventory of a job cannot be changed. To back up another one, create another job.",
+    "chooseInventory": "Choose an inventory",
+    "noInventory": "There is no Proxmox VE inventory yet. Add one under Inventory first.",
+    "whatItHolds": "Each backup holds the cluster's settings and keys, not the VMs' disks: those are in the VM backups.",
+    "repositoriesHint": "Each run stores one backup in every repository you select. Leave all of them clear to use the repositories of the inventory's backup jobs.",
+    "repositoriesEditHint": "Each run stores one backup in every repository you select.",
+    "ofBackupJobs": "Those of the inventory's backup jobs",
+    "secrets": "Password and recovery key",
+    "warnings": {
+      "noSecretNoBackup": "A backup cannot be read without its password or its recovery key. Neither can be recovered.",
+      "lostWithServer": "The password is kept by this server and is lost with it. Keep it, or the recovery key, somewhere else.",
+      "holdsKeys": "The backups hold the cluster's keys. Anyone with the password can read them."
+    },
+    "recoveryKey": "Recovery key",
+    "recoveryKeyHint": "A second secret that also opens every backup made from now on. It is shown once, after you save.",
+    "recoveryKeyHas": "The job has a recovery key. A new one opens the backups made from now on; the backups already stored still open with the old one.",
+    "recoveryKeyNone": "The job has no recovery key. A new one is shown once, after you save.",
+    "keyChoice": {
+      "keep": "Keep the current key",
+      "new": "Make a new key",
+      "stop": "Stop using a key",
+      "none": "No recovery key"
+    },
+    "oldBackups": "Backups already stored still open only with the password and recovery key they were made with.",
+    "keep": "Backups to keep",
+    "keepHint": "How many backups each repository keeps. Older ones are removed after each run, unless Object Lock still holds them.",
+    "keepUnit_one": "backup per repository",
+    "keepUnit_other": "backups per repository",
+    "keepValue_one": "{{count}} per repository",
+    "keepValue_other": "{{count}} per repository",
+    "opensWith": "Opens with",
+    "scheduleKept": "The job was created with a daily schedule",
+    "errors": {
+      "inventory": "Choose an inventory.",
+      "repository": "Select at least one repository.",
+      "keep": "Keep between {{min}} and {{max}} backups."
+    }
+  },
+  "recoveryKey": {
+    "title": "Recovery key",
+    "description": "Together with the password, this key opens every backup the job makes from now on.",
+    "copy": "Copy",
+    "once": "This key cannot be shown again: the server keeps only a part of it that cannot open anything. Keep it somewhere other than this server.",
+    "kept": "I have kept the recovery key"
+  },
+  "details": {
+    "keepHint_one": "Keeps {{count}} backup per repository",
+    "keepHint_other": "Keeps {{count}} backups per repository",
+    "repositories": "Repositories",
+    "lastBackups": "Last backups",
+    "lastBackupsHint": "In the last run",
+    "stored": "{{taken}} of {{total}} stored",
+    "noPassword": "No password",
+    "secretsHint": "Encrypts every backup",
+    "resultsTitle": "Last result in each repository",
+    "resultsDescription": "The backups are listed under Backups, and in each repository's details.",
+    "noRun": "No run yet",
+    "ok": "Stored",
+    "failed": "Not stored",
+    "removed_one": "{{count}} older backup removed",
+    "removed_other": "{{count}} older backups removed",
+    "held_one": "{{count}} older backup kept by Object Lock",
+    "held_other": "{{count}} older backups kept by Object Lock",
+    "objectLock": "Protected by Object Lock",
+    "backupsTab": "Backups",
+    "runNowHint": "Back up the inventory's configuration now"
+  },
+  "delete": {
+    "body": "The inventory backups it stored stay in their repositories, and the job's retention no longer removes them. This can't be undone.",
+    "kept": "The inventory backups it stored are still in their repositories."
+  },
+  "list": {
+    "title": "Inventory backups",
+    "titleOf": "Inventory backups of {{inventory}}",
+    "description": "Backups of this inventory's configuration, newest first. Old ones are removed by their job.",
+    "descriptionRepository": "Backups of inventories' configuration in this repository, newest first, including those of inventories that are no longer in the catalog.",
+    "refresh": "Refresh",
+    "loading": "Reading the repositories…",
+    "empty": "No inventory backups yet.",
+    "unlisted": "Repository {{repository}} could not be read: {{reason}}",
+    "unreadable": "This backup cannot be read: {{reason}}",
+    "open": "Open",
+    "cluster": "cluster {{name}}",
+    "nodes_one": "{{count}} node",
+    "nodes_other": "{{count}} nodes",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests",
+    "opensWithPassword": "password",
+    "opensWithBoth": "password or recovery key"
+  },
+  "flags": {
+    "notInCatalog": "Not in the catalog",
+    "partial": "Partial",
+    "otherServer": "Another server"
+  },
+  "dialog": {
+    "title": "Inventory backup of {{inventory}}",
+    "tabs": {
+      "overview": "Overview",
+      "files": "Files",
+      "compare": "Compare",
+      "guide": "Restore guide"
+    }
+  },
+  "secret": {
+    "required": "This backup needs its password or recovery key",
+    "wrong": "That password or recovery key does not open this backup",
+    "hint": "Enter the password of the job that made it, or its recovery key (abrk1-…). It is used for this window only and is not stored.",
+    "label": "Password or recovery key",
+    "open": "Open"
+  },
+  "openedWith": {
+    "password": "Opened with the password you entered.",
+    "recovery_key": "Opened with the recovery key you entered.",
+    "job_password": "Opened with the password of this server's job."
+  },
+  "facts": {
+    "inventory": "Inventory",
+    "namedThen": "Named {{name}} when it was backed up",
+    "cluster": "Cluster",
+    "singleNode": "A single node",
+    "nodes": "Nodes",
+    "platform": "Platform",
+    "madeBy": "Made by",
+    "thisServer": "This server",
+    "otherServer": "Another server ({{server}})",
+    "version": "AltaStor {{version}}",
+    "opensWith": "Opens with",
+    "opensWithPassword": "The password",
+    "opensWithBoth": "The password or the recovery key",
+    "holds": "Holds",
+    "links_one": "{{count}} link",
+    "links_other": "{{count}} links",
+    "size": "Size",
+    "sizeValue": "{{content}} of files, {{archive}} stored",
+    "location": "Location",
+    "partial": "This backup is partial: a node did not answer, or a part was cut short. What it holds can still be read."
+  },
+  "verify": {
+    "title": "Verify",
+    "description": "Open the backup, check every file against its manifest, and let the platform check its own parts, such as the cluster database.",
+    "run": "Verify",
+    "result": {
+      "ok": "The backup is whole: {{files}} files and {{links}} links, {{size}}",
+      "problems": "The archive is whole, but the platform's check found problems",
+      "damaged": "The backup is damaged: the archive is not what its manifest says"
+    },
+    "warnings": "The run that made it warned:"
+  },
+  "files": {
+    "loading": "Opening the backup…",
+    "read": "Open the files",
+    "clearWarning": "A download holds the files in clear, the cluster's keys included. Keep it only as long as you need it, and only where nobody else can read it.",
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "downloadSelected": "Download selected",
+    "downloadAll": "Download all",
+    "columns": {
+      "name": "Name",
+      "size": "Size",
+      "mode": "Mode",
+      "owner": "Owner",
+      "modified": "Modified",
+      "how": "Use"
+    },
+    "how": {
+      "restore": "Restore",
+      "reference": "Reference"
+    },
+    "howHint": {
+      "restore": "Copied back onto a new installation",
+      "reference": "Kept for reading and for the restore guide"
+    },
+    "secret": "Secret",
+    "secretHint": "Holds secrets, such as the cluster's keys",
+    "holdsSecrets": "Holds secrets",
+    "selectFolder": "Select {{name}}",
+    "selectFile": "Select {{name}}",
+    "manifest": {
+      "nodes": "Parts",
+      "versions": "Proxmox VE by node",
+      "skipped_one": "{{count}} file left out",
+      "skipped_other": "{{count}} files left out",
+      "status": {
+        "ok": "taken",
+        "offline": "offline",
+        "failed": "failed"
+      }
+    }
+  },
+  "compare": {
+    "with": "Compare with",
+    "before": "The backup before it, in the same repository",
+    "otherSecret": "Password of the other backup",
+    "otherSecretPlaceholder": "If it differs from this one",
+    "run": "Compare",
+    "hint": "Members that hold secrets show only what changed about them, never their content.",
+    "noEarlier": "The repository holds no earlier backup of this inventory. Choose another backup to compare with.",
+    "from": "From",
+    "to": "to",
+    "counts": {
+      "added_one": "{{count}} added",
+      "added_other": "{{count}} added",
+      "removed_one": "{{count}} removed",
+      "removed_other": "{{count}} removed",
+      "changed_one": "{{count}} changed",
+      "changed_other": "{{count}} changed",
+      "unchanged_one": "{{count}} unchanged",
+      "unchanged_other": "{{count}} unchanged"
+    },
+    "same": "The two backups hold the same files.",
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed",
+    "what": {
+      "type": "type",
+      "content": "content",
+      "link": "link target",
+      "mode": "mode",
+      "owner": "owner"
+    },
+    "secretChange": "Holds secrets: only what changed is shown.",
+    "sizes": "Size {{from}} → {{to}}",
+    "modes": "Mode {{from}} → {{to}}",
+    "owners": "Owner {{from}} → {{to}}",
+    "links": "Link {{from}} → {{to}}",
+    "diffNote": "Lines not shown: {{note}}"
+  },
+  "guide": {
+    "choose": "What happened?",
+    "failures": {
+      "node": {
+        "title": "A node is lost",
+        "hint": "The cluster still runs on the other nodes."
+      },
+      "cluster": {
+        "title": "The cluster is lost",
+        "hint": "Every node, or a single-node installation, has to be rebuilt."
+      },
+      "file": {
+        "title": "A setting was changed or deleted",
+        "hint": "A file or a guest configuration has to be put back."
+      },
+      "database": {
+        "title": "The cluster database is damaged",
+        "hint": "The cluster file system of a node does not start."
+      }
+    },
+    "node": "Node",
+    "nodeOptional": "Node (optional)",
+    "anyNode": "Any node",
+    "pickNode": "Choose the lost node",
+    "path": "File (optional)",
+    "pathHint": "As the Files tab names it, or a folder. Left empty, the guide says how to find it.",
+    "write": "Write the guide",
+    "download": "Download as text",
+    "where": "Where it runs",
+    "copyCommand": "Copy command"
+  }
+}

@@ -19,7 +19,7 @@ import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
 import type { Session, VmRunResult } from "@/types";
 import { PipelineStages } from "@/components/PipelineStages";
-import { isConfigBackup, movesNoVmData, TRIGGER_META } from "@/features/activity/lib";
+import { isConfigBackup, isInventoryBackup, movesNoVmData, TRIGGER_META } from "@/features/activity/lib";
 import i18n from "@/i18n";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
@@ -77,7 +77,9 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // a dead rate meter — or, since the rate is permanently 0, sit in the
   // "preparing" state for the whole run — and two byte tiles stuck at 0 GB.
   const noTransfer = movesNoVmData(session);
-  const configRun = isConfigBackup(session);
+  // An inventory backup (ABR-813) is configuration too, of a cluster.
+  const inventoryRun = isInventoryBackup(session);
+  const configRun = isConfigBackup(session) || inventoryRun;
   // "storing": the guest read is done and real bytes are streaming into the
   // repository (agent-backed VMs) — a distinct, honest phase so the run
   // isn't reported "done" while gigabytes are still moving to disk.
@@ -104,7 +106,15 @@ export function ActiveRunPanel({ session }: { session: Session }) {
   // A backup copy reads stored backups, never the guest (ABR-590).
   const copyRun = session.type === "backup-copy";
   // What the run is called in its headline: a replication, a copy or a backup.
-  const runKind = replication ? "replication" : copyRun ? "copy" : configRun ? "configBackup" : "backup";
+  const runKind = replication
+    ? "replication"
+    : copyRun
+      ? "copy"
+      : inventoryRun
+        ? "inventoryBackup"
+        : configRun
+          ? "configBackup"
+          : "backup";
   const headline = terminal
     ? session.status === "success"
       ? t(`run.headline.${runKind}Completed`)
@@ -178,7 +188,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
               ) : session.stageMessage ? (
                 session.stageMessage
               ) : configRun ? (
-                t("run.storingConfiguration")
+                t(inventoryRun ? "run.storingInventory" : "run.storingConfiguration")
               ) : storing ? (
                 <Trans i18nKey="run.storingBackup" ns="jobs" components={{ 1: <span className="font-medium text-foreground" /> }} />
               ) : (
@@ -198,7 +208,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
               : copyRun
                 ? t("run.progressLabelCopy", { job: session.jobName })
                 : configRun
-                  ? t("run.progressLabelConfigBackup", { job: session.jobName })
+                  ? t(inventoryRun ? "run.progressLabelInventoryBackup" : "run.progressLabelConfigBackup", { job: session.jobName })
                   : t("run.progressLabelBackup", { job: session.jobName })
           } />
         </div>

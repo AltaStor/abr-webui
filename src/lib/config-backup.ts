@@ -23,7 +23,9 @@ export function configBackupScopeSummary(settings: ConfigBackupSettings): string
     : i18n.t("jobs:configBackup.scope.single", { repository });
 }
 
-/** Every repository a job writes to: one, or all of a config-backup job's. */
-export function jobRepositoryIds(job: Pick<BackupJob, "repositoryId" | "configBackup">): string[] {
-  return job.configBackup ? job.configBackup.repositories.map((r) => r.id) : [job.repositoryId];
+/** Every repository a job writes to: one, or all of a config-backup or
+ *  inventory-backup job's. */
+export function jobRepositoryIds(job: Pick<BackupJob, "repositoryId" | "configBackup" | "inventoryBackup">): string[] {
+  const settings = job.configBackup ?? job.inventoryBackup;
+  return settings ? settings.repositories.map((r) => r.id) : [job.repositoryId];
 }

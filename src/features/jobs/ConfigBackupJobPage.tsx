@@ -328,7 +328,7 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
   );
 }
 
-function FormCard({
+export function FormCard({
   icon: Icon,
   title,
   hint,
@@ -353,7 +353,7 @@ function FormCard({
   );
 }
 
-function RepositoryOption({
+export function RepositoryOption({
   repo,
   checked,
   onChange,
@@ -386,7 +386,7 @@ function RepositoryOption({
 
 /** The schedule of a config-backup job: none, daily, weekly, monthly or every
  *  few minutes or hours. A cron one set from the CLI is offered as it is. */
-function ScheduleFields({
+export function ScheduleFields({
   value,
   stored,
   onChange,

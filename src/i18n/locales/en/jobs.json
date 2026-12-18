@@ -69,7 +69,8 @@
     "replication": "Replication",
     "backupCopy": "Backup copy",
     "backup": "Backup",
-    "configBackup": "Configuration backup"
+    "configBackup": "Configuration backup",
+    "inventoryBackup": "Inventory backup"
   },
   "runType": {
     "full": "Full",
@@ -179,7 +180,10 @@
     "addReplicationJob": "Add replication job",
     "addReplicationJobNeedsSource": "A replica is built from a backup job of one VM that has a restore point. Create such a job and run it first.",
     "addConfigJob": "Add configuration backup job",
-    "addConfigJobNeedsRepo": "Add a repository first: configuration backups are stored in repositories."
+    "addConfigJobNeedsRepo": "Add a repository first: configuration backups are stored in repositories.",
+    "addInventoryJob": "Add inventory backup job",
+    "addInventoryJobNeedsInventory": "Connect a Proxmox VE environment first: inventory backups are made of its cluster configuration.",
+    "addInventoryJobNeedsRepo": "Add a repository first: inventory backups are stored in repositories."
   },
   "addMenu": {
     "vm": {
@@ -412,7 +416,10 @@
       "replicationCompleted": "Replication completed",
       "configBackupCompleted": "Configuration backup completed",
       "configBackupFailed": "Configuration backup failed",
-      "configBackupStopped": "Configuration backup stopped"
+      "configBackupStopped": "Configuration backup stopped",
+      "inventoryBackupCompleted": "Inventory backup completed",
+      "inventoryBackupFailed": "Inventory backup failed",
+      "inventoryBackupStopped": "Inventory backup stopped"
     },
     "rate": {
       "averageTransfer": "Average transfer rate",
@@ -448,7 +455,9 @@
     },
     "triggered": "Triggered {{by}}.",
     "storingConfiguration": "Storing the configuration in the repositories",
-    "progressLabelConfigBackup": "{{job}} configuration backup progress"
+    "progressLabelConfigBackup": "{{job}} configuration backup progress",
+    "storingInventory": "Collecting the configuration and storing it in the repositories",
+    "progressLabelInventoryBackup": "{{job}} inventory backup progress"
   },
   "summary": {
     "reviewChanges": "Review changes",

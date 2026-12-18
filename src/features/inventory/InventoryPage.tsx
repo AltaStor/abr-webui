@@ -51,6 +51,7 @@ import { EstateTree } from "./components/EstateTree";
 import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
+import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
 import { buildTree, collectVmIds, type TreeNode } from "./topology";
 import { restoreLink } from "@/features/restore/link";
 import { useCan } from "@/store/permissions";
@@ -280,6 +281,7 @@ export default function InventoryPage() {
   };
 
   const [deleteEnvTarget, setDeleteEnvTarget] = useState<Environment | null>(null);
+  const [backupsEnvTarget, setBackupsEnvTarget] = useState<Environment | null>(null);
   const [editEnvTarget, setEditEnvTarget] = useState<Environment | null>(null);
 
   const columns = useMemo<ColumnDef<VM, unknown>[]>(
@@ -617,6 +619,7 @@ export default function InventoryPage() {
               onEditEnvironment={setEditEnvTarget}
               onRescanEnvironment={(env) => void handleRescanEnvironment(env)}
               onDeleteEnvironment={setDeleteEnvTarget}
+              onShowInventoryBackups={setBackupsEnvTarget}
             />
           </div>
           <ResizeHandle
@@ -670,6 +673,7 @@ export default function InventoryPage() {
         open={deleteEnvTarget !== null}
         onOpenChange={(o) => !o && setDeleteEnvTarget(null)}
       />
+      <InventoryBackupsDialog environment={backupsEnvTarget} onClose={() => setBackupsEnvTarget(null)} />
     </div>
   );
 }

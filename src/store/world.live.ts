@@ -930,6 +930,26 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }));
     },
 
+    createInventoryBackupJob: async (input) => {
+      const saved = await api.createInventoryBackupJob(input);
+      if (stopped) return saved;
+      handle.set((s) => ({
+        jobs: [saved.job, ...s.jobs.filter((j) => j.id !== saved.job.id)],
+        revision: s.revision + 1,
+      }));
+      return saved;
+    },
+
+    updateInventoryBackupJob: async (jobId, patch) => {
+      const saved = await api.updateInventoryBackupJob(jobId, patch);
+      if (stopped) return saved;
+      handle.set((s) => ({
+        jobs: s.jobs.map((j) => (j.id === jobId ? saved.job : j)),
+        revision: s.revision + 1,
+      }));
+      return saved;
+    },
+
     setJobEnabled: async (jobId, enabled) => {
       const current = handle.get().jobs.find((j) => j.id === jobId);
       if (!current) return;
@@ -1433,6 +1453,14 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     listConfigBackups: (id) => configBackupOutcome(() => api.listConfigBackups(id)),
 
     storeConfigBackup: (id, password) => configBackupOutcome(() => api.storeConfigBackup(id, password)),
+
+    listInventoryBackups: (filter) => configBackupOutcome(() => api.listInventoryBackups(filter)),
+    verifyInventoryBackup: (ref, password) => configBackupOutcome(() => api.verifyInventoryBackup(ref, password)),
+    listInventoryBackupFiles: (ref, password) => configBackupOutcome(() => api.listInventoryBackupFiles(ref, password)),
+    extractInventoryBackup: (ref, password, paths) =>
+      configBackupOutcome(() => api.extractInventoryBackup(ref, password, paths)),
+    diffInventoryBackup: (ref, password, other) => configBackupOutcome(() => api.diffInventoryBackup(ref, password, other)),
+    inventoryBackupGuide: (ref, password, ask) => configBackupOutcome(() => api.inventoryBackupGuide(ref, password, ask)),
 
     restoreConfigBackup: async (id, password, which) => {
       const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, which));

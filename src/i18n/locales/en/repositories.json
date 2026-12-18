@@ -541,7 +541,8 @@
     "source": {
       "config-backup": "configuration backup",
       "job-definitions": "job definitions",
-      "manifest": "manifests only"
+      "manifest": "manifests only",
+      "inventory-backup": "From an inventory backup"
     },
     "withoutKeys": "{{count}} encrypted chain(s) have no key in the catalog.",
     "skipped": "Skipped: {{orphan}} orphan, {{foreign}} of another server, {{unreadable}} unreadable",
@@ -556,7 +557,14 @@
     "anotherKey": "Add a key",
     "tryKeys": "Try the keys",
     "keyResult": "{{keyed}} restore point(s) got their key, {{unmatched}} open with no key given, {{unreadable}} cannot be read.",
-    "nothingLeft": "Nothing else is left to do."
+    "nothingLeft": "Nothing else is left to do.",
+    "inventoryBackups": {
+      "wouldUse_one": "{{count}} recreated inventory takes its name, cluster and nodes from an inventory backup ({{found}} inventories have backups here).",
+      "wouldUse_other": "{{count}} recreated inventories take their name, cluster and nodes from inventory backups ({{found}} inventories have backups here).",
+      "used_one": "{{count}} recreated inventory took its name, cluster and nodes from an inventory backup ({{found}} inventories have backups here).",
+      "used_other": "{{count}} recreated inventories took their name, cluster and nodes from inventory backups ({{found}} inventories have backups here).",
+      "jobNotRebuilt": "Inventory backup jobs are not rebuilt: create them again under Backup, with a password, to keep backing up those inventories."
+    }
   },
   "scan": {
     "title": "Last rescan found",

@@ -25,12 +25,20 @@ import { settingsFromInput } from "@/lib/replication";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { createSimConfigBackups, DEMO_USERS, demoConfigJob, demoConfigSettings, type DemoCounts } from "@/mock/configBackups";
 import { createSimHistory } from "@/mock/history";
+import { ApiError } from "@/services/api.http";
+import {
+  createSimInventoryBackups,
+  demoInventoryJob,
+  demoInventorySettings,
+  demoRecoveryKey,
+} from "@/mock/inventoryBackups";
 import { nextFullBackupRun } from "@/lib/schedule";
 import type {
   Alert,
   ApplyImmutabilityResult,
   BackupJob,
   ConfigBackupResult,
+  InventoryBackupResult,
   Environment,
   EnvironmentType,
   FullBackupSchedule,
@@ -453,9 +461,13 @@ function simReplicationSettings(
   );
 }
 
+/** A refusal in the appliance's own shape, so a form shows it as it would a real one. */
+const simRefusal = (status: number, code: string, message: string) => new ApiError(status, { error: { code, message } });
+
 export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
   const simConfigBackups = createSimConfigBackups();
+  const simInventoryBackups = createSimInventoryBackups();
   /* The VMs of removed environments, with their platform: what the appliance
    * keeps in each point, so their points still restore to a new location. */
   const removedVms = new Map<string, { vm: VM; platform: Hypervisor }>();
@@ -504,6 +516,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     // so we only resync/create replicas for VMs the run touched (as the server does).
     const syncedReplicaJobs = new Map<string, Set<string>>();
     const configResults = new Map<string, ConfigBackupResult[]>();
+    const inventoryResults = new Map<string, InventoryBackupResult[]>();
 
     for (let i = 0; i < sessions.length; i++) {
       const s = sessions[i];
@@ -514,6 +527,56 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       const step = 5 + Math.random() * 6;
       const progress = clamp(s.progress + step, 0, 100);
       const done = progress >= 100;
+
+      // An inventory-backup job's run acts on no VM either: it collects the
+      // cluster's configuration and stores a backup in each repository (ABR-813).
+      if (job?.inventoryBackup) {
+        const settings = job.inventoryBackup;
+        const stage =
+          progress < 50
+            ? `Collecting the configuration of ${settings.inventory.name ?? "the inventory"}`
+            : `Storing the inventory backup in ${settings.repositories.map((r) => r.name ?? r.id).join(", ")}`;
+        const log = [...(liveLogs[s.id] ?? [])];
+        if (!done) {
+          if (s.stageMessage !== stage) log.push(makeLog("info", stage));
+          sessions[i] = { ...s, progress, stageMessage: stage, durationSec: s.durationSec + TICK_SECONDS };
+          liveLogs[s.id] = log;
+          continue;
+        }
+        finishedAny = true;
+        const results = simInventoryBackups.run(job);
+        inventoryResults.set(job.id, results);
+        const outcome = `Inventory backup of ${settings.inventory.name} stored in ${results.length} of ${
+          results.length
+        } repositories: ${results.map((r) => r.repositoryName).join(", ")}`;
+        sessions[i] = {
+          ...s,
+          status: "success",
+          progress: 100,
+          finishedAt: nowIso(),
+          durationSec: Math.round(s.durationSec + TICK_SECONDS),
+          throughputMBps: 0,
+          stageMessage: undefined,
+          outcome,
+        };
+        for (const r of results) {
+          if (r.removed.length) log.push(makeLog("info", `Removed ${r.removed.length} older backup(s) from ${r.repositoryName}`));
+        }
+        log.push(makeLog("success", outcome));
+        liveLogs[s.id] = log;
+        newAlerts.push({
+          id: uid("al"),
+          severity: "success",
+          category: "job",
+          title: `${job.name} completed`,
+          message: outcome,
+          createdAt: nowIso(),
+          read: false,
+          entityType: "job",
+          entityId: job.id,
+        });
+        continue;
+      }
 
       // A config-backup job's run acts on no VM: it stores one copy in each of
       // its repositories (ABR-786).
@@ -735,6 +798,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt, recentRuns };
         const lastResults = configResults.get(jb.id);
         if (jb.configBackup && lastResults) return demoConfigJob(ended, { ...jb.configBackup, lastResults }, true);
+        const inventoryRun = inventoryResults.get(jb.id);
+        if (jb.inventoryBackup && inventoryRun) {
+          return demoInventoryJob(ended, { ...jb.inventoryBackup, lastResults: inventoryRun }, true);
+        }
         return { ...ended, nextRunAt: computeNextRun(jb.schedule) };
       });
     }
@@ -886,14 +953,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         progress: 0,
         processedGB: 0,
         transferredGB: 0,
-        throughputMBps: job.configBackup ? 0 : 480,
-        ...(job.configBackup ? { typeUnknown: true, noByteCounters: true } : {}),
+        throughputMBps: job.configBackup || job.inventoryBackup ? 0 : 480,
+        ...(job.configBackup || job.inventoryBackup ? { typeUnknown: true, noByteCounters: true } : {}),
         vmCount: scope.length,
         vmResults,
         triggeredBy,
       };
 
-      const startLog: LogLine[] = job.configBackup
+      const startLog: LogLine[] = job.configBackup || job.inventoryBackup
         ? [makeLog("info", `Starting ${job.name}`)]
         : [
         makeLog("info", `Starting ${job.name}`),
@@ -1064,11 +1131,46 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve();
     },
 
+    createInventoryBackupJob: (input) => {
+      const state = handle.get();
+      const settings = demoInventorySettings(input, state);
+      if (!settings.repositories.length) {
+        return Promise.reject(
+          simRefusal(422, "invalid_job", `Inventory ${settings.inventory.name} has no backup jobs: choose the repositories`),
+        );
+      }
+      const job = demoInventoryJob(
+        { id: uid("job"), name: input.name, description: input.description || undefined, createdAt: nowIso() },
+        settings,
+        input.enabled,
+      );
+      handle.set({ jobs: [job, ...state.jobs], revision: state.revision + 1 });
+      return Promise.resolve({ job, recoveryKey: input.recoveryKey ? demoRecoveryKey() : null, warning: null });
+    },
+
+    updateInventoryBackupJob: (jobId, patch) => {
+      const state = handle.get();
+      const current = state.jobs.find((j) => j.id === jobId);
+      if (!current?.inventoryBackup) return Promise.reject(simRefusal(404, "job_not_found", "Job not found"));
+      const job = demoInventoryJob(
+        {
+          ...current,
+          name: patch.name ?? current.name,
+          description: patch.description === undefined ? current.description : patch.description || undefined,
+        },
+        demoInventorySettings(patch, state, current.inventoryBackup),
+        patch.enabled ?? current.state !== "disabled",
+      );
+      handle.set({ jobs: state.jobs.map((j) => (j.id === jobId ? job : j)), revision: state.revision + 1 });
+      return Promise.resolve({ job, recoveryKey: patch.recoveryKey ? demoRecoveryKey() : null, warning: null });
+    },
+
     setJobEnabled: (jobId, enabled) => {
       handle.set((state) => ({
         jobs: state.jobs.map((j) => {
           if (j.id !== jobId) return j;
           if (j.configBackup) return demoConfigJob(j, j.configBackup, enabled);
+          if (j.inventoryBackup) return demoInventoryJob(j, j.inventoryBackup, enabled);
           return {
             ...j,
             state: enabled ? "idle" : "disabled",
@@ -1902,6 +2004,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           gfsRestored: 0,
           binRestored: 0,
           repositorySettings: [],
+          inventoryBackups: null,
         },
       });
     },
@@ -1941,6 +2044,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
 
     /* --------------------- configuration backups ----------------------- */
     listConfigBackups: (id) => Promise.resolve({ ok: true, value: simConfigBackups.list(id) }),
+
+    /* The demo's inventory backups (src/mock/inventoryBackups.ts). */
+    listInventoryBackups: (filter) => Promise.resolve({ ok: true, value: simInventoryBackups.list(filter) }),
+    verifyInventoryBackup: (ref, password) => Promise.resolve(simInventoryBackups.verify(ref, password)),
+    listInventoryBackupFiles: (ref, password) => Promise.resolve(simInventoryBackups.files(ref, password)),
+    extractInventoryBackup: (ref, password, paths) => Promise.resolve(simInventoryBackups.extract(ref, password, paths)),
+    diffInventoryBackup: (ref, password, other) => Promise.resolve(simInventoryBackups.diff(ref, password, other)),
+    inventoryBackupGuide: (ref, password, ask) => Promise.resolve(simInventoryBackups.guide(ref, password, ask)),
     storeConfigBackup: (id) => {
       const state = handle.get();
       const repository = state.repositories.find((r) => r.id === id);

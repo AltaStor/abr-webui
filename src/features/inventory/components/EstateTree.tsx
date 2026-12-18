@@ -17,6 +17,7 @@ import {
 import type { Environment, HostStatus } from "@/types";
 import type { NodeKind, Rollup, TreeNode } from "../topology";
 import { useCan } from "@/store/permissions";
+import { hasInventoryBackups } from "@/lib/inventory-backup";
 
 const KIND_ICON: Record<Exclude<NodeKind, "vm">, LucideIcon> = {
   datacenter: MapPin,
@@ -109,6 +110,8 @@ interface EstateTreeProps {
   onEditEnvironment: (environment: Environment) => void;
   onRescanEnvironment: (environment: Environment) => void;
   onDeleteEnvironment: (environment: Environment) => void;
+  /** Its inventory backups (ABR-813): offered where the platform has them. */
+  onShowInventoryBackups: (environment: Environment) => void;
 }
 
 /**
@@ -123,6 +126,7 @@ export function EstateTree({
   onEditEnvironment,
   onRescanEnvironment,
   onDeleteEnvironment,
+  onShowInventoryBackups,
 }: EstateTreeProps) {
   const { t } = useTranslation("inventory");
   const [expanded, setExpanded] = useState<Set<string>>(() => defaultOpen(tree, new Set()));
@@ -255,6 +259,7 @@ export function EstateTree({
               onEditEnvironment={onEditEnvironment}
               onRescanEnvironment={onRescanEnvironment}
               onDeleteEnvironment={onDeleteEnvironment}
+              onShowInventoryBackups={onShowInventoryBackups}
             />
           </div>
         );
@@ -272,6 +277,7 @@ function BranchRow({
   onEditEnvironment,
   onRescanEnvironment,
   onDeleteEnvironment,
+  onShowInventoryBackups,
 }: {
   node: TreeNode;
   expanded: boolean;
@@ -281,6 +287,7 @@ function BranchRow({
   onEditEnvironment: (environment: Environment) => void;
   onRescanEnvironment: (environment: Environment) => void;
   onDeleteEnvironment: (environment: Environment) => void;
+  onShowInventoryBackups: (environment: Environment) => void;
 }) {
   const { t } = useTranslation("inventory");
   const env = node.environment;
@@ -339,6 +346,7 @@ function BranchRow({
           onEdit={onEditEnvironment}
           onRescan={onRescanEnvironment}
           onDelete={onDeleteEnvironment}
+          onShowInventoryBackups={onShowInventoryBackups}
         />
       )}
     </>
@@ -351,17 +359,20 @@ function SourceSettingsMenu({
   onEdit,
   onRescan,
   onDelete,
+  onShowInventoryBackups,
 }: {
   environment: Environment;
   onEdit: (environment: Environment) => void;
   onRescan: (environment: Environment) => void;
   onDelete: (environment: Environment) => void;
+  onShowInventoryBackups: (environment: Environment) => void;
 }) {
   const { t } = useTranslation("inventory");
   const canEdit = useCan("inventory.edit");
   const canRescan = useCan("inventory.rescan");
   const canDelete = useCan("inventory.delete");
-  if (!canEdit && !canRescan && !canDelete) return null;
+  const canListBackups = useCan("inventory_backup.view") && hasInventoryBackups(environment);
+  if (!canEdit && !canRescan && !canDelete && !canListBackups) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -386,6 +397,12 @@ function SourceSettingsMenu({
           <DropdownMenuItem onSelect={() => onRescan(environment)}>
             <RefreshCw className="h-4 w-4" />
             {t("sourceSettings.rescan")}
+          </DropdownMenuItem>
+        )}
+        {canListBackups && (
+          <DropdownMenuItem onSelect={() => onShowInventoryBackups(environment)}>
+            <Cluster className="h-4 w-4" />
+            {t("sourceSettings.inventoryBackups")}
           </DropdownMenuItem>
         )}
         {canDelete && (

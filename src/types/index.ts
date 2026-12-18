@@ -546,10 +546,11 @@ export interface SystemClockStatus {
   timezone: string | null;
 }
 
-export type JobType = "backup" | "replication" | "backup-copy" | "config-backup";
+export type JobType = "backup" | "replication" | "backup-copy" | "config-backup" | "inventory-backup";
 /** A job that works on VMs; a config-backup job stores the appliance's own
- *  configuration instead and has a form and API of its own (ABR-786). */
-export type VmJobType = Exclude<JobType, "config-backup">;
+ *  configuration instead (ABR-786), and an inventory-backup job that of a
+ *  hypervisor cluster (ABR-813): each has a form and API of its own. */
+export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup">;
 /** A session's run kind — everything a job can be, plus the three the appliance
  *  runs without a job behind them: "restore", "verify" (an integrity check over
  *  one stored backup chain) and "delete" (removing a chain or one of its
@@ -638,6 +639,222 @@ export interface BackupJob {
    *  retention, full schedules or options; `repositoryId` is the first of its
    *  repositories. */
   configBackup?: ConfigBackupSettings;
+  /** For inventory-backup jobs (type === "inventory-backup"): the inventory
+   *  whose configuration they back up, where to and under which secrets.
+   *  Such a job has no VMs, retention, full schedules or options either. */
+  inventoryBackup?: InventoryBackupSettings;
+}
+
+/* ---------------------- inventory backups (ABR-813) ---------------------- */
+
+/** What an inventory-backup job does: it collects the configuration of one
+ *  inventory (a Proxmox VE cluster: storage, users, HA, firewall, SDN, the
+ *  node network and the cluster's keys), encrypts it and stores it in each of
+ *  its repositories, keeping the newest `keep` there. */
+export interface InventoryBackupSettings {
+  inventory: { id: string | null; name: string | null };
+  repositories: { id: string; name: string | null }[];
+  /** The stored password encrypts every backup. It is never returned. */
+  passwordSet: boolean;
+  /** The backups also open with a recovery key, whose public half alone the server keeps. */
+  recoveryKey: boolean;
+  keep: number;
+  /** Null: the job runs only when started. */
+  schedule: FullBackupSchedule | null;
+  /** How the last run went in each repository; empty before the first. */
+  lastResults: InventoryBackupResult[];
+}
+
+/** One repository's share of an inventory-backup job's last run. */
+export interface InventoryBackupResult {
+  repositoryId: string;
+  repositoryName: string | null;
+  ok: boolean;
+  /** Why this repository refused it. */
+  message: string | null;
+  /** The backup's name in the repository, abr-inventory-<inventory ID>-<UTC time>. */
+  name: string | null;
+  location: string | null;
+  sizeBytes: number;
+  objectLock: boolean;
+  /** Older backups the run removed, and those it kept because Object Lock holds them. */
+  removed: string[];
+  held: string[];
+  warnings: string[];
+  createdAt: string | null;
+  /** When the job wrote this result. */
+  at: string | null;
+}
+
+/** An inventory-backup job as its form sends it (POST /jobs/inventory-backup, PATCH). */
+export interface InventoryBackupJobInput {
+  name: string;
+  description: string;
+  /** On creation only: the inventory cannot be changed afterwards. */
+  inventoryId?: string;
+  /** Empty on creation: the repositories of the inventory's backup jobs. */
+  repositoryIds: string[];
+  /** Null: leave the stored one, on an edit only. */
+  password: string | null;
+  keep: number;
+  /** true makes a new recovery key, false stops using one; omitted keeps it as it is. */
+  recoveryKey?: boolean;
+  /** Null: no schedule. Omitted on an edit that does not change it. */
+  schedule?: FullBackupSchedule | null;
+  enabled: boolean;
+}
+
+/** A saved inventory-backup job, with the recovery key the save made: shown once. */
+export interface InventoryBackupJobSaved {
+  job: BackupJob;
+  recoveryKey: string | null;
+  /** The job was saved, but not all of it: why. */
+  warning: string | null;
+}
+
+/** Where an inventory backup is: a repository and the object's name in it. */
+export interface InventoryBackupRef {
+  repositoryId: string;
+  name: string;
+}
+
+/** An inventory backup as its envelope says, readable without a password
+ *  (GET /inventory-backups). `error` says why the envelope cannot be read; the
+ *  fields from it are then missing. */
+export interface InventoryBackup extends InventoryBackupRef {
+  repositoryName: string | null;
+  location: string | null;
+  inventoryId: string;
+  /** The inventory's name when the backup was made. */
+  inventoryName: string | null;
+  /** Its name in the catalog now; null when the catalog does not hold it. */
+  catalogInventoryName: string | null;
+  inventoryInCatalog: boolean;
+  createdAt: string;
+  platform: string | null;
+  platformVersion: string | null;
+  productVersion: string | null;
+  serverId: string | null;
+  /** This server made it, so its job's password opens it without asking. */
+  thisServer: boolean;
+  clusterName: string | null;
+  nodeNames: string[];
+  /** "cluster", and "nodes/<name>" for each node that answered. */
+  parts: string[];
+  counts: Record<string, number>;
+  contentBytes: number;
+  archiveBytes: number;
+  /** A node did not answer, or a part was cut short. */
+  partial: boolean;
+  /** "password", and "recovery_key" when the job had one. */
+  opensWith: string[];
+  error: string | null;
+}
+
+export interface InventoryBackupList {
+  items: InventoryBackup[];
+  /** Each repository looked in: how many backups it holds, or why it could not be listed. */
+  repositories: { id: string; name: string | null; ok: boolean; backups: number; error: string | null }[];
+}
+
+/** How a backup was opened: with the secret given, or a password of this server's jobs. */
+export type InventoryBackupOpenedWith = "password" | "recovery_key" | "job_password";
+
+export interface InventoryBackupCheck {
+  /** "problems": the platform's own check found something wrong in a whole
+   *  archive; "damaged": the archive is not what its manifest says. */
+  result: "ok" | "problems" | "damaged";
+  problems: string[];
+  openedWith: InventoryBackupOpenedWith | null;
+  files: number;
+  links: number;
+  bytes: number;
+  partial: boolean;
+  /** What the run that made the backup warned about. */
+  warnings: string[];
+}
+
+/** A file or link of an inventory backup. */
+export interface InventoryBackupMember {
+  path: string;
+  type: "file" | "link";
+  size: number;
+  link: string | null;
+  mode: number | null;
+  uid: number | null;
+  gid: number | null;
+  /** Seconds since the epoch. */
+  mtime: number | null;
+  /** "restore": copied back onto a new installation; "reference": kept for reading and for the guide. */
+  how: string | null;
+  /** It holds secrets, such as the cluster's keys. */
+  secret: boolean;
+}
+
+export interface InventoryBackupFiles {
+  openedWith: InventoryBackupOpenedWith | null;
+  items: InventoryBackupMember[];
+  /** What the manifest records beside the members: the cluster, the node outcomes, versions, skipped files. */
+  manifest: Record<string, unknown>;
+}
+
+/** One member that differs between two backups. */
+export interface InventoryBackupChange {
+  path: string;
+  /** What differs: type, content, link, mode, owner. */
+  what: string[];
+  secret: boolean;
+  sizes: [number, number] | null;
+  links: [string, string] | null;
+  /** "0644" before and after, when the mode changed. */
+  modes: [string, string] | null;
+  /** "root:www-data" before and after, when the owner changed. */
+  owners: [string, string] | null;
+  /** The changed lines of a text file, in unified form. */
+  diff: string[];
+  /** Why the lines are left out. */
+  diffNote: string | null;
+}
+
+export interface InventoryBackupDiff {
+  from: InventoryBackupRef & { repositoryName: string | null; createdAt: string | null };
+  to: InventoryBackupRef & { repositoryName: string | null; createdAt: string | null };
+  added: { path: string; secret: boolean }[];
+  removed: { path: string; secret: boolean }[];
+  changed: InventoryBackupChange[];
+  unchanged: number;
+}
+
+/** The failures a restore guide is written for (Proxmox VE). */
+export type InventoryBackupFailure = "node" | "cluster" | "file" | "database";
+
+export interface InventoryBackupGuideRequest {
+  failure: InventoryBackupFailure;
+  node?: string;
+  path?: string;
+}
+
+export interface InventoryBackupGuideStep {
+  title: string;
+  /** Where it runs, such as a node or the backup server. */
+  where: string | null;
+  text: string[];
+  /** Each a whole shell command, which may span lines; lines starting with # are notes. */
+  commands: string[];
+}
+
+export interface InventoryBackupGuide {
+  openedWith: InventoryBackupOpenedWith | null;
+  failure: string;
+  title: string;
+  summary: string[];
+  facts: { title: string; facts: { label: string; value: string }[] }[];
+  warnings: string[];
+  steps: InventoryBackupGuideStep[];
+  /** The failures the platform writes guides for, with their titles. */
+  failures: { id: string; title: string; needs: string[]; optional: string[] }[];
+  /** The guide as text, to keep at hand during a failure. */
+  text: string;
 }
 
 /** What a config-backup job does (ABR-786): it stores the encrypted catalog
@@ -1872,6 +2089,8 @@ export interface RebuildRecord {
   /** Where its settings come from. */
   source: "config-backup" | "job-definitions" | "manifest";
   kind?: string;
+  /** A recreated inventory: the inventory backup its name, cluster and nodes came from. */
+  inventoryBackup?: string;
 }
 
 export interface RebuildReport {
@@ -1902,6 +2121,10 @@ export interface RebuildReport {
   gfsRestored: number;
   binRestored: number;
   repositorySettings: string[];
+  /** Inventory backups found in the repository (ABR-813): of how many
+   *  inventories, how many recreated inventories took their name, cluster and
+   *  nodes from one, and what could not be read. */
+  inventoryBackups: { inventories: number; used: number; problems: string[] } | null;
 }
 
 /** What trying encryption keys on a chain's restore points did. */

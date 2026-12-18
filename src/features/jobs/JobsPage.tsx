@@ -46,6 +46,7 @@ import { ClockAheadMark } from "./components/ClockAheadMark";
 import { LastRunCounts } from "./components/RunOutcome";
 import { apiErrorMessage } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
+import { hasInventoryBackups } from "@/lib/inventory-backup";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, JobType, Repository, Session, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
@@ -88,7 +89,7 @@ const SCHEDULE_FILTERS: { value: ScheduleFilter; labelKey: string }[] = [
 ];
 
 /** The kinds of job, filtered and listed by the names `jobTypeMeta` gives them. */
-const JOB_TYPES: JobType[] = ["backup", "backup-copy", "replication", "config-backup"];
+const JOB_TYPES: JobType[] = ["backup", "backup-copy", "replication", "config-backup", "inventory-backup"];
 
 function matchesRunStatus(job: BackupJob, filter: RunStatusFilter): boolean {
   if (filter === "all") return true;
@@ -123,7 +124,13 @@ export default function JobsPage() {
   // A config-backup job writes the whole configuration under a password of
   // its editor's, so the appliance also asks for the right to export it.
   const canExport = useCan("system.export");
-  const mayEdit = (job: BackupJob) => canEdit && (job.type !== "config-backup" || canExport);
+  // An inventory-backup job's backups hold a cluster's keys: changing one
+  // takes the right to open them (ABR-813).
+  const canOpenInventoryBackups = useCan("inventory_backup.open");
+  const mayEdit = (job: BackupJob) =>
+    canEdit &&
+    (job.type !== "config-backup" || canExport) &&
+    (job.type !== "inventory-backup" || canOpenInventoryBackups);
   const canDelete = useCan("job.delete");
   const canStop = useCan("session.stop");
 
@@ -342,11 +349,13 @@ export default function JobsPage() {
     setRowSelection({});
   };
 
-  /* Where a job writes: one repository, or each of a config-backup job's. */
-  const repositoryNames = (job: BackupJob): string[] =>
-    job.configBackup
-      ? job.configBackup.repositories.map((r) => repoById.get(r.id)?.name ?? r.name ?? r.id)
+  /* Where a job writes: one repository, or each of a config-backup or inventory-backup job's. */
+  const repositoryNames = (job: BackupJob): string[] => {
+    const settings = job.configBackup ?? job.inventoryBackup;
+    return settings
+      ? settings.repositories.map((r) => repoById.get(r.id)?.name ?? r.name ?? r.id)
       : [repoById.get(job.repositoryId)?.name ?? ""].filter(Boolean);
+  };
 
   /* ------------------------------- columns ------------------------------- */
   const columns = useMemo<ColumnDef<BackupJob, unknown>[]>(() => {
@@ -540,7 +549,7 @@ export default function JobsPage() {
         // protects nothing.
         cell: ({ row }) => (
           <span className="nums text-sm tabular-nums">
-            {row.original.type === "config-backup"
+            {row.original.type === "config-backup" || row.original.type === "inventory-backup"
               ? "—"
               : (vmCountByJob.get(row.original.id) ?? row.original.vmIds.length)}
           </span>
@@ -593,18 +602,33 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canDelete]);
+  }, [repoById, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={t("page.title")}
         description={t("page.description")}
-        /* Four buttons need the whole line until the window is wide. */
-        className="sm:flex-col sm:items-start xl:flex-row xl:items-end"
+        /* Five buttons need the whole line until the window is very wide:
+           beside the title they take over a thousand pixels. */
+        className="sm:flex-col sm:items-start min-[1760px]:flex-row min-[1760px]:items-end"
         actions={
           tab === "jobs" && (canCreate || canExport) ? (
             <>
+              {canCreate && canOpenInventoryBackups && (
+                <AddJobButton
+                  blockedReason={
+                    !environments.some(hasInventoryBackups)
+                      ? t("page.addInventoryJobNeedsInventory")
+                      : noRepositories
+                        ? t("page.addInventoryJobNeedsRepo")
+                        : null
+                  }
+                  onClick={() => navigate("/jobs/new/inventory-backup")}
+                  label={t("page.addInventoryJob")}
+                  variant="outline"
+                />
+              )}
               {canExport && (
                 <AddJobButton
                   blockedReason={noRepositories ? t("page.addConfigJobNeedsRepo") : null}
@@ -829,6 +853,7 @@ export default function JobsPage() {
         label={deleteTarget?.name ?? ""}
         replica={replicaOf(liveDeleteTarget)}
         configBackup={liveDeleteTarget?.type === "config-backup"}
+        inventoryBackup={liveDeleteTarget?.type === "inventory-backup"}
         runningCount={liveDeleteTarget && jobHasActiveRun(liveDeleteTarget, sessions) ? 1 : 0}
         onConfirm={({ deleteReplica }) => deleteTarget && handleDelete(deleteTarget, deleteReplica)}
       />

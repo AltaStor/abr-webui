@@ -22,6 +22,15 @@ import type {
   BackupJob,
   CatalogImportResult,
   ConfigBackupJobInput,
+  InventoryBackupCheck,
+  InventoryBackupDiff,
+  InventoryBackupFiles,
+  InventoryBackupGuide,
+  InventoryBackupGuideRequest,
+  InventoryBackupJobInput,
+  InventoryBackupJobSaved,
+  InventoryBackupList,
+  InventoryBackupRef,
   ConfigBackupWhich,
   CreateEnvironmentInput,
   CreateRepositoryInput,
@@ -347,6 +356,10 @@ export interface WorldState extends WorldData {
    *  (ABR-786). Both reject as the appliance does. */
   createConfigBackupJob(input: ConfigBackupJobInput): Promise<BackupJob>;
   updateConfigBackupJob(jobId: string, patch: Partial<ConfigBackupJobInput>): Promise<void>;
+  /** A job that backs up an inventory's configuration (ABR-813). Both reject
+   *  as the appliance does, and answer the recovery key the save made. */
+  createInventoryBackupJob(input: InventoryBackupJobInput): Promise<InventoryBackupJobSaved>;
+  updateInventoryBackupJob(jobId: string, patch: Partial<InventoryBackupJobInput>): Promise<InventoryBackupJobSaved>;
   setJobEnabled(jobId: string, enabled: boolean): Promise<void>;
   /** `deleteReplica` (replication jobs only) deletes the replica VM too. */
   deleteJob(jobId: string, opts?: { deleteReplica?: boolean }): Promise<JobDeleteOutcome>;
@@ -422,6 +435,30 @@ export interface WorldState extends WorldData {
     password: string,
     which: ConfigBackupWhich,
   ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
+  /* ------------- inventory backups (ABR-813); never reject ------------- */
+  /** The inventory backups of an inventory, or in a repository. */
+  listInventoryBackups(filter: { inventoryId?: string; repositoryId?: string }): Promise<ConfigBackupOutcome<InventoryBackupList>>;
+  /* Each opens the backup. Without a password the appliance tries those of its
+   * own jobs; it answers code password_required or wrong_password when it needs one. */
+  verifyInventoryBackup(ref: InventoryBackupRef, password: string | null): Promise<ConfigBackupOutcome<InventoryBackupCheck>>;
+  listInventoryBackupFiles(ref: InventoryBackupRef, password: string | null): Promise<ConfigBackupOutcome<InventoryBackupFiles>>;
+  /** The members, all or those under `paths`, as a tar.gz in clear. */
+  extractInventoryBackup(
+    ref: InventoryBackupRef,
+    password: string | null,
+    paths?: string[],
+  ): Promise<ConfigBackupOutcome<{ filename: string; blob: Blob }>>;
+  /** Compared with `other`, by default the backup before it in the same repository. */
+  diffInventoryBackup(
+    ref: InventoryBackupRef,
+    password: string | null,
+    other?: { name: string; repositoryId: string; password?: string | null },
+  ): Promise<ConfigBackupOutcome<InventoryBackupDiff>>;
+  inventoryBackupGuide(
+    ref: InventoryBackupRef,
+    password: string | null,
+    ask: InventoryBackupGuideRequest,
+  ): Promise<ConfigBackupOutcome<InventoryBackupGuide>>;
   /** Register the sessions of a repository the catalog does not hold, or with a dry run say what would be. Never
    *  rejects: a refusal comes back with the appliance's words. */
   rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildResult>;
@@ -459,6 +496,8 @@ export type WorldActions = Pick<
   | "updateJob"
   | "createConfigBackupJob"
   | "updateConfigBackupJob"
+  | "createInventoryBackupJob"
+  | "updateInventoryBackupJob"
   | "setJobEnabled"
   | "deleteJob"
   | "markAllAlertsRead"
@@ -488,6 +527,12 @@ export type WorldActions = Pick<
   | "listConfigBackups"
   | "storeConfigBackup"
   | "restoreConfigBackup"
+  | "listInventoryBackups"
+  | "verifyInventoryBackup"
+  | "listInventoryBackupFiles"
+  | "extractInventoryBackup"
+  | "diffInventoryBackup"
+  | "inventoryBackupGuide"
   | "rebuildRepository"
   | "addBackupKeys"
   | "setRepositoryMaintenance"

@@ -359,7 +359,8 @@
     "description": "Rescan its inventory, remove it, or update its agent.",
     "rescan": "Rescan",
     "edit": "Edit",
-    "remove": "Remove environment"
+    "remove": "Remove environment",
+    "inventoryBackups": "Inventory backups"
   },
   "removeEnvironment": {
     "title": "Remove {{name}}?",

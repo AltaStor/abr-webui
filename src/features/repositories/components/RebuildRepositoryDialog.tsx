@@ -239,6 +239,7 @@ function ReportView({
       ))}
       <Records title={t("rebuild.jobs", { count: report.jobs.length })} records={report.jobs} />
       <Records title={t("rebuild.inventories", { count: report.inventories.length })} records={report.inventories} />
+      {report.inventoryBackups && <InventoryBackupsNote report={report.inventoryBackups} dry={dry} />}
       {report.chainsWithoutKeys.length > 0 && (
         <p>{t("rebuild.withoutKeys", { count: report.chainsWithoutKeys.length })}</p>
       )}
@@ -261,7 +262,10 @@ function Records({ title, records }: { title: string; records: RebuildRecord[] }
         {records.slice(0, LIST_LIMIT).map((record) => (
           <li key={record.id} className="flex justify-between gap-3">
             <span className="truncate">{record.name}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{t(`rebuild.source.${record.source}`)}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {/* Its name, cluster and nodes came from an inventory backup (ABR-813). */}
+              {record.inventoryBackup ? t("rebuild.source.inventory-backup") : t(`rebuild.source.${record.source}`)}
+            </span>
           </li>
         ))}
       </ul>
@@ -269,6 +273,27 @@ function Records({ title, records }: { title: string; records: RebuildRecord[] }
         <p className="text-xs text-muted-foreground">{t("rebuild.more", { count: records.length - LIST_LIMIT })}</p>
       )}
     </div>
+  );
+}
+
+/** The inventory backups the rebuild found (ABR-813): which recreated inventories
+ *  took their name, cluster and nodes from one, and that the inventory-backup
+ *  job itself is not rebuilt. */
+function InventoryBackupsNote({ report, dry }: { report: NonNullable<RebuildReport["inventoryBackups"]>; dry: boolean }) {
+  const { t } = useTranslation("repositories");
+  if (report.inventories === 0 && report.problems.length === 0) return null;
+  return (
+    <Note tone="warning">
+      {report.inventories > 0 && (
+        <p>{t(dry ? "rebuild.inventoryBackups.wouldUse" : "rebuild.inventoryBackups.used", { count: report.used, found: report.inventories })}</p>
+      )}
+      {report.inventories > 0 && <p>{t("rebuild.inventoryBackups.jobNotRebuilt")}</p>}
+      {report.problems.map((problem) => (
+        <p key={problem} className="break-words text-xs">
+          {problem}
+        </p>
+      ))}
+    </Note>
   );
 }
 

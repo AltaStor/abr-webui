@@ -31,6 +31,7 @@ export function replicaOf(job: BackupJob | null | undefined): DeleteJobDialogPro
 export function deletedDescription(job: BackupJob, outcome: JobDeleteOutcome): string {
   if (outcome.message) return outcome.message;
   if (job.type === "config-backup") return i18n.t("jobs:configBackup.delete.kept");
+  if (job.type === "inventory-backup") return i18n.t("inventoryBackups:delete.kept");
   if (job.type !== "replication") return i18n.t("jobs:toast.pointsSafe");
   const name = job.replication?.replica.vmId ? (job.replication.replica.vmName ?? job.replication.replicaName) : null;
   return name
@@ -53,6 +54,8 @@ interface DeleteJobDialogProps {
   replica?: { name: string | null; target: string | null };
   /** One config-backup job: what stays are its configuration backups. */
   configBackup?: boolean;
+  /** One inventory-backup job: what stays are its inventory backups. */
+  inventoryBackup?: boolean;
   /** Bulk: how many of the jobs are replication jobs, whose replicas stay. */
   replicationCount?: number;
   onConfirm: (opts: { deleteReplica: boolean }) => void;
@@ -68,6 +71,7 @@ export function DeleteJobDialog({
   runningCount = 0,
   replica,
   configBackup = false,
+  inventoryBackup = false,
   replicationCount = 0,
   onConfirm,
 }: DeleteJobDialogProps) {
@@ -83,7 +87,9 @@ export function DeleteJobDialog({
     ? replica.name
       ? t("repl.delete.body", { name: replica.name, target: replica.target ?? t("common:generic.na") })
       : t("repl.delete.bodyNoReplica")
-    : t(configBackup ? "configBackup.delete.body" : "delete.body");
+    : inventoryBackup
+      ? t("inventoryBackups:delete.body")
+      : t(configBackup ? "configBackup.delete.body" : "delete.body");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
