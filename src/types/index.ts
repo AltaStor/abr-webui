@@ -34,6 +34,10 @@ export interface Environment {
   vmCount: number;
   /** vCenter and ESXi only: how AltaStor reaches the disks (ABR-497). */
   vsphere?: EnvironmentVsphereAccess;
+  /** Proxmox VE only: the version of AltaStor's package (abr-pve-backup) on
+   *  each node, by node name, as the last setup found or installed it
+   *  (ABR-794; `metadata.pve.package_versions`). */
+  pveComponents?: Record<string, string>;
 }
 
 /** How abr-vmdk-tool reaches vSphere disks: the VMware VDDK, or the vSphere SOAP API. */

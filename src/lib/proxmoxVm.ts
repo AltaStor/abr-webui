@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import type { ProxmoxDisk, VM } from "@/types";
+import type { Environment, ProxmoxDisk, VM } from "@/types";
 
 /**
  * What sets a Proxmox VE VM apart from an ordinary one for a backup (ABR-741):
@@ -30,4 +30,14 @@ export function proxmoxVmNotes(vm: Pick<VM, "proxmox">): ProxmoxVmNotes | null {
 /** The disks' names, "scsi1, virtio2". */
 export function diskNames(disks: readonly ProxmoxDisk[]): string {
   return disks.map((disk) => disk.name).join(", ");
+}
+
+/** The AltaStor package version (abr-pve-backup) a Proxmox VE environment's
+ *  setup recorded for a node (ABR-794); node names match without regard to case. */
+export function pveComponentVersion(environment: Environment | undefined, node: string): string | undefined {
+  const versions = environment?.pveComponents;
+  if (!versions) return undefined;
+  const wanted = node.toLowerCase();
+  const found = Object.keys(versions).find((name) => name.toLowerCase() === wanted);
+  return found === undefined ? undefined : versions[found];
 }

@@ -136,7 +136,9 @@
     "empty": "leer",
     "protectedSr": "geschützt",
     "description": "Ihre virtuelle Umgebung — Plattformen, Rechenzentren, Cluster und Hosts. Sehen Sie Kapazität, Konnektivität und genau, wo jede VM läuft.",
-    "resizeLabel": "Breite des Bestandsbereichs ändern"
+    "resizeLabel": "Breite des Bestandsbereichs ändern",
+    "componentVersion": "AltaStor {{version}}",
+    "componentVersionTitle": "AltaStor-Komponenten (abr-pve-backup) {{version}} auf diesem Knoten"
   },
   "agent": {
     "connected": "Verbunden",
@@ -442,7 +444,10 @@
       "passwordLabel": "Root-Passwort (root@pam)",
       "passwordPlaceholder": "Leer lassen, um AltaStors Zugang zu behalten",
       "passwordHint": "AltaStor erreicht den Cluster mit eigenem SSH-Schlüssel und API-Token, nicht mit einem Passwort. Geben Sie das Root-Passwort nur ein, um den Cluster erneut einzurichten, etwa nachdem sein Token oder Schlüssel entfernt wurde.",
-      "setupFailed": "Der Cluster konnte nicht erneut eingerichtet werden: {{reason}}"
+      "setupFailed": "Der Cluster konnte nicht erneut eingerichtet werden: {{reason}}",
+      "componentsLabel": "AltaStor-Komponenten auf den Knoten",
+      "componentsUnknown": "Noch nicht erfasst: Der Cluster wurde eingerichtet, bevor AltaStor die Versionen festhielt. Richten Sie ihn mit dem root-Passwort erneut ein, um sie zu erfassen.",
+      "componentsHint": "Das Paket abr-pve-backup, wie die letzte Einrichtung es vorfand oder installierte. Eine erneute Einrichtung installiert die Version dieser Appliance auf Knoten mit einer älteren."
     },
     "skipTlsLabel": "TLS-Überprüfung überspringen",
     "description": "Aktualisieren Sie die Verbindungsdaten, mit denen AltaStor diese Umgebung erreicht.",

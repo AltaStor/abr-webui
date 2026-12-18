@@ -305,6 +305,8 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
           </label>
         )}
 
+        {isPve && <PveComponents environment={environment} />}
+
         {vsphere && environment.vsphere && (
           <VsphereAccessFields
             access={environment.vsphere}
@@ -333,5 +335,31 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
         </Button>
       </DialogFooter>
     </>
+  );
+}
+
+/** The AltaStor package on each node of a Proxmox VE cluster, as its last
+ *  setup found or installed it (ABR-794), so that a node that needs an update
+ *  can be told apart. Read only: a setup again (root's password above) updates it. */
+function PveComponents({ environment }: { environment: Environment }) {
+  const { t } = useTranslation("inventory");
+  const nodes = Object.entries(environment.pveComponents ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return (
+    <div className="space-y-1.5">
+      <p className="text-sm font-medium text-foreground">{t("editEnvironment.proxmox.componentsLabel")}</p>
+      {nodes.length === 0 ? (
+        <p className="text-xs text-muted-foreground">{t("editEnvironment.proxmox.componentsUnknown")}</p>
+      ) : (
+        <dl className="divide-y divide-border border border-border text-sm" aria-label={t("editEnvironment.proxmox.componentsLabel")}>
+          {nodes.map(([node, version]) => (
+            <div key={node} className="flex items-center justify-between gap-3 px-3 py-1.5">
+              <dt className="truncate text-muted-foreground">{node}</dt>
+              <dd className="shrink-0 font-mono text-xs text-foreground">{version}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="text-xs text-muted-foreground">{t("editEnvironment.proxmox.componentsHint")}</p>
+    </div>
   );
 }

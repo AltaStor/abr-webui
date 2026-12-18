@@ -501,7 +501,18 @@ function mapEnvironment(inv: Dict): Environment {
     hostCount: num(inv.host_count),
     vmCount: num(inv.vm_count),
     ...(hypervisor === "vmware" && vsphereApiOf(inv.effective_api) ? { vsphere: mapEnvironmentVsphere(inv) } : {}),
+    ...(hypervisor === "proxmox" ? { pveComponents: pveComponentsOf(inv) } : {}),
   };
+}
+
+/** Each node's abr-pve-backup version from the last setup (ABR-794). */
+function pveComponentsOf(inv: Dict): Record<string, string> {
+  const versions = asDict(asDict(asDict(inv.metadata).pve).package_versions);
+  const found: Record<string, string> = {};
+  for (const [node, version] of Object.entries(versions)) {
+    if (node && str(version)) found[node] = str(version);
+  }
+  return found;
 }
 
 /* ---------------------------------------------------------------------- */

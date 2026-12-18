@@ -136,7 +136,9 @@
     "empty": "vide",
     "protectedSr": "protégé",
     "description": "Votre parc virtuel — plateformes, centres de données, clusters et hôtes. Visualisez la capacité, la connectivité et l'emplacement exact de chaque VM.",
-    "resizeLabel": "Redimensionner le panneau du parc"
+    "resizeLabel": "Redimensionner le panneau du parc",
+    "componentVersion": "AltaStor {{version}}",
+    "componentVersionTitle": "Composants AltaStor (abr-pve-backup) {{version}} sur ce nœud"
   },
   "agent": {
     "connected": "Connecté",
@@ -442,7 +444,10 @@
       "passwordLabel": "Mot de passe root (root@pam)",
       "passwordPlaceholder": "Laisser vide pour conserver l’accès d’AltaStor",
       "passwordHint": "AltaStor accède au cluster avec sa propre clé SSH et son jeton d’API, pas avec un mot de passe. Saisissez le mot de passe root uniquement pour reconfigurer le cluster, par exemple après la suppression de son jeton ou de sa clé.",
-      "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}"
+      "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}",
+      "componentsLabel": "Composants AltaStor sur les nœuds",
+      "componentsUnknown": "Pas encore enregistré : le cluster a été configuré avant qu'AltaStor ne conserve les versions. Configurez-le à nouveau avec le mot de passe root pour les enregistrer.",
+      "componentsHint": "Le paquet abr-pve-backup tel que la dernière configuration l'a trouvé ou installé. Configurer à nouveau le cluster installe la version de cette appliance sur les nœuds qui en ont une plus ancienne."
     },
     "skipTlsLabel": "Ignorer la vérification TLS",
     "description": "Mettez à jour les informations de connexion qu’AltaStor utilise pour joindre cet environnement.",

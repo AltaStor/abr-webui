@@ -319,6 +319,16 @@ function BranchRow({
             </span>
           )}
         </div>
+        {/* A line of its own: the tree is narrow, and beside the name the
+            version would leave neither readable (ABR-794). */}
+        {node.kind === "host" && node.componentVersion && (
+          <div
+            className="truncate font-mono text-[11px] leading-4 text-muted-foreground"
+            title={t("estate.componentVersionTitle", { version: node.componentVersion })}
+          >
+            {t("estate.componentVersion", { version: node.componentVersion })}
+          </div>
+        )}
       </div>
 
       <RollupBadge roll={node.roll} />

@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import type { Environment, Host, Hypervisor, VM } from "@/types";
+import { pveComponentVersion } from "@/lib/proxmoxVm";
 import i18n from "@/i18n";
 import { PLATFORM_META } from "@/lib/platform";
 import { clusterOf } from "@/lib/cluster";
@@ -41,6 +42,8 @@ export interface TreeNode {
   hypervisor?: Hypervisor;
   /** The owning environment — on datacenter nodes, for connectivity + version. */
   environment?: Environment;
+  /** Proxmox VE hosts: the AltaStor package version on the node (ABR-794). */
+  componentVersion?: string;
 }
 
 function groupBy<T, K extends string>(items: T[], key: (t: T) => K): Map<K, T[]> {
@@ -72,15 +75,17 @@ export function buildTree(environments: Environment[], hosts: Host[], vms: VM[])
   const vmsByHost = groupBy(vms, (v) => v.hostId);
   const hostsByEnv = groupBy(hosts, (h) => h.environmentId);
 
-  const hostNode = (host: Host, hypervisor: Hypervisor): TreeNode => {
+  const hostNode = (host: Host, env: Environment): TreeNode => {
     const hostVms = vmsByHost.get(host.id) ?? [];
+    const componentVersion = pveComponentVersion(env, host.name);
     return {
       key: host.id,
       kind: "host",
       label: host.name,
       roll: rollup(hostVms),
       host,
-      hypervisor,
+      hypervisor: env.hypervisor,
+      ...(componentVersion ? { componentVersion } : {}),
       children: hostVms
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name))
@@ -119,7 +124,7 @@ export function buildTree(environments: Environment[], hosts: Host[], vms: VM[])
         continue;
       }
       dcVms.push(...(vmsByHost.get(host.id) ?? []));
-      loneHosts.push(hostNode(host, hypervisor));
+      loneHosts.push(hostNode(host, env));
     }
 
     for (const [clusterName, clusterHosts] of hostsByCluster) {
@@ -127,7 +132,7 @@ export function buildTree(environments: Environment[], hosts: Host[], vms: VM[])
       const hostNodes: TreeNode[] = [];
       for (const host of clusterHosts) {
         clusterVms.push(...(vmsByHost.get(host.id) ?? []));
-        hostNodes.push(hostNode(host, hypervisor));
+        hostNodes.push(hostNode(host, env));
       }
       dcVms.push(...clusterVms);
       clusters.push({

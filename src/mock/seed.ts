@@ -130,7 +130,11 @@ function buildEnvironments(): Environment[] {
     { id: "env-hq", name: "HQ Datacenter", type: "vcenter", hypervisor: "vmware", version: "vSphere 8.0 U3", endpoint: "vcsa-hq.corp.local", connected: true, hostCount: 5, vmCount: 0, vsphere: simVsphereAccess() },
     { id: "env-dr", name: "DR Site — West", type: "vcenter", hypervisor: "vmware", version: "vSphere 8.0 U2", endpoint: "vcsa-dr.corp.local", connected: true, hostCount: 3, vmCount: 0, vsphere: simVsphereAccess() },
     { id: "env-edge", name: "Branch Office", type: "esxi-standalone", hypervisor: "vmware", version: "ESXi 7.0 U3", endpoint: "esxi-bo1.corp.local", connected: true, hostCount: 1, vmCount: 0, vsphere: simVsphereAccess() },
-    { id: "env-prox", name: "Migration Cluster", type: "proxmox", hypervisor: "proxmox", version: "Proxmox VE 8.2", endpoint: "pve-mig.corp.local", connected: true, hostCount: 2, vmCount: 0 },
+    {
+      id: "env-prox", name: "Migration Cluster", type: "proxmox", hypervisor: "proxmox", version: "Proxmox VE 8.2", endpoint: "pve-mig.corp.local", connected: true, hostCount: 2, vmCount: 0,
+      // One node behind the other, as after a node was added from an older appliance (ABR-794).
+      pveComponents: { "pve-node-prox-01.corp.local": "1.0.23+52.g3f1c9a2", "pve-node-prox-02.corp.local": "1.0.20+50.g8c4eddd" },
+    },
   ];
 }
 

@@ -136,7 +136,9 @@
     "empty": "vacío",
     "protectedSr": "protegido",
     "description": "Su parque virtual: plataformas, centros de datos, clústeres y hosts. Vea la capacidad, la conectividad y exactamente dónde se ejecuta cada VM.",
-    "resizeLabel": "Cambiar el ancho del panel del inventario"
+    "resizeLabel": "Cambiar el ancho del panel del inventario",
+    "componentVersion": "AltaStor {{version}}",
+    "componentVersionTitle": "Componentes de AltaStor (abr-pve-backup) {{version}} en este nodo"
   },
   "agent": {
     "connected": "Conectado",
@@ -442,7 +444,10 @@
       "passwordLabel": "Contraseña de root (root@pam)",
       "passwordPlaceholder": "Déjelo en blanco para conservar el acceso de AltaStor",
       "passwordHint": "AltaStor llega al clúster con su propia clave SSH y su token de API, no con una contraseña. Escriba la contraseña de root solo para volver a configurar el clúster, por ejemplo después de que se quitaran su token o su clave.",
-      "setupFailed": "No se pudo volver a configurar el clúster: {{reason}}"
+      "setupFailed": "No se pudo volver a configurar el clúster: {{reason}}",
+      "componentsLabel": "Componentes de AltaStor en los nodos",
+      "componentsUnknown": "Aún no registrado: el clúster se configuró antes de que AltaStor guardara las versiones. Vuelva a configurarlo con la contraseña de root para registrarlas.",
+      "componentsHint": "El paquete abr-pve-backup tal como la última configuración lo encontró o instaló. Configurar el clúster de nuevo instala la versión de este appliance en los nodos que tienen una más antigua."
     },
     "skipTlsLabel": "Omitir la verificación TLS",
     "description": "Actualice los datos de conexión que AltaStor usa para acceder a este entorno.",
