@@ -3,8 +3,10 @@
 
 /**
  * File-level restore in the demo world (ABR-735): sessions that open in stages,
- * a Linux point (ext4 on LVM with /, /boot, /home and /var, a swap volume) and
- * a Windows point (C:, D: and a BitLocker E: that stays locked), a folder of
+ * a Linux point (ext4 on LVM with /, /boot, /home and /var, and a ZFS pool
+ * member on a second disk that cannot be read; a swap area is not listed, as
+ * the server lists none, ABR-846) and a Windows point (C:, D: and a BitLocker
+ * E: that stays locked), a folder of
  * more than 1,000 entries in each, a session from S3 that runs without KVM, one
  * with a download running, and one of another user for the administrator's
  * view. Downloads hand out a small text file naming what a real archive would
@@ -140,7 +142,8 @@ function linuxVolumes(at: number): { volumes: FileVolume[]; roots: Map<string, S
       { id: "v2", device: "/dev/vg0/root", type: "ext4", label: null, size: 40 * (1 << 30), used: 9 * (1 << 30), state: "mounted", reason: null, mountpoint: "/", drive: null, subvolume: null, os: "os1" },
       { id: "v3", device: "/dev/vg0/home", type: "ext4", label: null, size: 100 * (1 << 30), used: 34 * (1 << 30), state: "mounted", reason: null, mountpoint: "/home", drive: null, subvolume: null, os: "os1" },
       { id: "v4", device: "/dev/vg0/var", type: "xfs", label: null, size: 60 * (1 << 30), used: 21 * (1 << 30), state: "mounted", reason: null, mountpoint: "/var", drive: null, subvolume: null, os: "os1" },
-      { id: "v5", device: "/dev/vg0/swap", type: "swap", label: null, size: 4 * (1 << 30), used: null, state: "unsupported", reason: "Swap space holds no files", mountpoint: null, drive: null, subvolume: null, os: null },
+      // The server's own reason for a ZFS pool member (flr/worker.py UNSUPPORTED_TYPES).
+      { id: "v5", device: "/dev/sdb1", type: "zfs_member", label: "tank", size: 200 * (1 << 30), used: null, state: "unsupported", reason: "a ZFS pool member, which libguestfs cannot read", mountpoint: null, drive: null, subvolume: null, os: null },
     ],
     roots: new Map([["v1", boot], ["v2", root], ["v3", home], ["v4", varVolume]]),
   };
@@ -181,7 +184,7 @@ function windowsVolumes(at: number): { volumes: FileVolume[]; roots: Map<string,
       { id: "v1", device: "/dev/sda1", type: "ntfs", label: "System Reserved", size: 500 << 20, used: 31 << 20, state: "mounted", reason: null, mountpoint: null, drive: null, subvolume: null, os: "os1" },
       { id: "v2", device: "/dev/sda2", type: "ntfs", label: null, size: 127 * (1 << 30), used: 61 * (1 << 30), state: "mounted", reason: null, mountpoint: null, drive: "C", subvolume: null, os: "os1" },
       { id: "v3", device: "/dev/sdb1", type: "ntfs", label: "Data", size: 500 * (1 << 30), used: 212 * (1 << 30), state: "mounted", reason: null, mountpoint: null, drive: "D", subvolume: null, os: "os1" },
-      { id: "v4", device: "/dev/sdc1", type: "bitlocker", label: "Vault", size: 200 * (1 << 30), used: null, state: "locked", reason: "Encrypted with BitLocker: the session cannot unlock it", mountpoint: null, drive: "E", subvolume: null, os: "os1" },
+      { id: "v4", device: "/dev/sdc1", type: "BitLocker", label: "Vault", size: 200 * (1 << 30), used: null, state: "locked", reason: "a BitLocker encrypted volume, which is not opened in this release", mountpoint: null, drive: "E", subvolume: null, os: "os1" },
     ],
     roots: new Map([["v1", reserved], ["v2", c], ["v3", d]]),
   };
