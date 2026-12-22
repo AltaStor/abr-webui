@@ -180,7 +180,11 @@ function CheckResult({ check }: { check: InventoryBackupCheck }) {
     <div className={`space-y-1.5 border px-3 py-2 text-xs ${tone}`} data-testid="inventory-backup-check">
       <p className="flex items-center gap-1.5 text-sm font-medium">
         <Icon className="h-4 w-4 shrink-0" />
-        {t(`verify.result.${check.result}`, { files: check.files, links: check.links, size: formatBytes(check.bytes) })}
+        {t(`verify.result.${check.result}`, {
+          files: t("list.files", { count: check.files }),
+          links: t("facts.links", { count: check.links }),
+          size: formatBytes(check.bytes),
+        })}
       </p>
       {check.problems.length > 0 && (
         <ul className="list-disc space-y-0.5 pl-5">

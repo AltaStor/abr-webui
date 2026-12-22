@@ -176,6 +176,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- The result of verifying an inventory backup says "1 link" and "1 file" where there is one (ABR-940).
 - A VM that is no longer in the inventory, deleted or with its environment removed, can be restored again: the restore
   wizard lists it as "Source removed" and restores it to a new location, in a connected environment of the platform it
   was backed up from, and Restore in a job's backups opens the wizard for it instead of being disabled. Original

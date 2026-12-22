@@ -158,7 +158,7 @@
     "description": "Open the backup, check every file against its manifest, and let the platform check its own parts, such as the cluster database.",
     "run": "Verify",
     "result": {
-      "ok": "The backup is whole: {{files}} files and {{links}} links, {{size}}",
+      "ok": "The backup is whole: {{files}} and {{links}}, {{size}}",
       "problems": "The archive is whole, but the platform's check found problems",
       "damaged": "The backup is damaged: the archive is not what its manifest says"
     },
