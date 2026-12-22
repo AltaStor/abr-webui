@@ -1174,6 +1174,10 @@
       "newPassword": "Neues Kennwort",
       "keepPassword": "Leer lassen, um das aktuelle Kennwort zu behalten.",
       "oldCopies": "Bereits gespeicherte Kopien lassen sich weiterhin nur mit dem Kennwort öffnen, mit dem sie erstellt wurden.",
+      "keep": "Aufzubewahrende Sicherungen",
+      "keepHint": "Wie viele seiner Sicherungen der Job in jedem Repository behält. Ältere werden nach jedem Lauf entfernt, sofern Object Lock sie nicht noch hält. Ein stündlicher Job erstellt 14 in 14 Stunden.",
+      "keepUnit_one": "Sicherung je Repository",
+      "keepUnit_other": "Sicherungen je Repository",
       "periodic": "Periodisch",
       "every": "Alle",
       "noSchedule": "Kein Zeitplan",
@@ -1185,14 +1189,17 @@
     "passwordWarning": "Die Sicherung enthält die Anmeldedaten und Verschlüsselungsschlüssel des Katalogs, geschützt nur durch dieses Kennwort. Es lässt sich nicht wiederherstellen, und ohne das Kennwort ist die Sicherung nicht wiederherstellbar. Bewahren Sie es außerhalb dieser Appliance auf.",
     "confirmLabel": "Kennwort wiederholen",
     "passwordHint": "Mindestens {{count}} Zeichen.",
-    "previousKept": "die Kopie davor bleibt als vorherige erhalten",
-    "noPrevious": "keine frühere Kopie wurde aufbewahrt",
+    "removed_one": "{{count}} ältere Sicherung entfernt",
+    "removed_other": "{{count}} ältere Sicherungen entfernt",
+    "held_one": "{{count}} ältere Sicherung noch durch Object Lock gehalten",
+    "held_other": "{{count}} ältere Sicherungen noch durch Object Lock gehalten",
     "lockedUntil": "Durch Object Lock geschützt bis",
     "encryption": "Mit dem Kennwort des Jobs",
     "errors": {
       "repository": "Wählen Sie mindestens ein Repository.",
       "tooShort": "Geben Sie ein Kennwort mit mindestens {{count}} Zeichen ein.",
-      "mismatch": "Die Kennwörter stimmen nicht überein."
+      "mismatch": "Die Kennwörter stimmen nicht überein.",
+      "keep": "Behalten Sie zwischen {{min}} und {{max}} Sicherungen."
     },
     "firstRun": {
       "disabled": "nachdem Sie ihn aktiviert haben"
@@ -1202,8 +1209,8 @@
       "configuration": "Konfiguration der Appliance",
       "repositories": "Repositories",
       "nextRun": "Nächster Lauf",
-      "copies": "Aufbewahrte Kopien",
-      "copiesValue": "Aktuelle und vorherige"
+      "keepValue_one": "{{count}} je Repository",
+      "keepValue_other": "{{count}} je Repository"
     },
     "interval": {
       "minutes_one": "{{count}} Minute",
@@ -1216,7 +1223,8 @@
     "stats": {
       "lastCopies": "Letzte Kopien",
       "stored": "{{taken}} von {{total}} gesichert",
-      "lastCopiesHint": "Im letzten Lauf",
+      "keepHint_one": "Behält {{count}} je Repository",
+      "keepHint_other": "Behält {{count}} je Repository",
       "passwordSet": "Festgelegt",
       "passwordMissing": "Nicht festgelegt",
       "passwordHint": "Verschlüsselt jede Kopie"

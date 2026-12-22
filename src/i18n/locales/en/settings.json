@@ -426,7 +426,7 @@
       "target": {
         "label": "Export to",
         "file": "File (download)",
-        "repositoryHint": "Stored as the current configuration backup of the repository; the one before it is kept as the previous one."
+        "repositoryHint": "Stored as a configuration backup of this server. The newest 14 made by hand are kept in the repository."
       },
       "source": {
         "label": "Import from",

@@ -33,7 +33,7 @@ import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from
 import { readableApplianceText } from "@/lib/applianceText";
 import { uniqueVms } from "@/lib/vmSize";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
-import { configBackupScopeSummary } from "@/lib/config-backup";
+import { CONFIG_BACKUP_KEEP, configBackupScopeSummary } from "@/lib/config-backup";
 import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
 import {
   mapReplication,
@@ -69,7 +69,7 @@ import type {
   InventoryBackupRef,
   InventoryBackupResult,
   InventoryBackupSettings,
-  ConfigBackupWhich,
+  ConfigBackupChoice,
   ManifestOutcome,
   RepositoryConfigBackups,
   RepositoryScanReport,
@@ -1167,6 +1167,7 @@ function mapConfigBackup(job: Dict): ConfigBackupSettings {
   return {
     repositories: list(raw.repositories).map((r) => ({ id: str(r.id), name: strOrNull(r.name) })),
     passwordSet: raw.password_set === true,
+    keep: num(raw.keep, CONFIG_BACKUP_KEEP.default),
     schedule: mapFullSchedule(job.schedule),
     lastResults: list(raw.last_results).map(
       (entry): ConfigBackupResult => ({
@@ -1174,8 +1175,10 @@ function mapConfigBackup(job: Dict): ConfigBackupSettings {
         repositoryName: strOrNull(entry.repository_name),
         ok: str(entry.status) === "ok",
         message: strOrNull(entry.message),
+        name: strOrNull(entry.name),
         location: strOrNull(entry.location),
-        previousKept: entry.previous_kept === true,
+        removed: strList(entry.removed),
+        held: strList(entry.held),
         heldUntil: strOrNull(asDict(entry.object_lock).held_until),
         sizeBytes: num(entry.size_bytes),
         createdAt: strOrNull(entry.created_at),
@@ -2482,6 +2485,7 @@ export async function createConfigBackupJob(input: ConfigBackupJobInput): Promis
         description: input.description,
         repo_ids: input.repositoryIds,
         password: input.password,
+        keep: input.keep,
         schedule: input.schedule ? fullScheduleToWire({ ...input.schedule, enabled: input.enabled }) : null,
         enabled: input.enabled,
       }),
@@ -2500,6 +2504,7 @@ export async function updateConfigBackupJob(id: string, patch: Partial<ConfigBac
   if (patch.description !== undefined) body.description = patch.description;
   if (patch.repositoryIds) body.repo_ids = patch.repositoryIds;
   if (patch.password) body.password = patch.password;
+  if (patch.keep !== undefined) body.keep = patch.keep;
   if (patch.schedule !== undefined) {
     body.schedule = patch.schedule && fullScheduleToWire({ ...patch.schedule, enabled });
   }
@@ -3388,8 +3393,17 @@ function mapRebuildReport(raw: Dict): RebuildReport {
       serverId,
       sessions: num(count),
     })),
-    hasConfigBackup: Object.keys(config).length > 0,
-    usedConfigBackup: config.used === true,
+    unusedConfigBackups:
+      config.used === true ? 0 : Object.values(asDict(config.servers)).reduce<number>((sum, count) => sum + num(count), 0),
+    usedConfigBackup:
+      config.used === true
+        ? {
+            name: str(config.name),
+            serverId: str(config.server_id),
+            serverName: strOrNull(config.server_name),
+            createdAt: strOrNull(config.created_at),
+          }
+        : null,
     jobDefinitionsAt: definitions.used === true ? strOrNull(definitions.created_at) : null,
     gfsRestored: num(states.gfs),
     binRestored: num(states.recycle_bin),
@@ -3416,7 +3430,7 @@ export async function rebuildRepository(id: string, input: RebuildRequest): Prom
   const body: Dict = { dry_run: input.dryRun, wait: input.dryRun };
   if (input.configBackupPassword) {
     body.config_backup_password = input.configBackupPassword;
-    body.config_backup = input.configBackup ?? "current";
+    Object.assign(body, configBackupFields("config_backup", input.configBackup));
   }
   if (input.adoptServerId) body.adopt_server_id = input.adoptServerId;
   const res = asDict(
@@ -3732,8 +3746,8 @@ function mapCounts(raw: unknown): Record<string, number> {
 
 /**
  * The same export, stored in a repository (`POST /system/catalog-snapshot` with
- * `repo_id`) as its current configuration backup. The one it replaces is kept
- * as the previous one, both under the repository's Object Lock when it has one.
+ * `repo_id`) as a configuration backup of this server. The newest 14 made by
+ * hand are kept, each under the repository's Object Lock when it has one.
  */
 export async function storeConfigBackup(repositoryId: string, password: string): Promise<StoredConfigBackup> {
   const res = asDict(
@@ -3747,8 +3761,11 @@ export async function storeConfigBackup(repositoryId: string, password: string):
   return {
     repositoryId: str(stored.repository_id) || repositoryId,
     repositoryName: str(stored.repository_name),
+    name: str(stored.name),
     location: str(stored.location),
-    previousKept: stored.previous_kept === true,
+    earlierKept: num(stored.earlier_kept),
+    removed: strList(stored.removed),
+    held: strList(stored.held),
     createdAt: strOrNull(stored.created_at),
     sizeBytes: num(stored.size_bytes),
     objectLock: lock && {
@@ -3970,26 +3987,43 @@ export async function inventoryBackupGuide(
   };
 }
 
-/** The configuration backups a repository holds, as they read without their
- *  password (`GET /system/config-backups`). */
+/** The configuration backups a repository holds, of every server that wrote
+ *  some, as they read without their password (`GET /system/config-backups`). */
 export async function listConfigBackups(repositoryId: string): Promise<RepositoryConfigBackups> {
   const res = asDict(await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`));
-  const which = (value: unknown): ConfigBackupWhich => (value === "previous" ? "previous" : "current");
   return {
     repositoryId,
+    servers: (Array.isArray(res.servers) ? res.servers.map(asDict) : []).map((server) => ({
+      serverId: str(server.server_id),
+      serverName: strOrNull(server.server_name),
+      thisServer: server.this_server === true,
+      count: num(server.count),
+      newestAt: strOrNull(server.newest_at),
+    })),
     copies: (Array.isArray(res.copies) ? res.copies.map(asDict) : []).map(
       (copy): ConfigBackupCopy => ({
-        which: which(copy.copy),
+        name: str(copy.name),
+        copy: copy.copy === "current" || copy.copy === "previous" ? copy.copy : null,
         error: strOrNull(copy.error),
         createdAt: strOrNull(copy.created_at),
-        serverId: strOrNull(copy.server_id),
+        serverId: str(copy.server_id),
+        serverName: strOrNull(copy.server_name),
+        thisServer: copy.this_server === true,
+        jobId: strOrNull(copy.job_id),
+        jobName: strOrNull(copy.job_name),
         productVersion: strOrNull(copy.product_version),
         counts: mapCounts(copy.counts),
         sizeBytes: num(copy.size_bytes),
       }),
     ),
-    missing: strList(res.missing).map(which),
   };
+}
+
+/** A chosen configuration backup on the wire: its name in the field the
+ *  request has for it, and always its server, since the backup of another
+ *  server is refused without. None chosen means this server's newest. */
+function configBackupFields(field: "which" | "config_backup", choice: ConfigBackupChoice | null | undefined): Dict {
+  return choice ? { [field]: choice.name, from_server: choice.serverId } : { [field]: "current" };
 }
 
 /** A file's bytes as base64, without holding a second binary-string copy. */
@@ -4018,9 +4052,9 @@ export async function importCatalogSnapshot(file: Blob, password: string): Promi
 export async function restoreConfigBackup(
   repositoryId: string,
   password: string,
-  which: ConfigBackupWhich,
+  choice: ConfigBackupChoice | null,
 ): Promise<CatalogImportResult> {
-  return restoreCatalog({ password, repo_id: repositoryId, which });
+  return restoreCatalog({ password, repo_id: repositoryId, ...configBackupFields("which", choice) });
 }
 
 async function restoreCatalog(body: Dict): Promise<CatalogImportResult> {

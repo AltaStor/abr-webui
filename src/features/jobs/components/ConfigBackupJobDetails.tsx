@@ -45,7 +45,7 @@ export function ConfigBackupTiles({ settings }: { settings: ConfigBackupSettings
               : t("common:generic.na")}
           </span>
         }
-        hint={t("configBackup.stats.lastCopiesHint")}
+        hint={t("configBackup.stats.keepHint", { count: settings.keep })}
       />
       <KpiCard
         density="compact"
@@ -115,10 +115,13 @@ function RepositoryResult({ name, result }: { name: string; result?: ConfigBacku
       {result?.ok && (
         <>
           <p className="nums text-xs text-muted-foreground">
-            <DateTime value={result.createdAt} /> · {formatBytes(result.sizeBytes)} ·{" "}
-            {t(result.previousKept ? "configBackup.previousKept" : "configBackup.noPrevious")}
+            <DateTime value={result.createdAt} /> · {formatBytes(result.sizeBytes)}
+            {result.removed.length > 0 && ` · ${t("configBackup.removed", { count: result.removed.length })}`}
           </p>
           {result.location && <p className="break-all font-mono text-[11px] text-muted-foreground">{result.location}</p>}
+          {result.held.length > 0 && (
+            <p className="text-xs text-immutable-text">{t("configBackup.held", { count: result.held.length })}</p>
+          )}
           {result.heldUntil && (
             <p className="flex items-center gap-1 text-xs text-immutable-text">
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />

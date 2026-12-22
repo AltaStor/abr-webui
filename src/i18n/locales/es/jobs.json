@@ -1174,6 +1174,10 @@
       "newPassword": "Nueva contraseña",
       "keepPassword": "Déjelo vacío para conservar la contraseña actual.",
       "oldCopies": "Las copias ya guardadas solo se abren con la contraseña con la que se hicieron.",
+      "keep": "Copias que se conservan",
+      "keepHint": "Cuántas de sus copias conserva el trabajo en cada repositorio. Las más antiguas se eliminan tras cada ejecución, salvo que Object Lock aún las retenga. Un trabajo cada hora hace 14 en 14 horas.",
+      "keepUnit_one": "copia por repositorio",
+      "keepUnit_other": "copias por repositorio",
       "periodic": "Periódico",
       "every": "Cada",
       "noSchedule": "Sin programación",
@@ -1185,14 +1189,17 @@
     "passwordWarning": "La copia contiene las credenciales y las claves de cifrado del catálogo, protegidas solo por esta contraseña. La contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Guárdela fuera de este dispositivo.",
     "confirmLabel": "Repita la contraseña",
     "passwordHint": "Al menos {{count}} caracteres.",
-    "previousKept": "la copia que había se conserva como la anterior",
-    "noPrevious": "no se conservó ninguna copia anterior",
+    "removed_one": "{{count}} copia más antigua eliminada",
+    "removed_other": "{{count}} copias más antiguas eliminadas",
+    "held_one": "{{count}} copia más antigua aún retenida por Object Lock",
+    "held_other": "{{count}} copias más antiguas aún retenidas por Object Lock",
     "lockedUntil": "Protegida por Object Lock hasta el",
     "encryption": "Con la contraseña del trabajo",
     "errors": {
       "repository": "Seleccione al menos un repositorio.",
       "tooShort": "Introduzca una contraseña de al menos {{count}} caracteres.",
-      "mismatch": "Las contraseñas no coinciden."
+      "mismatch": "Las contraseñas no coinciden.",
+      "keep": "Conserve entre {{min}} y {{max}} copias."
     },
     "firstRun": {
       "disabled": "cuando lo habilite"
@@ -1202,8 +1209,8 @@
       "configuration": "Configuración del dispositivo",
       "repositories": "Repositorios",
       "nextRun": "Próxima ejecución",
-      "copies": "Copias conservadas",
-      "copiesValue": "Actual y anterior"
+      "keepValue_one": "{{count}} por repositorio",
+      "keepValue_other": "{{count}} por repositorio"
     },
     "interval": {
       "minutes_one": "{{count}} minuto",
@@ -1216,7 +1223,8 @@
     "stats": {
       "lastCopies": "Últimas copias",
       "stored": "{{taken}} de {{total}} guardadas",
-      "lastCopiesHint": "En la última ejecución",
+      "keepHint_one": "Conserva {{count}} por repositorio",
+      "keepHint_other": "Conserva {{count}} por repositorio",
       "passwordSet": "Definida",
       "passwordMissing": "Sin definir",
       "passwordHint": "Cifra cada copia"

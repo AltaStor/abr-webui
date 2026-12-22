@@ -1977,6 +1977,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     rebuildRepository: (id, input) => {
       const state = handle.get();
       const sessions = state.restorePoints.filter((point) => point.repositoryId === id).length;
+      const used = input.configBackupPassword ? simConfigBackups.find(id, input.configBackup) : undefined;
       return Promise.resolve({
         ok: true,
         report: {
@@ -1998,8 +1999,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           brokenLinks: [],
           skipped: [],
           foreignServers: [],
-          hasConfigBackup: false,
-          usedConfigBackup: false,
+          unusedConfigBackups: used ? 0 : simConfigBackups.list(id).copies.filter((c) => c.thisServer).length,
+          usedConfigBackup: used ?? null,
           jobDefinitionsAt: null,
           gfsRestored: 0,
           binRestored: 0,
@@ -2060,8 +2061,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       handle.set((s) => ({ revision: s.revision + 1 }));
       return new Promise((resolve) => setTimeout(() => resolve({ ok: true, value }), 800));
     },
-    restoreConfigBackup: (id, _password, which) => {
-      const value = simConfigBackups.restore(id, which);
+    restoreConfigBackup: (id, _password, choice) => {
+      const value = simConfigBackups.restore(id, choice);
       return new Promise((resolve) =>
         setTimeout(
           () =>

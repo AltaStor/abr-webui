@@ -571,7 +571,7 @@ export default function JobDetailPage() {
                         value={config.repositories.map((r) => r.name ?? r.id).join(", ")}
                       />
                       <Detail label={t("configBackup.summary.stores")} value={t("configBackup.summary.configuration")} />
-                      <Detail label={t("configBackup.summary.copies")} value={t("configBackup.summary.copiesValue")} />
+                      <Detail label={t("configBackup.form.keep")} value={t("configBackup.summary.keepValue", { count: config.keep })} />
                       <Detail label={t("about.encryption")} value={t("configBackup.encryption")} />
                     </>
                   ) : inventory ? (

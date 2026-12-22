@@ -32,7 +32,7 @@ const FILE = "file";
 
 /**
  * Export the catalog under a new password: into a file this browser downloads,
- * or into a repository as its current configuration backup (ABR-786). Given a
+ * or into a repository as a configuration backup of this server (ABR-786). Given a
  * repository, it goes there and nothing else is offered.
  */
 export function CatalogExportForm({ repository, onDone }: { repository?: Repository; onDone?: () => void }) {
@@ -191,8 +191,8 @@ export function CatalogExportForm({ repository, onDone }: { repository?: Reposit
   );
 }
 
-/** Where a configuration backup went, what became of the one before it and
- *  until when the repository holds both. */
+/** Where a configuration backup went, how many earlier ones of this server stay
+ *  and until when the repository holds it. */
 function StoredView({ stored }: { stored: StoredConfigBackup }) {
   const { t } = useTranslation("repositories");
   return (
@@ -206,7 +206,15 @@ function StoredView({ stored }: { stored: StoredConfigBackup }) {
         {formatBytes(stored.sizeBytes)} · {countOf("job", stored.counts.jobs ?? 0)},{" "}
         {countOf("restorePoint", stored.counts.backups ?? 0)}
       </p>
-      <p className="first-letter:uppercase">{t(stored.previousKept ? "jobs:configBackup.previousKept" : "jobs:configBackup.noPrevious")}</p>
+      <p>
+        {stored.earlierKept > 0
+          ? t("configBackups.earlierKept", { count: stored.earlierKept })
+          : t("configBackups.noEarlier")}
+        {stored.removed.length > 0 && ` ${t("configBackups.removed", { count: stored.removed.length })}`}
+      </p>
+      {stored.held.length > 0 && (
+        <p className="text-immutable-text">{t("configBackups.held", { count: stored.held.length })}</p>
+      )}
       {stored.objectLock && (
         <p className="flex items-center gap-1.5 text-immutable-text">
           <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />

@@ -1494,6 +1494,10 @@
       "newPassword": "New password",
       "keepPassword": "Leave empty to keep the current password.",
       "oldCopies": "Copies already stored still open only with the password they were made with.",
+      "keep": "Backups to keep",
+      "keepHint": "How many of its backups the job keeps in each repository. Older ones are removed after each run, unless Object Lock still holds them. An hourly job makes 14 in 14 hours.",
+      "keepUnit_one": "backup per repository",
+      "keepUnit_other": "backups per repository",
       "periodic": "Periodic",
       "every": "Every",
       "noSchedule": "No schedule",
@@ -1505,14 +1509,17 @@
     "passwordWarning": "The backup holds the credentials and encryption keys in the catalog, protected only by this password. The password cannot be recovered, and without it the backup cannot be restored. Keep it somewhere other than this appliance.",
     "confirmLabel": "Repeat the password",
     "passwordHint": "At least {{count}} characters.",
-    "previousKept": "the copy before it is kept as the previous one",
-    "noPrevious": "no earlier copy was kept",
+    "removed_one": "{{count}} older backup removed",
+    "removed_other": "{{count}} older backups removed",
+    "held_one": "{{count}} older backup still held by Object Lock",
+    "held_other": "{{count}} older backups still held by Object Lock",
     "lockedUntil": "Protected by Object Lock until",
     "encryption": "With the job’s password",
     "errors": {
       "repository": "Select at least one repository.",
       "tooShort": "Enter a password of at least {{count}} characters.",
-      "mismatch": "The passwords don't match."
+      "mismatch": "The passwords don't match.",
+      "keep": "Keep between {{min}} and {{max}} backups."
     },
     "firstRun": {
       "disabled": "after you enable it"
@@ -1522,8 +1529,8 @@
       "configuration": "Appliance configuration",
       "repositories": "Repositories",
       "nextRun": "Next run",
-      "copies": "Copies kept",
-      "copiesValue": "Current and previous"
+      "keepValue_one": "{{count}} per repository",
+      "keepValue_other": "{{count}} per repository"
     },
     "interval": {
       "minutes_one": "{{count}} minute",
@@ -1536,7 +1543,8 @@
     "stats": {
       "lastCopies": "Last copies",
       "stored": "{{taken}} of {{total}} stored",
-      "lastCopiesHint": "In the last run",
+      "keepHint_one": "Keeps {{count}} per repository",
+      "keepHint_other": "Keeps {{count}} per repository",
       "passwordSet": "Set",
       "passwordMissing": "Not set",
       "passwordHint": "Encrypts every copy"

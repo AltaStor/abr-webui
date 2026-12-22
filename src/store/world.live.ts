@@ -1462,8 +1462,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     diffInventoryBackup: (ref, password, other) => configBackupOutcome(() => api.diffInventoryBackup(ref, password, other)),
     inventoryBackupGuide: (ref, password, ask) => configBackupOutcome(() => api.inventoryBackupGuide(ref, password, ask)),
 
-    restoreConfigBackup: async (id, password, which) => {
-      const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, which));
+    restoreConfigBackup: async (id, password, choice) => {
+      const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, choice));
       // Every record the archive holds may have changed, the repository it was
       // read from included: its restored record can take the place of this one.
       // A hydrate already under way may have read them before they did.

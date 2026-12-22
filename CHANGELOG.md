@@ -10,7 +10,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started
     by hand. The job list names every repository and filters by job type; the job page shows the last result in each
     repository, with the reason where one refused the copy. Creating one takes the permission `system.export`.
-  - The repository details list the current and the previous copy, with Back up now and Restore.
+  - The repository details list every backup kept there under the server that made it, with Back up now and Restore
+    (ABR-958). A restore, there or from Settings, and Rebuild from repository take any of them, and warn before one of
+    another server is used. Without a backup of its own to offer, an appliance that holds restore points asks which.
+  - A job keeps as many of its backups in each repository as it is set to, 14 by default (ABR-958). Its page says how
+    many older ones the last run removed and how many Object Lock still holds.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
 - Restore points whose manifest is not in their repository yet are marked as such (ABR-786), on the VM page, in a job's

@@ -370,7 +370,7 @@
       "target": {
         "label": "Exportar a",
         "file": "Archivo (descarga)",
-        "repositoryHint": "Se guarda como la copia de configuración actual del repositorio; la que había se conserva como la anterior."
+        "repositoryHint": "Se guarda como copia de configuración de este servidor. En el repositorio se conservan las 14 más recientes hechas a mano."
       },
       "source": {
         "label": "Importar desde",

@@ -31,7 +31,7 @@ import type {
   InventoryBackupJobSaved,
   InventoryBackupList,
   InventoryBackupRef,
-  ConfigBackupWhich,
+  ConfigBackupChoice,
   CreateEnvironmentInput,
   CreateRepositoryInput,
   Environment,
@@ -429,11 +429,12 @@ export interface WorldState extends WorldData {
   listConfigBackups(repositoryId: string): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
   /** Export the configuration into a repository now. */
   storeConfigBackup(repositoryId: string, password: string): Promise<ConfigBackupOutcome<StoredConfigBackup>>;
-  /** Import a repository's configuration backup over this appliance's records. */
+  /** Import a repository's configuration backup over this appliance's records:
+   *  the one named, or with null this server's newest. */
   restoreConfigBackup(
     repositoryId: string,
     password: string,
-    which: ConfigBackupWhich,
+    choice: ConfigBackupChoice | null,
   ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
   /* ------------- inventory backups (ABR-813); never reject ------------- */
   /** The inventory backups of an inventory, or in a repository. */

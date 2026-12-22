@@ -18,12 +18,11 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
 import { downloadText } from "@/lib/download";
-import { formatDateTime } from "@/lib/format";
 import { queryClient } from "@/lib/query";
 import { apiErrorCode, apiErrorMessage, importCatalogSnapshot } from "@/services/api.http";
 import { refreshWorld, useWorldStore } from "@/store/world";
-import type { CatalogImportResult, ConfigBackupWhich, Repository } from "@/types";
-import { useConfigBackups } from "./useConfigBackups";
+import type { CatalogImportResult, Repository } from "@/types";
+import { ConfigBackupPicker, useConfigBackupPick } from "./ConfigBackupPicker";
 
 /** The "archive file" source: a select item can't be "". */
 const FILE = "file";
@@ -60,7 +59,6 @@ export function CatalogImportDialog({
   const fileInput = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState(FILE);
   const [file, setFile] = useState<File | null>(null);
-  const [which, setWhich] = useState<ConfigBackupWhich>("current");
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState(false);
   const [pending, setPending] = useState(false);
@@ -69,6 +67,7 @@ export function CatalogImportDialog({
 
   const source = repository?.id ?? chosen;
   const fromFile = source === FILE;
+  const backup = useConfigBackupPick(open && !fromFile ? source : null);
 
   const close = (next: boolean) => {
     if (pending) return;
@@ -77,7 +76,7 @@ export function CatalogImportDialog({
     // A password must not outlive the dialog it was typed into.
     setChosen(FILE);
     setFile(null);
-    setWhich("current");
+    backup.pick(null);
     setPassword("");
     setTouched(false);
     setError(null);
@@ -99,7 +98,7 @@ export function CatalogImportDialog({
     e.preventDefault();
     setTouched(true);
     setError(null);
-    if ((fromFile && !file) || !password) return;
+    if ((fromFile ? !file : backup.loading || backup.missing) || !password) return;
     if (fromFile && !live) {
       toast.info(t("toast.connectLive"));
       return;
@@ -113,7 +112,7 @@ export function CatalogImportDialog({
         name = (file as File).name;
         refreshWorld();
       } else {
-        const outcome = await restoreConfigBackup(source, password, which);
+        const outcome = await restoreConfigBackup(source, password, backup.choice);
         if (!outcome.ok) {
           setError(refusal(outcome.code, outcome.message));
           return;
@@ -167,7 +166,7 @@ export function CatalogImportDialog({
                   value={chosen}
                   onValueChange={(value) => {
                     setChosen(value);
-                    setWhich("current");
+                    backup.pick(null);
                     setError(null);
                   }}
                   disabled={pending}
@@ -223,14 +222,16 @@ export function CatalogImportDialog({
                 {fileError && <p className="text-xs text-danger-text">{fileError}</p>}
               </div>
             ) : (
-              <CopySelect
-                repositoryId={source}
-                value={which}
+              <ConfigBackupPicker
+                id="config-restore-copy"
+                use="restore"
+                value={backup}
                 onChange={(next) => {
-                  setWhich(next);
+                  backup.pick(next);
                   setError(null);
                 }}
                 disabled={pending}
+                showProblem={touched}
               />
             )}
 
@@ -263,7 +264,7 @@ export function CatalogImportDialog({
               <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => close(false)}>
                 {t("common:actions.cancel")}
               </Button>
-              <Button type="submit" size="sm" disabled={pending} data-testid="escrow-import-submit">
+              <Button type="submit" size="sm" disabled={pending || (!fromFile && backup.loading)} data-testid="escrow-import-submit">
                 {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <DatabaseArrowDown className="h-3.5 w-3.5" />}
                 {fromFile
                   ? t(pending ? "security.keyEscrow.import.importing" : "security.keyEscrow.import.submit")
@@ -274,46 +275,6 @@ export function CatalogImportDialog({
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Which of a repository's two copies to bring back, each with its time once
- *  the repository has been read. A copy it lacks cannot be picked. */
-function CopySelect({
-  repositoryId,
-  value,
-  onChange,
-  disabled,
-}: {
-  repositoryId: string;
-  value: ConfigBackupWhich;
-  onChange: (next: ConfigBackupWhich) => void;
-  disabled: boolean;
-}) {
-  const { t } = useTranslation("repositories");
-  const { data } = useConfigBackups(repositoryId);
-  const held = data?.ok ? data.value : null;
-  const note = (which: ConfigBackupWhich) => {
-    if (held?.missing.includes(which)) return t("configBackups.missing");
-    const copy = held?.copies.find((c) => c.which === which);
-    return copy?.error ? t("configBackups.unreadableShort") : copy?.createdAt ? formatDateTime(copy.createdAt) : null;
-  };
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor="config-restore-copy">{t("configBackups.copyLabel")}</Label>
-      <Select value={value} onValueChange={(next) => onChange(next as ConfigBackupWhich)} disabled={disabled}>
-        <SelectTrigger id="config-restore-copy">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {(["current", "previous"] as const).map((which) => (
-            <SelectItem key={which} value={which} disabled={held?.missing.includes(which)}>
-              {[t(`configBackups.which.${which}`), note(which)].filter(Boolean).join(" · ")}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }
 

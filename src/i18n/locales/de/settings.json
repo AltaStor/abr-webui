@@ -370,7 +370,7 @@
       "target": {
         "label": "Exportieren nach",
         "file": "Datei (Download)",
-        "repositoryHint": "Wird als aktuelle Konfigurationssicherung des Repositorys abgelegt; die bisherige bleibt als vorherige erhalten."
+        "repositoryHint": "Wird als Konfigurationssicherung dieses Servers abgelegt. Die neuesten 14 von Hand erstellten bleiben im Repository."
       },
       "source": {
         "label": "Importieren aus",

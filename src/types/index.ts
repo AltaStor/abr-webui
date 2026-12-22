@@ -864,6 +864,8 @@ export interface ConfigBackupSettings {
   repositories: { id: string; name: string | null }[];
   /** The stored password encrypts every copy. It is never returned. */
   passwordSet: boolean;
+  /** How many of the backups it made the job keeps in each repository. */
+  keep: number;
   /** Null: the job runs only when started. */
   schedule: FullBackupSchedule | null;
   /** How the last run went in each repository; empty before the first. */
@@ -877,9 +879,12 @@ export interface ConfigBackupResult {
   ok: boolean;
   /** Why this repository refused it. */
   message: string | null;
+  /** The backup's name in the repository. */
+  name: string | null;
   location: string | null;
-  /** The copy it replaced is kept as the previous one. */
-  previousKept: boolean;
+  /** Older backups of the job this run deleted, and those Object Lock still holds. */
+  removed: string[];
+  held: string[];
   /** Under the repository's Object Lock until then. */
   heldUntil: string | null;
   sizeBytes: number;
@@ -895,32 +900,58 @@ export interface ConfigBackupJobInput {
   repositoryIds: string[];
   /** Null: leave the stored one, on an edit only. */
   password: string | null;
+  /** How many backups the job keeps in each repository. */
+  keep: number;
   /** Null: no schedule. Omitted on an edit that does not change it, which
    *  would otherwise move the next run. */
   schedule?: FullBackupSchedule | null;
   enabled: boolean;
 }
 
-export type ConfigBackupWhich = "current" | "previous";
-
 /** A configuration backup stored in a repository, read without its password
- *  (GET /system/config-backups). `error` says why a copy cannot be read; it
- *  then has nothing else. */
+ *  (GET /system/config-backups). `error` says why one cannot be read; it then
+ *  has only its name, time, server and job. A name is unique per server. */
 export interface ConfigBackupCopy {
-  which: ConfigBackupWhich;
+  name: string;
+  /** The newest and the one before it of the server a restore takes when none
+   *  is named; null for every other backup. */
+  copy: "current" | "previous" | null;
   error: string | null;
   createdAt: string | null;
-  serverId: string | null;
+  serverId: string;
+  /** The host name; a backup may not say it. */
+  serverName: string | null;
+  thisServer: boolean;
+  /** Null for a backup made by hand. */
+  jobId: string | null;
+  jobName: string | null;
   productVersion: string | null;
   /** Records by table, as in an export's manifest. */
   counts: Record<string, number>;
   sizeBytes: number;
 }
 
+/** A server with configuration backups in a repository. */
+export interface ConfigBackupServer {
+  serverId: string;
+  serverName: string | null;
+  thisServer: boolean;
+  count: number;
+  newestAt: string | null;
+}
+
 export interface RepositoryConfigBackups {
   repositoryId: string;
+  /** This server first, then by their newest backup. */
+  servers: ConfigBackupServer[];
+  /** Newest first within a server. */
   copies: ConfigBackupCopy[];
-  missing: ConfigBackupWhich[];
+}
+
+/** One configuration backup of a repository, to restore or rebuild from. */
+export interface ConfigBackupChoice {
+  name: string;
+  serverId: string;
 }
 
 /** Where an export into a repository went (`config_backup` of POST
@@ -928,8 +959,13 @@ export interface RepositoryConfigBackups {
 export interface StoredConfigBackup {
   repositoryId: string;
   repositoryName: string;
+  name: string;
   location: string;
-  previousKept: boolean;
+  /** How many earlier backups of this server stay in the repository. */
+  earlierKept: number;
+  /** Older backups it deleted, and those Object Lock still holds. */
+  removed: string[];
+  held: string[];
   createdAt: string | null;
   sizeBytes: number;
   /** Null without Object Lock. */
@@ -2078,7 +2114,8 @@ export interface RebuildRequest {
   dryRun: boolean;
   /** The password of the repository's configuration backup, to take what it recorded. */
   configBackupPassword?: string;
-  configBackup?: "current" | "previous";
+  /** Which one. Left out: this server's newest. */
+  configBackup?: ConfigBackupChoice;
   /** A server without restore points goes on as this one, and takes its sessions. */
   adoptServerId?: string;
 }
@@ -2114,9 +2151,11 @@ export interface RebuildReport {
   skipped: { session: string; kind: string; reason: string }[];
   /** Sessions of other servers, by server ID. */
   foreignServers: { serverId: string; sessions: number }[];
-  /** The repository holds a configuration backup that was not opened. */
-  hasConfigBackup: boolean;
-  usedConfigBackup: boolean;
+  /** How many configuration backups the repository holds that this server
+   *  could take; 0 when one was used. */
+  unusedConfigBackups: number;
+  /** The configuration backup the rebuild took from. */
+  usedConfigBackup: Pick<ConfigBackupCopy, "name" | "serverId" | "serverName" | "createdAt"> | null;
   jobDefinitionsAt: string | null;
   gfsRestored: number;
   binRestored: number;

@@ -1174,6 +1174,10 @@
       "newPassword": "Nouveau mot de passe",
       "keepPassword": "Laissez vide pour conserver le mot de passe actuel.",
       "oldCopies": "Les copies déjà enregistrées ne s’ouvrent qu’avec le mot de passe avec lequel elles ont été faites.",
+      "keep": "Sauvegardes à conserver",
+      "keepHint": "Combien de ses sauvegardes la tâche conserve dans chaque référentiel. Les plus anciennes sont supprimées après chaque exécution, sauf si Object Lock les retient encore. Une tâche horaire en fait 14 en 14 heures.",
+      "keepUnit_one": "sauvegarde par référentiel",
+      "keepUnit_other": "sauvegardes par référentiel",
       "periodic": "Périodique",
       "every": "Toutes les",
       "noSchedule": "Sans planification",
@@ -1185,14 +1189,17 @@
     "passwordWarning": "La sauvegarde contient les identifiants et les clés de chiffrement du catalogue, protégés uniquement par ce mot de passe. Il est impossible de le récupérer et, sans lui, la sauvegarde ne peut pas être restaurée. Conservez-le ailleurs que sur cette appliance.",
     "confirmLabel": "Répéter le mot de passe",
     "passwordHint": "Au moins {{count}} caractères.",
-    "previousKept": "la copie qui existait est conservée comme précédente",
-    "noPrevious": "aucune copie antérieure n’a été conservée",
+    "removed_one": "{{count}} sauvegarde plus ancienne supprimée",
+    "removed_other": "{{count}} sauvegardes plus anciennes supprimées",
+    "held_one": "{{count}} sauvegarde plus ancienne encore retenue par Object Lock",
+    "held_other": "{{count}} sauvegardes plus anciennes encore retenues par Object Lock",
     "lockedUntil": "Protégée par Object Lock jusqu’au",
     "encryption": "Avec le mot de passe de la tâche",
     "errors": {
       "repository": "Sélectionnez au moins un référentiel.",
       "tooShort": "Saisissez un mot de passe d’au moins {{count}} caractères.",
-      "mismatch": "Les mots de passe ne correspondent pas."
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "keep": "Conservez entre {{min}} et {{max}} sauvegardes."
     },
     "firstRun": {
       "disabled": "une fois activée"
@@ -1202,8 +1209,8 @@
       "configuration": "Configuration de l’appliance",
       "repositories": "Référentiels",
       "nextRun": "Prochaine exécution",
-      "copies": "Copies conservées",
-      "copiesValue": "Actuelle et précédente"
+      "keepValue_one": "{{count}} par référentiel",
+      "keepValue_other": "{{count}} par référentiel"
     },
     "interval": {
       "minutes_one": "{{count}} minute",
@@ -1216,7 +1223,8 @@
     "stats": {
       "lastCopies": "Dernières copies",
       "stored": "{{taken}} sur {{total}} enregistrées",
-      "lastCopiesHint": "Lors de la dernière exécution",
+      "keepHint_one": "En conserve {{count}} par référentiel",
+      "keepHint_other": "En conserve {{count}} par référentiel",
       "passwordSet": "Défini",
       "passwordMissing": "Non défini",
       "passwordHint": "Chiffre chaque copie"

@@ -18,6 +18,8 @@ import { DateTime } from "@/components/DateTime";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { ConfigBackupPicker, useConfigBackupPick } from "@/features/config-backup/ConfigBackupPicker";
+import { configServerName } from "@/lib/config-backup";
 import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
 import type { KeyReport, RebuildRecord, RebuildReport, Repository } from "@/types";
@@ -43,7 +45,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
   const canImport = useCan("system.import");
   const [useConfigBackup, setUseConfigBackup] = useState(false);
   const [password, setPassword] = useState("");
-  const [previous, setPrevious] = useState(false);
+  const backup = useConfigBackupPick(open && useConfigBackup && repo ? repo.id : null);
   const [adoptServerId, setAdoptServerId] = useState("");
   const [report, setReport] = useState<RebuildReport | null>(null);
   const [busy, setBusy] = useState<"checking" | "rebuilding" | null>(null);
@@ -53,11 +55,12 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
   useEffect(() => {
     setUseConfigBackup(false);
     setPassword("");
-    setPrevious(false);
+    backup.pick(null);
     setAdoptServerId("");
     setReport(null);
     setBusy(null);
     setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, repo?.id]);
 
   if (!repo) return null;
@@ -70,7 +73,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
     const result = await rebuildRepository(repo.id, {
       dryRun,
       configBackupPassword: useConfigBackup ? password : undefined,
-      configBackup: previous ? "previous" : "current",
+      configBackup: (useConfigBackup && backup.choice) || undefined,
       adoptServerId: adopt || undefined,
     });
     setBusy(null);
@@ -85,7 +88,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
     setError(null);
   };
 
-  const ready = !useConfigBackup || password.length > 0;
+  const ready = !useConfigBackup || (password.length > 0 && !backup.loading && !backup.missing);
 
   return (
     <Dialog open={open} onOpenChange={(next) => busy !== "rebuilding" && onOpenChange(next)}>
@@ -109,23 +112,25 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
               </span>
             </label>
             {useConfigBackup && (
-              <div className="space-y-2 pl-7">
-                <Label htmlFor="rebuild-password">{t("rebuild.password")}</Label>
-                <PasswordInput
-                  id="rebuild-password"
-                  value={password}
-                  onChange={(e) => change(() => setPassword(e.target.value))}
-                  autoComplete="off"
+              <div className="space-y-4 pl-7">
+                <ConfigBackupPicker
+                  id="rebuild-config-backup"
+                  use="rebuild"
+                  value={backup}
+                  onChange={(next) => change(() => backup.pick(next))}
                   disabled={busy !== null}
+                  showProblem={password.length > 0}
                 />
-                <label className="flex items-center gap-2.5 text-sm">
-                  <Checkbox
-                    checked={previous}
-                    onCheckedChange={(checked) => change(() => setPrevious(checked === true))}
+                <div className="space-y-2">
+                  <Label htmlFor="rebuild-password">{t("rebuild.password")}</Label>
+                  <PasswordInput
+                    id="rebuild-password"
+                    value={password}
+                    onChange={(e) => change(() => setPassword(e.target.value))}
+                    autoComplete="off"
                     disabled={busy !== null}
                   />
-                  {t("rebuild.previousCopy")}
-                </label>
+                </div>
               </div>
             )}
           </div>
@@ -199,6 +204,16 @@ function ReportView({
           known: report.alreadyRegistered,
         })}
       </p>
+      {report.usedConfigBackup && (
+        <p>
+          <Trans
+            i18nKey="rebuild.usedConfigBackup"
+            ns="repositories"
+            values={{ server: configServerName(report.usedConfigBackup) }}
+            components={{ 1: <DateTime value={report.usedConfigBackup.createdAt} /> }}
+          />
+        </p>
+      )}
       {report.fromConfigBackup > 0 && <p>{t("rebuild.fromConfigBackup", { count: report.fromConfigBackup })}</p>}
       {report.jobDefinitionsAt && (
         <p>
@@ -217,9 +232,13 @@ function ReportView({
           <p>{t("rebuild.broken", { missing: report.missing, broken: report.chainBroken })}</p>
         </Note>
       )}
-      {dry && report.hasConfigBackup && !report.usedConfigBackup && (
+      {dry && report.unusedConfigBackups > 0 && (
         <Note tone="warning">
-          <p>{t(canImport ? "rebuild.configBackupThere" : "rebuild.configBackupForAdmin")}</p>
+          <p>
+            {t(canImport ? "rebuild.configBackupThere" : "rebuild.configBackupForAdmin", {
+              count: report.unusedConfigBackups,
+            })}
+          </p>
         </Note>
       )}
       {report.foreignServers.map((server) => (

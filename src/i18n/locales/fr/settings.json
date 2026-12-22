@@ -370,7 +370,7 @@
       "target": {
         "label": "Exporter vers",
         "file": "Fichier (téléchargement)",
-        "repositoryHint": "Enregistrée comme sauvegarde de configuration actuelle du référentiel ; celle qui existait est conservée comme précédente."
+        "repositoryHint": "Enregistrée comme sauvegarde de configuration de ce serveur. Les 14 plus récentes faites à la main sont conservées dans le référentiel."
       },
       "source": {
         "label": "Importer depuis",

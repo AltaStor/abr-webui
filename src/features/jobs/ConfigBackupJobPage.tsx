@@ -4,7 +4,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, AlertTriangle, Clock, Database, KeyRound, Lock, Play, ServerCog } from "@/lib/icons";
+import { AlertCircle, AlertTriangle, Clock, Database, KeyRound, Layers, Lock, Play, ServerCog } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { NO_PASSWORD, NewPasswordFields, newPasswordProblem } from "@/components/NewPasswordFields";
 import { NotPermitted } from "@/components/FeatureUnavailable";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
-import { CONFIG_BACKUP_MIN_PASSWORD } from "@/lib/config-backup";
+import { CONFIG_BACKUP_KEEP, CONFIG_BACKUP_MIN_PASSWORD } from "@/lib/config-backup";
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { nextFullBackupRun } from "@/lib/schedule";
 import { displayTimeZone, formatDateTime, isDisplayZone } from "@/lib/time";
@@ -40,8 +40,8 @@ type Frequency = FullBackupSchedule["frequency"];
 
 /**
  * The form of a config-backup job (ABR-786): where the appliance's encrypted
- * configuration goes, under which password and when. It has no VMs, retention
- * or backup options, and both creating and changing one take the right to
+ * configuration goes, under which password, how many backups stay and when. It
+ * has no VMs, retention or backup options, and both creating and changing one take the right to
  * export the configuration, since its copies hold all of it.
  */
 export default function ConfigBackupJobPage() {
@@ -62,6 +62,8 @@ interface FormState {
   name: string;
   description: string;
   repositoryIds: string[];
+  /** As typed; checked before it is sent. */
+  keep: string;
   /** `on`: the job has a schedule; otherwise it runs only when started. */
   schedule: FullScheduleForm;
   enabled: boolean;
@@ -84,6 +86,7 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
     name: existing?.name ?? uniqueJobName(DEFAULT_NAME, new Set(jobs.map((j) => j.name.trim().toLowerCase()))),
     description: existing?.description ?? "",
     repositoryIds: stored?.repositories.map((r) => r.id) ?? [],
+    keep: String(stored?.keep ?? CONFIG_BACKUP_KEEP.default),
     schedule: {
       ...fullScheduleForm(stored?.schedule, {
         on: !existing,
@@ -118,10 +121,13 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
   const nameError = nameProblem ? (nameErrorKey ? tCommon(nameErrorKey) : t("create.errors.name")) : null;
   const keepsPassword = Boolean(stored?.passwordSet) && !secret.password && !secret.confirm;
   const passwordProblem = keepsPassword ? null : newPasswordProblem(secret);
+  const keep = Number(form.keep);
+  const keepValid = Number.isInteger(keep) && keep >= CONFIG_BACKUP_KEEP.min && keep <= CONFIG_BACKUP_KEEP.max;
   const errors = [
     nameError,
     chosen.length === 0 && t("configBackup.errors.repository"),
     passwordProblem && t(`configBackup.errors.${passwordProblem}`, { count: CONFIG_BACKUP_MIN_PASSWORD }),
+    !keepValid && t("configBackup.errors.keep", { min: CONFIG_BACKUP_KEEP.min, max: CONFIG_BACKUP_KEEP.max }),
     form.schedule.on &&
       form.schedule.frequency === "weekly" &&
       !form.schedule.daysOfWeek.length &&
@@ -148,6 +154,7 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
       description: form.description.trim(),
       repositoryIds: form.repositoryIds,
       password: secret.password || null,
+      keep,
       schedule,
       enabled: form.enabled,
     };
@@ -259,6 +266,26 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
             )}
           </FormCard>
 
+          <FormCard icon={Layers} title={t("configBackup.form.keep")} hint={t("configBackup.form.keepHint")}>
+            <div className="flex items-center gap-2">
+              <Input
+                id="config-job-keep"
+                type="number"
+                inputMode="numeric"
+                min={CONFIG_BACKUP_KEEP.min}
+                max={CONFIG_BACKUP_KEEP.max}
+                className={cn("w-28", !keepValid && "border-danger")}
+                value={form.keep}
+                aria-label={t("configBackup.form.keep")}
+                aria-invalid={!keepValid}
+                onChange={(e) => set({ keep: e.target.value })}
+              />
+              <span className="text-sm text-muted-foreground">
+                {t("configBackup.form.keepUnit", { count: keepValid ? keep : 0 })}
+              </span>
+            </div>
+          </FormCard>
+
           <FormCard icon={Clock} title={t("create.howOften")}>
             <ScheduleFields value={form.schedule} stored={stored?.schedule} onChange={setSchedule} />
             <ToggleRow
@@ -289,8 +316,10 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
               <SummaryRow icon={Play} label={t(existing ? "configBackup.summary.nextRun" : "summary.firstRun")} wrap>
                 <span className="font-medium">{firstRun}</span>
               </SummaryRow>
-              <SummaryRow icon={Lock} label={t("configBackup.summary.copies")} wrap>
-                <span className="font-medium">{t("configBackup.summary.copiesValue")}</span>
+              <SummaryRow icon={Layers} label={t("configBackup.form.keep")} wrap>
+                <span className="font-medium">
+                  {keepValid ? t("configBackup.summary.keepValue", { count: keep }) : t("common:generic.na")}
+                </span>
               </SummaryRow>
 
               {errors.length > 0 && (
