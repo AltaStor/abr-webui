@@ -2937,6 +2937,10 @@ export async function startRestore(payload: {
    *  (ABR-738). Sent for a new-location restore only: in place, the VM keeps
    *  its own adapters' addresses. */
   preserveMacAddresses?: boolean;
+  /** False leaves the restored VM's network adapters disconnected (ABR-825).
+   *  For a new-location restore only: in place, the appliance puts them back
+   *  as the point records them. */
+  connectNics?: boolean;
   /** Authorizes an in-place restore — required by the backend whenever
    *  `target.mode` is "original"; ignored otherwise. */
   force?: boolean;
@@ -2948,7 +2952,7 @@ export async function startRestore(payload: {
     point_id: payload.restorePointId,
     restore_mode: isInPlace ? "in_place" : "new_vm",
     power_on_after_restore: Boolean(payload.powerOn),
-    connect_nics: true,
+    connect_nics: payload.connectNics !== false,
   };
   if (isInPlace) {
     if (payload.force) body.force = true;

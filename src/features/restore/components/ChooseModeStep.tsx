@@ -140,6 +140,10 @@ interface ChooseModeStepProps {
    *  new-location restore only, and only where the restore context allows it. */
   keepMac: boolean;
   onKeepMacChange: (v: boolean) => void;
+  /** Leave the restored VM's network adapters disconnected (ABR-825); a
+   *  new-location restore only, on every platform. */
+  disconnectNics: boolean;
+  onDisconnectNicsChange: (v: boolean) => void;
   /** True when "Original location" will overwrite a still-live VM — the
    *  in-place restore path, which destroys that VM once its replacement is
    *  fully written and so needs explicit typed confirmation before it can
@@ -229,6 +233,8 @@ export function ChooseModeStep({
   onPowerOnChange,
   keepMac,
   onKeepMacChange,
+  disconnectNics,
+  onDisconnectNicsChange,
   originalLocationOverwrite,
   onOverwriteConfirmedChange,
   sourceRemoved = false,
@@ -853,6 +859,23 @@ export function ChooseModeStep({
                 <Switch checked={powerOn} onCheckedChange={onPowerOnChange} aria-label={t("mode.powerOn")} />
               </label>
 
+              <label
+                className="flex cursor-pointer items-start justify-between gap-3 border border-border bg-muted/20 p-3"
+                data-testid="disconnect-nics"
+              >
+                <span className="min-w-0">
+                  <span className="text-sm font-medium">{t("mode.disconnectNics")}</span>
+                  <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                    {t("mode.disconnectNicsHint", { context: terms })}
+                  </span>
+                </span>
+                <Switch
+                  checked={disconnectNics}
+                  onCheckedChange={onDisconnectNicsChange}
+                  aria-label={t("mode.disconnectNics")}
+                />
+              </label>
+
               <div className="border border-border bg-muted/20 p-3" data-testid="keep-mac">
                 <label
                   className={cn("flex items-start justify-between gap-3", macAvailable ? "cursor-pointer" : "cursor-not-allowed")}
@@ -875,7 +898,7 @@ export function ChooseModeStep({
                     aria-label={t("mode.keepMac")}
                   />
                 </label>
-                {keepMac && macAvailable && sourceRunning && (
+                {keepMac && macAvailable && sourceRunning && !disconnectNics && (
                   <p className="mt-2 flex items-start gap-1.5 text-xs text-warning-text" role="alert" data-testid="keep-mac-running">
                     <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
                     <span>{t("mode.keepMacRunning", { vm: vm.name })}</span>
@@ -961,6 +984,13 @@ export function ChooseModeStep({
                 icon={Power}
                 label={t("summary.powerState")}
                 value={powerOn ? t("mode.powerOnYes") : t("mode.powerOnNo")}
+              />
+            )}
+            {destination === "new-location" && targetEnvId && (
+              <SummaryRow
+                icon={Network}
+                label={t("summary.networkAdapters")}
+                value={disconnectNics ? t("summary.nicsDisconnected") : t("summary.nicsConnected")}
               />
             )}
             {destination === "new-location" && targetEnvId && (

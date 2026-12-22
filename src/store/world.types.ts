@@ -316,6 +316,8 @@ export interface RestoreInput {
   powerOn?: boolean;
   /** Keep the MAC addresses the restore point records; new-location restores only (ABR-738). */
   preserveMacAddresses?: boolean;
+  /** False leaves the new VM's network adapters disconnected; new-location restores only (ABR-825). */
+  connectNics?: boolean;
   /** Authorizes an in-place restore (destination "original" against a VM
    *  that still exists) — the appliance requires this explicitly since it
    *  destroys the live original once the replacement is fully written. Set

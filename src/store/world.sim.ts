@@ -1364,6 +1364,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         }
         if (input.preserveMacAddresses)
           logs.push(makeLog("info", "Giving the network adapters the MAC addresses the restore point records…"));
+        if (input.connectNics === false) logs.push(makeLog("info", "Leaving the network adapters disconnected…"));
         if (input.powerOn) logs.push(makeLog("info", "Will power on once the restore completes…"));
       }
       handle.set({ sessions: [session, ...state.sessions], liveLogs: { ...state.liveLogs, [id]: logs }, revision: state.revision + 1 });

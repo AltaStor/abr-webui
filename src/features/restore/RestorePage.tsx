@@ -126,6 +126,8 @@ export default function RestorePage() {
   /* Keep the MAC addresses the point records (ABR-738). ChooseModeStep sets it
    * from the restore context, and back off where the point cannot keep them. */
   const [keepMac, setKeepMac] = useState(false);
+  /* Leave the new VM's network adapters disconnected (ABR-825). */
+  const [disconnectNics, setDisconnectNics] = useState(false);
   const [overwriteConfirmed, setOverwriteConfirmed] = useState(false);
   /* Never persisted and never sent unless typed: an empty key means "let the
    * appliance resolve its own", which is the normal path. */
@@ -225,6 +227,7 @@ export default function RestorePage() {
     setNetworkMappings([]);
     setPowerOn(false);
     setKeepMac(false);
+    setDisconnectNics(false);
     setRecovery("vm");
     setOverwriteConfirmed(false);
     setEncryptionKey("");
@@ -343,6 +346,8 @@ export default function RestorePage() {
         powerOn: destination === "new-location" ? powerOn : undefined,
         // In place, the VM keeps its own adapters' addresses: never sent there.
         preserveMacAddresses: destination === "new-location" && keepMac ? true : undefined,
+        // In place, the adapters come back as the restore point records them.
+        connectNics: destination === "new-location" ? !disconnectNics : undefined,
         force: destination === "original" ? overwriteConfirmed : undefined,
         encryptionKey: encryptionKey.trim() || undefined,
       });
@@ -520,6 +525,8 @@ export default function RestorePage() {
                 onPowerOnChange={setPowerOn}
                 keepMac={keepMac}
                 onKeepMacChange={setKeepMac}
+                disconnectNics={disconnectNics}
+                onDisconnectNicsChange={setDisconnectNics}
                 originalLocationOverwrite={originalLocationOverwrite}
                 onOverwriteConfirmedChange={setOverwriteConfirmed}
                 sourceRemoved={sourceRemoved}
