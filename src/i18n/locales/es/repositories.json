@@ -319,7 +319,8 @@
       },
       "found": {
         "title": "{{name}} ya contiene copias",
-        "description": "Hay {{count}} sesión(es) de copia almacenadas. Regístrelas con «Reconstruir desde el repositorio» en su menú."
+        "description": "Hay {{count}} sesión(es) de copia almacenadas. Regístrelas con «Reconstruir desde el repositorio» en su menú.",
+        "server": "El servidor {{server}} escribió allí."
       }
     },
     "trigger": "Añadir repositorio",
@@ -409,7 +410,7 @@
       "testing": "Probando…"
     },
     "otherServer": {
-      "hint": "Añádalo solo si ese servidor ya no usa esta ubicación, por ejemplo porque este dispositivo lo sustituye.",
+      "hint": "Ambos servidores pueden usar esta ubicación: cada uno conserva allí sus propias copias. Añádala para compartirla con ese servidor o si este dispositivo lo sustituye.",
       "add": "Añadir de todos modos"
     }
   },

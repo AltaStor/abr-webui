@@ -2220,6 +2220,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
               }`,
               checks,
               manifests,
+              warnings: simConfigBackups.sharedWarnings(id),
             }),
           700,
         ),

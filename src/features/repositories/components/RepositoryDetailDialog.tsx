@@ -40,7 +40,7 @@ import { InventoryBackupList } from "@/features/inventory-backups/InventoryBacku
 import { ConfigBackupsSection } from "@/features/config-backup/ConfigBackupsSection";
 import { jobTypeMeta } from "@/features/jobs/lib";
 import { countOf } from "@/lib/count";
-import { manifestNotes, scanNotes, type ScanNote } from "./scanNotes";
+import { verifyNotes, scanNotes, type ScanNote } from "./scanNotes";
 import { immutabilityLabel, REPO_STATUS_META, REPO_TYPE_META } from "./repoMeta";
 import { RepositoryActionsMenu, type RepositoryActions } from "./RepositoryActionsMenu";
 import { ValidationResultPanel } from "./ValidationResultPanel";
@@ -336,7 +336,7 @@ function RepositoryDetailBody({
                 message={verification.message}
                 checks={verification.checks}
               />
-              <ScanNotes notes={manifestNotes(verification.manifests)} />
+              <ScanNotes notes={verifyNotes(verification, repo.status === "warning" ? repo.warnings : [])} />
             </div>
           )}
 

@@ -205,6 +205,7 @@ export type RepositoryWriteResult =
       shareError?: string | null;
       /** Create only: the backup sessions the location already held. */
       foundSessions?: number;
+      foundServer?: string | null;
     }
   | { ok: false; message: string; checks: S3ConnectionCheck[]; code?: string };
 

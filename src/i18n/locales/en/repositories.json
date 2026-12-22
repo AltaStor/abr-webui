@@ -319,7 +319,8 @@
       },
       "found": {
         "title": "{{name}} already holds backups",
-        "description": "{{count}} backup session(s) are stored there. Register them with Rebuild from repository in its menu."
+        "description": "{{count}} backup session(s) are stored there. Register them with Rebuild from repository in its menu.",
+        "server": "Server {{server}} wrote there."
       }
     },
     "trigger": "Add repository",
@@ -409,7 +410,7 @@
       "testing": "Testing…"
     },
     "otherServer": {
-      "hint": "Add it only when that server no longer uses this location, as when this appliance replaces it.",
+      "hint": "Both servers can use this location: each keeps its own backups there. Add it to share it with that server, or when this appliance replaces it.",
       "add": "Add anyway"
     }
   },

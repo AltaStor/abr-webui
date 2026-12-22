@@ -3129,6 +3129,8 @@ export async function createRepository(
   immutabilityEffect: ImmutabilityEffect | null;
   shareError: string | null;
   foundSessions: number;
+  /** The server that wrote them, by its host name when the location says it. */
+  foundServer: string | null;
 }> {
   const wireType =
     input.type === "object-lock-s3" ? "s3" : input.type === "nfs" || input.type === "smb" ? input.type : "local";
@@ -3157,6 +3159,7 @@ export async function createRepository(
     // still added, unshared, and this says why.
     shareError: strOrNull(created.share_error),
     foundSessions: num(asDict(created.found).sessions),
+    foundServer: strOrNull(asDict(created.found).server_name),
   };
 }
 
@@ -3481,6 +3484,7 @@ export async function verifyRepository(id: string): Promise<RepositoryValidation
     message: str(res.message) || (str(res.status) === "success" ? "Repository verified" : "Repository check failed"),
     checks: mapChecks(res.checks),
     manifests: mapManifestOutcome(res),
+    warnings: strList(res.warnings),
   };
 }
 

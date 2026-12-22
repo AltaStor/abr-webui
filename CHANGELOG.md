@@ -15,6 +15,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
     another server is used. Without a backup of its own to offer, an appliance that holds restore points asks which.
   - A job keeps as many of its backups in each repository as it is set to, 14 by default (ABR-958). Its page says how
     many older ones the last run removed and how many Object Lock still holds.
+  - Verify repository names the other servers that use the repository, and Add repository the server whose backups it
+    found there (ABR-958). Needs abr-core with `servers` in `GET /system/config-backups` and `keep` on these jobs.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
 - Restore points whose manifest is not in their repository yet are marked as such (ABR-786), on the VM page, in a job's

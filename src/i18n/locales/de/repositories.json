@@ -319,7 +319,8 @@
       },
       "found": {
         "title": "{{name}} enthält bereits Sicherungen",
-        "description": "{{count}} Sicherungssitzung(en) sind dort gespeichert. Registrieren Sie sie über „Aus Repository wiederherstellen“ im Menü."
+        "description": "{{count}} Sicherungssitzung(en) sind dort gespeichert. Registrieren Sie sie über „Aus Repository wiederherstellen“ im Menü.",
+        "server": "Der Server {{server}} hat dort geschrieben."
       }
     },
     "trigger": "Repository hinzufügen",
@@ -409,7 +410,7 @@
       "testing": "Wird getestet…"
     },
     "otherServer": {
-      "hint": "Nur hinzufügen, wenn jener Server diesen Speicherort nicht mehr nutzt, etwa weil diese Appliance ihn ersetzt.",
+      "hint": "Beide Server können diesen Speicherort nutzen: Jeder behält dort seine eigenen Sicherungen. Fügen Sie ihn hinzu, um ihn mit jenem Server zu teilen oder wenn diese Appliance ihn ersetzt.",
       "add": "Trotzdem hinzufügen"
     }
   },

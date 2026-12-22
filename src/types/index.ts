@@ -1695,6 +1695,9 @@ export interface RepositoryValidationResult {
   immutabilityEffect?: ImmutabilityEffect | null;
   /** What a verify did about manifests the repository had not taken. */
   manifests?: ManifestOutcome | null;
+  /** What a verify found that does not fail it, such as another server that
+   *  writes into the repository. */
+  warnings?: string[];
 }
 
 /** Manifests a verify or rescan stored in a repository that did not hold them,

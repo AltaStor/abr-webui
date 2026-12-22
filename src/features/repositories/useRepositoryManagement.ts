@@ -93,8 +93,10 @@ export function useRepositoryManagement() {
         const result = await verifyRepository(repo.id);
         setVerifications((prev) => ({ ...prev, [repo.id]: result }));
         if (result.ok) {
-          toast.success(i18n.t("repositories:toast.verifyOk.title", { name: repo.name }), {
-            description: result.message,
+          const warnings = result.warnings ?? [];
+          const show = warnings.length ? toast.warning : toast.success;
+          show(i18n.t("repositories:toast.verifyOk.title", { name: repo.name }), {
+            description: [result.message, ...warnings].join(" "),
           });
         } else {
           toast.error(i18n.t("repositories:toast.verifyFailed.title", { name: repo.name }), {

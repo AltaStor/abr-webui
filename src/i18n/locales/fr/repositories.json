@@ -319,7 +319,8 @@
       },
       "found": {
         "title": "{{name}} contient déjà des sauvegardes",
-        "description": "{{count}} session(s) de sauvegarde y sont stockées. Enregistrez-les avec « Reconstruire depuis le dépôt » dans son menu."
+        "description": "{{count}} session(s) de sauvegarde y sont stockées. Enregistrez-les avec « Reconstruire depuis le dépôt » dans son menu.",
+        "server": "Le serveur {{server}} y a écrit."
       }
     },
     "trigger": "Ajouter un référentiel",
@@ -409,7 +410,7 @@
       "testing": "Test en cours…"
     },
     "otherServer": {
-      "hint": "Ajoutez-le seulement si ce serveur n'utilise plus cet emplacement, par exemple parce que cette appliance le remplace.",
+      "hint": "Les deux serveurs peuvent utiliser cet emplacement : chacun y conserve ses propres sauvegardes. Ajoutez-le pour le partager avec ce serveur, ou si cette appliance le remplace.",
       "add": "Ajouter quand même"
     }
   },

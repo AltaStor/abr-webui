@@ -341,7 +341,12 @@ function AddRepositoryDialogBody() {
     // A location that held backups already: they are registered by a rebuild.
     if (result.foundSessions) {
       toast.info(t("add.toast.found.title", { name: repo.name }), {
-        description: t("add.toast.found.description", { count: result.foundSessions }),
+        description: [
+          t("add.toast.found.description", { count: result.foundSessions }),
+          result.foundServer && t("add.toast.found.server", { server: result.foundServer }),
+        ]
+          .filter(Boolean)
+          .join(" "),
         duration: 12000,
       });
     }

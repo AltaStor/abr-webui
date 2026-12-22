@@ -1343,7 +1343,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     createRepository: async (input) => {
       try {
-        const { repository, immutabilityEffect, shareError, foundSessions } = await api.createRepository(input);
+        const { repository, immutabilityEffect, shareError, foundSessions, foundServer } = await api.createRepository(input);
         if (!stopped) {
           // A repository.updated event during the create (an S3 bucket's
           // checks take a while) may have listed it already: replace it, never
@@ -1353,7 +1353,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             revision: s.revision + 1,
           }));
         }
-        return { ok: true, repository, immutabilityEffect, shareError, foundSessions };
+        return { ok: true, repository, immutabilityEffect, shareError, foundSessions, foundServer };
       } catch (err) {
         return repositoryWriteFailure(err);
       }
