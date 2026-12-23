@@ -25,8 +25,11 @@ export function parseUnc(unc: string): { server: string; share: string } | null 
   return { server: parts[0], share: parts.slice(1).join("\\") };
 }
 
-export function formatUnc(share: RepositoryShare): string {
-  return `\\\\${share.server}\\${share.share}`;
+/** The share as a UNC path. The appliance keeps a folder inside the share
+ *  with either slash (share/folder when the repository was added by address),
+ *  so the path is written anew with backslashes. */
+export function formatUnc(share: Pick<RepositoryShare, "server" | "share">): string {
+  return `\\\\${share.server}\\${share.share.split(/[\\/]/).filter(Boolean).join("\\")}`;
 }
 
 /** User and domain of user, DOMAIN\\user or user@domain, in lower case. */
@@ -96,12 +99,15 @@ export function shareToDraft(share: RepositoryShare | null | undefined): ShareDr
     : EMPTY_SHARE_DRAFT;
 }
 
-/** What the draft would save; null while it names no share. */
-export function draftToShare(draft: ShareDraft): RepositoryShareInput | null {
+/** What the draft would save; null while it names no share. A path that still
+ *  names the saved share goes as the appliance keeps it: spelled another way
+ *  it would take it for another share, and mount that one to check it. */
+export function draftToShare(draft: ShareDraft, saved?: RepositoryShare | null): RepositoryShareInput | null {
   const parsed = parseUnc(draft.unc);
   if (!parsed) return null;
+  const location = saved && formatUnc(parsed) === formatUnc(saved) ? { server: saved.server, share: saved.share } : parsed;
   return {
-    ...parsed,
+    ...location,
     username: draft.username.trim() || null,
     ...(draft.password && { password: draft.password }),
   };
@@ -154,7 +160,7 @@ export function hostAccountChanged(draft: ShareDraft, saved: RepositoryShare | n
 
 /** Whether saving the draft would change the share. */
 export function shareDraftChanged(draft: ShareDraft, saved: RepositoryShare | null | undefined): boolean {
-  const next = draftToShare(draft);
+  const next = draftToShare(draft, saved);
   if (!next || !saved) return Boolean(next) !== Boolean(saved);
   return (
     next.server !== saved.server ||

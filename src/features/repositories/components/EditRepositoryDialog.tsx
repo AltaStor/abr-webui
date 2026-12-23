@@ -238,7 +238,7 @@ function EditRepositoryForm({
     const patch: RepositoryEdit = {};
     if (nameDirty) patch.name = name;
     if (lockDirty) patch.immutability = next;
-    if (shareDirty) patch.share = draftToShare(shareDraft) ?? undefined;
+    if (shareDirty) patch.share = draftToShare(shareDraft, repo.share) ?? undefined;
     if (hostDirty) patch.hostAccount = draftToHostAccount(shareDraft);
 
     setSaving(true);
