@@ -180,7 +180,8 @@
     "exitMaintenance": "Quitter la maintenance",
     "enterMaintenance": "Passer en maintenance",
     "delete": "Supprimer le référentiel",
-    "rebuild": "Reconstruire depuis le dépôt…"
+    "rebuild": "Reconstruire depuis le dépôt…",
+    "takeDisk": "Utiliser le disque monté actuellement…"
   },
   "toast": {
     "rescanStarted": {
@@ -242,7 +243,8 @@
     "metric": {
       "restorePoints": "Points de restauration",
       "jobsWritingHere": "Tâches écrivant ici"
-    }
+    },
+    "capacityUnknown": "Capacité inconnue"
   },
   "detail": {
     "warningsTitle": "Nécessite une attention",
@@ -293,7 +295,10 @@
     "footer": {
       "rescan": "Réanalyser",
       "maintenance": "Maintenance"
-    }
+    },
+    "unavailableTitle": "Pourquoi il est indisponible",
+    "criticalTitle": "Résultat de la dernière vérification",
+    "takeDiskHint": "Une fois l’ancien disque remonté, le référentiel redevient disponible de lui-même et il n’y a rien à faire ici. Si le disque a été remplacé définitivement, utilisez celui qui est monté actuellement."
   },
   "add": {
     "defaultName": "Nouveau référentiel",
@@ -624,5 +629,15 @@
       "restore": "Cette sauvegarde est celle d’un autre serveur. Après la restauration, cette appliance continue en tant que {{server}}, sous son ID de serveur {{id}}. Ne la restaurez que si cette appliance remplace ce serveur.",
       "rebuild": "Cette sauvegarde est celle d’un autre serveur, {{server}} ({{id}}), et ses sessions viennent avec elle. Une appliance qui n’a pas encore de points de restauration continue en tant que ce serveur, sous son ID de serveur."
     }
+  },
+  "newDisk": {
+    "title": "Utiliser le disque monté actuellement ?",
+    "description": "{{name}} prend le dossier tel qu’il est sur le disque monté actuellement. Ne le faites que si l’ancien disque a été remplacé définitivement.",
+    "missing": "Les points de restauration absents de ce disque sont marqués comme manquants, et la prochaine sauvegarde de leurs VM est complète.",
+    "mountInstead": "S’il suffit de remonter l’ancien disque, annulez et montez-le : le référentiel redevient alors disponible de lui-même.",
+    "confirm": "Utiliser ce disque",
+    "doneTitle": "Le nouveau disque est utilisé",
+    "doneBody": "{{name}} utilise le disque monté actuellement.",
+    "nothingMissing": "Aucun point de restauration n’a été marqué comme manquant."
   }
 }

@@ -180,7 +180,8 @@
     "exitMaintenance": "Exit maintenance",
     "enterMaintenance": "Enter maintenance",
     "delete": "Delete repository",
-    "rebuild": "Rebuild from repository…"
+    "rebuild": "Rebuild from repository…",
+    "takeDisk": "Use the disk mounted now…"
   },
   "toast": {
     "rescanStarted": {
@@ -242,7 +243,8 @@
     "metric": {
       "restorePoints": "Restore points",
       "jobsWritingHere": "Jobs writing here"
-    }
+    },
+    "capacityUnknown": "Capacity not known"
   },
   "detail": {
     "warningsTitle": "Needs attention",
@@ -293,7 +295,10 @@
     "footer": {
       "rescan": "Rescan",
       "maintenance": "Maintenance"
-    }
+    },
+    "unavailableTitle": "Why it is unavailable",
+    "criticalTitle": "What the last check found",
+    "takeDiskHint": "Once the old disk is mounted again, the repository is available by itself and nothing has to be done here. If the disk was replaced for good, use the one mounted now."
   },
   "add": {
     "defaultName": "New repository",
@@ -632,5 +637,15 @@
       "restore": "This backup is of another server. After the restore this appliance goes on as {{server}}, under its server ID {{id}}. Restore it only when this appliance replaces that server.",
       "rebuild": "This backup is of another server, {{server}} ({{id}}), and its sessions come with it. An appliance that holds no restore points yet goes on as that server, under its server ID."
     }
+  },
+  "newDisk": {
+    "title": "Use the disk mounted now?",
+    "description": "{{name}} takes the folder as it is on the disk mounted now. Do this only if the old disk was replaced for good.",
+    "missing": "The restore points that are not on this disk are marked as missing, and the next backup of their VMs is a full one.",
+    "mountInstead": "If the old disk only has to be mounted again, cancel and mount it: the repository is then available by itself.",
+    "confirm": "Use this disk",
+    "doneTitle": "The new disk is in use",
+    "doneBody": "{{name}} uses the disk mounted now.",
+    "nothingMissing": "No restore point was marked as missing."
   }
 }

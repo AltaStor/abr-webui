@@ -1258,6 +1258,7 @@ function mapRepository(r: Dict): Repository {
     dedupRatio: 1,
     status: repositoryStatusOf(r, status, warnings),
     warnings,
+    unavailableReason: status === "unavailable" ? strOrNull(storage.error) : null,
     usageTrend: [usedGB, usedGB],
     lastScanAt: strOrNull(r.last_scan_at),
     immutability: mapImmutability(r.immutability),
@@ -3000,6 +3001,11 @@ export interface BackupDeleteReport {
   heldPointIds: string[];
   /** When the last of those locks ends; null when the appliance can't say. */
   heldUntil: string | null;
+  /** The points left the catalog but their data stays in the repository
+   *  (`artifacts_removed` false), as when its disk is not mounted. */
+  dataKept: boolean;
+  /** They are in the recycle bin (`recycle_bin`), which deletes their data later. */
+  recycleBin: boolean;
   /** The appliance's own account, when not everything went. */
   message: string | null;
 }
@@ -3018,6 +3024,8 @@ export async function deleteRestorePoint(chainId: string, segmentId?: string, fo
     deleted: res.deleted !== false,
     heldPointIds: ids(res.pending_deletion_restore_point_ids ?? res.retained_restore_point_ids),
     heldUntil: strOrNull(res.delete_after),
+    dataKept: res.artifacts_removed === false,
+    recycleBin: Boolean(res.recycle_bin),
     message: strOrNull(res.message),
   };
 }
@@ -3206,6 +3214,18 @@ export async function setDefaultRepository(id: string): Promise<Repository> {
   return mapRepository(
     asDict(await request<Dict>(`/repositories/${id}`, { method: "PATCH", body: JSON.stringify({ default: true }) })),
   );
+}
+
+/** Take the folder of a local repository as it is now, after its disk was
+ *  replaced for good (`PATCH /repositories/{id}` with `new_disk: true`). The
+ *  appliance checks the folder as for a new repository and marks the restore
+ *  points that are not on it as missing. Answers its `warnings`, which say how
+ *  many; they are about this edit, so they are not the repository's own. */
+export async function takeRepositoryDisk(id: string): Promise<string[]> {
+  const res = asDict(
+    await request<Dict>(`/repositories/${id}`, { method: "PATCH", body: JSON.stringify({ new_disk: true }) }),
+  );
+  return strList(res.warnings);
 }
 
 /** Real pre-create S3 connectivity test — probes the given settings through

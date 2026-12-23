@@ -243,10 +243,15 @@ export type EnvDeleteResult =
 /** Outcome of a single restore-point delete. */
 export type RestorePointDeleteResult =
   /** `held`: the storage kept some of the points under Object Lock; they are
-   *  marked for deletion and go once the lock ends, `until`. */
-  | { ok: true; held?: { pointIds: string[]; until: string | null } }
+   *  marked for deletion and go once the lock ends, `until`.
+   *  `kept`: the points left the lists but their data is still in the
+   *  repository, with the appliance's account of why. */
+  | { ok: true; held?: { pointIds: string[]; until: string | null }; kept?: { message: string; recycleBin: boolean } }
   | { ok: false; reason: "not-found" }
   | { ok: false; reason: "gfs-protected" }
+  /** The repository's disk is not mounted, so the data cannot be deleted.
+   *  Forced, the points leave the catalog without it. */
+  | { ok: false; reason: "disk-away"; message: string }
   | { ok: false; reason: "error"; message: string };
 
 /** A configuration backup action on a repository: what it answered, or the
@@ -418,6 +423,10 @@ export interface WorldState extends WorldData {
   createRepository(input: CreateRepositoryInput): Promise<RepositoryWriteResult>;
   /** Make the repository the default one new backup jobs store to. */
   setDefaultRepository(id: string): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Take the folder of a local repository as it is now, after its disk was
+   *  replaced for good. Answers the appliance's warnings, such as how many
+   *  restore points are not on this disk. Never rejects. */
+  takeRepositoryDisk(id: string): Promise<{ ok: true; warnings: string[] } | { ok: false; message: string }>;
   /** Share a local repository over SMB from the appliance, or stop sharing it. */
   setRepositoryShared(id: string, shared: boolean): Promise<RepositoryWriteResult>;
   /** Lock the backup sessions of a local repository's share against the
@@ -526,6 +535,7 @@ export type WorldActions = Pick<
   | "runRetention"
   | "createRepository"
   | "setDefaultRepository"
+  | "takeRepositoryDisk"
   | "setRepositoryShared"
   | "setRepositoryShareProtected"
   | "editRepository"

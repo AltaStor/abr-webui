@@ -12,6 +12,7 @@ import { SyntheticFullBadge } from "@/components/SyntheticFullBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
+import { useOnDiskAway } from "@/components/DiskAwayNote";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
 import type { RestorePoint } from "@/types";
@@ -41,6 +42,9 @@ export function RestorePointItem({
   const canRestore = useCan("restore.start");
   const canDelete = useCan("backup.delete");
   const offlineTip = t("point.offlineTip");
+  // Without its disk a point can still leave the catalog; the dialog says its data stays (ABR-988).
+  const diskAway = useOnDiskAway([point]);
+  const deleteDisabled = unavailable && !diskAway;
   const restoreDisabled = unavailable || restoreBlockedReason !== undefined;
   return (
     <li className={cn("group flex items-center gap-3 py-2.5", unavailable && "opacity-60")}>
@@ -145,10 +149,10 @@ export function RestorePointItem({
             variant="ghost"
             size="icon-sm"
             aria-label={t("point.deleteAria")}
-            title={unavailable ? offlineTip : t("point.deleteTip")}
+            title={deleteDisabled ? offlineTip : t("point.deleteTip")}
             className="text-muted-foreground/70 hover:bg-danger/10 hover:text-danger"
             onClick={onDelete}
-            disabled={unavailable}
+            disabled={deleteDisabled}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>

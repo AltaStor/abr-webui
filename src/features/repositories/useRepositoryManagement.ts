@@ -8,7 +8,7 @@ import { useWorldStore } from "@/store/world";
 import type { Repository, RepositoryScanReport, RepositoryValidationResult } from "@/types";
 import { scanNotes } from "./components/scanNotes";
 
-type DialogKind = "edit" | "delete" | "rebuild";
+type DialogKind = "edit" | "delete" | "rebuild" | "take-disk";
 
 interface DialogState {
   kind: DialogKind;
@@ -54,6 +54,10 @@ export function useRepositoryManagement() {
   );
   const openRebuild = useCallback(
     (repo: Repository) => openAfterMenu({ kind: "rebuild", repoId: repo.id }),
+    [openAfterMenu],
+  );
+  const openTakeDisk = useCallback(
+    (repo: Repository) => openAfterMenu({ kind: "take-disk", repoId: repo.id }),
     [openAfterMenu],
   );
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -146,6 +150,7 @@ export function useRepositoryManagement() {
     openEdit,
     openDelete,
     openRebuild,
+    openTakeDisk,
     closeDialog,
     rescan,
     verify,

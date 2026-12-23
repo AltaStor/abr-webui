@@ -19,6 +19,16 @@ All notable changes to the AltaStor WebUI are documented in this file.
     found there (ABR-958). Needs abr-core with `servers` in `GET /system/config-backups` and `keep` on these jobs.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
+- A repository that is unavailable says why (ABR-988), on its card and in its details, in the appliance's words: a disk
+  or share that is not mounted, or what the last Verify found. Its capacity reads as not known instead of 0.
+  - "Use the disk mounted now" (permission `repository.edit`) takes the folder of a local repository as it is after its
+    disk was replaced for good. It asks first, says that a disk that only has to be mounted again needs nothing, and
+    then how many restore points are marked as missing.
+  - Deleting backups while the disk is away never reads as if their data was deleted: the refusal offers to remove them
+    from the catalog only, a delete of GFS-protected ones says beforehand that the data stays, and the result gives the
+    appliance's reason. The same goes for backups moved to the recycle bin. The VM page offers Delete for them too.
+  - The demo world has a local repository whose disk is not mounted. Needs abr-core with `new_disk` in
+    `PATCH /repositories/{id}`.
 - Comparing two inventory backups shows the lines of files that change on every run (ABR-965), such as a node's report,
   with "Show lines" on each, and can be limited to chosen files or folders. A note beside shown lines no longer says
   that they are not shown. Needs abr-core with `each_run` and `paths` in the comparison.

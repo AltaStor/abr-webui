@@ -23,7 +23,6 @@ import type {
   JobPatch,
   RepoDeleteResult,
   RepositoryWriteResult,
-  RestorePointDeleteResult,
   WorldActions,
   WorldDriver,
   WorldHandle,
@@ -1251,16 +1250,26 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             };
           });
         }
-        return (
-          report.deleted || held.size === 0
-            ? { ok: true }
-            : { ok: true, held: { pointIds: report.heldPointIds, until: report.heldUntil } }
-        ) as RestorePointDeleteResult;
+        if (!report.deleted && held.size > 0) {
+          return { ok: true, held: { pointIds: report.heldPointIds, until: report.heldUntil } };
+        }
+        // "Deleted" is only the catalog's word here: the data is still there (ABR-988).
+        if (report.dataKept && report.message) {
+          return { ok: true, kept: { message: report.message, recycleBin: report.recycleBin } };
+        }
+        return { ok: true };
       } catch (err) {
         if (err instanceof api.ApiError) {
           if (err.status === 404) return { ok: false, reason: "not-found" };
           if (api.apiErrorCode(err) === "gfs_protected_backup") return { ok: false, reason: "gfs-protected" };
-          return { ok: false, reason: "error", message: api.apiErrorMessage(err) ?? `Request failed (${err.status})` };
+          const message = api.apiErrorMessage(err) ?? `Request failed (${err.status})`;
+          // The same code refuses a folder that is there but cannot be read;
+          // its data can be reached again, so the appliance does not point to
+          // --force then, and the console does not offer it either.
+          if (api.apiErrorCode(err) === "repository_disk_not_mounted" && message.includes("--force")) {
+            return { ok: false, reason: "disk-away", message };
+          }
+          return { ok: false, reason: "error", message };
         }
         return { ok: false, reason: "error", message: "Appliance unreachable" };
       }
@@ -1369,6 +1378,16 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
       }
+    },
+
+    takeRepositoryDisk: async (id) => {
+      const taken = await configBackupOutcome(() => api.takeRepositoryDisk(id));
+      if (!stopped) {
+        await refreshRepositories();
+        // The restore points that are not on the disk are marked missing now.
+        if (taken.ok) void runHydrate(true).catch(() => undefined);
+      }
+      return taken.ok ? { ok: true, warnings: taken.value } : { ok: false, message: taken.message };
     },
 
     setRepositoryShared: async (id, shared) => {

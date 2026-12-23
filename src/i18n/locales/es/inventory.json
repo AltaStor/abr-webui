@@ -176,7 +176,8 @@
     "noPointsTitle": "Sin puntos de restauración",
     "unreachableTitle_one": "{{unreachable}} de {{count}} punto de restauración inaccesible",
     "unreachableTitle_other": "{{unreachable}} de {{count}} puntos de restauración inaccesibles",
-    "unreachableBody": "Su repositorio está fuera de línea. Las copias de seguridad siguen existiendo y no se han perdido — no se pueden restaurar ni eliminar hasta que el repositorio vuelva a estar en línea."
+    "unreachableBody": "Su repositorio está fuera de línea. Las copias de seguridad siguen existiendo y no se han perdido — no se pueden restaurar ni eliminar hasta que el repositorio vuelva a estar en línea.",
+    "unreachableBodyDisk": "Su repositorio está fuera de línea. Las copias de seguridad siguen existiendo y no se han perdido — no se pueden restaurar hasta que el repositorio vuelva a estar en línea. Eliminar ahora las que están en un disco local solo las quita del catálogo."
   },
   "rpToggle": {
     "list": "Lista",
@@ -660,5 +661,14 @@
   "manifestPending": {
     "label": "Sin manifiesto en el repositorio",
     "tip": "Este punto se restaura como siempre, pero una reconstrucción del catálogo desde su repositorio no lo encontraría. Analice o verifique el repositorio para guardar su manifiesto."
+  },
+  "diskAway": {
+    "title": "El disco del repositorio no está montado",
+    "note": "Los puntos de restauración que contiene salen del catálogo, pero sus datos no se pueden eliminar ahora y permanecen en el disco.",
+    "offer": "Puedes quitar los puntos de restauración solo del catálogo. Sus datos permanecen en el disco; si se vuelve a montar, «Reconstruir desde el repositorio» los registra de nuevo.",
+    "confirm": "Quitar solo del catálogo",
+    "keptTitle": "Quitado del catálogo, datos no eliminados",
+    "binTitle": "Movido a la papelera",
+    "othersDeleted": "Los puntos de restauración del otro repositorio ya se eliminaron."
   }
 }

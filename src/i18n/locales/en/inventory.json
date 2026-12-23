@@ -176,7 +176,8 @@
     "noPointsTitle": "No restore points",
     "unreachableTitle_one": "{{unreachable}} of {{count}} restore point unreachable",
     "unreachableTitle_other": "{{unreachable}} of {{count}} restore points unreachable",
-    "unreachableBody": "Their repository is offline. The backups still exist and aren’t lost — they can’t be restored or deleted until the repository comes back online."
+    "unreachableBody": "Their repository is offline. The backups still exist and aren’t lost — they can’t be restored or deleted until the repository comes back online.",
+    "unreachableBodyDisk": "Their repository is offline. The backups still exist and aren’t lost — they can’t be restored until the repository comes back online. Deleting those on a local disk now removes them from the catalog only."
   },
   "rpToggle": {
     "list": "List",
@@ -675,5 +676,14 @@
   "manifestPending": {
     "label": "No manifest in repository",
     "tip": "This restore point restores as usual, but a rebuild of the catalog from its repository would not find it. Rescan or verify the repository to save its manifest."
+  },
+  "diskAway": {
+    "title": "The repository's disk is not mounted",
+    "note": "Restore points on it leave the catalog, but their data can't be deleted now and stays on the disk.",
+    "offer": "You can remove the restore points from the catalog only. Their data stays on the disk; if it is mounted again, Rebuild from repository registers them again.",
+    "confirm": "Remove from the catalog only",
+    "keptTitle": "Removed from the catalog, data not deleted",
+    "binTitle": "Moved to the recycle bin",
+    "othersDeleted": "The restore points in the other repository are deleted already."
   }
 }

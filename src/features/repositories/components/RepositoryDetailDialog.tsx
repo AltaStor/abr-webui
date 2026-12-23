@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
+  HardDrive,
   Loader2,
   Lock,
   LockKeyhole,
@@ -14,8 +15,10 @@ import {
   ServerCog,
   ShieldAlert,
   ShieldCheck,
+  StatusUnavailable,
   Trash2,
   X,
+  XCircle,
   SmbShare,
   type LucideIcon,
 } from "@/lib/icons";
@@ -105,6 +108,7 @@ function RepositoryDetailBody({
   // reports a real "used" figure for it, so the percent bar and free-space
   // caption (which need a ceiling to mean anything) are skipped for it.
   const elastic = repo.capacityGB <= 0;
+  const unknownCapacity = elastic && repo.status === "unavailable" && repo.type !== "object-lock-s3";
   const lockLabel = immutabilityLabel(repo);
   const pct = usagePercent(repo.usedGB, repo.capacityGB);
   const freeGB = Math.max(0, repo.capacityGB - repo.usedGB);
@@ -147,6 +151,39 @@ function RepositoryDetailBody({
               <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
                 {t("detail.threatLockedBody", { names: threatLock.sourceNames.join(", ") })}
               </p>
+            </div>
+          </div>
+        )}
+
+        {/* Why it cannot be used, in the appliance's own words, and for a disk
+            that was replaced for good the way to go on (ABR-988). */}
+        {repo.unavailableReason && (
+          <div
+            className={cn(
+              "mt-3 flex items-start gap-2 border px-3 py-2.5",
+              repo.status === "critical" ? "border-danger/25 bg-danger-subtle/60" : "border-border bg-muted/40",
+            )}
+            data-testid="repository-unavailable-reason"
+          >
+            {repo.status === "critical" ? (
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+            ) : (
+              <StatusUnavailable className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+            )}
+            <div className="min-w-0">
+              <p className="text-xs font-semibold">
+                {t(repo.status === "critical" ? "detail.criticalTitle" : "detail.unavailableTitle")}
+              </p>
+              <p className="mt-0.5 break-words text-[11px] leading-relaxed text-muted-foreground">{repo.unavailableReason}</p>
+              {actions.onTakeDisk && (
+                <>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{t("detail.takeDiskHint")}</p>
+                  <Button variant="outline" size="sm" className="mt-2" onClick={actions.onTakeDisk}>
+                    <HardDrive className="h-4 w-4" />
+                    {t("actions.takeDisk")}
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -256,16 +293,18 @@ function RepositoryDetailBody({
             <div className="mb-1.5 flex items-baseline justify-between">
               <span className="text-sm font-medium">{t("detail.capacity")}</span>
               <span className="nums text-xs text-muted-foreground">
-                {elastic
-                  ? t("detail.usedElastic", { used: formatStorage(repo.usedGB, 0) })
-                  : t("detail.usedOfFree", {
-                      used: formatStorage(repo.usedGB, 0),
-                      capacity: formatStorage(repo.capacityGB, 0),
-                      free: formatStorage(freeGB, 0),
-                    })}
+                {unknownCapacity
+                  ? t("card.capacityUnknown")
+                  : elastic
+                    ? t("detail.usedElastic", { used: formatStorage(repo.usedGB, 0) })
+                    : t("detail.usedOfFree", {
+                        used: formatStorage(repo.usedGB, 0),
+                        capacity: formatStorage(repo.capacityGB, 0),
+                        free: formatStorage(freeGB, 0),
+                      })}
               </span>
             </div>
-            {elastic ? (
+            {unknownCapacity ? null : elastic ? (
               <p className="text-[11px] text-muted-foreground">{t("detail.elasticNote")}</p>
             ) : (
               <>

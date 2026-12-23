@@ -1416,6 +1416,10 @@ export interface Repository {
    *  a world-writable path or one the service account cannot write. Any of
    *  them makes the status "warning". Absent for a world that doesn't report it. */
   warnings?: string[];
+  /** Why it cannot be used (`storage.error`), in the appliance's words: a disk
+   *  or share that is not mounted, or what the last Verify found. Null for one
+   *  that can; absent for a world that doesn't report it. */
+  unavailableReason?: string | null;
   /** Recent daily usage in GB, oldest→newest, for the trend sparkline. */
   usageTrend: number[];
 

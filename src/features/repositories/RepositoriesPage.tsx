@@ -11,6 +11,7 @@ import { KpiBand } from "@/components/KpiBand";
 import { useWorldStore } from "@/store/world";
 import { formatStorage, usagePercent } from "@/lib/format";
 import { useCapacityLevel } from "@/lib/capacity";
+import { repositoryDiskAway } from "@/lib/status";
 import { storageTotals } from "@/lib/storageTotals";
 import { useThreatLockedRepos } from "@/lib/threatLock";
 import type { Repository } from "@/types";
@@ -23,6 +24,7 @@ import { StoreConfigBackupDialog } from "@/features/config-backup/CatalogExportF
 import { CatalogImportDialog } from "@/features/config-backup/CatalogImportDialog";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { RebuildRepositoryDialog } from "./components/RebuildRepositoryDialog";
+import { TakeDiskDialog } from "./components/TakeDiskDialog";
 import type { RepositoryActions } from "./components/RepositoryActionsMenu";
 import { useRepositoryManagement } from "./useRepositoryManagement";
 import { useCan } from "@/store/permissions";
@@ -98,6 +100,7 @@ export default function RepositoriesPage() {
   const actionsFor = (repo: Repository): RepositoryActions => ({
     onEdit: canEdit ? () => mgmt.openEdit(repo) : undefined,
     onSetDefault: canEdit && !repo.isDefault ? () => void mgmt.setDefault(repo) : undefined,
+    onTakeDisk: canEdit && repositoryDiskAway(repo) ? () => mgmt.openTakeDisk(repo) : undefined,
     onRescan: canRescan ? () => void mgmt.rescan(repo) : undefined,
     onVerify: canVerify ? () => void mgmt.verify(repo) : undefined,
     onRebuild: canRebuild ? () => mgmt.openRebuild(repo) : undefined,
@@ -221,6 +224,11 @@ export default function RepositoriesPage() {
       <RebuildRepositoryDialog
         repo={dialogRepo}
         open={mgmt.dialog?.kind === "rebuild"}
+        onOpenChange={(open) => !open && mgmt.closeDialog()}
+      />
+      <TakeDiskDialog
+        repo={dialogRepo}
+        open={mgmt.dialog?.kind === "take-disk"}
         onOpenChange={(open) => !open && mgmt.closeDialog()}
       />
       <StoreConfigBackupDialog

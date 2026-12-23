@@ -176,7 +176,8 @@
     "noPointsTitle": "Aucun point de restauration",
     "unreachableTitle_one": "{{unreachable}} point de restauration sur {{count}} inaccessible",
     "unreachableTitle_other": "{{unreachable}} points de restauration sur {{count}} inaccessibles",
-    "unreachableBody": "Leur référentiel est hors ligne. Les sauvegardes existent toujours et ne sont pas perdues — elles ne peuvent être ni restaurées ni supprimées tant que le référentiel n’est pas de nouveau en ligne."
+    "unreachableBody": "Leur référentiel est hors ligne. Les sauvegardes existent toujours et ne sont pas perdues — elles ne peuvent être ni restaurées ni supprimées tant que le référentiel n’est pas de nouveau en ligne.",
+    "unreachableBodyDisk": "Leur référentiel est hors ligne. Les sauvegardes existent toujours et ne sont pas perdues — elles ne peuvent pas être restaurées tant que le référentiel n’est pas de nouveau en ligne. Supprimer maintenant celles d’un disque local les retire uniquement du catalogue."
   },
   "rpToggle": {
     "list": "Liste",
@@ -660,5 +661,14 @@
   "manifestPending": {
     "label": "Pas de manifeste dans le référentiel",
     "tip": "Ce point se restaure normalement, mais une reconstruction du catalogue depuis son référentiel ne le trouverait pas. Analysez ou vérifiez le référentiel pour enregistrer son manifeste."
+  },
+  "diskAway": {
+    "title": "Le disque du référentiel n’est pas monté",
+    "note": "Les points de restauration qu’il contient quittent le catalogue, mais leurs données ne peuvent pas être supprimées maintenant et restent sur le disque.",
+    "offer": "Vous pouvez retirer les points de restauration du catalogue uniquement. Leurs données restent sur le disque ; s’il est remonté, « Reconstruire depuis le dépôt » les enregistre à nouveau.",
+    "confirm": "Retirer du catalogue uniquement",
+    "keptTitle": "Retiré du catalogue, données non supprimées",
+    "binTitle": "Déplacé dans la corbeille",
+    "othersDeleted": "Les points de restauration de l’autre référentiel sont déjà supprimés."
   }
 }

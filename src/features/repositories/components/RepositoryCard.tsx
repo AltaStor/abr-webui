@@ -44,6 +44,9 @@ export function RepositoryCard({
   // ever gives a real "used" figure for it, so the percent bar and free-space
   // caption (which need a ceiling to mean anything) are skipped for it.
   const elastic = repo.capacityGB <= 0;
+  // A folder or share that cannot be reached has no figures either, which is
+  // not the same as having no ceiling.
+  const unknownCapacity = elastic && repo.status === "unavailable" && repo.type !== "object-lock-s3";
   // Object Lock is the one repository setting that changes what happens to data
   // after it is written, so it belongs on the card rather than two clicks in.
   const lockLabel = immutabilityLabel(repo);
@@ -200,17 +203,34 @@ export function RepositoryCard({
           </p>
         )}
 
+        {/* Why it cannot be used, in the appliance's words (ABR-988). */}
+        {repo.unavailableReason && (
+          <div
+            className={cn(
+              "mt-3 border px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground",
+              repo.status === "critical" ? "border-danger/25 bg-danger-subtle/60" : "border-border bg-muted/40",
+            )}
+            title={repo.unavailableReason}
+            data-testid="repository-card-reason"
+          >
+            {/* Clamped inside the padding: on the padded box the next line would show in it. */}
+            <p className="line-clamp-4 break-words">{repo.unavailableReason}</p>
+          </div>
+        )}
+
         {/* Capacity + usage bar */}
         <div className="mt-4">
           <div className="flex items-baseline justify-between">
-            <span className="nums text-lg font-semibold">{formatStorage(repo.usedGB, 0)}</span>
+            <span className="nums text-lg font-semibold">{unknownCapacity ? "—" : formatStorage(repo.usedGB, 0)}</span>
             <span className="nums text-xs text-muted-foreground">
-              {elastic
-                ? t("card.elasticNote")
-                : t(repo.backupGB != null ? "card.volumeOfFree" : "card.capacityOfFree", {
-                    capacity: formatStorage(repo.capacityGB, 0),
-                    free: formatStorage(freeGB, 0),
-                  })}
+              {unknownCapacity
+                ? t("card.capacityUnknown")
+                : elastic
+                  ? t("card.elasticNote")
+                  : t(repo.backupGB != null ? "card.volumeOfFree" : "card.capacityOfFree", {
+                      capacity: formatStorage(repo.capacityGB, 0),
+                      free: formatStorage(freeGB, 0),
+                    })}
             </span>
           </div>
           {!elastic && (

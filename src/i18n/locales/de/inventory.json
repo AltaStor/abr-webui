@@ -176,7 +176,8 @@
     "noPointsTitle": "Keine Wiederherstellungspunkte",
     "unreachableTitle_one": "{{unreachable}} von {{count}} Wiederherstellungspunkt nicht erreichbar",
     "unreachableTitle_other": "{{unreachable}} von {{count}} Wiederherstellungspunkten nicht erreichbar",
-    "unreachableBody": "Ihr Repository ist offline. Die Backups sind weiterhin vorhanden und nicht verloren — sie können erst wiederhergestellt oder gelöscht werden, wenn das Repository wieder online ist."
+    "unreachableBody": "Ihr Repository ist offline. Die Backups sind weiterhin vorhanden und nicht verloren — sie können erst wiederhergestellt oder gelöscht werden, wenn das Repository wieder online ist.",
+    "unreachableBodyDisk": "Ihr Repository ist offline. Die Backups sind weiterhin vorhanden und nicht verloren — sie können erst wiederhergestellt werden, wenn das Repository wieder online ist. Werden die auf einem lokalen Datenträger jetzt gelöscht, verschwinden sie nur aus dem Katalog."
   },
   "rpToggle": {
     "list": "Liste",
@@ -660,5 +661,14 @@
   "manifestPending": {
     "label": "Kein Manifest im Repository",
     "tip": "Dieser Punkt lässt sich wie gewohnt wiederherstellen, ein Wiederaufbau des Katalogs aus seinem Repository würde ihn aber nicht finden. Prüfen oder verifizieren Sie das Repository, um sein Manifest zu speichern."
+  },
+  "diskAway": {
+    "title": "Der Datenträger des Repositorys ist nicht eingehängt",
+    "note": "Wiederherstellungspunkte darauf verlassen den Katalog, aber ihre Daten können jetzt nicht gelöscht werden und bleiben auf dem Datenträger.",
+    "offer": "Sie können die Wiederherstellungspunkte nur aus dem Katalog entfernen. Ihre Daten bleiben auf dem Datenträger; wird er wieder eingehängt, registriert „Aus Repository wiederherstellen“ sie erneut.",
+    "confirm": "Nur aus dem Katalog entfernen",
+    "keptTitle": "Aus dem Katalog entfernt, Daten nicht gelöscht",
+    "binTitle": "In den Papierkorb verschoben",
+    "othersDeleted": "Die Wiederherstellungspunkte im anderen Repository sind bereits gelöscht."
   }
 }

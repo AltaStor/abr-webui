@@ -417,7 +417,51 @@ function buildRepositories(): Repository[] {
         hostUsername: "CORP\\abr-hosts",
       },
     },
+    {
+      // Its disk is not mounted: the appliance refuses to use the folder
+      // below the mount point, and has no figures for it.
+      id: ARCHIVE_REPOSITORY_ID,
+      name: "Archive Disk",
+      type: "local",
+      path: "/mnt/archive/abr",
+      capacityGB: 0,
+      usedGB: 0,
+      dedupRatio: 1.6,
+      status: "unavailable",
+      unavailableReason:
+        "The disk of repository Archive Disk is not mounted at /mnt/archive: its folder is on the file system at / now. " +
+        "Mount the disk, then try again. If the disk was replaced for good, take the folder as it is with: " +
+        'abr repo edit --name "Archive Disk" --new-disk',
+      usageTrend: trend(0, 0),
+      lastScanAt: daysAgo(21),
+      integrityStatus: "verified",
+      compression: "optimal",
+    },
   ];
+}
+
+/** The local repository whose disk was taken out (ABR-988). */
+const ARCHIVE_REPOSITORY_ID = "repo-archive";
+
+/** A few older backups of the first two VMs of the daily job, from when it
+ *  stored on the archive disk: one chain with a full GFS keeps, one without. */
+function withArchivePoints(points: RestorePoint[]): RestorePoint[] {
+  const ofJob = points.filter((p) => p.jobId === "job-prod-daily" && p.type === "full");
+  const vms = [...new Map(ofJob.map((p) => [p.vmId, p])).values()].slice(0, 2);
+  const archived = vms.flatMap((like, n) =>
+    [0, 1, 2, 3].map((i): RestorePoint => ({
+      ...like,
+      id: `rp-archive-${n + 1}-${i + 1}`,
+      chainId: simChainId(like.jobId, like.vmId, ARCHIVE_REPOSITORY_ID),
+      repositoryId: ARCHIVE_REPOSITORY_ID,
+      createdAt: hoursAgo((24 - i) * 24),
+      type: i === 0 ? "full" : "incremental",
+      sizeGB: i === 0 ? like.sizeGB : Math.max(1, Math.round(like.sizeGB * 0.05)),
+      logicalGB: i === 0 ? like.logicalGB : Math.max(1, Math.round((like.logicalGB ?? 0) * 0.05)),
+      gfsProtected: n === 0 && i === 0,
+    })),
+  );
+  return [...points, ...archived];
 }
 
 /* -------------------------------- jobs ---------------------------------- */
@@ -979,7 +1023,7 @@ export function createSeedWorld(): World {
   const repositories = buildRepositories();
   const baseJobs = buildJobs(vms);
   const restorePoints = withPendingManifests(
-    withObjectLocks(withSessionLocks(buildRestorePoints(vms, baseJobs), repositories), repositories),
+    withObjectLocks(withSessionLocks(withArchivePoints(buildRestorePoints(vms, baseJobs)), repositories), repositories),
     repositories,
   );
   const jobs = [

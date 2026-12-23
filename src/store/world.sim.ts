@@ -472,6 +472,12 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
    * keeps in each point, so their points still restore to a new location. */
   const removedVms = new Map<string, { vm: VM; platform: Hypervisor }>();
 
+  /** Why a repository whose disk is not mounted cannot be used, or null for one that can. */
+  const awayReason = (repositoryId: string | null): string | null => {
+    const repo = handle.get().repositories.find((r) => r.id === repositoryId);
+    return repo?.status === "unavailable" ? (repo.unavailableReason ?? null) : null;
+  };
+
   /** A rescan or a verify stores the manifests the repository had not taken. */
   const storePendingManifests = (repositoryId: string): ManifestOutcome | null => {
     const pending = new Set(
@@ -1559,6 +1565,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       if (targetPoints.length === 0) return Promise.resolve<RestorePointDeleteResult>({ ok: false, reason: "not-found" });
       if (!force && targetPoints.some((p) => p.gfsProtected))
         return Promise.resolve<RestorePointDeleteResult>({ ok: false, reason: "gfs-protected" });
+      const away = awayReason(repositoryId);
+      if (away && !force) {
+        return Promise.resolve<RestorePointDeleteResult>({
+          ok: false,
+          reason: "disk-away",
+          message: `${away}. To remove the restore points from the catalog alone, delete them with --force`,
+        });
+      }
       const removeIds = new Set(targetPoints.map((p) => p.id));
       const freedGB = targetPoints.reduce((a, p) => a + p.sizeGB, 0);
       handle.set((s) => {
@@ -1588,7 +1602,17 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           revision: s.revision + 1,
         };
       });
-      return Promise.resolve<RestorePointDeleteResult>({ ok: true });
+      return Promise.resolve<RestorePointDeleteResult>(
+        away
+          ? {
+              ok: true,
+              kept: {
+                message: `Catalog entry removed; the data of these backups could not be deleted. ${away}`,
+                recycleBin: false,
+              },
+            }
+          : { ok: true },
+      );
     },
 
     /* ------------------------- runSyntheticFull ------------------------ */
@@ -1622,9 +1646,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       }
       const minFulls = job.retention.minFulls ?? 0;
       const reports: RetentionChainReport[] = [...chains.values()].map((points) => {
+        const away = awayReason(points[0].repositoryId);
         const removed: string[] = [];
         const keptMinFulls: string[] = [];
-        const segments = segmentChainPoints(points);
+        const segments = away ? [] : segmentChainPoints(points);
         const floor = new Set(
           (minFulls > 0 ? segments.slice(-minFulls) : []).flatMap((segment) => segment.points.map((point) => point.id)),
         );
@@ -1653,7 +1678,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           held: [],
           failed: [],
           keptForChain: [],
-          skippedReason: null,
+          skippedReason: away,
           keptMinFulls,
           clockBlocked: null,
         };
@@ -1679,7 +1704,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           removed: removedIds.size,
           held: 0,
           failed: 0,
-          skipped: 0,
+          skipped: reports.filter((report) => report.skippedReason).length,
           keptMinFulls: reports.reduce((sum, report) => sum + report.keptMinFulls.length, 0),
         },
         chains: reports,
@@ -1899,6 +1924,28 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve({ ok: true } as const);
     },
 
+    // The folder on the disk mounted now is empty: none of the points is on it.
+    takeRepositoryDisk: (id) => {
+      const repo = handle.get().repositories.find((r) => r.id === id);
+      if (!repo) return Promise.resolve({ ok: false, message: "Repository not found" } as const);
+      const missing = handle.get().restorePoints.filter((p) => p.repositoryId === id).length;
+      handle.set((s) => ({
+        repositories: s.repositories.map((r) =>
+          r.id === id ? { ...r, status: "healthy", unavailableReason: null, capacityGB: 8192, usedGB: 0 } : r,
+        ),
+        revision: s.revision + 1,
+      }));
+      return Promise.resolve({
+        ok: true,
+        warnings: missing
+          ? [
+              `${missing} restore point(s) of repository ${repo.name} are not on this disk and are marked missing. ` +
+                "The next backup of their VMs is a full one",
+            ]
+          : [],
+      });
+    },
+
     setRepositoryShared: (id, shared) => {
       const before = handle.get().repositories.find((r) => r.id === id);
       if (!before || before.type !== "local") {
@@ -2015,6 +2062,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       Promise.resolve({ ok: true, report: { restorePoints: 0, alreadyKeyed: 0, keyed: 0, unmatched: 0, unreadable: 0 } }),
 
     rescanRepository: (id) => {
+      const away = awayReason(id);
+      if (away) return Promise.resolve({ ok: false, message: away });
       handle.set((state) => ({
         repositories: state.repositories.map((r) =>
           r.id === id ? { ...r, integrityStatus: "scanning", lastScanAt: nowIso() } : r,
@@ -2179,6 +2228,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           checks: [],
         });
       }
+      const away = awayReason(id);
+      if (away) return Promise.resolve<RepositoryValidationResult>({ ok: false, message: away, checks: [] });
       const manifests = storePendingManifests(id);
       const lock = repo.immutability;
       const locked = Boolean(lock && lock.mode !== "none" && lock.retentionDays > 0);

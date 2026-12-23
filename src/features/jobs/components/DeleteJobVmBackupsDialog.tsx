@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ShieldAlert, Trash2 } from "@/lib/icons";
 import {
@@ -19,6 +19,8 @@ import { useWorldStore } from "@/store/world";
 import type { RestorePointJobVmGroup } from "@/lib/restore-points";
 import { utcTitle } from "@/lib/time";
 import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
+import { DiskAwayNote, toastKeptData, useOnDiskAway } from "@/components/DiskAwayNote";
+import type { RestorePointDeleteResult } from "@/store/world.types";
 
 export interface DeleteJobVmBackupsTarget {
   jobName: string;
@@ -45,20 +47,32 @@ export function DeleteJobVmBackupsDialog({
   const { t } = useTranslation("jobs");
   const deleteRestorePoint = useWorldStore((s) => s.deleteRestorePoint);
   const [deleting, setDeleting] = useState(false);
-  const [gfsRefused, setGfsRefused] = useState(false);
+  // The chains the appliance refused to delete, by reason: confirming again
+  // forces those. A chain is forced only for its own reason, since a forced
+  // one on a disk that is not mounted leaves its data there unasked (ABR-988).
+  const [gfsRefused, setGfsRefused] = useState<string[]>([]);
+  const [diskRefused, setDiskRefused] = useState<{ chainIds: string[]; message: string; othersDeleted: boolean } | null>(null);
+  // The chains already done with, which a second confirm leaves alone.
+  const settled = useRef(new Map<string, RestorePointDeleteResult>());
 
   useEffect(() => {
     if (open) {
       setDeleting(false);
-      setGfsRefused(false);
+      setGfsRefused([]);
+      setDiskRefused(null);
+      settled.current.clear();
     }
   }, [open, target?.vm.vmId]);
+
+  const forced = (chainId: string) =>
+    gfsRefused.includes(chainId) || Boolean(target?.vm.points.some((p) => p.chainId === chainId && p.gfsProtected));
+  const diskAway = useOnDiskAway((target?.vm.points ?? []).filter((p) => forced(p.chainId)));
 
   if (!target) return null;
   const { jobName, vm } = target;
 
   const protectedCount = vm.points.filter((p) => p.gfsProtected).length;
-  const overridingGfs = protectedCount > 0 || gfsRefused;
+  const overridingGfs = protectedCount > 0 || gfsRefused.length > 0;
 
   const oldest = vm.points.reduce((a, p) => (p.createdAt < a.createdAt ? p : a), vm.points[0]);
   const newest = vm.points.reduce((a, p) => (p.createdAt > a.createdAt ? p : a), vm.points[0]);
@@ -67,18 +81,40 @@ export function DeleteJobVmBackupsDialog({
     if (deleting) return;
     setDeleting(true);
     try {
-      const results = await Promise.all(
-        vm.chainIds.map((chainId) => deleteRestorePoint(chainId, undefined, overridingGfs)),
+      const answers = await Promise.all(
+        vm.chainIds
+          .filter((chainId) => !settled.current.has(chainId))
+          .map(async (chainId) => ({
+            chainId,
+            result: await deleteRestorePoint(
+              chainId,
+              undefined,
+              forced(chainId) || Boolean(diskRefused?.chainIds.includes(chainId)),
+            ),
+          })),
       );
-      if (results.some((r) => !r.ok && r.reason === "gfs-protected")) {
-        setGfsRefused(true);
-        return;
+      for (const { chainId, result } of answers) {
+        if (result.ok || result.reason === "not-found") settled.current.set(chainId, result);
       }
-      const failure = results.find((r) => !r.ok && r.reason === "error");
+      const gfs = answers.filter(({ result }) => !result.ok && result.reason === "gfs-protected");
+      const away = answers.flatMap(({ chainId, result }) =>
+        !result.ok && result.reason === "disk-away" ? [{ chainId, message: result.message }] : [],
+      );
+      if (gfs.length > 0) setGfsRefused((before) => [...before, ...gfs.map(({ chainId }) => chainId)]);
+      if (away.length > 0) {
+        setDiskRefused({
+          chainIds: away.map(({ chainId }) => chainId),
+          message: [...new Set(away.map(({ message }) => message))].join(" "),
+          othersDeleted: [...settled.current.values()].some((r) => r.ok),
+        });
+      }
+      const failure = answers.map(({ result }) => result).find((r) => !r.ok && r.reason === "error");
       if (failure && !failure.ok && failure.reason === "error") {
         toast.error(t("deleteBackup.errorTitle"), { description: failure.message });
         return;
       }
+      if (gfs.length > 0 || away.length > 0) return;
+      const results = [...settled.current.values()];
       // Object Lock can keep points the appliance was asked to delete; then
       // the toast says how many stay, and until when (ABR-536).
       const heldIds = new Set(results.flatMap((r) => (r.ok && r.held ? r.held.pointIds : [])));
@@ -100,10 +136,11 @@ export function DeleteJobVmBackupsDialog({
             .join(" "),
           duration: 15_000,
         });
+        toastKeptData(results);
         onOpenChange(false);
         return;
       }
-      toast.success(t("deleteBackup.successTitle"), {
+      if (!toastKeptData(results)) toast.success(t("deleteBackup.successTitle"), {
         description: t("deleteBackup.successDesc", {
           count: vm.points.length,
           name: vm.name,
@@ -170,6 +207,9 @@ export function DeleteJobVmBackupsDialog({
           </div>
         )}
 
+        {/* A forced delete is not refused, so say beforehand that the data stays. */}
+        {(diskRefused || diskAway) && <DiskAwayNote refusal={diskRefused?.message} othersDeleted={diskRefused?.othersDeleted} />}
+
         <ObjectLockDeleteNote points={vm.points} />
 
         <p className="text-xs leading-relaxed text-muted-foreground">
@@ -189,9 +229,11 @@ export function DeleteJobVmBackupsDialog({
             <Trash2 className="h-4 w-4" />
             {deleting
               ? t("deleteBackup.deleting")
-              : overridingGfs
-                ? t("deleteBackup.gfsConfirm")
-                : t("deleteBackup.confirm")}
+              : diskRefused
+                ? t("inventory:diskAway.confirm")
+                : overridingGfs
+                  ? t("deleteBackup.gfsConfirm")
+                  : t("deleteBackup.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

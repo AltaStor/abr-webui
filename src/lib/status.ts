@@ -15,7 +15,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "@/lib/icons";
-import type { ProtectionStatus, RepositoryStatus, SessionStatus } from "@/types";
+import type { ProtectionStatus, Repository, RepositoryStatus, SessionStatus } from "@/types";
 import i18n from "@/i18n";
 
 /**
@@ -134,6 +134,13 @@ export function lastRunMeta(lastStatus: SessionStatus | null | undefined): Statu
  *  Critical or Unavailable (ABR-673), the two states that used to be one Offline. */
 export function repositoryIsDown(status: RepositoryStatus | undefined): boolean {
   return status === "critical" || status === "unavailable";
+}
+
+/** A folder of this server that cannot be used now, as when its disk is not
+ *  mounted (ABR-988): the disk mounted there now can be taken instead, and a
+ *  forced delete takes its restore points out of the catalog without their data. */
+export function repositoryDiskAway(repo: Pick<Repository, "type" | "status">): boolean {
+  return repo.type === "local" && repo.status === "unavailable";
 }
 
 /** Tailwind classes for a soft "chip" of a given tone.

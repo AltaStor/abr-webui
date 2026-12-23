@@ -4,6 +4,7 @@
 import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
+  HardDrive,
   History,
   MoreHorizontal,
   Pencil,
@@ -27,6 +28,9 @@ export interface RepositoryActions {
   /** Make it the default repository new backup jobs start with. Left out for
    *  the one that already is. */
   onSetDefault?: () => void;
+  /** Take the disk mounted at its folder now, after the old one was replaced
+   *  for good. Only for a local repository that is unavailable. */
+  onTakeDisk?: () => void;
   onRescan?: () => void;
   /** Full repository validation — reachable, Object Lock still as configured,
    *  stored backups still consistent. Distinct from rescan, which only re-reads
@@ -56,6 +60,7 @@ interface RepositoryActionsMenuProps extends RepositoryActions {
 export function RepositoryActionsMenu({
   onEdit,
   onSetDefault,
+  onTakeDisk,
   onRescan,
   onVerify,
   onRebuild,
@@ -66,7 +71,7 @@ export function RepositoryActionsMenu({
   repoName,
 }: RepositoryActionsMenuProps) {
   const { t } = useTranslation("repositories");
-  if (!onEdit && !onSetDefault && !onRescan && !onVerify && !onRebuild && !onDelete) return null;
+  if (!onEdit && !onSetDefault && !onTakeDisk && !onRescan && !onVerify && !onRebuild && !onDelete) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -94,6 +99,12 @@ export function RepositoryActionsMenu({
           <DropdownMenuItem onSelect={onSetDefault}>
             <CheckCircle2 className="h-4 w-4" />
             {t("actions.setDefault")}
+          </DropdownMenuItem>
+        )}
+        {onTakeDisk && (
+          <DropdownMenuItem onSelect={onTakeDisk}>
+            <HardDrive className="h-4 w-4" />
+            {t("actions.takeDisk")}
           </DropdownMenuItem>
         )}
         {onRescan && (

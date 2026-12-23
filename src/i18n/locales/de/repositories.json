@@ -180,7 +180,8 @@
     "exitMaintenance": "Wartung beenden",
     "enterMaintenance": "Wartung starten",
     "delete": "Repository löschen",
-    "rebuild": "Aus Repository wiederherstellen…"
+    "rebuild": "Aus Repository wiederherstellen…",
+    "takeDisk": "Jetzt eingehängten Datenträger verwenden…"
   },
   "toast": {
     "rescanStarted": {
@@ -242,7 +243,8 @@
     "metric": {
       "restorePoints": "Wiederherstellungspunkte",
       "jobsWritingHere": "Jobs, die hierhin schreiben"
-    }
+    },
+    "capacityUnknown": "Kapazität nicht bekannt"
   },
   "detail": {
     "warningsTitle": "Erfordert Aufmerksamkeit",
@@ -293,7 +295,10 @@
     "footer": {
       "rescan": "Erneut prüfen",
       "maintenance": "Wartung"
-    }
+    },
+    "unavailableTitle": "Warum es nicht verfügbar ist",
+    "criticalTitle": "Ergebnis der letzten Prüfung",
+    "takeDiskHint": "Sobald der alte Datenträger wieder eingehängt ist, ist das Repository von selbst verfügbar, und hier ist nichts zu tun. Wurde der Datenträger endgültig ersetzt, verwenden Sie den jetzt eingehängten."
   },
   "add": {
     "defaultName": "Neues Repository",
@@ -624,5 +629,15 @@
       "restore": "Diese Sicherung stammt von einem anderen Server. Nach der Wiederherstellung arbeitet diese Appliance als {{server}} weiter, unter dessen Server-ID {{id}}. Stellen Sie sie nur wieder her, wenn diese Appliance jenen Server ersetzt.",
       "rebuild": "Diese Sicherung stammt von einem anderen Server, {{server}} ({{id}}), und seine Sitzungen werden mit übernommen. Eine Appliance, die noch keine Wiederherstellungspunkte enthält, arbeitet unter dessen Server-ID als jener Server weiter."
     }
+  },
+  "newDisk": {
+    "title": "Jetzt eingehängten Datenträger verwenden?",
+    "description": "{{name}} übernimmt den Ordner so, wie er auf dem jetzt eingehängten Datenträger ist. Tun Sie dies nur, wenn der alte Datenträger endgültig ersetzt wurde.",
+    "missing": "Die Wiederherstellungspunkte, die nicht auf diesem Datenträger liegen, werden als fehlend markiert, und das nächste Backup ihrer VMs ist ein vollständiges.",
+    "mountInstead": "Muss der alte Datenträger nur wieder eingehängt werden, brechen Sie ab und hängen Sie ihn ein: Das Repository ist dann von selbst verfügbar.",
+    "confirm": "Diesen Datenträger verwenden",
+    "doneTitle": "Der neue Datenträger wird verwendet",
+    "doneBody": "{{name}} verwendet den jetzt eingehängten Datenträger.",
+    "nothingMissing": "Kein Wiederherstellungspunkt wurde als fehlend markiert."
   }
 }

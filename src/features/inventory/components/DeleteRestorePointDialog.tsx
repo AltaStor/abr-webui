@@ -20,6 +20,7 @@ import { useWorldStore } from "@/store/world";
 import type { RestorePoint } from "@/types";
 import { utcTitle } from "@/lib/time";
 import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
+import { DiskAwayNote, toastKeptData, useOnDiskAway } from "@/components/DiskAwayNote";
 
 interface DeleteRestorePointDialogProps {
   /** The full backup whose delete button was clicked — the segment anchor.
@@ -46,11 +47,15 @@ export function DeleteRestorePointDialog({
   const deleteRestorePoint = useWorldStore((s) => s.deleteRestorePoint);
   const [deleting, setDeleting] = useState(false);
   const [gfsRefused, setGfsRefused] = useState(false);
+  // The appliance's refusal while the repository's disk is not mounted. Confirming
+  // again then removes the points from the catalog only (ABR-988).
+  const [diskRefusal, setDiskRefusal] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setDeleting(false);
       setGfsRefused(false);
+      setDiskRefusal(null);
     }
   }, [open, point?.id]);
 
@@ -59,6 +64,8 @@ export function DeleteRestorePointDialog({
     const chainPoints = restorePoints.filter((p) => p.chainId === point.chainId);
     return segmentChainPoints(chainPoints).find((seg) => seg.id === point.id)?.points ?? [point];
   }, [restorePoints, point]);
+
+  const diskAway = useOnDiskAway(segment);
 
   if (!point) return null;
 
@@ -73,7 +80,7 @@ export function DeleteRestorePointDialog({
     if (deleting) return;
     setDeleting(true);
     try {
-      const res = await deleteRestorePoint(point.chainId, point.id, overridingGfs);
+      const res = await deleteRestorePoint(point.chainId, point.id, overridingGfs || diskRefusal !== null);
       if (res.ok && res.held) {
         // Kept by Object Lock: the points stay until the lock ends (ABR-536).
         const removed = Math.max(0, segment.length - res.held.pointIds.length);
@@ -96,7 +103,7 @@ export function DeleteRestorePointDialog({
         return;
       }
       if (res.ok) {
-        toast.success(t("deleteOne.deletedTitle"), {
+        if (!toastKeptData([res])) toast.success(t("deleteOne.deletedTitle"), {
           description: t("deleteOne.deletedDesc", { count: segment.length, name: point.vmName }),
         });
         onOpenChange(false);
@@ -109,6 +116,8 @@ export function DeleteRestorePointDialog({
         onOpenChange(false);
       } else if (res.reason === "gfs-protected") {
         setGfsRefused(true);
+      } else if (res.reason === "disk-away") {
+        setDiskRefusal(res.message);
       } else {
         toast.error(t("deleteOne.errorTitle"), { description: res.message });
       }
@@ -164,6 +173,9 @@ export function DeleteRestorePointDialog({
           </div>
         )}
 
+        {/* A forced delete is not refused, so say beforehand that the data stays. */}
+        {(diskRefusal || (diskAway && overridingGfs)) && <DiskAwayNote refusal={diskRefusal} />}
+
         <ObjectLockDeleteNote points={segment} />
 
         <div className="text-xs leading-relaxed text-muted-foreground">
@@ -185,9 +197,11 @@ export function DeleteRestorePointDialog({
             <Trash2 className="h-4 w-4" />
             {deleting
               ? t("deleteOne.deleting")
-              : overridingGfs
-                ? t("deleteOne.gfsConfirm")
-                : t("deleteOne.confirm")}
+              : diskRefusal
+                ? t("diskAway.confirm")
+                : overridingGfs
+                  ? t("deleteOne.gfsConfirm")
+                  : t("deleteOne.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

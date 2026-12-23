@@ -31,6 +31,7 @@ import {
 } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
+import { useOnDiskAway } from "@/components/DiskAwayNote";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -121,6 +122,7 @@ export default function VmDetailPage() {
         : [],
     [restorePoints, vm],
   );
+  const diskAway = useOnDiskAway(points);
 
   const recentSessions = useMemo(() => {
     if (!vm) return [];
@@ -453,7 +455,7 @@ export default function VmDetailPage() {
                           {t("detail.unreachableTitle", { unreachable: unreachableCount, count: points.length })}
                         </p>
                         <p className="text-muted-foreground">
-                          {t("detail.unreachableBody")}
+                          {t(diskAway ? "detail.unreachableBodyDisk" : "detail.unreachableBody")}
                         </p>
                       </div>
                     </div>

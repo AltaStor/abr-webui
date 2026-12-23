@@ -180,7 +180,8 @@
     "exitMaintenance": "Salir de mantenimiento",
     "enterMaintenance": "Entrar en mantenimiento",
     "delete": "Eliminar repositorio",
-    "rebuild": "Reconstruir desde el repositorio…"
+    "rebuild": "Reconstruir desde el repositorio…",
+    "takeDisk": "Usar el disco montado ahora…"
   },
   "toast": {
     "rescanStarted": {
@@ -242,7 +243,8 @@
     "metric": {
       "restorePoints": "Puntos de restauración",
       "jobsWritingHere": "Trabajos que escriben aquí"
-    }
+    },
+    "capacityUnknown": "Capacidad desconocida"
   },
   "detail": {
     "warningsTitle": "Requiere atención",
@@ -293,7 +295,10 @@
     "footer": {
       "rescan": "Reanalizar",
       "maintenance": "Mantenimiento"
-    }
+    },
+    "unavailableTitle": "Por qué no está disponible",
+    "criticalTitle": "Resultado de la última comprobación",
+    "takeDiskHint": "Cuando el disco anterior se vuelva a montar, el repositorio estará disponible por sí solo y no hay que hacer nada aquí. Si el disco se reemplazó definitivamente, usa el que está montado ahora."
   },
   "add": {
     "defaultName": "Nuevo repositorio",
@@ -624,5 +629,15 @@
       "restore": "Esta copia es de otro servidor. Tras la restauración, este dispositivo continúa como {{server}}, con su ID de servidor {{id}}. Restáurela solo si este dispositivo sustituye a ese servidor.",
       "rebuild": "Esta copia es de otro servidor, {{server}} ({{id}}), y sus sesiones vienen con ella. Un dispositivo que aún no tiene puntos de restauración continúa como ese servidor, con su ID de servidor."
     }
+  },
+  "newDisk": {
+    "title": "¿Usar el disco montado ahora?",
+    "description": "{{name}} toma la carpeta tal como está en el disco montado ahora. Hazlo solo si el disco anterior se reemplazó definitivamente.",
+    "missing": "Los puntos de restauración que no estén en este disco se marcan como ausentes, y la próxima copia de sus VM será completa.",
+    "mountInstead": "Si solo hay que volver a montar el disco anterior, cancela y móntalo: el repositorio estará disponible por sí solo.",
+    "confirm": "Usar este disco",
+    "doneTitle": "El disco nuevo está en uso",
+    "doneBody": "{{name}} usa el disco montado ahora.",
+    "nothingMissing": "Ningún punto de restauración se marcó como ausente."
   }
 }
