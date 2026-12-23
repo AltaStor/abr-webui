@@ -1460,7 +1460,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     listInventoryBackupFiles: (ref, password) => configBackupOutcome(() => api.listInventoryBackupFiles(ref, password)),
     extractInventoryBackup: (ref, password, paths) =>
       configBackupOutcome(() => api.extractInventoryBackup(ref, password, paths)),
-    diffInventoryBackup: (ref, password, other) => configBackupOutcome(() => api.diffInventoryBackup(ref, password, other)),
+    diffInventoryBackup: (ref, password, other, paths) =>
+      configBackupOutcome(() => api.diffInventoryBackup(ref, password, other, paths)),
     inventoryBackupGuide: (ref, password, ask) => configBackupOutcome(() => api.inventoryBackupGuide(ref, password, ask)),
 
     restoreConfigBackup: async (id, password, choice) => {

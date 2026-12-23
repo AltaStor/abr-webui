@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GitCompare, KeyRound, Loader2, Minus, Plus } from "@/lib/icons";
+import { FileText, GitCompare, KeyRound, Loader2, Minus, Plus } from "@/lib/icons";
 import { DateTime } from "@/components/DateTime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,15 +14,19 @@ import { formatBytes } from "@/features/restore/files/lib";
 import { formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
-import type { InventoryBackup, InventoryBackupChange, InventoryBackupDiff } from "@/types";
+import type { InventoryBackup, InventoryBackupChange, InventoryBackupDiff, InventoryBackupRef } from "@/types";
 import { Failed, IDLE, type OpenCall, type Perform } from "./opening";
 
 const BEFORE = "before";
 
+/** Asks for the lines of one member of the comparison on the screen. */
+type ShowLines = (path: string, set: (call: OpenCall<InventoryBackupDiff>) => void) => void;
+
 /**
  * A backup compared with another: by default the one before it in the same
  * repository. For a member that holds secrets the server says only what
- * changed about it; for a text file it gives the changed lines.
+ * changed about it; for a text file it gives the changed lines, and for one
+ * that changes on every run only when asked for it by path (ABR-965).
  */
 export function BackupCompareTab({
   backup,
@@ -37,20 +41,43 @@ export function BackupCompareTab({
   const diff = useWorldStore((s) => s.diffInventoryBackup);
   const [choice, setChoice] = useState(BEFORE);
   const [otherSecret, setOtherSecret] = useState("");
+  const [pathsText, setPathsText] = useState("");
   const [result, setResult] = useState<OpenCall<InventoryBackupDiff>>(IDLE);
-  const keyOf = (b: InventoryBackup) => `${b.repositoryId}/${b.name}`;
+  // What the result was asked with: the fields may have changed since.
+  const [asked, setAsked] = useState<{ otherPassword: string | null; paths: string[] }>({ otherPassword: null, paths: [] });
+  const keyOf = (b: InventoryBackupRef) => `${b.repositoryId}/${b.name}`;
   const other = others.find((b) => keyOf(b) === choice);
 
-  const run = () =>
+  const run = () => {
+    const otherPassword = other ? otherSecret.trim() || null : null;
+    const paths = pathsText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    setAsked({ otherPassword, paths });
     perform(
       (password) =>
         diff(
           backup,
           password,
-          other ? { name: other.name, repositoryId: other.repositoryId, password: otherSecret.trim() || null } : undefined,
+          other ? { name: other.name, repositoryId: other.repositoryId, password: otherPassword } : undefined,
+          paths,
         ),
       setResult,
     );
+  };
+
+  /** The same two backups again, for one member only. */
+  const showLines: ShowLines = (path, set) => {
+    if (result.state !== "done") return;
+    const { from, to } = result.value;
+    const second = keyOf(from) === keyOf(backup) ? to : from;
+    perform(
+      (password) =>
+        diff(backup, password, { name: second.name, repositoryId: second.repositoryId, password: asked.otherPassword }, [path]),
+      set,
+    );
+  };
 
   return (
     <div className="space-y-3 pt-2">
@@ -88,16 +115,42 @@ export function BackupCompareTab({
           {t("compare.run")}
         </Button>
       </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="inventory-backup-paths">{t("compare.paths")}</Label>
+        <textarea
+          id="inventory-backup-paths"
+          value={pathsText}
+          placeholder={t("compare.pathsPlaceholder")}
+          spellCheck={false}
+          autoComplete="off"
+          rows={2}
+          aria-describedby="inventory-backup-paths-hint"
+          onChange={(e) => setPathsText(e.target.value)}
+          className="block w-full resize-y border border-input bg-background/40 px-3 py-2 font-mono text-xs leading-5 transition-colors duration-250 placeholder:text-muted-foreground"
+        />
+        <p id="inventory-backup-paths-hint" className="text-xs text-muted-foreground">
+          {t("compare.pathsHint")}
+        </p>
+      </div>
       <p className="text-xs text-muted-foreground">{t("compare.hint")}</p>
       {result.state === "failed" && (
         <Failed message={result.code === "no_earlier_backup" ? t("compare.noEarlier") : result.message} />
       )}
-      {result.state === "done" && <DiffView diff={result.value} />}
+      {result.state === "done" && <DiffView diff={result.value} paths={asked.paths} onShowLines={showLines} />}
     </div>
   );
 }
 
-function DiffView({ diff }: { diff: InventoryBackupDiff }) {
+function DiffView({
+  diff,
+  paths,
+  onShowLines,
+}: {
+  diff: InventoryBackupDiff;
+  /** The members it was limited to; empty for all. */
+  paths: string[];
+  onShowLines: ShowLines;
+}) {
   const { t } = useTranslation("inventoryBackups");
   const same = !diff.added.length && !diff.removed.length && !diff.changed.length;
   return (
@@ -106,6 +159,11 @@ function DiffView({ diff }: { diff: InventoryBackupDiff }) {
         {t("compare.from")} <DateTime value={diff.from.createdAt} /> ({diff.from.repositoryName ?? diff.from.repositoryId}){" "}
         {t("compare.to")} <DateTime value={diff.to.createdAt} /> ({diff.to.repositoryName ?? diff.to.repositoryId})
       </p>
+      {paths.length > 0 && (
+        <p className="break-all text-xs text-muted-foreground">
+          {t("compare.onlyPaths")} <span className="font-mono">{paths.join(", ")}</span>
+        </p>
+      )}
       <p className="nums text-sm">
         {[
           t("compare.counts.added", { count: diff.added.length }),
@@ -114,7 +172,7 @@ function DiffView({ diff }: { diff: InventoryBackupDiff }) {
           t("compare.counts.unchanged", { count: diff.unchanged }),
         ].join(" · ")}
       </p>
-      {same && <p className="text-sm text-success-text">{t("compare.same")}</p>}
+      {same && <p className="text-sm text-success-text">{t(paths.length > 0 ? "compare.samePaths" : "compare.same")}</p>}
       {diff.added.length > 0 && <PathList title={t("compare.added")} items={diff.added} sign="+" />}
       {diff.removed.length > 0 && <PathList title={t("compare.removed")} items={diff.removed} sign="-" />}
       {diff.changed.length > 0 && (
@@ -123,7 +181,7 @@ function DiffView({ diff }: { diff: InventoryBackupDiff }) {
           <ul className="space-y-2">
             {diff.changed.map((change) => (
               <li key={change.path} className="border border-border">
-                <ChangeView change={change} />
+                <ChangeView change={change} onShowLines={onShowLines} />
               </li>
             ))}
           </ul>
@@ -152,8 +210,14 @@ function PathList({ title, items, sign }: { title: string; items: { path: string
   );
 }
 
-function ChangeView({ change }: { change: InventoryBackupChange }) {
+function ChangeView({ change, onShowLines }: { change: InventoryBackupChange; onShowLines: ShowLines }) {
   const { t } = useTranslation("inventoryBackups");
+  const [lines, setLines] = useState<OpenCall<InventoryBackupDiff>>(IDLE);
+  const { diff, diffNote } =
+    (lines.state === "done" && lines.value.changed.find((c) => c.path === change.path)) || change;
+  // A note without lines: the server left them out. No note means there are none, as when only the mode changed.
+  const canShow =
+    change.eachRun && !change.secret && change.diff === null && change.diffNote !== null && lines.state !== "done";
   return (
     <div className="space-y-1.5 p-2 text-xs">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -181,9 +245,9 @@ function ChangeView({ change }: { change: InventoryBackupChange }) {
         <p className="font-mono text-muted-foreground">{t("compare.owners", { from: change.owners[0], to: change.owners[1] })}</p>
       )}
       {change.links && <p className="break-all font-mono text-muted-foreground">{t("compare.links", { from: change.links[0], to: change.links[1] })}</p>}
-      {change.diff.length > 0 && (
+      {diff !== null && diff.length > 0 && (
         <pre className="max-h-72 overflow-auto bg-muted/40 p-2 font-mono text-[11px] leading-relaxed">
-          {change.diff.map((line, index) => (
+          {diff.map((line, index) => (
             <span
               key={index}
               className={cn(
@@ -198,7 +262,22 @@ function ChangeView({ change }: { change: InventoryBackupChange }) {
           ))}
         </pre>
       )}
-      {change.diffNote && <p className="text-muted-foreground">{t("compare.diffNote", { note: change.diffNote })}</p>}
+      {diffNote && (
+        <p className="text-muted-foreground">{t(diff === null ? "compare.diffNote" : "compare.linesNote", { note: diffNote })}</p>
+      )}
+      {canShow && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={lines.state === "loading"}
+          aria-label={t("compare.showLinesOf", { path: change.path })}
+          onClick={() => onShowLines(change.path, setLines)}
+        >
+          {lines.state === "loading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
+          {t("compare.showLines")}
+        </Button>
+      )}
+      {lines.state === "failed" && <Failed message={lines.message} />}
     </div>
   );
 }

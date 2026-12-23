@@ -214,6 +214,9 @@
     "otherSecretPlaceholder": "If it differs from this one",
     "run": "Compare",
     "hint": "Members that hold secrets show only what changed about them, never their content.",
+    "paths": "Only these files or folders (optional)",
+    "pathsPlaceholder": "cluster/pve/storage.cfg",
+    "pathsHint": "One path per line, as the Files tab names them; a folder takes everything under it. Leave it empty to compare everything.",
     "noEarlier": "The repository holds no earlier backup of this inventory. Choose another backup to compare with.",
     "from": "From",
     "to": "to",
@@ -227,6 +230,8 @@
       "unchanged_one": "{{count}} unchanged",
       "unchanged_other": "{{count}} unchanged"
     },
+    "onlyPaths": "Only under:",
+    "samePaths": "The two backups hold the same files under these paths.",
     "same": "The two backups hold the same files.",
     "added": "Added",
     "removed": "Removed",
@@ -243,6 +248,9 @@
     "modes": "Mode {{from}} → {{to}}",
     "owners": "Owner {{from}} → {{to}}",
     "links": "Link {{from}} → {{to}}",
+    "showLines": "Show lines",
+    "showLinesOf": "Show the lines of {{path}}",
+    "linesNote": "Note: {{note}}",
     "diffNote": "Lines not shown: {{note}}"
   },
   "guide": {

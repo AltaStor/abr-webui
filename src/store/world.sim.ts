@@ -2052,7 +2052,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     verifyInventoryBackup: (ref, password) => Promise.resolve(simInventoryBackups.verify(ref, password)),
     listInventoryBackupFiles: (ref, password) => Promise.resolve(simInventoryBackups.files(ref, password)),
     extractInventoryBackup: (ref, password, paths) => Promise.resolve(simInventoryBackups.extract(ref, password, paths)),
-    diffInventoryBackup: (ref, password, other) => Promise.resolve(simInventoryBackups.diff(ref, password, other)),
+    diffInventoryBackup: (ref, password, other, paths) =>
+      Promise.resolve(simInventoryBackups.diff(ref, password, other, paths)),
     inventoryBackupGuide: (ref, password, ask) => Promise.resolve(simInventoryBackups.guide(ref, password, ask)),
     storeConfigBackup: (id) => {
       const state = handle.get();

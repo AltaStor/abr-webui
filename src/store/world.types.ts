@@ -452,11 +452,14 @@ export interface WorldState extends WorldData {
     password: string | null,
     paths?: string[],
   ): Promise<ConfigBackupOutcome<{ filename: string; blob: Blob }>>;
-  /** Compared with `other`, by default the backup before it in the same repository. */
+  /** Compared with `other`, by default the backup before it in the same
+   *  repository. `paths` limits it to those members and what is under them,
+   *  with the lines of the ones that change on every run too. */
   diffInventoryBackup(
     ref: InventoryBackupRef,
     password: string | null,
     other?: { name: string; repositoryId: string; password?: string | null },
+    paths?: string[],
   ): Promise<ConfigBackupOutcome<InventoryBackupDiff>>;
   inventoryBackupGuide(
     ref: InventoryBackupRef,

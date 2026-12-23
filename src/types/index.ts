@@ -810,9 +810,11 @@ export interface InventoryBackupChange {
   modes: [string, string] | null;
   /** "root:www-data" before and after, when the owner changed. */
   owners: [string, string] | null;
-  /** The changed lines of a text file, in unified form. */
-  diff: string[];
-  /** Why the lines are left out. */
+  /** It changes on every run, such as a node's report: its lines are left out unless asked for by path. */
+  eachRun: boolean;
+  /** The changed lines of a text file, in unified form; null when they were left out. */
+  diff: string[] | null;
+  /** Why the lines are left out, or how those given were made or cut. */
   diffNote: string | null;
 }
 

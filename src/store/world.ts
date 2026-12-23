@@ -164,8 +164,8 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.listInventoryBackupFiles(ref, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   extractInventoryBackup: (ref, password, paths) =>
     driver?.actions.extractInventoryBackup(ref, password, paths) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
-  diffInventoryBackup: (ref, password, other) =>
-    driver?.actions.diffInventoryBackup(ref, password, other) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  diffInventoryBackup: (ref, password, other, paths) =>
+    driver?.actions.diffInventoryBackup(ref, password, other, paths) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   inventoryBackupGuide: (ref, password, ask) =>
     driver?.actions.inventoryBackupGuide(ref, password, ask) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   rebuildRepository: (id, input) =>

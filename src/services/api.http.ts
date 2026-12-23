@@ -3909,13 +3909,14 @@ export async function extractInventoryBackup(
 }
 
 /** Compares a backup with another, by default the one before it in the same
- *  repository, from the older to the newer. */
+ *  repository, from the older to the newer; all members, or those under `paths`. */
 export async function diffInventoryBackup(
   ref: InventoryBackupRef,
   password: string | null,
   other?: { name: string; repositoryId: string; password?: string | null },
+  paths?: string[],
 ): Promise<InventoryBackupDiff> {
-  const extra: Dict = {};
+  const extra: Dict = paths?.length ? { paths } : {};
   if (other) {
     extra.other = other.name;
     if (other.repositoryId !== ref.repositoryId) extra.other_repository_id = other.repositoryId;
@@ -3950,7 +3951,8 @@ export async function diffInventoryBackup(
         links: pair(m.link_from, m.link_to, isStr),
         modes: pair(m.mode_from, m.mode_to, isStr),
         owners: pair(m.owner_from, m.owner_to, isStr),
-        diff: strList(m.diff),
+        eachRun: m.each_run === true,
+        diff: strListOrNull(m.diff),
         diffNote: strOrNull(m.diff_note),
       }),
     ),

@@ -284,7 +284,7 @@ function pveMembers(nodes: string[], generation: number): InventoryBackupMember[
     members.push(
       file(`cluster/pve/nodes/${node}/pve-ssl.pem`, 1_850),
       file(`cluster/pve/nodes/${node}/pve-ssl.key`, 1_704, secret),
-      file(`nodes/${node}/report.json`, 18_220, { how: "reference", gid: 0, mode: 0o644 }),
+      file(`nodes/${node}/report.json`, 18_220 + generation * 37, { how: "reference", gid: 0, mode: 0o644 }),
       file(`nodes/${node}/files/etc/hostname`, node.length + 1, { gid: 0, mode: 0o644 }),
       file(`nodes/${node}/files/etc/hosts`, 312, { gid: 0, mode: 0o644 }),
       file(`nodes/${node}/files/etc/hostid`, 4, { gid: 0, mode: 0o644 }),
@@ -361,6 +361,24 @@ const STORAGE_DIFF = [
   "+\tserver 10.40.0.20",
   "+\tcontent iso,vztmpl",
   "+",
+];
+
+/** The members that change on every run, as the appliance's Proxmox VE provider names them. */
+const EACH_RUN = /^(?:nodes\/[^/]+\/report\.(?:json|txt)|cluster\/pve\/(?:nodes\/[^/]+\/lrm_status|ha\/manager_status))$/;
+
+/** The demo's changed lines of a node's report, which are left out unless asked for by path. */
+const reportDiff = (path: string) => [
+  `--- a/${path}`,
+  `+++ b/${path}`,
+  "@@ -3,7 +3,7 @@",
+  '   "node": {',
+  '     "kernel": "6.8.12-4-pve",',
+  '-    "uptime": 1893204,',
+  '-    "loadavg": ["0.42", "0.51", "0.48"],',
+  '+    "uptime": 1979611,',
+  '+    "loadavg": ["0.37", "0.44", "0.46"],',
+  '     "cpus": 32',
+  "   },",
 ];
 
 /** The backups each repository holds, and what reads and changes them. */
@@ -486,6 +504,7 @@ export function createSimInventoryBackups() {
     ref: InventoryBackupRef,
     password: string | null,
     other?: { name: string; repositoryId: string; password?: string | null },
+    paths?: string[],
   ): SimOutcome<InventoryBackupDiff> => {
     const opened = open(ref, password);
     if (!opened.ok) return opened;
@@ -513,18 +532,27 @@ export function createSimInventoryBackups() {
       }
     }
     const [older, newer] = one.backup.createdAt < two.backup.createdAt ? [one, two] : [two, one];
-    const before = new Map(older.members.map((m) => [m.path, m]));
-    const after = new Map(newer.members.map((m) => [m.path, m]));
+    const wanted = (paths ?? []).map((p) => p.trim().replace(/^\/+|\/+$/g, ""));
+    const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+    const unmatched = wanted.filter((p) => ![...older.members, ...newer.members].some((m) => under(m.path, p)));
+    if (unmatched.length) {
+      return { ok: false, code: "invalid_argument", message: `Nothing in the backup is under ${unmatched.join(", ")}` };
+    }
+    const chosen = (h: HeldBackup) =>
+      new Map(h.members.filter((m) => !wanted.length || wanted.some((p) => under(m.path, p))).map((m) => [m.path, m]));
+    const before = chosen(older);
+    const after = chosen(newer);
     const changed: InventoryBackupChange[] = [];
     let unchanged = 0;
     for (const [path, member] of after) {
       const was = before.get(path);
       if (!was) continue;
-      if (was.size === member.size) {
+      if (was.size === member.size && !EACH_RUN.test(path)) {
         unchanged += 1;
         continue;
       }
-      const isStorage = path === "cluster/pve/storage.cfg";
+      const eachRun = EACH_RUN.test(path);
+      const leftOut = eachRun && !wanted.length;
       changed.push({
         path,
         what: ["content"],
@@ -533,8 +561,16 @@ export function createSimInventoryBackups() {
         links: null,
         modes: null,
         owners: null,
-        diff: isStorage && newer.generation > older.generation ? STORAGE_DIFF : [],
-        diffNote: null,
+        eachRun,
+        diff:
+          member.secret || leftOut
+            ? null
+            : eachRun
+              ? reportDiff(path)
+              : path === "cluster/pve/storage.cfg" && newer.generation > older.generation
+                ? STORAGE_DIFF
+                : null,
+        diffNote: leftOut ? "changes on every run, lines left out" : eachRun ? "JSON, compared laid out over lines" : null,
       });
     }
     const side = (h: HeldBackup) => ({
@@ -548,8 +584,8 @@ export function createSimInventoryBackups() {
       value: {
         from: side(older),
         to: side(newer),
-        added: newer.members.filter((m) => !before.has(m.path)).map((m) => ({ path: m.path, secret: m.secret })),
-        removed: older.members.filter((m) => !after.has(m.path)).map((m) => ({ path: m.path, secret: m.secret })),
+        added: [...after.values()].filter((m) => !before.has(m.path)).map((m) => ({ path: m.path, secret: m.secret })),
+        removed: [...before.values()].filter((m) => !after.has(m.path)).map((m) => ({ path: m.path, secret: m.secret })),
         changed,
         unchanged,
       },

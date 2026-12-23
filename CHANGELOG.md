@@ -19,6 +19,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
     found there (ABR-958). Needs abr-core with `servers` in `GET /system/config-backups` and `keep` on these jobs.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
+- Comparing two inventory backups shows the lines of files that change on every run (ABR-965), such as a node's report,
+  with "Show lines" on each, and can be limited to chosen files or folders. A note beside shown lines no longer says
+  that they are not shown. Needs abr-core with `each_run` and `paths` in the comparison.
 - Restore to a new location can keep the VM's network adapters disconnected, on vSphere, Hyper-V and Proxmox VE
   (ABR-825), for a copy beside a VM that still runs. Needs abr-core with `connect_nics` in the restore request.
 - Restore points whose manifest is not in their repository yet are marked as such (ABR-786), on the VM page, in a job's
