@@ -4,6 +4,7 @@
     "description": "Rechercher et accéder à n’importe quelle page ou action",
     "searchPlaceholder": "Saisissez une commande ou recherchez des VM, des tâches…",
     "empty": "Aucun résultat trouvé.",
+    "moreVms": "{{shown}} sur {{total}} affichées. Saisissez un nom pour trouver les autres.",
     "group": {
       "navigation": "Navigation",
       "actions": "Actions",

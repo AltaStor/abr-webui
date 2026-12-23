@@ -189,6 +189,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- The command palette finds every VM (ABR-998). It searched only the first 80 of the inventory. It still draws at most
+  80 at a time, says when more match, and puts the VM of the typed name first. VMs that share a name and guest system
+  are separate entries: Enter always opened the first one.
 - Renaming an SMB repository on a folder inside a share changes only its name (ABR-997). The console took the stored
   share for a changed one because of its slashes and sent it too, so the appliance mounted the share anew to check it,
   and the rename could fail with "in use". The path reads `\\server\share\folder` in the details and the Edit dialog.

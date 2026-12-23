@@ -4,6 +4,7 @@
     "description": "Busca y salta a cualquier página o acción",
     "searchPlaceholder": "Escribe un comando o busca VM, trabajos…",
     "empty": "No se encontraron resultados.",
+    "moreVms": "Se muestran {{shown}} de {{total}}. Escribe un nombre para encontrar las demás.",
     "group": {
       "navigation": "Navegación",
       "actions": "Acciones",

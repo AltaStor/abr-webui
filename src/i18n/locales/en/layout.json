@@ -4,6 +4,7 @@
     "description": "Search and jump to any page or action",
     "searchPlaceholder": "Type a command or search VMs, jobs…",
     "empty": "No results found.",
+    "moreVms": "Showing {{shown}} of {{total}}. Type a name to find the others.",
     "group": {
       "navigation": "Navigation",
       "actions": "Actions",

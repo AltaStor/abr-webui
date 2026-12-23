@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Command } from "cmdk";
+import { Command, useCommandState } from "cmdk";
 import {
   Activity,
   Check,
@@ -30,9 +30,13 @@ import { useWorldStore } from "@/store/world";
 import { useCan, useCanAny } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
 import { switchWorldMode } from "@/lib/worldMode";
+import { findVms, matchesSearch, vmSearchText } from "@/lib/vm-search";
 import { toast } from "@/components/ui/sonner";
 import { LANGUAGES } from "@/i18n/languages";
-import type { Language } from "@/types";
+import type { Language, VM } from "@/types";
+
+/** The most VMs drawn at once; the search goes through all of them. */
+const MAX_VMS_SHOWN = 80;
 
 export function CommandPalette() {
   const navigate = useNavigate();
@@ -136,10 +140,7 @@ export function CommandPalette() {
       <DialogContent className="max-w-xl gap-0 overflow-hidden p-0" hideClose lightDismiss>
         <DialogTitle className="sr-only">{t("cmdPalette.title")}</DialogTitle>
         <DialogDescription className="sr-only">{t("cmdPalette.description")}</DialogDescription>
-        <Command
-          className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
-          filter={(value, search) => (value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0)}
-        >
+        <PaletteMenu>
           <div className="flex items-center gap-2 border-b border-border px-3">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <Command.Input
@@ -229,22 +230,83 @@ export function CommandPalette() {
                 ))}
             </Command.Group>
 
-            <Command.Group heading={t("cmdPalette.group.jumpToVm")}>
-              {vms.slice(0, 80).map((vm) => (
-                <Item
-                  key={vm.id}
-                  value={`vm ${vm.name} ${vm.guestOs}`}
-                  onSelect={() => go(`/inventory/${vm.id}`)}
-                  icon={<Server className="h-4 w-4" />}
-                  label={vm.name}
-                  trailing={<span className="text-xs text-muted-foreground">{vm.guestOs}</span>}
-                />
-              ))}
-            </Command.Group>
+            <VmGroup vms={vms} onPick={(vm) => go(`/inventory/${vm.id}`)} />
           </Command.List>
-        </Command>
+        </PaletteMenu>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The menu with its selected entry. It goes with the dialog, so the palette
+ *  opens anew each time. */
+function PaletteMenu({ children }: { children: React.ReactNode }) {
+  const [selected, setSelected] = useState("");
+  const menu = useRef<HTMLDivElement>(null);
+  return (
+    <Command
+      ref={menu}
+      value={selected}
+      onValueChange={setSelected}
+      className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground"
+      filter={(value, search, keywords) => (matchesSearch(keywords?.length ? keywords.join(" ") : value, search) ? 1 : 0)}
+    >
+      {children}
+      <SelectFirst menu={menu} onSelect={setSelected} />
+    </Command>
+  );
+}
+
+/** Selects the first entry when a search leaves none selected. The menu does
+ *  so itself among the entries it had before; a VM that only the new search
+ *  brings in, as a pasted name does, would stay unselected and Enter do nothing. */
+function SelectFirst({ menu, onSelect }: { menu: React.RefObject<HTMLDivElement | null>; onSelect: (value: string) => void }) {
+  const search = useCommandState((state) => state.search);
+  useEffect(() => {
+    // The entries of the new search are drawn by the next frame.
+    const frame = requestAnimationFrame(() => {
+      if (menu.current?.querySelector('[cmdk-item][aria-selected="true"]')) return;
+      const first = menu.current?.querySelector("[cmdk-item]")?.getAttribute("data-value");
+      if (first) onSelect(first);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [search, menu, onSelect]);
+  return null;
+}
+
+/** The VMs that match what is typed. A part of its own: the search is the
+ *  command menu's state, which only its children can read. */
+function VmGroup({ vms, onPick }: { vms: VM[]; onPick: (vm: VM) => void }) {
+  const { t } = useTranslation("layout");
+  const search = useCommandState((state) => state.search);
+  const { shown, total } = useMemo(() => findVms(vms, search, MAX_VMS_SHOWN), [vms, search]);
+  return (
+    <Command.Group
+      heading={
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          {t("cmdPalette.group.jumpToVm")}
+          {total > shown.length && (
+            <span className="font-normal normal-case tracking-normal" data-testid="palette-more-vms">
+              {t("cmdPalette.moreVms", { shown: shown.length, total })}
+            </span>
+          )}
+        </span>
+      }
+    >
+      {shown.map((vm) => (
+        <Item
+          key={vm.id}
+          // The menu tells its entries apart by value, and VMs can share a
+          // name; the ID is not searched, only the keywords are.
+          value={`${vmSearchText(vm)} ${vm.id}`}
+          keywords={[vmSearchText(vm)]}
+          onSelect={() => onPick(vm)}
+          icon={<Server className="h-4 w-4" />}
+          label={vm.name}
+          trailing={<span className="text-xs text-muted-foreground">{vm.guestOs}</span>}
+        />
+      ))}
+    </Command.Group>
   );
 }
 
@@ -255,6 +317,7 @@ function Item({
   shortcut,
   trailing,
   value,
+  keywords,
 }: {
   label: string;
   icon: React.ReactNode;
@@ -262,12 +325,15 @@ function Item({
   shortcut?: string;
   trailing?: React.ReactNode;
   value?: string;
+  /** Searched in place of the value, when given. */
+  keywords?: string[];
 }) {
   return (
     <Command.Item
       // The label as shown is always searchable, so typing an item's whole
       // label ("Run · nightly") finds it as well as its extra keywords do.
       value={value ? `${label} ${value}` : label}
+      keywords={keywords}
       onSelect={onSelect}
       className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-foreground outline-none transition-colors data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
     >

@@ -4,6 +4,7 @@
     "description": "Suchen und zu jeder Seite oder Aktion springen",
     "searchPlaceholder": "Befehl eingeben oder VMs, Jobs suchen…",
     "empty": "Keine Ergebnisse gefunden.",
+    "moreVms": "{{shown}} von {{total}} angezeigt. Namen eingeben, um die anderen zu finden.",
     "group": {
       "navigation": "Navigation",
       "actions": "Aktionen",
