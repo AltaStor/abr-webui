@@ -261,7 +261,7 @@ function MemberRow({
  *  versions, and the files a node left out. */
 function ManifestSummary({ manifest }: { manifest: Record<string, unknown> }) {
   const { t } = useTranslation("inventoryBackups");
-  // outcomes: each node's part, ok, offline or failed with why; versions: Proxmox VE by node.
+  // outcomes: node, part ("cluster" or "node"), ok, offline or failed with why; versions: Proxmox VE by node.
   const nodes = Array.isArray(manifest.outcomes) ? (manifest.outcomes as Record<string, unknown>[]) : [];
   const versions =
     manifest.versions && typeof manifest.versions === "object" ? Object.entries(manifest.versions as Record<string, unknown>) : [];
@@ -275,9 +275,12 @@ function ManifestSummary({ manifest }: { manifest: Record<string, unknown> }) {
           <ul className="space-y-0.5">
             {nodes.map((node, index) => {
               const status = String(node.status ?? "");
+              // The node that gives the cluster part gives its own too, so each row says which of the two it is.
+              const part = String(node.part ?? "");
               return (
                 <li key={index} className="flex flex-wrap gap-x-2">
-                  <span className="font-mono">{String(node.part ?? node.node ?? "—")}</span>
+                  <span className="font-mono">{String(node.node ?? "—")}</span>
+                  {part && <span className="text-muted-foreground">{t(`files.manifest.part.${part}`, { defaultValue: part })}</span>}
                   <span className={status === "ok" ? "text-success-text" : "text-warning-text"}>
                     {t(`files.manifest.status.${status}`, { defaultValue: status })}
                   </span>

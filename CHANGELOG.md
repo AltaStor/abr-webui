@@ -195,6 +195,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Renaming an SMB repository on a folder inside a share changes only its name (ABR-997). The console took the stored
   share for a changed one because of its slashes and sent it too, so the appliance mounted the share anew to check it,
   and the rename could fail with "in use". The path reads `\\server\share\folder` in the details and the Edit dialog.
+- The Files tab of an inventory backup names the node of each part (ABR-1008), such as "pve-b node offline". It said only
+  "node", so a partial backup did not tell which node was missing.
 - The result of verifying an inventory backup says "1 link" and "1 file" where there is one (ABR-940).
 - A VM that is no longer in the inventory, deleted or with its environment removed, can be restored again: the restore
   wizard lists it as "Source removed" and restores it to a new location, in a connected environment of the platform it

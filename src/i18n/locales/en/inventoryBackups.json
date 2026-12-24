@@ -200,6 +200,10 @@
       "versions": "Proxmox VE by node",
       "skipped_one": "{{count}} file left out",
       "skipped_other": "{{count}} files left out",
+      "part": {
+        "cluster": "cluster",
+        "node": "node"
+      },
       "status": {
         "ok": "taken",
         "offline": "offline",

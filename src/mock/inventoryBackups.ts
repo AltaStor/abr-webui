@@ -471,7 +471,7 @@ export function createSimInventoryBackups() {
           cluster: { name: backup.clusterName, taken_from: backup.nodeNames[0], quorate: true },
           outcomes: [
             { node: backup.nodeNames[0], part: "cluster", status: "ok" },
-            ...backup.nodeNames.map((node) => ({ node, part: `nodes/${node}`, status: "ok" })),
+            ...backup.nodeNames.map((node) => ({ node, part: "node", status: "ok" })),
           ],
           versions: Object.fromEntries(backup.nodeNames.map((node) => [node, PVE_VERSION])),
           skipped: [{ path: "/etc/pve/firewall/backup-old.fw", reason: "larger than 8 MiB", node: backup.nodeNames[0] }],
