@@ -189,6 +189,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- Add repository asks whether the share is mounted when the folder of an SMB repository does not exist, after Test
+  connection as well as after the add (ABR-1025). After Test connection it never asked, and after the add only an
+  abr-core that names the failed check `exists` in the refusal of `POST /repositories` lets it.
 - The hint under Repository account asks for Samba's `force user` only where it is needed, on a share the appliance
   itself serves (ABR-1021). It asked for it on every share, and a share for locked backup sessions must not have it.
 - A job's page says that it is loading until the console knows whether there is such a job (ABR-1018), and so does a

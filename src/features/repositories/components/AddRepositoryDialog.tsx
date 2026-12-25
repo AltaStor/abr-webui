@@ -213,6 +213,12 @@ function AddRepositoryDialogBody() {
   // The SMB test runs the add's own check, so it needs what the add needs.
   const smbFormValid = isSmb && mountPathValid && shareDraftProblem(shareDraft) === null;
   const canTestSmb = smbFormValid && !testing;
+  // The connection test and the add both name the folder check that failed.
+  const folderMissing =
+    isSmb &&
+    [...(testResult?.checks ?? []), ...(createError?.checks ?? [])].some(
+      (c) => c.name === "exists" && c.status === "failed",
+    );
 
   function reset() {
     setName("");
@@ -687,7 +693,7 @@ function AddRepositoryDialogBody() {
           )}
           {/* "Path does not exist" names the folder, not the share: the share
               has to be mounted there by the administrator first. */}
-          {createError && isSmb && createError.checks.some((c) => c.name === "exists" && c.status === "failed") && (
+          {folderMissing && (
             <p className="text-xs text-muted-foreground" data-testid="smb-not-mounted-hint">
               {t("add.smbNotMounted", { path: path.trim() })}
             </p>
