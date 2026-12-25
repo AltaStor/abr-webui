@@ -500,7 +500,7 @@
     "passwordLabel": "Mot de passe",
     "passwordUnchanged": "Inchangé",
     "passwordRequired": "Saisissez le mot de passe du compte.",
-    "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Le partage doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user de Samba). Sans compte, seuls les jobs VMware peuvent utiliser le partage.",
+    "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Sans compte, seuls les jobs VMware peuvent utiliser le partage. Seul un partage que cette appliance sert elle-même avec Samba doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user) ; un partage destiné à un compte d’hôte ne doit pas avoir de force user.",
     "host": {
       "label": "Compte d’hôte",
       "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",

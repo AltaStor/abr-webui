@@ -189,6 +189,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- The hint under Repository account asks for Samba's `force user` only where it is needed, on a share the appliance
+  itself serves (ABR-1021). It asked for it on every share, and a share for locked backup sessions must not have it.
 - A job's page says that it is loading until the console knows whether there is such a job (ABR-1018), and so does a
   VM's page. It said "Job not found" for as long as the lists took, 20 s with an SMB share that did not respond.
 - A repository that does not respond no longer holds the rest of the console (ABR-1018): the repositories load on their

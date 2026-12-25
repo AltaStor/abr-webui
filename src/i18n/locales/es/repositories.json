@@ -500,7 +500,7 @@
     "passwordLabel": "Contraseña",
     "passwordUnchanged": "Sin cambios",
     "passwordRequired": "Introduzca la contraseña de la cuenta.",
-    "accountHint": "El appliance abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. El recurso debe escribir como el usuario con el que se ejecuta el appliance (force user de Samba). Sin cuenta, solo los trabajos de VMware pueden usar el recurso.",
+    "accountHint": "El appliance abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. Sin cuenta, solo los trabajos de VMware pueden usar el recurso. Solo un recurso que este mismo appliance sirve con Samba debe escribir como el usuario con el que se ejecuta el appliance (force user); un recurso para una cuenta de host no debe tener force user.",
     "host": {
       "label": "Cuenta de host",
       "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este appliance. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",

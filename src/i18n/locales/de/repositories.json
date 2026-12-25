@@ -500,7 +500,7 @@
     "passwordLabel": "Passwort",
     "passwordUnchanged": "Unverändert",
     "passwordRequired": "Geben Sie das Passwort des Kontos ein.",
-    "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Die Freigabe muss als der Benutzer schreiben, unter dem die Appliance läuft (Sambas force user). Ohne Konto können nur VMware-Jobs die Freigabe nutzen.",
+    "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Ohne Konto können nur VMware-Jobs die Freigabe nutzen. Nur eine Freigabe, die diese Appliance selbst mit Samba bereitstellt, muss als der Benutzer schreiben, unter dem die Appliance läuft (force user); eine Freigabe für ein Host-Konto darf kein force user haben.",
     "host": {
       "label": "Host-Konto",
       "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",

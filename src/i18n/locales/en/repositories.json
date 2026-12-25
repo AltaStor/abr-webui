@@ -500,7 +500,7 @@
     "passwordLabel": "Password",
     "passwordUnchanged": "Unchanged",
     "passwordRequired": "Enter the account's password.",
-    "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. The share must write as the user the appliance runs as (Samba's force user). Without an account, only VMware jobs can use the share.",
+    "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. Without an account, only VMware jobs can use the share. Only a share that this appliance itself serves with Samba must write as the user the appliance runs as (force user); a share for a host account must not have force user.",
     "host": {
       "label": "Host account",
       "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",
