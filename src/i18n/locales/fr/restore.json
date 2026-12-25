@@ -144,6 +144,7 @@
     "countFor_one": "{{count}} point de restauration pour <1>{{name}}</1>.",
     "countFor_other": "{{count}} points de restauration pour <1>{{name}}</1>.",
     "allUnreachable": "Aucun ne peut être sélectionné tant que son référentiel est hors ligne.",
+    "checkingRepositories": "Vérification des référentiels accessibles. Le point le plus récent est sélectionné ensuite.",
     "mostRecentSelected": "Le plus récent est sélectionné pour vous.",
     "unreachableCallout_one": "<1>{{count}} point de restauration</1> est inaccessible — son référentiel est hors ligne. Les sauvegardes existent toujours, mais ne peuvent pas être restaurées tant que le référentiel n'est pas de nouveau en ligne.",
     "unreachableCallout_other": "<1>{{count}} points de restauration</1> sont inaccessibles — leur référentiel est hors ligne. Les sauvegardes existent toujours, mais ne peuvent pas être restaurées tant que le référentiel n'est pas de nouveau en ligne.",

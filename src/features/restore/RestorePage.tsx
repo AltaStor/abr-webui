@@ -59,6 +59,7 @@ export default function RestorePage() {
   const vms = useWorldStore((s) => s.vms);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");
@@ -91,8 +92,11 @@ export default function RestorePage() {
     [repositories],
   );
   /** Newest restore point for a VM whose repository is reachable — so we never
-   *  auto-select (and strand the wizard on) a point sitting on offline storage. */
+   *  auto-select (and strand the wizard on) a point sitting on offline storage.
+   *  None while the repositories are loading, when that is not known yet: the
+   *  effect below selects it once they are. */
   const latestRestorablePoint = (targetVmId: string): RestorePoint | null => {
+    if (!repositoriesReady) return null;
     const forVm = restorePoints
       .filter((p) => p.vmId === targetVmId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -145,7 +149,7 @@ export default function RestorePage() {
   // Auto-advance when the page is deep-linked with ?vm=<id> (2-click restore).
   const handledPreselect = useRef(false);
   useEffect(() => {
-    if (handledPreselect.current || !preselectVmId) return;
+    if (handledPreselect.current || !preselectVmId || !repositoriesReady) return;
     const target =
       vms.find((v) => v.id === preselectVmId) ?? removedSources.find((v) => v.id === preselectVmId);
     if (!target) return;
@@ -176,7 +180,7 @@ export default function RestorePage() {
     // point is on offline storage, stay on step 2 so the wizard shows why.
     setStep(chosen ? 3 : 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectVmId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds]);
+  }, [preselectVmId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
 
   // Default-select the most recent restore point whenever a VM is chosen.
   const vmId = vm?.id;
@@ -187,9 +191,11 @@ export default function RestorePage() {
       return latestRestorablePoint(vmId);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vmId, restorePoints, offlineRepoIds]);
+  }, [vmId, restorePoints, offlineRepoIds, repositoriesReady]);
 
   const onSelectVm = (next: VM) => {
+    // Picked by hand before the link's own VM could be: the link is done with.
+    handledPreselect.current = true;
     setVm(next);
     if (seesInventory && isRemovedSource(next, vms)) setDestination("new-location");
     // Select the most recent point up front so step 2 lands with a choice made

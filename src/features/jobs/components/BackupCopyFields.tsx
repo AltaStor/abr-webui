@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TimeField } from "@/components/ui/time-field";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatWallClock, isDisplayZone, scheduleZoneName } from "@/lib/time";
@@ -23,6 +24,7 @@ import {
   copyWindowState,
 } from "@/lib/backup-copy";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
+import { useWorldStore } from "@/store/world";
 import type { BackupJob, CopyMode, CopyWindowRule, NamedRef, Repository, RestorePoint } from "@/types";
 import { jobTypeMeta, windowEndLabel } from "../lib";
 import { PresetChip, ToggleRow } from "./FormBits";
@@ -56,6 +58,7 @@ export function CopySourcesPicker({
   onChange: (next: { jobIds: string[]; repositoryIds: string[] }) => void;
 }) {
   const { t } = useTranslation("jobs");
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const pointsByJob = useMemo(() => countBy(restorePoints, (p) => p.jobId), [restorePoints]);
   const pointsByRepository = useMemo(() => countBy(restorePoints, (p) => p.repositoryId), [restorePoints]);
   const repositoryName = new Map(repositories.map((r) => [r.id, r.name]));
@@ -103,6 +106,7 @@ export function CopySourcesPicker({
       <fieldset className="space-y-1.5">
         <legend className="mb-1.5 text-sm font-medium">{t("copy.sources.repositories")}</legend>
         <p className="text-[11px] text-muted-foreground">{t("copy.sources.repositoriesHint")}</p>
+        {!repositoriesReady && <Skeleton className="h-12 w-full" />}
         <ul className="divide-y divide-border/60 border border-border">
           {repositories.map((repo) => {
             const checked = sourceRepositoryIds.includes(repo.id);

@@ -185,6 +185,7 @@
     "aria": "Restore point view"
   },
   "vmDetail": {
+    "loading": "Loading VM",
     "notFoundTitle": "VM not found",
     "notFoundDesc": "This virtual machine may have been removed from inventory.",
     "backupToast": "Backing up {{name}}",

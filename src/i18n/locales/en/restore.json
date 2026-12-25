@@ -144,6 +144,7 @@
     "countFor_one": "{{count}} restore point for <1>{{name}}</1>.",
     "countFor_other": "{{count}} restore points for <1>{{name}}</1>.",
     "allUnreachable": "None can be selected while their repository is offline.",
+    "checkingRepositories": "Checking which repositories can be reached. The most recent point is selected after that.",
     "mostRecentSelected": "The most recent is selected for you.",
     "unreachableCallout_one": "<1>{{count}} restore point</1> can't be reached — its repository is offline. The backups still exist, but can't be restored until the repository comes back online.",
     "unreachableCallout_other": "<1>{{count}} restore points</1> can't be reached — their repository is offline. The backups still exist, but can't be restored until the repository comes back online.",

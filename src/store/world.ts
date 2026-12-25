@@ -66,6 +66,7 @@ export const useWorldStore = create<WorldState>(() => ({
   mode: "live",
   connected: false,
   ready: false,
+  repositoriesReady: false,
   apiVersionError: null,
 
   /* Mutations delegate to the active driver; before startWorld() they are
@@ -219,6 +220,7 @@ async function activate(mode: WorldMode, allowFallback: boolean): Promise<void> 
     mode,
     connected: false,
     ready: false,
+    repositoriesReady: false,
     apiVersionError: null,
   });
   // The demo world has nothing to protect: every action is offered there. The

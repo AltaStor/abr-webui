@@ -144,6 +144,7 @@
     "countFor_one": "{{count}} Wiederherstellungspunkt für <1>{{name}}</1>.",
     "countFor_other": "{{count}} Wiederherstellungspunkte für <1>{{name}}</1>.",
     "allUnreachable": "Keiner kann ausgewählt werden, solange sein Repository offline ist.",
+    "checkingRepositories": "Es wird geprüft, welche Repositorys erreichbar sind. Danach wird der aktuellste Punkt ausgewählt.",
     "mostRecentSelected": "Der aktuellste ist für Sie ausgewählt.",
     "unreachableCallout_one": "<1>{{count}} Wiederherstellungspunkt</1> ist nicht erreichbar — sein Repository ist offline. Die Backups existieren weiterhin, können aber erst wiederhergestellt werden, wenn das Repository wieder online ist.",
     "unreachableCallout_other": "<1>{{count}} Wiederherstellungspunkte</1> sind nicht erreichbar — ihr Repository ist offline. Die Backups existieren weiterhin, können aber erst wiederhergestellt werden, wenn das Repository wieder online ist.",

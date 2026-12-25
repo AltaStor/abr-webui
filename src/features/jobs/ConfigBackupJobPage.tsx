@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { CONFIG_BACKUP_KEEP, CONFIG_BACKUP_MIN_PASSWORD } from "@/lib/config-backup";
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
@@ -52,7 +53,7 @@ export default function ConfigBackupJobPage() {
   const canExport = useCan("system.export");
   const canEdit = useCan("job.edit");
   if (!canExport || (jobId && !canEdit)) return <NotPermitted />;
-  // The form takes its first values from the job and the repositories.
+  // The form takes its first values from the job.
   if (!ready) return <WizardSkeleton title={t("create.loadingJob")} />;
   if (jobId && !existing) return <Navigate to="/jobs" replace />;
   return <ConfigBackupForm existing={existing} />;
@@ -76,6 +77,7 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
   const navigate = useNavigate();
   const jobs = useWorldStore((s) => s.jobs);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const createConfigBackupJob = useWorldStore((s) => s.createConfigBackupJob);
   const updateConfigBackupJob = useWorldStore((s) => s.updateConfigBackupJob);
   const runJob = useWorldStore((s) => s.runJob);
@@ -216,8 +218,9 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
           </Card>
 
           <FormCard icon={Database} title={t("configBackup.form.repositories")} hint={t("configBackup.form.repositoriesHint")}>
+            {!repositoriesReady && <Skeleton className="h-12 w-full" />}
             {options.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("page.addConfigJobNeedsRepo")}</p>
+              repositoriesReady && <p className="text-sm text-muted-foreground">{t("page.addConfigJobNeedsRepo")}</p>
             ) : (
               <div className="divide-y divide-border border border-border" role="group" aria-label={t("configBackup.form.repositories")}>
                 {options.map((repo) => (

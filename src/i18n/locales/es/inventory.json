@@ -185,6 +185,7 @@
     "aria": "Vista de puntos de restauración"
   },
   "vmDetail": {
+    "loading": "Cargando VM",
     "notFoundTitle": "VM no encontrada",
     "notFoundDesc": "Es posible que esta máquina virtual se haya quitado del inventario.",
     "backupToast": "Haciendo copia de seguridad de {{name}}",

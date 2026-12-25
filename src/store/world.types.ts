@@ -346,8 +346,14 @@ export interface WorldState extends WorldData {
   mode: WorldMode;
   /** Live: appliance reachable (SSE open). Sim: always true. */
   connected: boolean;
-  /** First data load finished (sim: immediately on start). */
+  /** First data load finished (sim: immediately on start), but for the
+   *  repositories: see `repositoriesReady`. */
   ready: boolean;
+  /** The repositories were read once. They load on their own: the appliance
+   *  looks at each one's storage before it answers, so a share that does not
+   *  respond holds their list for many seconds. Until then an empty
+   *  `repositories` says nothing about what the appliance has. */
+  repositoriesReady: boolean;
   /** Set when the appliance speaks an incompatible major API version — the
    *  console can't safely talk to it at all (not a reachability problem, a
    *  reload/upgrade problem), so this is surfaced as a standing banner

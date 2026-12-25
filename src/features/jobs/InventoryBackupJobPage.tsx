@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { RecoveryKeyDialog } from "@/features/inventory-backups/RecoveryKeyDialog";
 import { hasInventoryBackups, INVENTORY_BACKUP_KEEP, INVENTORY_BACKUP_MIN_PASSWORD } from "@/lib/inventory-backup";
@@ -79,6 +80,7 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
   const jobs = useWorldStore((s) => s.jobs);
   const environments = useWorldStore((s) => s.environments);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const createJob = useWorldStore((s) => s.createInventoryBackupJob);
   const updateJob = useWorldStore((s) => s.updateInventoryBackupJob);
   const runJob = useWorldStore((s) => s.runJob);
@@ -255,6 +257,7 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
             title={tJobs("configBackup.form.repositories")}
             hint={t(existing ? "form.repositoriesEditHint" : "form.repositoriesHint")}
           >
+            {!repositoriesReady && <Skeleton className="h-12 w-full" />}
             <div className="divide-y divide-border border border-border" role="group" aria-label={tJobs("configBackup.form.repositories")}>
               {options.map((repo) => (
                 <RepositoryOption

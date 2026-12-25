@@ -189,6 +189,12 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- A job's page says that it is loading until the console knows whether there is such a job (ABR-1018), and so does a
+  VM's page. It said "Job not found" for as long as the lists took, 20 s with an SMB share that did not respond.
+- A repository that does not respond no longer holds the rest of the console (ABR-1018): the repositories load on their
+  own, and jobs, runs, inventory and restore points show without them. Until the repositories are there, what needs them
+  shows as loading instead of "no repositories", and the restore wizard selects a restore point only once it knows which
+  repositories can be reached.
 - The command palette finds every VM (ABR-998). It searched only the first 80 of the inventory. It still draws at most
   80 at a time, says when more match, and puts the VM of the typed name first. VMs that share a name and guest system
   are separate entries: Enter always opened the first one.

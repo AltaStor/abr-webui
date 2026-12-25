@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { KpiCard } from "@/components/KpiCard";
 import { KpiBand } from "@/components/KpiBand";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWorldStore } from "@/store/world";
 import { formatStorage, usagePercent } from "@/lib/format";
 import { useCapacityLevel } from "@/lib/capacity";
@@ -32,6 +33,7 @@ import { useCan } from "@/store/permissions";
 export default function RepositoriesPage() {
   const { t } = useTranslation("repositories");
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const jobs = useWorldStore((s) => s.jobs);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -128,6 +130,7 @@ export default function RepositoriesPage() {
       <KpiBand className="sm:grid-cols-2 xl:grid-cols-2">
         <KpiCard
           label={t("kpi.totalCapacity")}
+          loading={!repositoriesReady}
           value={summary.capacityGB}
           format={(n) => formatStorage(n, 0)}
           icon={Database}
@@ -140,6 +143,7 @@ export default function RepositoriesPage() {
         />
         <KpiCard
           label={t("kpi.used")}
+          loading={!repositoriesReady}
           value={summary.usedGB}
           format={(n) => formatStorage(n, 0)}
           icon={Database}
@@ -171,7 +175,13 @@ export default function RepositoriesPage() {
       )}
 
       {/* Repository grid */}
-      {repositories.length === 0 ? (
+      {!repositoriesReady ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label={t("common:generic.loading")}>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-56 w-full" />
+          ))}
+        </div>
+      ) : repositories.length === 0 ? (
         <div className="border border-dashed border-border bg-card">
           <EmptyState
             icon={RepositoryDrive}

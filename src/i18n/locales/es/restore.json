@@ -144,6 +144,7 @@
     "countFor_one": "{{count}} punto de restauración para <1>{{name}}</1>.",
     "countFor_other": "{{count}} puntos de restauración para <1>{{name}}</1>.",
     "allUnreachable": "No se puede seleccionar ninguno mientras su repositorio esté sin conexión.",
+    "checkingRepositories": "Comprobando qué repositorios están accesibles. Después se selecciona el punto más reciente.",
     "mostRecentSelected": "El más reciente está seleccionado para usted.",
     "unreachableCallout_one": "<1>{{count}} punto de restauración</1> no se puede alcanzar — su repositorio está sin conexión. Las copias de seguridad siguen existiendo, pero no se pueden restaurar hasta que el repositorio vuelva a estar en línea.",
     "unreachableCallout_other": "<1>{{count}} puntos de restauración</1> no se pueden alcanzar — su repositorio está sin conexión. Las copias de seguridad siguen existiendo, pero no se pueden restaurar hasta que el repositorio vuelva a estar en línea.",

@@ -2416,6 +2416,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         alerts: applyReadState(seed.alerts),
         liveLogs: seedLiveLogs(seed),
         ready: true,
+        repositoriesReady: true,
         connected: true,
         revision: handle.get().revision + 1,
       });

@@ -37,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
@@ -317,6 +318,7 @@ function JobWizard({
 
   const vms = useWorldStore((s) => s.vms);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const hosts = useWorldStore((s) => s.hosts);
   // The whole list, not just the count: the derived name has to dodge names that
@@ -1664,6 +1666,9 @@ function JobWizard({
                 {isCopy && <CardDescription className="text-xs">{t("copy.form.copyToHint")}</CardDescription>}
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
+                {!repositoriesReady ? (
+                <Skeleton className="h-9 w-full" />
+                ) : (
                 <Select value={form.repositoryId} onValueChange={(v) => set("repositoryId", v)}>
                   <SelectTrigger
                     aria-label={isCopy ? t("copy.form.copyTo") : t("create.whereToStore")}
@@ -1690,6 +1695,7 @@ function JobWizard({
                     ))}
                   </SelectContent>
                 </Select>
+                )}
                 {repositoryFieldError && (
                   <p className="text-xs text-danger" data-testid="repository-field-error">
                     {repositoryFieldError}

@@ -15,7 +15,7 @@
  */
 import * as api from "@/services/api.http";
 import type { ApplianceEventMessage } from "@/services/api.http";
-import type { BackupJob, LogLine, RepositoryValidationResult, Session, VM } from "@/types";
+import type { BackupJob, LogLine, Repository, RepositoryValidationResult, Session, VM } from "@/types";
 import type {
   BlockingJobRef,
   ConfigBackupOutcome,
@@ -253,6 +253,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
   let lastRevisionAt = 0;
   let failureStreak = 0;
   let hydrateInFlight: Promise<void> | null = null;
+  let repositoriesInFlight: Promise<void> | null = null;
+  /** The last read of the repositories failed, whatever the other lists did. */
+  let repositoriesFailed = false;
 
   /**
    * The appliance only ever reports cumulative bytes transferred (see
@@ -392,8 +395,47 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
   };
 
   /* ------------------------------ hydrate ------------------------------- */
+  const setRepositories = (repositories: Repository[]): void => {
+    const recovered = repositoriesFailed;
+    repositoriesFailed = false;
+    // Usage ticks are high-frequency and the list is 4 rows — no invalidation,
+    // but for the first time: what was computed without them is computed again.
+    handle.set((s) => ({
+      repositories,
+      repositoriesReady: true,
+      connected: recovered || s.connected,
+      tickCount: s.tickCount + 1,
+      revision: s.repositoriesReady ? s.revision : s.revision + 1,
+    }));
+  };
+
+  const readRepositories = async (): Promise<void> => {
+    try {
+      const repositories = await ifAllowed("repository.view", api.listRepositories, []);
+      if (!stopped) setRepositories(repositories);
+    } catch {
+      if (stopped) return;
+      repositoriesFailed = true;
+      handle.set({ connected: false });
+    }
+  };
+
+  /**
+   * The repositories load beside the hydrate, not in it. The appliance looks at
+   * each one's storage before it answers, so one SMB share that does not
+   * respond held this list for 20 s, and with it every job, run and restore
+   * point on the console (ABR-1018). One read at a time; it never rejects.
+   */
+  const loadRepositories = (): Promise<void> => {
+    repositoriesInFlight ??= readRepositories().finally(() => {
+      repositoriesInFlight = null;
+    });
+    return repositoriesInFlight;
+  };
+
   const hydrate = async (): Promise<void> => {
     await refreshGrants();
+    void loadRepositories();
     const [
       environments,
       hosts,
@@ -401,7 +443,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       jobs,
       sessionPage,
       restorePoints,
-      repositories,
       alerts,
       threats,
       auditEvents,
@@ -414,7 +455,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       ifAllowed("job.view", api.listJobs, []),
       ifAllowed("session.view", () => api.listSessionsPage(), NO_SESSIONS),
       ifAllowed("backup.view", () => api.listRestorePoints(), []),
-      ifAllowed("repository.view", api.listRepositories, []),
       ifAllowed("dashboard.view", api.listAlerts, []),
       api.listThreats(),
       api.listAuditEvents({ limit: 500 }).catch(() => []),
@@ -466,7 +506,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       // session while page 1 quite correctly still reports `hasNext`.
       sessionsHasMore: sessions.length < sessionPage.total,
       restorePoints,
-      repositories,
       alerts: applyReadState(alerts),
       threats,
         auditEvents,
@@ -474,7 +513,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         replicas,
         liveLogs,
         mode: "live" as const,
-        connected: true,
+        connected: !repositoriesFailed,
         ready: true,
         revision: s.revision + 1,
       };
@@ -584,8 +623,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       const repositories = await api.listRepositories();
       noteFetchOk();
       if (stopped) return;
-      // Usage ticks are high-frequency and the list is 4 rows — no invalidation.
-      handle.set((s) => ({ repositories, tickCount: s.tickCount + 1 }));
+      setRepositories(repositories);
     } catch (err) {
       fetchFailed(err);
     }
@@ -1487,10 +1525,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, choice));
       // Every record the archive holds may have changed, the repository it was
       // read from included: its restored record can take the place of this one.
-      // A hydrate already under way may have read them before they did.
+      // A read already under way may have got them before they did.
       if (outcome.ok && !stopped) {
-        await hydrateInFlight?.catch(() => undefined);
+        await Promise.allSettled([hydrateInFlight, repositoriesInFlight]);
         await runHydrate().catch(() => undefined);
+        await repositoriesInFlight;
       }
       return outcome;
     },
@@ -1499,7 +1538,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const report = await api.rebuildRepository(id, input);
         // Jobs, inventories and restore points may all have come back
-        if (!input.dryRun && !stopped) await runHydrate();
+        if (!input.dryRun && !stopped) {
+          await runHydrate();
+          await repositoriesInFlight;
+        }
         return { ok: true, report };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };

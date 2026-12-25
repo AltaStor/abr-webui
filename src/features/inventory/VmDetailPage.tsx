@@ -40,6 +40,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { DetailSkeleton } from "@/components/DetailSkeleton";
 import { StatusPill, StatusDot } from "@/components/StatusPill";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ export default function VmDetailPage() {
   const [syntheticFullOpen, setSyntheticFullOpen] = useState(false);
 
   const vm = useWorldStore((s) => s.vms.find((v) => v.id === vmId));
+  const ready = useWorldStore((s) => s.ready);
   const vms = useWorldStore((s) => s.vms);
   const environments = useWorldStore((s) => s.environments);
   const hosts = useWorldStore((s) => s.hosts);
@@ -142,6 +144,10 @@ export default function VmDetailPage() {
     [vm, jobs, restorePoints, repositories, sessions],
   );
 
+  // Only a loaded console knows that there is no such VM.
+  if (!vm && !ready) {
+    return <DetailSkeleton title={t("vmDetail.loading")} backTo={{ href: "/inventory", label: t("page.title") }} />;
+  }
   if (!vm) {
     return (
       <div className="space-y-4">

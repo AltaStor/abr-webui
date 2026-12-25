@@ -27,6 +27,7 @@ import { KpiCard } from "@/components/KpiCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -109,6 +110,7 @@ export default function JobsPage() {
   // run and watched the same way.
   const jobs = useWorldStore((s) => s.jobs);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const vms = useWorldStore((s) => s.vms);
@@ -164,9 +166,10 @@ export default function JobsPage() {
 
   // A backup job needs somewhere to read from and somewhere to write to —
   // gate the create action rather than let the wizard open onto a dead end
-  // (no VMs to select, no repository to store into).
+  // (no VMs to select, no repository to store into). While the repositories
+  // are still loading none is missing yet, and the form waits for them.
   const noEnvironments = environments.length === 0;
-  const noRepositories = repositories.length === 0;
+  const noRepositories = repositoriesReady && repositories.length === 0;
   const addJobBlockedReason =
     noEnvironments && noRepositories
       ? t("page.addJobNeedsBoth")
@@ -179,7 +182,7 @@ export default function JobsPage() {
   const addCopyJobBlockedReason =
     !jobs.some((j) => j.type === "backup") && restorePoints.length === 0
       ? t("page.addCopyJobNeedsBackups")
-      : repositories.length < 2
+      : repositoriesReady && repositories.length < 2
         ? t("page.addCopyJobNeedsRepo")
         : null;
   // A replica is built from a backup job of one VM that has a restore point.
@@ -563,6 +566,7 @@ export default function JobsPage() {
         accessorFn: (j) => repositoryNames(j).join(" ") || "—",
         cell: ({ row }) => {
           const names = repositoryNames(row.original);
+          if (names.length === 0 && !repositoriesReady) return <Skeleton className="h-4 w-24" />;
           return (
             <div className="flex items-center gap-1.5" title={names.join(", ")}>
               <span className="truncate text-sm text-muted-foreground">{names[0] ?? t("common:generic.na")}</span>
@@ -602,7 +606,7 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+  }, [repoById, repositoriesReady, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
 
   return (
     <div className="space-y-4">

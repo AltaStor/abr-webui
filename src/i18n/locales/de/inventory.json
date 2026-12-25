@@ -185,6 +185,7 @@
     "aria": "Ansicht der Wiederherstellungspunkte"
   },
   "vmDetail": {
+    "loading": "VM wird geladen",
     "notFoundTitle": "VM nicht gefunden",
     "notFoundDesc": "Diese virtuelle Maschine wurde möglicherweise aus dem Inventar entfernt.",
     "backupToast": "{{name}} wird gesichert",

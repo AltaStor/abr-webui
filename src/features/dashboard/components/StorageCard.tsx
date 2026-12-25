@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, HardDrive } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ import type { DashboardSummary } from "@/types";
 export function StorageCard({ summary }: { summary: DashboardSummary }) {
   const { t } = useTranslation("dashboard");
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const thresholds = useCapacityThresholds();
   /* Which segment of the total bar the pointer is inspecting, so its
      siblings can quiet the way the activity chart's do. */
@@ -32,6 +34,9 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
   const hasCapacity = summary.capacityGB > 0;
   const freeGB = Math.max(0, summary.capacityGB - summary.usedGB);
   const overallPct = usagePercent(summary.usedGB, summary.capacityGB);
+
+  // Not "0 B across 0 repositories" while the appliance still looks at them.
+  if (!repositoriesReady) return <Skeleton className="h-64" />;
 
   return (
     <Card className="flex h-full flex-col">

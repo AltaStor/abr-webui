@@ -45,6 +45,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
   const { ref: listRef, maxHeight } = useListMaxHeight<HTMLDivElement>();
   const allPoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
 
   const offlineRepoIds = useMemo(
     () => new Set(repositories.filter((r) => repositoryIsDown(r.status)).map((r) => r.id)),
@@ -90,7 +91,11 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
               values={{ name: vm.name }}
               components={{ 1: <span className="font-medium text-foreground" /> }}
             />{" "}
-            {allUnreachable ? t("point.allUnreachable") : t("point.mostRecentSelected")}
+            {!repositoriesReady
+              ? t("point.checkingRepositories")
+              : allUnreachable
+                ? t("point.allUnreachable")
+                : t("point.mostRecentSelected")}
           </p>
         </div>
         {unreachableCount > 0 && (

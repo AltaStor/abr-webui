@@ -23,6 +23,7 @@ import {
 import { PageHeader } from "@/components/PageHeader";
 import { KpiBand } from "@/components/KpiBand";
 import { KpiCard } from "@/components/KpiCard";
+import { DetailSkeleton } from "@/components/DetailSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusPill } from "@/components/StatusPill";
 import { Card } from "@/components/ui/card";
@@ -80,7 +81,9 @@ export default function JobDetailPage() {
   const job = useWorldStore((s) => s.jobs.find((j) => j.id === jobId));
   const jobs = useWorldStore((s) => s.jobs);
   const sessions = useWorldStore((s) => s.sessions);
+  const ready = useWorldStore((s) => s.ready);
   const repositories = useWorldStore((s) => s.repositories);
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
@@ -139,6 +142,10 @@ export default function JobDetailPage() {
       ? jobSessions.find((s) => s.id === justFinishedId && s.status !== "running")
       : undefined;
 
+  // Only a loaded console knows that there is no such job (ABR-1018).
+  if (!job && !ready) {
+    return <DetailSkeleton title={t("create.loadingJob")} backTo={{ href: "/jobs", label: tNav("backups") }} />;
+  }
   if (!job) {
     return (
       <div className="space-y-4">
@@ -462,6 +469,7 @@ export default function JobDetailPage() {
           density="compact"
           icon={Database}
           tone={repository ? "neutral" : "muted"}
+          loading={!repository && !repositoriesReady}
           label={t("detailStats.repository")}
           value={<span className="truncate text-base font-semibold" title={repository?.name}>{repository?.name ?? t("common:generic.na")}</span>}
           hint={repository ? REPO_TYPE_META[repository.type].short : t("common:generic.na")}

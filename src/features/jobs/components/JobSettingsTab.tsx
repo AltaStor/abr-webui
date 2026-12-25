@@ -22,6 +22,7 @@ import {
 } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import { formatFullDateTime, formatStorage, usagePercent } from "@/lib/format";
@@ -41,6 +42,7 @@ interface Props {
 export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
   const { t } = useTranslation("jobs");
   const { options, retention } = job;
+  const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const compressionLabel = t("settings.compressionLevel", { level: options.compression });
   const hyperv = useWorldStore((s) =>
     job.vmIds.some((vmId) => {
@@ -152,7 +154,11 @@ export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
           </CardHeader>
           <CardContent className="space-y-2.5 pt-0 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-medium">{repository?.name ?? t("common:generic.na")}</span>
+              {repository || repositoriesReady ? (
+                <span className="truncate font-medium">{repository?.name ?? t("common:generic.na")}</span>
+              ) : (
+                <Skeleton className="h-5 w-40" />
+              )}
             </div>
             {repository &&
               // Object storage reports no capacity, so there is no ceiling to

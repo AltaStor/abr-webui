@@ -185,6 +185,7 @@
     "aria": "Vue des points de restauration"
   },
   "vmDetail": {
+    "loading": "Chargement de la VM",
     "notFoundTitle": "VM introuvable",
     "notFoundDesc": "Cette machine virtuelle a peut-être été retirée de l’inventaire.",
     "backupToast": "Sauvegarde de {{name}}",
