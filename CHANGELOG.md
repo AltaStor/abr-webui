@@ -2,24 +2,27 @@
 
 All notable changes to the AltaStor WebUI are documented in this file.
 
-## Unreleased
+## [v26.12] - 2026-12-25
+
+Proxmox VE support, file-level restore, locked backup sessions, configuration backups of the appliance and of Proxmox VE
+clusters, and rebuilding a repository's part of the catalog.
 
 ### Added
-- Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
+- Configuration backups in the console: the encrypted export of the appliance's catalog, kept in repositories.
   Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started
     by hand. The job list names every repository and filters by job type; the job page shows the last result in each
     repository, with the reason where one refused the copy. Creating one takes the permission `system.export`.
-  - The repository details list every backup kept there under the server that made it, with Back up now and Restore
-    (ABR-958). A restore, there or from Settings, and Rebuild from repository take any of them, and warn before one of
-    another server is used. Without a backup of its own to offer, an appliance that holds restore points asks which.
-  - A job keeps as many of its backups in each repository as it is set to, 14 by default (ABR-958). Its page says how
+  - The repository details list every backup kept there under the server that made it, with Back up now and Restore. A
+    restore, there or from Settings, and Rebuild from repository take any of them, and warn before one of another server
+    is used. Without a backup of its own to offer, an appliance that holds restore points asks which.
+  - A job keeps as many of its backups in each repository as it is set to, 14 by default. Its page says how
     many older ones the last run removed and how many Object Lock still holds.
   - Verify repository names the other servers that use the repository, and Add repository the server whose backups it
-    found there (ABR-958). Needs abr-core with `servers` in `GET /system/config-backups` and `keep` on these jobs.
+    found there. Needs abr-core with `servers` in `GET /system/config-backups` and `keep` on these jobs.
   - Settings → Security → Encryption key escrow exports to a repository as well as to a file, imports from either, and
     links to the jobs that do it on a schedule.
-- A repository that is unavailable says why (ABR-988), on its card and in its details, in the appliance's words: a disk
+- A repository that is unavailable says why, on its card and in its details, in the appliance's words: a disk
   or share that is not mounted, or what the last Verify found. Its capacity reads as not known instead of 0.
   - "Use the disk mounted now" (permission `repository.edit`) takes the folder of a local repository as it is after its
     disk was replaced for good. It asks first, says that a disk that only has to be mounted again needs nothing, and
@@ -29,12 +32,17 @@ All notable changes to the AltaStor WebUI are documented in this file.
     appliance's reason. The same goes for backups moved to the recycle bin. The VM page offers Delete for them too.
   - The demo world has a local repository whose disk is not mounted. Needs abr-core with `new_disk` in
     `PATCH /repositories/{id}`.
-- Comparing two inventory backups shows the lines of files that change on every run (ABR-965), such as a node's report,
+- Comparing two inventory backups shows the lines of files that change on every run, such as a node's report,
   with "Show lines" on each, and can be limited to chosen files or folders. A note beside shown lines no longer says
   that they are not shown. Needs abr-core with `each_run` and `paths` in the comparison.
-- Restore to a new location can keep the VM's network adapters disconnected, on vSphere, Hyper-V and Proxmox VE
-  (ABR-825), for a copy beside a VM that still runs. Needs abr-core with `connect_nics` in the restore request.
-- Restore points whose manifest is not in their repository yet are marked as such (ABR-786), on the VM page, in a job's
+- Configuration backups of Proxmox VE clusters. A job keeps a cluster's configuration in repositories, under a password
+  and an optional recovery key, which is shown once. Its backups are listed on the job's page, in the inventory's menu
+  and in a repository's details. Each can be verified, browsed and downloaded, compared with another one, and turned
+  into a restore guide for a lost node, a lost cluster, a changed setting or a damaged cluster database. Needs abr-core
+  with inventory backups.
+- Restore to a new location can keep the VM's network adapters disconnected, on vSphere, Hyper-V and Proxmox VE, for a
+  copy beside a VM that still runs. Needs abr-core with `connect_nics` in the restore request.
+- Restore points whose manifest is not in their repository yet are marked as such, on the VM page, in a job's
   backups and in the restore wizard; the repository card counts them. The result of Rescan and Verify repository says
   how many manifests were saved, and which were not. Needs abr-core with `manifest_pending` and `pending_manifests`.
 - Rebuild a repository's part of the catalog from the repository itself, as after the loss of the appliance's database:
@@ -60,6 +68,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
     before it writes the restored ones.
   - Proxmox VE backup jobs are not offered as replication sources, and Proxmox VE environments not as replication
     targets: the appliance keeps replicas on VMware and Hyper-V only.
+  - The inventory tree and Edit environment show the version of the AltaStor package on each node.
   - The setup wizard offers Proxmox VE too. Needs abr-core with Proxmox VE support (`proxmox-ve` inventories,
     `pve_unchanged_stopped_vm` and `pve_bandwidth_limit`, `warnings` on an inventory's removal).
 - Locked backup sessions, so a compromised Hyper-V host or Proxmox VE node cannot change or delete the backups written
@@ -86,30 +95,30 @@ All notable changes to the AltaStor WebUI are documented in this file.
   - Add repository has Test connection for SMB repositories (`POST /repositories/test-smb`), which runs the add's own
     check, the locked-session probe included, without adding anything. Validation results show checks that passed
     with a warning, and name the locked-session check.
-- Settings → History (ABR-702): how long sessions and the audit log are kept, by age and by count, each with No
+- Settings → History: how long sessions and the audit log are kept, by age and by count, each with No
   limit, Reset to defaults, and what each collection holds now. Save asks first when the new limits would remove
   records, and says how many. Activity and the audit log say what they keep, with a link there. A run removed by the
   limits says so in its drawer. Needs abr-core with `GET`/`PUT /system/history`.
-- About shows the web console's build next to the server's version (ABR-691). The build comes from
+- About shows the web console's build next to the server's version. The build comes from
   `ABR_WEBUI_VERSION` at build time, else from `git describe`.
-- A restore point that its repository's Object Lock protects says "Locked until <date>" (ABR-740), with the lock's mode
+- A restore point that its repository's Object Lock protects says "Locked until <date>", with the lock's mode
   in its tooltip: in the restore wizard's point step, a job's backups, and a VM's restore points. The job's Objects tab
   says how many of a VM's points are locked and until when, and the delete dialogs say which points stay until their
   locks end. Read from the points' `immutability_expires_at`; an ended lock shows nothing.
 - A Proxmox VE VM that a backup does not take like an ordinary VM is marked in the Inventory row, on its page and in
-  the job form's VM list (ABR-741): "Template", "Disk not backed up" for a disk marked `backup=0`, "Physical disk" for
+  the job form's VM list: "Template", "Disk not backed up" for a disk marked `backup=0`, "Physical disk" for
   one passed through by its path, each with a tooltip on what a backup and a restore do with it. The VM page lists the
   disks in a Proxmox VE configuration card, and the job form lists the selected VMs that have any of the three under
   the VM list. Needs abr-core with `proxmox` on the VM nodes of `GET /inventories/vms/tree`.
-- The restore wizard's new-location restore has a "Keep MAC addresses" switch (ABR-738): the restored VM's adapters
+- The restore wizard's new-location restore has a "Keep MAC addresses" switch: the restored VM's adapters
   get the MAC addresses the restore point records (`preserve_mac_addresses`, sent only with the switch on). It is off
   at first, and disabled with the appliance's reason where the point cannot keep them (a VMware point made before MAC
   addresses were recorded, Hyper-V, Proxmox VE); with it on, a warning names the source VM while it still runs. Each
   adapter row shows its model (VMXNET3, E1000E, VirtIO, ...) next to its MAC, and the MAC's tooltip says whether the
   backup recorded it or it is the VM's current address. The summary says whether the MAC addresses are kept, and, for a
   point that records a vTPM, that the VM gets a new, empty one and BitLocker will ask for its recovery key. Needs
-  abr-core with ABR-737.
-- File-level restore in the restore wizard (ABR-735): for a user whose role has `restore.files_browse`, step 3 offers
+  abr-core with `preserve_mac_addresses`.
+- File-level restore in the restore wizard: for a user whose role has `restore.files_browse`, step 3 offers
   "File-level restore" next to "Entire VM", and "Open restore point" opens the point's file systems on the appliance
   (with the copy's repository for a backup copy, and the key the wizard asks for an encrypted point). The file browser
   has a route of its own (`/restore/files/<session>`), so a reload returns to the session while it is open:
@@ -135,21 +144,22 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Add environment and the setup wizard offer one VMware entry, "VMware vSphere", for a vCenter and an ESXi host alike:
   both registered the same way, and the appliance itself tells which one answers at the address.
 - The Schedule card of the job form says what the first and the later runs copy, and that retention runs at the end of
-  each VM's backup and never in the background (ABR-784).
-- The Full backups card says when retention removes a chain, and points to "Always keep the newest full backups"
-  (ABR-783). It no longer says that a job with retention needs one of these schedules.
+  each VM's backup and never in the background.
+- The Full backups card says when retention removes a chain, and points to "Always keep the newest full backups". It no
+  longer says that a job with retention needs one of these schedules.
 - The buttons of a page's header wrap on a narrow window instead of running off its edge.
 - The console says "restore" and "restore point" where it said "recover", "recovery" or "recovery point" in places: on
   the Restore page, in notifications, Replication, Inventory and Jobs, and after a rebuild from a repository.
 - A click outside a dialog no longer closes it, and Escape closes one only while nothing in it was changed, so what
-  was typed is not lost (ABR-686). The command palette and the mobile menu still close on either.
-- Remove environment counts what really blocks it (ABR-689): its backup jobs and the runs in progress on its VMs, no
-  longer backup copy jobs. When something blocks it, the dialog says so and Remove stays off, instead of promising and then refusing.
+  was typed is not lost. The command palette and the mobile menu still close on either.
+- Remove environment counts what really blocks it: its backup jobs and the runs in progress on its VMs, no
+  longer backup copy jobs. When something blocks it, the dialog says so and Remove stays off, instead of promising and
+  then refusing.
 - The GFS counts take whole numbers within the appliance's limits only (weekly up to 520, monthly 120, yearly 99),
-  with the error at the field (ABR-690). A refused save no longer leaves its toast up next to the next one.
+  with the error at the field. A refused save no longer leaves its toast up next to the next one.
 - A running backup whose engine reports no byte counters (a Proxmox VE run on an older core) says so instead of
-  showing 0 MB/s (ABR-695).
-- Places where a first-time administrator could not tell what was happening (ABR-691):
+  showing 0 MB/s.
+- Places where a first-time administrator could not tell what was happening:
   - Capacity counts each volume once: repositories on one disk no longer add up to twice the disk. The cards show
     what the backups in a repository take next to its volume's use. Needs abr-core with `storage.volume_id` and
     `storage.backup_bytes`; older cores show what they did.
@@ -193,33 +203,33 @@ All notable changes to the AltaStor WebUI are documented in this file.
   form and in the confirmation: the hosts get the repository account again, which may change and delete every backup
   there. It said that they stay locked.
 - Add repository asks whether the share is mounted when the folder of an SMB repository does not exist, after Test
-  connection as well as after the add (ABR-1025). After Test connection it never asked, and after the add only an
-  abr-core that names the failed check `exists` in the refusal of `POST /repositories` lets it.
+  connection as well as after the add. After Test connection it never asked, and after the add only an abr-core that
+  names the failed check `exists` in the refusal of `POST /repositories` lets it.
 - The hint under Repository account asks for Samba's `force user` only where it is needed, on a share the appliance
-  itself serves (ABR-1021). It asked for it on every share, and a share for locked backup sessions must not have it.
-- A job's page says that it is loading until the console knows whether there is such a job (ABR-1018), and so does a
-  VM's page. It said "Job not found" for as long as the lists took, 20 s with an SMB share that did not respond.
-- A repository that does not respond no longer holds the rest of the console (ABR-1018): the repositories load on their
-  own, and jobs, runs, inventory and restore points show without them. Until the repositories are there, what needs them
-  shows as loading instead of "no repositories", and the restore wizard selects a restore point only once it knows which
+  itself serves. It asked for it on every share, and a share for locked backup sessions must not have it.
+- A job's page says that it is loading until the console knows whether there is such a job, and so does a VM's page.
+  It said "Job not found" for as long as the lists took, 20 s with an SMB share that did not respond.
+- A repository that does not respond no longer holds the rest of the console: the repositories load on their own, and
+  jobs, runs, inventory and restore points show without them. Until the repositories are there, what needs them shows
+  as loading instead of "no repositories", and the restore wizard selects a restore point only once it knows which
   repositories can be reached.
-- The command palette finds every VM (ABR-998). It searched only the first 80 of the inventory. It still draws at most
+- The command palette finds every VM. It searched only the first 80 of the inventory. It still draws at most
   80 at a time, says when more match, and puts the VM of the typed name first. VMs that share a name and guest system
   are separate entries: Enter always opened the first one.
-- Renaming an SMB repository on a folder inside a share changes only its name (ABR-997). The console took the stored
+- Renaming an SMB repository on a folder inside a share changes only its name. The console took the stored
   share for a changed one because of its slashes and sent it too, so the appliance mounted the share anew to check it,
   and the rename could fail with "in use". The path reads `\\server\share\folder` in the details and the Edit dialog.
-- The Files tab of an inventory backup names the node of each part (ABR-1008), such as "pve-b node offline". It said only
-  "node", so a partial backup did not tell which node was missing.
-- The result of verifying an inventory backup says "1 link" and "1 file" where there is one (ABR-940).
+- The Files tab of an inventory backup names the node of each part, such as "pve-b node offline". It said only "node",
+  so a partial backup did not tell which node was missing.
+- The result of verifying an inventory backup says "1 link" and "1 file" where there is one.
 - A VM that is no longer in the inventory, deleted or with its environment removed, can be restored again: the restore
   wizard lists it as "Source removed" and restores it to a new location, in a connected environment of the platform it
   was backed up from, and Restore in a job's backups opens the wizard for it instead of being disabled. Original
   location is shut for such a VM, since there is nothing to restore over. Uses `targets.inventories` of the restore
   context and `inventory` of the backup chains, which abr-core already sends.
 - A VM that is in the inventory twice, through its ESXi host and through the vCenter that manages it, counts once in the
-  size of a job's selection and in the totals of the inventory (ABR-785).
-- A Proxmox VE template without a job is not offered Protect, on the inventory list and on its own page (ABR-741).
+  size of a job's selection and in the totals of the inventory.
+- A Proxmox VE template without a job is not offered Protect, on the inventory list and on its own page.
 - A job without a schedule reads "When started by hand" as its next run; it read "Disabled".
 
 ## [v26.11] - 2026-11-27
