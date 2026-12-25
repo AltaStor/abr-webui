@@ -476,7 +476,7 @@
   "lockConfirm": {
     "removeHost": {
       "title": "Retirer le compte d’hôte ?",
-      "description": "Les hôtes ouvriront de nouveau le partage en tant que {{repoAccount}}, qui peut modifier et supprimer toute sauvegarde écrite à partir de maintenant : les nouvelles sessions de sauvegarde ne sont plus verrouillées. Les sessions déjà verrouillées le restent face à {{account}}.",
+      "description": "Les hôtes ouvriront de nouveau le partage en tant que {{repoAccount}}, qui peut modifier et supprimer toute sauvegarde de ce référentiel. Les nouvelles sessions de sauvegarde ne sont plus verrouillées et celles déjà verrouillées face à {{account}} ne sont plus protégées.",
       "action": "Retirer le compte d’hôte"
     },
     "protectOn": {
@@ -508,7 +508,7 @@
       "remove": "Retirer le compte d’hôte",
       "keep": "Garder le compte d’hôte",
       "checkHint": "À l’enregistrement, l’appliance vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
-      "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel et les nouvelles sessions ne sont pas verrouillées. Les sessions déjà verrouillées le restent.",
+      "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel, qui peut modifier et supprimer toute sauvegarde présente ici. Les nouvelles sessions ne sont pas verrouillées et celles déjà verrouillées ne sont plus protégées.",
       "problem": {
         "hostPassword": "Saisissez le mot de passe du compte d’hôte.",
         "hostNeedsAccount": "Un compte d’hôte a besoin du compte du référentiel ci-dessus, avec son mot de passe.",

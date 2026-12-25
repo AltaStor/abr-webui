@@ -189,6 +189,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- Removing the host account of an SMB repository says that the sessions already locked are no longer protected, in the
+  form and in the confirmation: the hosts get the repository account again, which may change and delete every backup
+  there. It said that they stay locked.
 - Add repository asks whether the share is mounted when the folder of an SMB repository does not exist, after Test
   connection as well as after the add (ABR-1025). After Test connection it never asked, and after the add only an
   abr-core that names the failed check `exists` in the refusal of `POST /repositories` lets it.

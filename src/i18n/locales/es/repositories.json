@@ -476,7 +476,7 @@
   "lockConfirm": {
     "removeHost": {
       "title": "¿Quitar la cuenta de host?",
-      "description": "Los hosts volverán a abrir el recurso como {{repoAccount}}, que puede cambiar y borrar cualquier copia escrita a partir de ahora: las sesiones de copia nuevas ya no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas frente a {{account}}.",
+      "description": "Los hosts volverán a abrir el recurso como {{repoAccount}}, que puede cambiar y borrar todas las copias de este repositorio. Las sesiones de copia nuevas ya no se bloquean y las ya bloqueadas frente a {{account}} dejan de estar protegidas.",
       "action": "Quitar la cuenta de host"
     },
     "protectOn": {
@@ -508,7 +508,7 @@
       "remove": "Quitar la cuenta de host",
       "keep": "Mantener la cuenta de host",
       "checkHint": "Al guardarla, el appliance comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
-      "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio y las sesiones nuevas no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas.",
+      "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio, que puede cambiar y borrar todas las copias que hay aquí. Las sesiones nuevas no se bloquean y las ya bloqueadas dejan de estar protegidas.",
       "problem": {
         "hostPassword": "Introduzca la contraseña de la cuenta de host.",
         "hostNeedsAccount": "Una cuenta de host necesita la cuenta del repositorio de arriba, con su contraseña.",

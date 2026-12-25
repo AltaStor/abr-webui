@@ -476,7 +476,7 @@
   "lockConfirm": {
     "removeHost": {
       "title": "Remove the host account?",
-      "description": "The hosts will open the share as {{repoAccount}} again, which may change and delete every backup written from now on: new backup sessions are no longer locked. Sessions already locked stay locked against {{account}}.",
+      "description": "The hosts will open the share as {{repoAccount}} again, which may change and delete every backup in this repository. New backup sessions are no longer locked, and those already locked against {{account}} are no longer protected.",
       "action": "Remove host account"
     },
     "protectOn": {
@@ -508,7 +508,7 @@
       "remove": "Remove host account",
       "keep": "Keep host account",
       "checkHint": "Saving it checks on the share, with both accounts, that a backup session can be opened, written and locked; a share that fails is refused with the reason.",
-      "removes": "Saving removes the host account {{account}}: the hosts get the repository account again and new sessions are not locked. Sessions already locked stay locked.",
+      "removes": "Saving removes the host account {{account}}: the hosts get the repository account again, which may change and delete every backup here. New sessions are not locked, and those already locked are no longer protected.",
       "problem": {
         "hostPassword": "Enter the host account's password.",
         "hostNeedsAccount": "A host account needs the repository account above, with its password.",

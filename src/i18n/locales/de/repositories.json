@@ -476,7 +476,7 @@
   "lockConfirm": {
     "removeHost": {
       "title": "Host-Konto entfernen?",
-      "description": "Die Hosts öffnen die Freigabe wieder als {{repoAccount}}, das jede ab jetzt geschriebene Sicherung ändern und löschen kann: Neue Sicherungssitzungen werden nicht mehr gesperrt. Bereits gesperrte Sitzungen bleiben gegen {{account}} gesperrt.",
+      "description": "Die Hosts öffnen die Freigabe wieder als {{repoAccount}}, das jede Sicherung in diesem Repository ändern und löschen kann. Neue Sicherungssitzungen werden nicht mehr gesperrt, und die bereits gegen {{account}} gesperrten sind nicht mehr geschützt.",
       "action": "Host-Konto entfernen"
     },
     "protectOn": {
@@ -508,7 +508,7 @@
       "remove": "Host-Konto entfernen",
       "keep": "Host-Konto behalten",
       "checkHint": "Beim Speichern prüft die Appliance mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
-      "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, und neue Sitzungen werden nicht gesperrt. Bereits gesperrte Sitzungen bleiben gesperrt.",
+      "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, das jede Sicherung hier ändern und löschen kann. Neue Sitzungen werden nicht gesperrt, und bereits gesperrte sind nicht mehr geschützt.",
       "problem": {
         "hostPassword": "Geben Sie das Passwort des Host-Kontos ein.",
         "hostNeedsAccount": "Ein Host-Konto braucht das Repository-Konto oben, mit seinem Passwort.",
