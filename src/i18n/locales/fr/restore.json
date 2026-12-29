@@ -222,6 +222,7 @@
     "vtpmSub": "La sauvegarde ne contient pas le contenu du vTPM : BitLocker dans l’invité demandera sa clé de récupération."
   },
   "restorePointSub": "{{type}} · {{size}}",
+  "sizeUnknown": "taille inconnue",
   "mode": {
     "subtitle": "Choisissez de restaurer la machine entière ou seulement quelques fichiers. Vous confirmerez avant toute exécution.",
     "entireVm": {
@@ -551,6 +552,7 @@
   "encryptionKey": {
     "title": "Clé de chiffrement",
     "desc": "Ce point de restauration est chiffré. AltaStor le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
+    "unknownDesc": "L’appliance n’a pas enregistré si ce point de restauration est chiffré. S’il l’est, AltaStor le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
     "requiredDesc": "AltaStor n’a aucune clé pour ce point de restauration — la tâche qui la détenait a disparu, ou sa clé a été remplacée. Saisissez la clé avec laquelle cette sauvegarde a été écrite.",
     "useAnother": "Utiliser une autre clé",
     "label": "Clé",

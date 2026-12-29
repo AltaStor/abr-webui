@@ -222,6 +222,7 @@
     "vtpmSub": "Die Sicherung enthält keine vTPM-Inhalte: BitLocker im Gastsystem fragt nach seinem Wiederherstellungsschlüssel."
   },
   "restorePointSub": "{{type}} · {{size}}",
+  "sizeUnknown": "Größe unbekannt",
   "mode": {
     "subtitle": "Wählen Sie, ob Sie die gesamte Maschine oder nur einige Dateien zurückholen möchten. Sie bestätigen, bevor etwas ausgeführt wird.",
     "entireVm": {
@@ -551,6 +552,7 @@
   "encryptionKey": {
     "title": "Verschlüsselungsschlüssel",
     "desc": "Dieser Wiederherstellungspunkt ist verschlüsselt. AltaStor entschlüsselt ihn mit dem Schlüssel, den es für dieses Backup hat.",
+    "unknownDesc": "Die Appliance hat nicht aufgezeichnet, ob dieser Wiederherstellungspunkt verschlüsselt ist. Falls ja, entschlüsselt AltaStor ihn mit dem Schlüssel, den es für dieses Backup hat.",
     "requiredDesc": "AltaStor hat keinen Schlüssel für diesen Wiederherstellungspunkt — der zugehörige Job ist gelöscht oder sein Schlüssel wurde ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde.",
     "useAnother": "Anderen Schlüssel verwenden",
     "label": "Schlüssel",

@@ -222,6 +222,7 @@
     "vtpmSub": "La copia no guarda el contenido del vTPM: BitLocker en el invitado pedirá su clave de recuperación."
   },
   "restorePointSub": "{{type}} · {{size}}",
+  "sizeUnknown": "tamaño desconocido",
   "mode": {
     "subtitle": "Elija si desea recuperar la máquina completa o solo algunos archivos. Confirmará antes de que se ejecute nada.",
     "entireVm": {
@@ -551,6 +552,7 @@
   "encryptionKey": {
     "title": "Clave de cifrado",
     "desc": "Este punto de restauración está cifrado. AltaStor lo descifrará con la clave que conserva para esta copia.",
+    "unknownDesc": "El dispositivo no registró si este punto de restauración está cifrado. Si lo está, AltaStor lo descifrará con la clave que conserva para esta copia.",
     "requiredDesc": "AltaStor no tiene clave para este punto de restauración: el trabajo que la guardaba ha desaparecido o su clave fue sustituida. Introduzca la clave con la que se escribió esta copia.",
     "useAnother": "Usar otra clave",
     "label": "Clave",

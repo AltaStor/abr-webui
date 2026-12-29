@@ -21,6 +21,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   row went quiet after a minute, as if nothing ran.
 - While the console still loads its data, the Dashboard and the Backup, Activity, Inventory and Restore pages no longer
   say that there are no jobs, runs, VMs or backups.
+- The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives
+  "0 MB" as the size of one that was not measured.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

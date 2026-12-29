@@ -33,9 +33,12 @@ interface RestoreEncryptionKeyProps {
   /** Set once the appliance has refused for want of a key: the field is then
    *  the only way forward, so it opens and says so. */
   required: boolean;
+  /** The appliance recorded that the point is encrypted; false when it did not
+   *  say, and the text must not claim it then. */
+  encrypted: boolean;
 }
 
-export function RestoreEncryptionKey({ value, onChange, required }: RestoreEncryptionKeyProps) {
+export function RestoreEncryptionKey({ value, onChange, required, encrypted }: RestoreEncryptionKeyProps) {
   const { t } = useTranslation("restore");
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -58,7 +61,7 @@ export function RestoreEncryptionKey({ value, onChange, required }: RestoreEncry
           <div className="min-w-0 flex-1 space-y-1">
             <p className="text-sm font-medium">{t("encryptionKey.title")}</p>
             <p className={cn("text-xs", required ? "text-danger" : "text-muted-foreground")}>
-              {required ? t("encryptionKey.requiredDesc") : t("encryptionKey.desc")}
+              {required ? t("encryptionKey.requiredDesc") : t(encrypted ? "encryptionKey.desc" : "encryptionKey.unknownDesc")}
             </p>
           </div>
           {!open && (

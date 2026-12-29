@@ -558,6 +558,7 @@ export default function RestorePage() {
                     setKeyRequired(false);
                   }}
                   required={keyRequired}
+                  encrypted={point.encrypted === true}
                 />
               </div>
             )}

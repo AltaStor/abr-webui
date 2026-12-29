@@ -230,7 +230,10 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                               </span>
                             </span>
                             <span className="flex shrink-0 flex-col items-end gap-1">
-                              <span className="nums text-sm font-medium">{formatStorage(p.sizeGB)}</span>
+                              {/* 0 is a size the catalog could not measure, not an empty backup. */}
+                              {p.sizeGB > 0 && (
+                                <span className="nums text-sm font-medium">{formatStorage(p.sizeGB)}</span>
+                              )}
                               {p.logicalGB != null && (
                                 <span
                                   className="nums text-[11px] text-muted-foreground"

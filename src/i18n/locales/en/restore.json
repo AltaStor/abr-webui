@@ -222,6 +222,7 @@
     "vtpmSub": "The backup holds no vTPM contents: BitLocker in the guest will ask for its recovery key."
   },
   "restorePointSub": "{{type}} · {{size}}",
+  "sizeUnknown": "size unknown",
   "restorePointSubCopy": "{{type}} · {{size}} · a copy of {{source}}, made by {{job}}",
   "mode": {
     "subtitle": "Choose whether to bring back the whole machine or just a few files. You'll confirm before anything runs.",
@@ -552,6 +553,7 @@
   "encryptionKey": {
     "title": "Encryption key",
     "desc": "This restore point is encrypted. AltaStor will decrypt it with the key it holds for this backup.",
+    "unknownDesc": "The appliance didn't record whether this restore point is encrypted. If it is, AltaStor will decrypt it with the key it holds for this backup.",
     "requiredDesc": "AltaStor has no key for this restore point — the job that held it is gone, or its key was replaced. Enter the key this backup was written with.",
     "useAnother": "Use a different key",
     "label": "Key",
