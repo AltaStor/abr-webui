@@ -7,8 +7,8 @@
   "connected": "Connecté",
   "disconnected": "Déconnecté",
   "error": {
-    "rejected": "L'appliance a rejeté la requête (HTTP {{status}}).",
-    "unreachable": "L'appliance est injoignable."
+    "rejected": "Le serveur de sauvegarde a rejeté la requête (HTTP {{status}}).",
+    "unreachable": "Le serveur de sauvegarde est injoignable."
   },
   "deploy": {
     "stages": {
@@ -73,7 +73,7 @@
       "hyperv": {
         "title": "Connecter un hôte ou cluster Hyper-V",
         "endpointLabel": "Adresse de l'hôte ou du cluster",
-        "blurb": "AltaStor enregistre l'hôte Hyper-V et découvre ses VMs. Dans l'appliance en production, un hôte est intégré en déployant l'agent de sauvegarde RCT via SSH."
+        "blurb": "AltaStor enregistre l'hôte Hyper-V et découvre ses VMs. Dans le serveur de sauvegarde en production, un hôte est intégré en déployant l'agent de sauvegarde RCT via SSH."
       }
     },
     "titleFallback": "Connecter une source",
@@ -92,8 +92,8 @@
     "doneTitle": "{{name}} connectée — {{hosts}}, {{vms}} découvertes",
     "doneDesc": "Elles figurent désormais dans votre inventaire, toutes non protégées — sélectionnez la source dans l'arborescence de l'estate pour voir ses VMs, puis créez une tâche de sauvegarde pour commencer à les protéger.",
     "errorTitle": "Connexion impossible",
-    "errorDefault": "L'appliance n'a pas pu se connecter à cet endpoint.",
-    "errorUnreachable": "L'appliance n'a pas pu joindre cet endpoint. Vérifiez l'adresse et les identifiants, puis réessayez.",
+    "errorDefault": "Le serveur de sauvegarde n'a pas pu se connecter à cet endpoint.",
+    "errorUnreachable": "Le serveur de sauvegarde n'a pas pu joindre cet endpoint. Vérifiez l'adresse et les identifiants, puis réessayez.",
     "connect": "Connecter et découvrir",
     "connectingButton": "Connexion…",
     "toastConnected": "{{name}} connectée",
@@ -108,9 +108,9 @@
       "password": "Mot de passe",
       "advanced": "Avancé",
       "port": "Port de l'API de l'agent",
-      "portHelp": "Le port sur lequel l'agent écoute. AltaStor l'ouvre dans le pare-feu de l'hôte, limité à l'appliance. Par défaut {{port}}.",
+      "portHelp": "Le port sur lequel l'agent écoute. AltaStor l'ouvre dans le pare-feu de l'hôte, limité au serveur de sauvegarde. Par défaut {{port}}.",
       "portError": "Saisissez un port entre 1 et 65535.",
-      "credentialsNote": "Les identifiants sont utilisés une seule fois, via SSH, pour installer le service. Ensuite, AltaStor s'authentifie avec une clé par hôte épinglée à cette appliance — vous n'aurez plus besoin de ce mot de passe.",
+      "credentialsNote": "Les identifiants sont utilisés une seule fois, via SSH, pour installer le service. Ensuite, AltaStor s'authentifie avec une clé par hôte épinglée à ce serveur de sauvegarde — vous n'aurez plus besoin de ce mot de passe.",
       "credentialsNoteOndemand": " SSH est ensuite verrouillé sur l'hôte ; réactivez-le avant une future mise à jour ou suppression.",
       "deploying": "Déploiement de l'agent sur <1>{{host}}</1>…",
       "deployedHealthy": "L'agent est installé et signale un état sain.",
@@ -124,8 +124,8 @@
     "toastConnected": "Hôte Hyper-V connecté",
     "startError": {
       "inProgress": "Un déploiement pour cet hôte est déjà en cours.",
-      "rejected": "L'appliance a rejeté le déploiement (HTTP {{status}}).",
-      "unreachable": "Impossible de joindre l'appliance pour démarrer le déploiement."
+      "rejected": "Le serveur de sauvegarde a rejeté le déploiement (HTTP {{status}}).",
+      "unreachable": "Impossible de joindre le serveur de sauvegarde pour démarrer le déploiement."
     },
     "successFallback": "Hôte connecté — VMs découvertes.",
     "ssh": {

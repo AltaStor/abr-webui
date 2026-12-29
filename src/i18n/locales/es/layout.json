@@ -16,7 +16,7 @@
     "createJob": "Crear trabajo de copia",
     "switchToLight": "Cambiar al modo claro",
     "switchToDark": "Cambiar al modo oscuro",
-    "connectLive": "Conectar con la appliance en vivo",
+    "connectLive": "Conectar con el servidor de copias en vivo",
     "switchDemo": "Cambiar a la simulación de demostración",
     "currentLanguage": "En uso",
     "runJobLabel": "Ejecutar · {{name}}",
@@ -27,7 +27,7 @@
     "jobDisabled": "«{{name}}» está desactivado",
     "jobDisabledDescription": "Habilita el trabajo para ejecutarlo.",
     "runRefused": "No se pudo iniciar «{{name}}»",
-    "runRefusedDescription": "La appliance no inició la ejecución ni indicó el motivo. Vuelve a intentarlo desde la página del trabajo."
+    "runRefusedDescription": "El servidor de copias no inició la ejecución ni indicó el motivo. Vuelve a intentarlo desde la página del trabajo."
   },
   "topbar": {
     "openMenu": "Abrir menú",
@@ -40,11 +40,11 @@
     "navigation": "Navegación",
     "navigationMenu": "Menú de navegación principal",
     "demoData": "Datos de demostración",
-    "demoDataTip": "Mostrando el entorno de demostración integrado. {{shortcut}} → «Conectar con la appliance en vivo» para cambiar.",
+    "demoDataTip": "Mostrando el entorno de demostración integrado. {{shortcut}} → «Conectar con el servidor de copias en vivo» para cambiar.",
     "reconnecting": "Reconectando…",
-    "reconnectingTip": "Se perdió el flujo de eventos de la appliance: reconectando.",
+    "reconnectingTip": "Se perdió el flujo de eventos del servidor de copias: reconectando.",
     "demoSimulation": "Simulación de demostración",
-    "liveAppliance": "Appliance en vivo",
+    "liveAppliance": "Servidor de copias en vivo",
     "role": "Rol: {{role}}"
   },
   "notifications": {
@@ -69,8 +69,8 @@
       },
       "body": {
         "success": "La ejecución finalizó sin errores.",
-        "warning": "La ejecución finalizó, pero el appliance informó de advertencias.",
-        "failed": "El appliance informó de que la ejecución falló.",
+        "warning": "La ejecución finalizó, pero el servidor de copias informó de advertencias.",
+        "failed": "El servidor de copias informó de que la ejecución falló.",
         "stopped": "La ejecución se detuvo antes de terminar."
       },
       "capacity": {
@@ -82,11 +82,11 @@
   },
   "apiVersionBanner": {
     "title": "Versión de API incompatible",
-    "fallback": "Las versiones de API de la consola y la appliance son incompatibles. Recarga la página cuando finalice la implementación o contacta a tu administrador.",
+    "fallback": "Las versiones de API de la consola y el servidor de copias son incompatibles. Recarga la página cuando finalice la implementación o contacta a tu administrador.",
     "reload": "Recargar"
   },
   "offline": {
-    "title": "Se perdió el contacto con la appliance.",
+    "title": "Se perdió el contacto con el servidor de copias.",
     "body": "Nada de esta página se está actualizando: ejecuciones, capacidad y alertas son las del momento de la caída. Reconectando en segundo plano."
   },
   "session": {

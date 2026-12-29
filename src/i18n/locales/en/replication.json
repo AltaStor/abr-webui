@@ -121,7 +121,7 @@
       },
       "deleteFailed": {
         "title": "Couldn't delete {{name}}",
-        "description": "The appliance didn't confirm — the job is untouched."
+        "description": "The backup server didn't confirm — the job is untouched."
       },
       "bulkStarted": {
         "title_one": "Started {{count}} job",
@@ -140,7 +140,7 @@
       },
       "bulkDeletedPartial": {
         "title": "Deleted {{deleted}} of {{total}} jobs",
-        "description": "The appliance didn't confirm the rest — they are untouched."
+        "description": "The backup server didn't confirm the rest — they are untouched."
       }
     }
   },
@@ -262,7 +262,7 @@
       "successRemoved": "Removed from {{target}}. “{{job}}” re-seeds a full replica on its next run.",
       "successCleared": "The replica record was cleared. “{{job}}” seeds a fresh replica on its next run.",
       "errorTitle": "Couldn't delete replica",
-      "errorBody": "The appliance didn't confirm the deletion. Nothing was removed — try again."
+      "errorBody": "The backup server didn't confirm the deletion. Nothing was removed — try again."
     }
   },
   "confirm": {

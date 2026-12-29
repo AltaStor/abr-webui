@@ -13,6 +13,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A restore point that a verify marked corrupt says so, with what was found, on the Backups tab, on the VM page and in
   the restore wizard. It is no longer offered for restore, which the appliance refuses, and the wizard selects the
   newest point that is not corrupt.
+- Settings → About names a server without a name of its own by how it was installed: AltaStor Appliance for the
+  appliance image, AltaStor Backup Server for an installation from packages.
 
 ### Fixed
 - A cluster that the first scan of a new environment finds opens by itself in the inventory tree.
@@ -58,6 +60,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Add repository takes an SMB share by its path and account alone: the backup server mounts it itself, for the
   connection test too, and again after a restart. The folder is asked for only with "The share is already mounted on
   this server" on. The account of such a repository can be changed but not removed.
+- The console says "backup server" instead of "appliance", which an installation from packages on a Debian host is not.
 
 ## [v26.12] - 2026-12-25
 

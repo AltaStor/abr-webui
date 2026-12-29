@@ -386,7 +386,7 @@ function buildRepositories(): Repository[] {
       // Shared with the hosts by the appliance, and protected: its sessions
       // are locked against the share account (ABR-706).
       shared: true,
-      share: { server: "abr-appliance.local", share: "abr-k3f9q2xw$", username: "abr-smb-7d2m4p1c" },
+      share: { server: "abr-server.local", share: "abr-k3f9q2xw$", username: "abr-smb-7d2m4p1c" },
     },
     {
       // A file server's share with a host account: the Proxmox VE nodes get

@@ -44,11 +44,11 @@
     "toast": {
       "requested": {
         "title": "Stop requested",
-        "description": "The appliance is winding {{job}} down — it finishes at the next checkpoint."
+        "description": "The backup server is winding {{job}} down — it finishes at the next checkpoint."
       },
       "failed": {
         "title": "Couldn't stop the run",
-        "description": "{{job}} is still running — the appliance didn't take the request. Try again in a moment."
+        "description": "{{job}} is still running — the backup server didn't take the request. Try again in a moment."
       }
     }
   },
@@ -82,7 +82,7 @@
     "back": "Back to Dashboard",
     "staleBuild": {
       "title": "This view needs a reload",
-      "description": "The appliance was updated while this console was open, so the page it tried to load is no longer on the server. Reloading picks up the current version.",
+      "description": "The backup server was updated while this console was open, so the page it tried to load is no longer on the server. Reloading picks up the current version.",
       "reload": "Reload console"
     }
   },
@@ -93,7 +93,7 @@
     },
     "notPermitted": {
       "title": "Your role doesn't include this page",
-      "description": "The appliance only lets each role use the functions assigned to it, and none of what this page shows is assigned to yours. If you need it, ask an Administrator to change your role."
+      "description": "The backup server only lets each role use the functions assigned to it, and none of what this page shows is assigned to yours. If you need it, ask an Administrator to change your role."
     }
   },
   "experimental": {

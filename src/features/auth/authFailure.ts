@@ -61,7 +61,7 @@ export interface ClassifiedAuthFailure {
  * appliance said": the appliance said nothing.
  */
 const NO_ANSWER_FALLBACKS = [
-  "Couldn't reach the appliance. Try again.",
+  "Couldn't reach the backup server. Try again.",
   "Couldn't change the password. Try again.",
 ];
 

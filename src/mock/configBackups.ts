@@ -41,7 +41,7 @@ const LOCKED_REPOSITORY = "repo-objlock";
 const REFUSING_REPOSITORY = "repo-nas";
 /** Only the second server keeps its configuration here. */
 const OTHERS_REPOSITORY = "repo-ssd";
-const CONFIG_JOB = { id: "job-config-daily", name: "Appliance Configuration" };
+const CONFIG_JOB = { id: "job-config-daily", name: "Server Configuration" };
 const REFUSAL =
   "Repository Primary NAS (NFS): The configuration backup could not be stored in repository Primary NAS (NFS): No space left on device";
 
@@ -138,7 +138,7 @@ export function seedConfigJob(): BackupJob {
   return demoConfigJob(
     {
       ...CONFIG_JOB,
-      description: "Encrypted copy of the catalog, kept off this appliance.",
+      description: "Encrypted copy of the catalog, kept off this backup server.",
       createdAt: ago(40 * 24),
       lastStatus: "warning",
       lastRunAt: at,

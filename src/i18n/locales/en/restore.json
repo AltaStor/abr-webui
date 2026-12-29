@@ -51,12 +51,12 @@
       "desc": "Booting {{name}} directly off the backup…"
     },
     "unreachable": {
-      "title": "Couldn't reach the appliance"
+      "title": "Couldn't reach the backup server"
     },
     "instantUnreachableDesc": "The instant restore was not started. Check the backend and try again.",
     "restoreUnreachableDesc": "The restore was not started. Check the backend and try again.",
     "refused": {
-      "title": "The appliance refused the restore",
+      "title": "The backup server refused the restore",
       "desc": "The restore point may have been pruned — pick another point and retry."
     },
     "started": {
@@ -270,7 +270,7 @@
       "pickTarget": "Pick a target environment above",
       "converted": "Converted {{from}} → {{to}}",
       "bootsOn": "Boots on {{name}}'s host",
-      "blocked": "This appliance can’t restore onto a different hypervisor."
+      "blocked": "This backup server can’t restore onto a different hypervisor."
     },
     "originalOverwriteWarning": "This operation will overwrite the existing VM on its current host and datastore after all disks are restored. This action cannot be undone.",
     "originalOverwriteWarning_hyperv": "This turns the VM off, sets it back to the processors and memory the backup recorded, and replaces its disks with the restored ones, deleting the current disk files once the VM points at the new ones. Its network adapters are connected back to the virtual switches and VLANs the backup recorded. A VM with checkpoints is refused, and so is a host that no longer has a switch the backup recorded: delete the checkpoints or recreate the switch first, or restore to a new location. This action cannot be undone.",
@@ -345,12 +345,12 @@
     "networkMapHint": "Source networks come from the VM's own network adapters; the target list shows only the virtual switches on the selected host, and a same-named one is auto-selected — pick another from the list if needed.",
     "networkMapHint_hyperv": "Each network adapter is connected to the virtual switch you pick for it on the target host; a switch with the same name is selected automatically. The host is checked for every switch before anything is written.",
     "networkMapHint_proxmox": "Each network adapter is connected to the bridge you pick for it on the target node; a bridge with the same name is selected automatically. The node is checked for every bridge before anything is written.",
-    "networkMapIncomplete_one": "Choose a target network for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
-    "networkMapIncomplete_other": "Choose a target network for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
-    "networkMapIncomplete_hyperv_one": "Choose a target virtual switch for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
-    "networkMapIncomplete_hyperv_other": "Choose a target virtual switch for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
-    "networkMapIncomplete_proxmox_one": "Choose a target bridge for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
-    "networkMapIncomplete_proxmox_other": "Choose a target bridge for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_one": "Choose a target network for {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_other": "Choose a target network for these adapters: {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_hyperv_one": "Choose a target virtual switch for {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_hyperv_other": "Choose a target virtual switch for these adapters: {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_proxmox_one": "Choose a target bridge for {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_proxmox_other": "Choose a target bridge for these adapters: {{adapters}} — the backup server takes the mapping all at once, not adapter by adapter.",
     "powerOn": "Power on after restore",
     "powerOnHint": "Start the VM as soon as the restore completes.",
     "powerOnYes": "Powers on after restore",
@@ -400,10 +400,10 @@
       "title": "Export as a file",
       "desc": "Materialize the disk as a virtual-disk file you can attach to any machine — safe for inspection or side-by-side restore."
     },
-    "exportCallout": "The disk is reconstructed into a <1>{{format}}</1> file on the appliance — nothing on {{owner}} is touched. Download it when it's ready.",
+    "exportCallout": "The disk is reconstructed into a <1>{{format}}</1> file on the backup server — nothing on {{owner}} is touched. Download it when it's ready.",
     "rawImage": "raw disk image",
     "sub": {
-      "exportOnAppliance": "{{format}} on the appliance",
+      "exportOnAppliance": "{{format}} on the backup server",
       "overwrites": "Overwrites the original device"
     },
     "dest": {
@@ -452,7 +452,7 @@
     },
     "blocked": {
       "title": "This target can’t receive the copy",
-      "body": "Moving this VM from {{from}} to {{to}} means converting its disks and adapting the guest, which this appliance can’t do. Pick a target running {{from}}.",
+      "body": "Moving this VM from {{from}} to {{to}} means converting its disks and adapting the guest, which this backup server can’t do. Pick a target running {{from}}.",
       "notBuilt": "Not built yet",
       "unaffected": "The backup itself is untouched. It stays restorable in place, and onto any target running the same hypervisor as the original."
     }
@@ -468,7 +468,7 @@
       },
       "discardError": {
         "title": "Couldn't discard the instant VM",
-        "desc": "The appliance refused the request."
+        "desc": "The backup server refused the request."
       }
     },
     "subtitle": {
@@ -487,7 +487,7 @@
   "refusal": {
     "pointUnavailable": {
       "title": "This restore point can’t be read",
-      "desc": "The appliance has the point but won’t open it — it may be sealed, pruned, or on storage that is offline. Pick another point, or bring that storage back."
+      "desc": "The backup server has the point but won’t open it — it may be sealed, pruned, or on storage that is offline. Pick another point, or bring that storage back."
     },
     "pointMissing": {
       "title": "This restore point is gone",
@@ -495,7 +495,7 @@
     },
     "targetUnreachable": {
       "title": "The target environment didn’t answer",
-      "desc": "The appliance is registered with this environment but can’t talk to it right now, so it can’t place the VM. Check the environment’s host and credentials, then retry."
+      "desc": "The backup server is registered with this environment but can’t talk to it right now, so it can’t place the VM. Check the environment’s host and credentials, then retry."
     },
     "targetNotScanned": {
       "title": "The target environment hasn’t been scanned",
@@ -503,7 +503,7 @@
     },
     "targetMissing": {
       "title": "That target environment is gone",
-      "desc": "The appliance no longer has the environment this wizard offered. Start over and pick a target from the current list."
+      "desc": "The backup server no longer has the environment this wizard offered. Start over and pick a target from the current list."
     },
     "placementMissing": {
       "title": "The chosen placement no longer exists",
@@ -523,27 +523,27 @@
     },
     "unsupported": {
       "title": "This restore isn’t supported",
-      "desc": "The mode or option the wizard asked for isn’t implemented on this appliance, so nothing was started. Try a different restore mode."
+      "desc": "The mode or option the wizard asked for isn’t implemented on this backup server, so nothing was started. Try a different restore mode."
     },
     "rejected": {
-      "title": "The appliance refused the restore",
+      "title": "The backup server refused the restore",
       "desc": "It gave a reason this console has no sentence of its own for. Nothing was started."
     },
     "signedOut": {
       "title": "Your session has ended",
-      "desc": "The appliance no longer accepts this session, so the restore was never attempted. Sign in again and retry."
+      "desc": "The backup server no longer accepts this session, so the restore was never attempted. Sign in again and retry."
     },
     "versionMismatch": {
-      "title": "Console and appliance versions don’t match",
-      "desc": "They speak different API versions, so the restore was not sent. Update the console or the appliance so both are on the same release."
+      "title": "Console and server versions don’t match",
+      "desc": "They speak different API versions, so the restore was not sent. Update the console or the backup server so both are on the same release."
     },
     "unreachable": {
-      "title": "Couldn't reach the appliance",
+      "title": "Couldn't reach the backup server",
       "desc": "The restore was not started. Check the backend and try again."
     },
     "noSession": {
       "title": "The restore didn’t start",
-      "desc": "The appliance accepted the request but named no restore session, so nothing is running. Check Activity, then try again."
+      "desc": "The backup server accepted the request but named no restore session, so nothing is running. Check Activity, then try again."
     },
     "encryptionKeyUnavailable": {
       "title": "AltaStor has no key for this backup",
@@ -553,7 +553,7 @@
   "encryptionKey": {
     "title": "Encryption key",
     "desc": "This restore point is encrypted. AltaStor will decrypt it with the key it holds for this backup.",
-    "unknownDesc": "The appliance didn't record whether this restore point is encrypted. If it is, AltaStor will decrypt it with the key it holds for this backup.",
+    "unknownDesc": "The backup server didn't record whether this restore point is encrypted. If it is, AltaStor will decrypt it with the key it holds for this backup.",
     "requiredDesc": "AltaStor has no key for this restore point — the job that held it is gone, or its key was replaced. Enter the key this backup was written with.",
     "useAnother": "Use a different key",
     "label": "Key",

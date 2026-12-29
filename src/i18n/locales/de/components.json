@@ -33,7 +33,7 @@
       "pool": "Pool"
     },
     "caption": {
-      "staging": "Das Quellabbild wird auf der Appliance gelesen und bereitgestellt – die Übertragung zum Zielhost startet als Nächstes.",
+      "staging": "Das Quellabbild wird auf dem Backup-Server gelesen und bereitgestellt – die Übertragung zum Zielhost startet als Nächstes.",
       "onWire": " ({{rate}} auf der Leitung)",
       "incremental": "Rekonstruiert das Abbild mit <1>{{rate}}</1> logisch – ein inkrementeller Lauf gibt das vollständige Abbild aus dem Repository über localhost erneut aus, dies ist also kein Leitungs- oder Repository-Schreibdurchsatz.",
       "processing": "Verarbeitet <1>{{rate}}</1> des Gast-Abbilds; der Repository-Schreibvorgang ist der physische Fußabdruck nach der Komprimierung.",

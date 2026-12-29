@@ -11,7 +11,7 @@
   },
   "steps": {
     "welcome": "Welcome",
-    "appliance": "Appliance",
+    "appliance": "Backup server",
     "storage": "Storage",
     "repository": "Repository",
     "hypervisors": "Hypervisors",
@@ -25,11 +25,11 @@
     "proxmox": "Proxmox VE"
   },
   "errors": {
-    "disksUnreadable": "Couldn't read the appliance's disks — is the control plane reachable?"
+    "disksUnreadable": "Couldn't read the backup server's disks — is the control plane reachable?"
   },
   "welcome": {
     "state": {
-      "checking": "Checking appliance state…",
+      "checking": "Checking backup server state…",
       "unconfigured": "Factory state — unconfigured",
       "complete": "Already provisioned",
       "inProgress": "Provisioning in progress"
@@ -44,22 +44,22 @@
     },
     "cores_one": "{{count}} core",
     "cores_other": "{{count}} cores",
-    "title": "Set up your appliance",
-    "description": "A few minutes from bare metal to hardened backups: name the appliance, lay out storage, and create your first repository. Nothing is written to disk until you apply.",
-    "completeNote": "This appliance is already configured — applying a new manifest requires a factory reset from the appliance console first."
+    "title": "Set up your backup server",
+    "description": "A few minutes from bare metal to hardened backups: name the backup server, lay out storage, and create your first repository. Nothing is written to disk until you apply.",
+    "completeNote": "This backup server is already configured — applying a new manifest requires a factory reset from the server's local console first."
   },
   "appliance": {
-    "title": "Appliance",
-    "description": "How this appliance identifies itself on your network.",
+    "title": "Backup server",
+    "description": "How this backup server identifies itself on your network.",
     "hostnameLabel": "Hostname",
     "hostnameError": "Letters, digits, and hyphens only — up to 63 characters.",
     "hostnameHint": "Letters, digits, and hyphens — up to 63 characters.",
     "networkLabel": "Network",
-    "networkValue": "DHCP · <1>{{ip}}</1> — change via the appliance console (F2)"
+    "networkValue": "DHCP · <1>{{ip}}</1> — change via the server's local console (F2)"
   },
   "storage": {
     "title": "Storage",
-    "description": "The disks this appliance detected, and the RAID layout it will build from them.",
+    "description": "The disks this backup server detected, and the RAID layout it will build from them.",
     "columns": {
       "slot": "Slot",
       "model": "Model",
@@ -80,15 +80,15 @@
     "hotSpares_one": " + {{count}} hot spare",
     "hotSpares_other": " + {{count}} hot spares",
     "purpose": {
-      "system": "OS mirror — holds the appliance itself, never backups",
+      "system": "OS mirror — holds the backup server itself, never backups",
       "perf": "Performance tier — incoming backups land here first",
       "staging": "Staging tier — fast landing zone before tiering",
       "bulk": "Capacity tier — long-term retention on spinning disks",
       "default": "Data tier"
     },
     "usable": "≈ {{size}} usable",
-    "leftover_one": "{{count}} disk stays unassigned — claim it later from Backup infrastructure → Appliances.",
-    "leftover_other": "{{count}} disks stay unassigned — claim them later from Backup infrastructure → Appliances.",
+    "leftover_one": "{{count}} disk stays unassigned — claim it later from Backup infrastructure → Backup servers.",
+    "leftover_other": "{{count}} disks stay unassigned — claim them later from Backup infrastructure → Backup servers.",
     "appliedAsShown": "Layout is applied exactly as shown. Custom layouts are coming later.",
     "leftoverInventory_one": "{{count}} disk stays unassigned — claim it later from Inventory.",
     "leftoverInventory_other": "{{count}} disks stay unassigned — claim them later from Inventory."
@@ -121,9 +121,9 @@
   },
   "review": {
     "title": "Review",
-    "description": "Everything the appliance is about to become. Check it — then apply.",
+    "description": "Everything the backup server is about to become. Check it — then apply.",
     "groups": {
-      "appliance": "Appliance",
+      "appliance": "Backup server",
       "storage": "Storage",
       "repository": "Repository",
       "hypervisors": "Hypervisors"
@@ -141,11 +141,11 @@
     "encryptionValue": "AES-256 at rest",
     "hypervisorValue": "{{endpoint}} as {{username}}",
     "hypervisorsEmpty": "Connect environments later from Inventory",
-    "destructiveNote": "Applying writes this configuration to the appliance. Building the storage layout is destructive for the disks involved."
+    "destructiveNote": "Applying writes this configuration to the backup server. Building the storage layout is destructive for the disks involved."
   },
   "apply": {
     "title": "Applying configuration",
-    "description": "The appliance is executing the manifest — network, RAID arrays, XFS pool, repository, connections.",
+    "description": "The backup server is executing the manifest — network, RAID arrays, XFS pool, repository, connections.",
     "stages": {
       "network": "Network & identity",
       "storage-layout": "Storage layout",
@@ -156,9 +156,9 @@
       "complete": "Finalize"
     },
     "stagesAria": "Provisioning stages",
-    "errorRejected": "The appliance rejected the request (HTTP {{status}}).",
-    "errorUnreachable": "Couldn't reach the appliance control plane.",
-    "ready": "Appliance ready",
+    "errorRejected": "The backup server rejected the request (HTTP {{status}}).",
+    "errorUnreachable": "Couldn't reach the backup server control plane.",
+    "ready": "Backup server ready",
     "repoSealed": "sealed",
     "repoCreated": "created",
     "doneBody": "{{hostname}} is provisioned — storage online, repository {{state}}. Time to protect something.",

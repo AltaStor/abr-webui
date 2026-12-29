@@ -121,7 +121,7 @@
       },
       "deleteFailed": {
         "title": "No se pudo eliminar {{name}}",
-        "description": "La appliance no confirmó: el trabajo permanece sin cambios."
+        "description": "El servidor de copias no confirmó: el trabajo permanece sin cambios."
       },
       "bulkStarted": {
         "title_one": "{{count}} trabajo iniciado",
@@ -140,7 +140,7 @@
       },
       "bulkDeletedPartial": {
         "title": "{{deleted}} de {{total}} trabajos eliminados",
-        "description": "La appliance no confirmó el resto: permanecen sin cambios."
+        "description": "El servidor de copias no confirmó el resto: permanecen sin cambios."
       }
     }
   },
@@ -262,7 +262,7 @@
       "successRemoved": "Eliminada de {{target}}. «{{job}}» vuelve a sembrar una réplica completa en su próxima ejecución.",
       "successCleared": "El registro de la réplica se borró. «{{job}}» siembra una réplica nueva en su próxima ejecución.",
       "errorTitle": "No se pudo eliminar la réplica",
-      "errorBody": "La appliance no confirmó la eliminación. No se eliminó nada: inténtelo de nuevo."
+      "errorBody": "El servidor de copias no confirmó la eliminación. No se eliminó nada: inténtelo de nuevo."
     }
   },
   "confirm": {

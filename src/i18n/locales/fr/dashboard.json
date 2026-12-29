@@ -13,7 +13,7 @@
   },
   "error": {
     "title": "Impossible de charger le résumé du tableau de bord",
-    "body": "L'appliance n'a pas répondu : ces valeurs sont inconnues, elles ne sont pas nulles.",
+    "body": "Le serveur de sauvegarde n'a pas répondu : ces valeurs sont inconnues, elles ne sont pas nulles.",
     "retry": "Réessayer"
   },
   "kpi": {

@@ -51,12 +51,12 @@
       "desc": "{{name}} wird direkt aus dem Backup gebootet…"
     },
     "unreachable": {
-      "title": "Appliance nicht erreichbar"
+      "title": "Backup-Server nicht erreichbar"
     },
     "instantUnreachableDesc": "Die Sofortwiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut.",
     "restoreUnreachableDesc": "Die Wiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut.",
     "refused": {
-      "title": "Die Appliance hat die Wiederherstellung abgelehnt",
+      "title": "Der Backup-Server hat die Wiederherstellung abgelehnt",
       "desc": "Der Wiederherstellungspunkt wurde möglicherweise bereinigt — wählen Sie einen anderen Punkt und versuchen Sie es erneut."
     },
     "started": {
@@ -269,7 +269,7 @@
       "pickTarget": "Wählen Sie oben eine Zielumgebung",
       "converted": "Konvertiert {{from}} → {{to}}",
       "bootsOn": "Bootet auf dem Host von {{name}}",
-      "blocked": "Diese Appliance kann nicht auf einen anderen Hypervisor wiederherstellen."
+      "blocked": "Dieser Backup-Server kann nicht auf einen anderen Hypervisor wiederherstellen."
     },
     "originalOverwriteWarning": "Dieser Vorgang überschreibt die vorhandene VM auf ihrem aktuellen Host und Datastore, nachdem alle Festplatten wiederhergestellt wurden. Diese Aktion kann nicht rückgängig gemacht werden.",
     "originalOverwriteWarning_hyperv": "Dies schaltet die VM aus, setzt Prozessoren und Arbeitsspeicher auf den im Backup erfassten Stand zurück und ersetzt ihre Datenträger durch die wiederhergestellten; die aktuellen Datenträgerdateien werden gelöscht, sobald die VM auf die neuen verweist. Ihre Netzwerkadapter werden wieder mit den im Backup erfassten virtuellen Switches und VLANs verbunden. Abgelehnt wird eine VM mit Prüfpunkten, ebenso ein Host, dem ein im Backup erfasster Switch fehlt: Löschen Sie zuerst die Prüfpunkte bzw. legen Sie den Switch neu an, oder stellen Sie an einem neuen Ort wieder her. Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -344,12 +344,12 @@
     "networkMapHint": "Die Quellnetzwerke stammen von den Netzwerkadaptern der VM selbst; die Zielliste zeigt nur die virtuellen Switches des ausgewählten Hosts, und ein gleichnamiger wird automatisch ausgewählt — wählen Sie bei Bedarf einen anderen aus der Liste.",
     "networkMapHint_hyperv": "Jeder Netzwerkadapter wird mit dem virtuellen Switch verbunden, den Sie dafür auf dem Zielhost wählen; ein gleichnamiger Switch wird automatisch gewählt. Der Host wird auf jeden Switch geprüft, bevor etwas geschrieben wird.",
     "networkMapHint_proxmox": "Jeder Netzwerkadapter wird mit der Bridge verbunden, die Sie dafür auf dem Zielknoten wählen; eine gleichnamige Bridge wird automatisch gewählt. Der Knoten wird auf jede Bridge geprüft, bevor etwas geschrieben wird.",
-    "networkMapIncomplete_one": "Wählen Sie ein Zielnetzwerk für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
-    "networkMapIncomplete_other": "Wählen Sie ein Zielnetzwerk für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
-    "networkMapIncomplete_hyperv_one": "Wählen Sie einen virtuellen Ziel-Switch für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
-    "networkMapIncomplete_hyperv_other": "Wählen Sie einen virtuellen Ziel-Switch für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
-    "networkMapIncomplete_proxmox_one": "Wählen Sie eine Ziel-Bridge für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
-    "networkMapIncomplete_proxmox_other": "Wählen Sie eine Ziel-Bridge für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_one": "Wählen Sie ein Zielnetzwerk für {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_other": "Wählen Sie ein Zielnetzwerk für diese Adapter: {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_hyperv_one": "Wählen Sie einen virtuellen Ziel-Switch für {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_hyperv_other": "Wählen Sie einen virtuellen Ziel-Switch für diese Adapter: {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_proxmox_one": "Wählen Sie eine Ziel-Bridge für {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_proxmox_other": "Wählen Sie eine Ziel-Bridge für diese Adapter: {{adapters}} — der Backup-Server übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
     "powerOn": "Nach der Wiederherstellung einschalten",
     "powerOnHint": "Die VM starten, sobald die Wiederherstellung abgeschlossen ist.",
     "powerOnYes": "Schaltet sich nach der Wiederherstellung ein",
@@ -399,10 +399,10 @@
       "title": "Als Datei exportieren",
       "desc": "Materialisieren Sie die Festplatte als virtuelle Festplattendatei, die Sie an jede Maschine anhängen können — sicher für Inspektion oder parallele Wiederherstellung."
     },
-    "exportCallout": "Die Festplatte wird in eine <1>{{format}}</1>-Datei auf der Appliance rekonstruiert — nichts auf {{owner}} wird berührt. Laden Sie sie herunter, sobald sie bereit ist.",
+    "exportCallout": "Die Festplatte wird in eine <1>{{format}}</1>-Datei auf dem Backup-Server rekonstruiert — nichts auf {{owner}} wird berührt. Laden Sie sie herunter, sobald sie bereit ist.",
     "rawImage": "Raw-Festplatten-Image",
     "sub": {
-      "exportOnAppliance": "{{format}} auf der Appliance",
+      "exportOnAppliance": "{{format}} auf dem Backup-Server",
       "overwrites": "Überschreibt das ursprüngliche Gerät"
     },
     "dest": {
@@ -451,7 +451,7 @@
     },
     "blocked": {
       "title": "Dieses Ziel kann die Kopie nicht aufnehmen",
-      "body": "Diese VM von {{from}} nach {{to}} zu verschieben bedeutet, ihre Festplatten zu konvertieren und den Gast anzupassen — das kann diese Appliance nicht. Wählen Sie ein Ziel mit {{from}}.",
+      "body": "Diese VM von {{from}} nach {{to}} zu verschieben bedeutet, ihre Festplatten zu konvertieren und den Gast anzupassen — das kann dieser Backup-Server nicht. Wählen Sie ein Ziel mit {{from}}.",
       "notBuilt": "Noch nicht umgesetzt",
       "unaffected": "Das Backup selbst bleibt unberührt. Es lässt sich weiterhin am ursprünglichen Ort wiederherstellen und auf jedes Ziel mit demselben Hypervisor wie das Original."
     }
@@ -467,7 +467,7 @@
       },
       "discardError": {
         "title": "Sofort-VM konnte nicht verworfen werden",
-        "desc": "Die Appliance hat die Anfrage abgelehnt."
+        "desc": "Der Backup-Server hat die Anfrage abgelehnt."
       }
     },
     "subtitle": {
@@ -486,7 +486,7 @@
   "refusal": {
     "pointUnavailable": {
       "title": "Dieser Wiederherstellungspunkt kann nicht gelesen werden",
-      "desc": "Die Appliance kennt den Punkt, öffnet ihn aber nicht — er kann versiegelt oder bereinigt sein oder auf einem Speicher liegen, der offline ist. Wählen Sie einen anderen Punkt oder bringen Sie den Speicher zurück."
+      "desc": "Der Backup-Server kennt den Punkt, öffnet ihn aber nicht — er kann versiegelt oder bereinigt sein oder auf einem Speicher liegen, der offline ist. Wählen Sie einen anderen Punkt oder bringen Sie den Speicher zurück."
     },
     "pointMissing": {
       "title": "Dieser Wiederherstellungspunkt existiert nicht mehr",
@@ -494,7 +494,7 @@
     },
     "targetUnreachable": {
       "title": "Die Zielumgebung antwortet nicht",
-      "desc": "Die Appliance ist bei dieser Umgebung registriert, kann sie aber gerade nicht ansprechen und daher die VM nicht platzieren. Prüfen Sie Host und Anmeldedaten der Umgebung und versuchen Sie es erneut."
+      "desc": "Der Backup-Server ist bei dieser Umgebung registriert, kann sie aber gerade nicht ansprechen und daher die VM nicht platzieren. Prüfen Sie Host und Anmeldedaten der Umgebung und versuchen Sie es erneut."
     },
     "targetNotScanned": {
       "title": "Die Zielumgebung wurde noch nicht gescannt",
@@ -502,7 +502,7 @@
     },
     "targetMissing": {
       "title": "Diese Zielumgebung existiert nicht mehr",
-      "desc": "Die Appliance kennt die Umgebung, die dieser Assistent angeboten hat, nicht mehr. Beginnen Sie erneut und wählen Sie ein Ziel aus der aktuellen Liste."
+      "desc": "Der Backup-Server kennt die Umgebung, die dieser Assistent angeboten hat, nicht mehr. Beginnen Sie erneut und wählen Sie ein Ziel aus der aktuellen Liste."
     },
     "placementMissing": {
       "title": "Die gewählte Platzierung existiert nicht mehr",
@@ -522,27 +522,27 @@
     },
     "unsupported": {
       "title": "Diese Wiederherstellung wird nicht unterstützt",
-      "desc": "Der vom Assistenten angeforderte Modus bzw. die Option ist auf dieser Appliance nicht implementiert — es wurde nichts gestartet. Versuchen Sie einen anderen Wiederherstellungsmodus."
+      "desc": "Der vom Assistenten angeforderte Modus bzw. die Option ist auf diesem Backup-Server nicht implementiert — es wurde nichts gestartet. Versuchen Sie einen anderen Wiederherstellungsmodus."
     },
     "rejected": {
-      "title": "Die Appliance hat die Wiederherstellung abgelehnt",
+      "title": "Der Backup-Server hat die Wiederherstellung abgelehnt",
       "desc": "Sie hat einen Grund genannt, für den diese Konsole keinen eigenen Satz hat. Es wurde nichts gestartet."
     },
     "signedOut": {
       "title": "Ihre Sitzung ist abgelaufen",
-      "desc": "Die Appliance akzeptiert diese Sitzung nicht mehr — die Wiederherstellung wurde gar nicht erst versucht. Melden Sie sich erneut an und versuchen Sie es noch einmal."
+      "desc": "Der Backup-Server akzeptiert diese Sitzung nicht mehr — die Wiederherstellung wurde gar nicht erst versucht. Melden Sie sich erneut an und versuchen Sie es noch einmal."
     },
     "versionMismatch": {
-      "title": "Konsole und Appliance passen nicht zusammen",
-      "desc": "Sie sprechen unterschiedliche API-Versionen — die Wiederherstellung wurde nicht gesendet. Aktualisieren Sie Konsole oder Appliance, damit beide dieselbe Version haben."
+      "title": "Konsole und Backup-Server passen nicht zusammen",
+      "desc": "Sie sprechen unterschiedliche API-Versionen — die Wiederherstellung wurde nicht gesendet. Aktualisieren Sie Konsole oder Backup-Server, damit beide dieselbe Version haben."
     },
     "unreachable": {
-      "title": "Appliance nicht erreichbar",
+      "title": "Backup-Server nicht erreichbar",
       "desc": "Die Wiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut."
     },
     "noSession": {
       "title": "Die Wiederherstellung wurde nicht gestartet",
-      "desc": "Die Appliance hat die Anfrage angenommen, aber keine Wiederherstellungssitzung benannt — es läuft nichts. Prüfen Sie „Aktivität“ und versuchen Sie es erneut."
+      "desc": "Der Backup-Server hat die Anfrage angenommen, aber keine Wiederherstellungssitzung benannt — es läuft nichts. Prüfen Sie „Aktivität“ und versuchen Sie es erneut."
     },
     "encryptionKeyUnavailable": {
       "title": "AltaStor hat keinen Schlüssel für dieses Backup",
@@ -552,7 +552,7 @@
   "encryptionKey": {
     "title": "Verschlüsselungsschlüssel",
     "desc": "Dieser Wiederherstellungspunkt ist verschlüsselt. AltaStor entschlüsselt ihn mit dem Schlüssel, den es für dieses Backup hat.",
-    "unknownDesc": "Die Appliance hat nicht aufgezeichnet, ob dieser Wiederherstellungspunkt verschlüsselt ist. Falls ja, entschlüsselt AltaStor ihn mit dem Schlüssel, den es für dieses Backup hat.",
+    "unknownDesc": "Der Backup-Server hat nicht aufgezeichnet, ob dieser Wiederherstellungspunkt verschlüsselt ist. Falls ja, entschlüsselt AltaStor ihn mit dem Schlüssel, den es für dieses Backup hat.",
     "requiredDesc": "AltaStor hat keinen Schlüssel für diesen Wiederherstellungspunkt — der zugehörige Job ist gelöscht oder sein Schlüssel wurde ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde.",
     "useAnother": "Anderen Schlüssel verwenden",
     "label": "Schlüssel",

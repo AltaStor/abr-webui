@@ -149,8 +149,8 @@
       "session_lock": "Sessions verrouillées",
       "exists": "Dossier existant",
       "is_directory": "Est un dossier",
-      "readable": "Lisible par l’appliance",
-      "writable": "Inscriptible par l’appliance",
+      "readable": "Lisible par le serveur de sauvegarde",
+      "writable": "Inscriptible par le serveur de sauvegarde",
       "permissions": "Droits du dossier",
       "filesystem_probe": "Écriture d’essai",
       "storage_location_consistency": "Même stockage qu’enregistré",
@@ -233,7 +233,7 @@
     "sessionsLocked": "Sessions verrouillées",
     "sessionsNotLocked": "Sessions non verrouillées",
     "hostsAccount": "Hôtes : {{account}}",
-    "lockBackground": "Les sessions pas encore verrouillées, et celles dont le verrouillage a échoué, sont verrouillées par l’appliance en arrière-plan toutes les 15 minutes.",
+    "lockBackground": "Les sessions pas encore verrouillées, et celles dont le verrouillage a échoué, sont verrouillées par le serveur de sauvegarde en arrière-plan toutes les 15 minutes.",
     "maintenance": "Maintenance",
     "scanningIntegrity": "Nouvelle analyse en cours",
     "verifying": "Vérification",
@@ -274,7 +274,7 @@
       "countLocked": "{{count}} verrouillées",
       "countPending": "{{count}} pas encore verrouillées",
       "countFailed": "{{count}} en échec de verrouillage",
-      "background": "l’appliance les verrouille en arrière-plan toutes les 15 minutes"
+      "background": "le serveur de sauvegarde les verrouille en arrière-plan toutes les 15 minutes"
     },
     "immutability": "Immuabilité",
     "immutabilityOff": "Désactivée — les sauvegardes restent supprimables",
@@ -309,8 +309,8 @@
     "toast": {
       "failed": {
         "title": "Impossible d'ajouter le référentiel",
-        "description": "L'appliance a refusé la requête — vérifiez le chemin et la capacité, puis réessayez.",
-        "s3Description": "L’appliance a refusé la requête — vérifiez le bucket, le point de terminaison et les clés d’accès, puis réessayez."
+        "description": "Le serveur de sauvegarde a refusé la requête — vérifiez le chemin et la capacité, puis réessayez.",
+        "s3Description": "Le serveur de sauvegarde a refusé la requête — vérifiez le bucket, le point de terminaison et les clés d’accès, puis réessayez."
       },
       "shareOffline": {
         "title": "Référentiel ajouté, mais le partage est hors ligne",
@@ -348,13 +348,13 @@
     "mountedByHandHint": "Laissez désactivé : le serveur de sauvegarde monte lui-même le partage, aussi après un redémarrage. Activez-le seulement si vous avez monté le partage vous-même, par exemple dans /etc/fstab.",
     "mountPathHint": "Le dossier où vous avez monté ce même partage. Le serveur de sauvegarde y tient les manifestes, fusionne les chaînes et vérifie les sauvegardes.",
     "smbNotMounted": "Le partage est-il monté sur {{path}} ? Un partage non monté apparaît comme un dossier inexistant. Montez-le à cet endroit, ou désactivez « Le partage est déjà monté sur ce serveur » pour que le serveur de sauvegarde le monte lui-même.",
-    "sharedHint": "Cette appliance partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V et les nœuds Proxmox VE puissent y sauvegarder.",
+    "sharedHint": "Ce serveur de sauvegarde partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V et les nœuds Proxmox VE puissent y sauvegarder.",
     "mountPathRequired": "Saisissez le dossier où le partage est monté.",
     "shareCredentials": "Identifiants du partage",
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
     "domainLabel": "Domaine / groupe de travail <1>(facultatif)</1>",
-    "credentialsNote": "Utilisés pour monter le partage SMB/CIFS. Le mot de passe est stocké dans le coffre d'identifiants de l'appliance et n'est plus jamais affiché.",
+    "credentialsNote": "Utilisés pour monter le partage SMB/CIFS. Le mot de passe est stocké dans le coffre d'identifiants du serveur de sauvegarde et n'est plus jamais affiché.",
     "storageMode": "Mode de stockage",
     "mode": {
       "deduplicated": {
@@ -368,7 +368,7 @@
     },
     "storageModeNote": "Désactivez la déduplication lorsque le partage est sur une appliance/un NAS de déduplication, ou lorsque des restaurations plus rapides et une charge CPU réduite comptent plus que l'espace.",
     "adding": "Ajout en cours…",
-    "checking": "L’appliance vérifie le référentiel. Sur un serveur lent, ou avec un compte d’hôte, cela peut prendre quelques minutes.",
+    "checking": "Le serveur de sauvegarde vérifie le référentiel. Sur un serveur lent, ou avec un compte d’hôte, cela peut prendre quelques minutes.",
     "blocker": {
       "name": "Corrigez le nom pour ajouter le référentiel.",
       "s3Location": "Saisissez le bucket et la région.",
@@ -399,7 +399,7 @@
       "verifyTlsAria": "Vérifier le certificat TLS du point de terminaison",
       "immutability": {
         "label": "Sauvegardes immuables (Object Lock)",
-        "hint": "Chaque sauvegarde écrite ici est verrouillée dans le bucket pendant la période de rétention et ne peut être ni supprimée ni écrasée avant son expiration — ni par cette appliance, ni par quiconque s’empare de ses identifiants.",
+        "hint": "Chaque sauvegarde écrite ici est verrouillée dans le bucket pendant la période de rétention et ne peut être ni supprimée ni écrasée avant son expiration — ni par ce serveur de sauvegarde, ni par quiconque s’empare de ses identifiants.",
         "aria": "Écrire les sauvegardes sous rétention S3 Object Lock",
         "modeLabel": "Mode de verrouillage",
         "mode": {
@@ -408,7 +408,7 @@
         },
         "modeHint": {
           "governance": "Un compte disposant de l’autorisation de contournement peut encore lever un verrou en avance. Protège d’un compte de sauvegarde compromis tout en laissant une issue à un administrateur délibéré.",
-          "compliance": "Personne ne peut raccourcir ni retirer un verrou avant son expiration — ni l’appliance, ni le compte racine. Le stockage est payé jusqu’à l’expiration du dernier verrou."
+          "compliance": "Personne ne peut raccourcir ni retirer un verrou avant son expiration — ni le serveur de sauvegarde, ni le compte racine. Le stockage est payé jusqu’à l’expiration du dernier verrou."
         },
         "retentionLabel": "Verrouiller pendant (jours)",
         "retentionInvalid": "Saisissez un nombre entier de jours compris entre 1 et {{max}}.",
@@ -422,7 +422,7 @@
       "testing": "Test en cours…"
     },
     "otherServer": {
-      "hint": "Les deux serveurs peuvent utiliser cet emplacement : chacun y conserve ses propres sauvegardes. Ajoutez-le pour le partager avec ce serveur, ou si cette appliance le remplace.",
+      "hint": "Les deux serveurs peuvent utiliser cet emplacement : chacun y conserve ses propres sauvegardes. Ajoutez-le pour le partager avec ce serveur, ou si ce serveur de sauvegarde le remplace.",
       "add": "Ajouter quand même"
     }
   },
@@ -438,7 +438,7 @@
       }
     },
     "title": "Supprimer {{name}} ?",
-    "description": "Le référentiel est retiré de cette appliance, démonté et retiré du partage s’il l’était, et aucune tâche ne peut plus y stocker. Le dossier ou le bucket lui-même n’est pas supprimé, et les fichiers qui y restent y demeurent. Cette action est irréversible, mais le même stockage peut être ajouté de nouveau.",
+    "description": "Le référentiel est retiré de ce serveur de sauvegarde, démonté et retiré du partage s’il l’était, et aucune tâche ne peut plus y stocker. Le dossier ou le bucket lui-même n’est pas supprimé, et les fichiers qui y restent y demeurent. Cette action est irréversible, mais le même stockage peut être ajouté de nouveau.",
     "blockedDescription": "Ce référentiel ne peut pas encore être supprimé :",
     "jobsBlock_one": "<1>{{count}}</1> tâche cible encore ce référentiel — réorientez-la ou supprimez-la d'abord.",
     "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore ce référentiel — réorientez-les ou supprimez-les d'abord.",
@@ -509,15 +509,15 @@
     "passwordUnchanged": "Inchangé",
     "passwordRequired": "Saisissez le mot de passe du compte.",
     "accountRequired": "Saisissez le compte avec lequel le serveur de sauvegarde monte le partage.",
-    "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Sans compte, seuls les jobs VMware peuvent utiliser le partage. Seul un partage que cette appliance sert elle-même avec Samba doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user) ; un partage destiné à un compte d’hôte ne doit pas avoir de force user.",
+    "accountHint": "Le serveur de sauvegarde ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Sans compte, seuls les jobs VMware peuvent utiliser le partage. Seul un partage que ce serveur de sauvegarde sert lui-même avec Samba doit écrire en tant qu’utilisateur sous lequel tourne le serveur de sauvegarde (force user) ; un partage destiné à un compte d’hôte ne doit pas avoir de force user.",
     "accountHintMounted": "Le serveur de sauvegarde monte le partage avec ce compte, et les hôtes l’ouvrent aussi avec lui, sauf si un compte d’hôte est indiqué ci-dessous. Le compte doit pouvoir écrire, et le serveur de fichiers doit proposer SMB 3.1.1 avec chiffrement. Un partage Samba destiné à un compte d’hôte ne doit pas avoir de force user.",
     "host": {
       "label": "Compte d’hôte",
-      "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",
+      "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur ce serveur de sauvegarde. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",
       "usernameLabel": "Compte",
       "remove": "Retirer le compte d’hôte",
       "keep": "Garder le compte d’hôte",
-      "checkHint": "À l’enregistrement, l’appliance vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
+      "checkHint": "À l’enregistrement, le serveur de sauvegarde vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
       "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel, qui peut modifier et supprimer toute sauvegarde présente ici. Les nouvelles sessions ne sont pas verrouillées et celles déjà verrouillées ne sont plus protégées.",
       "problem": {
         "hostPassword": "Saisissez le mot de passe du compte d’hôte.",
@@ -574,8 +574,8 @@
     "missing_other": "{{count}} points de restauration n’ont pas toutes leurs sauvegardes de disque.",
     "chainBroken_one": "{{count}} point de restauration a une chaîne rompue.",
     "chainBroken_other": "{{count}} points de restauration ont une chaîne rompue.",
-    "configBackupThere_one": "Le dépôt contient {{count}} sauvegarde de configuration que cette appliance peut utiliser. Avec son mot de passe, les clés et identifiants reviennent aussi.",
-    "configBackupThere_other": "Le dépôt contient {{count}} sauvegardes de configuration que cette appliance peut utiliser. Avec le mot de passe de l'une d'elles, les clés et identifiants reviennent aussi.",
+    "configBackupThere_one": "Le dépôt contient {{count}} sauvegarde de configuration que ce serveur de sauvegarde peut utiliser. Avec son mot de passe, les clés et identifiants reviennent aussi.",
+    "configBackupThere_other": "Le dépôt contient {{count}} sauvegardes de configuration que ce serveur de sauvegarde peut utiliser. Avec le mot de passe de l'une d'elles, les clés et identifiants reviennent aussi.",
     "configBackupForAdmin_one": "Le dépôt contient {{count}} sauvegarde de configuration. Un administrateur peut reconstruire avec elle pour retrouver aussi les clés et les identifiants.",
     "configBackupForAdmin_other": "Le dépôt contient {{count}} sauvegardes de configuration. Un administrateur peut reconstruire avec l'une d'elles pour retrouver aussi les clés et les identifiants.",
     "foreign_one": "{{count}} session a été écrite par le serveur {{server}} et est ignorée.",
@@ -629,18 +629,18 @@
   },
   "configBackups": {
     "title": "Sauvegardes de configuration",
-    "description": "Copies chiffrées de la configuration de cette appliance et de tout autre serveur qui utilise le référentiel. Chaque serveur conserve les siennes.",
+    "description": "Copies chiffrées de la configuration de ce serveur de sauvegarde et de tout autre serveur qui utilise le référentiel. Chaque serveur conserve les siennes.",
     "storeOpen": "Sauvegarder…",
     "store": "Sauvegarder",
     "storeTitle": "Sauvegarder la configuration vers {{name}}",
-    "storeDescription": "Enregistre une nouvelle sauvegarde de la configuration de cette appliance. Les 14 plus récentes faites à la main sont conservées, ainsi que celles des tâches et des autres serveurs.",
+    "storeDescription": "Enregistre une nouvelle sauvegarde de la configuration de ce serveur de sauvegarde. Les 14 plus récentes faites à la main sont conservées, ainsi que celles des tâches et des autres serveurs.",
     "stored": "Configuration enregistrée dans {{name}}",
     "restoreOpen": "Restaurer…",
     "restore": "Restaurer",
     "restoring": "Restauration…",
     "restoreTitle": "Restaurer la configuration depuis {{name}}",
     "restoredFrom": "Configuration restaurée depuis {{name}}",
-    "restoreDescription": "Les tâches, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs de la sauvegarde entrent dans le catalogue de cette appliance.",
+    "restoreDescription": "Les tâches, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs de la sauvegarde entrent dans le catalogue de ce serveur de sauvegarde.",
     "restoreWarning": "Les enregistrements de même ID sont remplacés par ceux de la sauvegarde, tout le reste est conservé. Un compte portant le même nom qu’un compte de la sauvegarde est remplacé par celui-ci et déconnecté, le vôtre aussi s’il en fait partie. Les paramètres serveur de la sauvegarde ne sont pas appliqués.",
     "restoredToast": "Configuration restaurée",
     "passwordRequired": "Saisissez le mot de passe avec lequel la sauvegarde a été faite.",
@@ -670,8 +670,8 @@
     "held_one": "{{count}} sauvegarde plus ancienne reste jusqu’à ce qu’Object Lock la libère.",
     "held_other": "{{count}} sauvegardes plus anciennes restent jusqu’à ce qu’Object Lock les libère.",
     "otherServer": {
-      "restore": "Cette sauvegarde est celle d’un autre serveur. Après la restauration, cette appliance continue en tant que {{server}}, sous son ID de serveur {{id}}. Ne la restaurez que si cette appliance remplace ce serveur.",
-      "rebuild": "Cette sauvegarde est celle d’un autre serveur, {{server}} ({{id}}), et ses sessions viennent avec elle. Une appliance qui n’a pas encore de points de restauration continue en tant que ce serveur, sous son ID de serveur."
+      "restore": "Cette sauvegarde est celle d’un autre serveur. Après la restauration, ce serveur de sauvegarde continue en tant que {{server}}, sous son ID de serveur {{id}}. Ne la restaurez que si ce serveur de sauvegarde remplace ce serveur.",
+      "rebuild": "Cette sauvegarde est celle d’un autre serveur, {{server}} ({{id}}), et ses sessions viennent avec elle. Un serveur de sauvegarde qui n’a pas encore de points de restauration continue en tant que ce serveur, sous son ID de serveur."
     }
   },
   "newDisk": {

@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Infrastructure de sauvegarde",
-    "description": "Vos appliances AltaStor et le stockage où résident vos sauvegardes — les nœuds, les grappes et les pools de la flotte, ainsi que les référentiels ciblés par vos sauvegardes.",
+    "description": "Vos serveurs de sauvegarde AltaStor et le stockage où résident vos sauvegardes — les nœuds, les grappes et les pools de la flotte, ainsi que les référentiels ciblés par vos sauvegardes.",
     "navAria": "Sections de l'infrastructure de sauvegarde"
   },
   "sections": {
@@ -10,14 +10,14 @@
       "blurb": "Cibles de sauvegarde et stockage immuable"
     },
     "appliances": {
-      "label": "Appliances",
+      "label": "Serveurs de sauvegarde",
       "blurb": "Nœuds AltaStor, stockage et niveaux"
     }
   },
   "fleet": {
-    "count_one": "{{count}} appliance",
-    "count_other": "{{count}} appliances",
-    "addAppliance": "Ajouter une appliance",
+    "count_one": "{{count}} serveur de sauvegarde",
+    "count_other": "{{count}} serveurs de sauvegarde",
+    "addAppliance": "Ajouter un serveur de sauvegarde",
     "thisConsole": "Cette console",
     "healthy": "Sain",
     "unreachable": "Injoignable",
@@ -25,10 +25,10 @@
     "pools_one": "{{count}} pool",
     "pools_other": "{{count}} pools",
     "removedToast": "{{name}} retirée",
-    "removedToastDescription": "L'appliance continue de fonctionner — elle n'est simplement plus affichée ici.",
+    "removedToastDescription": "Le serveur de sauvegarde continue de fonctionner — il n'est simplement plus affiché ici.",
     "removeDialog": {
       "title": "Retirer {{name}} ?",
-      "body": "L'appliance à l'adresse <1>{{endpoint}}</1> continue de fonctionner et conserve toutes ses données — elle disparaît uniquement de cette console. Vous pouvez la rajouter par son adresse à tout moment."
+      "body": "Le serveur de sauvegarde à l'adresse <1>{{endpoint}}</1> continue de fonctionner et conserve toutes ses données — elle disparaît uniquement de cette console. Vous pouvez la rajouter par son adresse à tout moment."
     },
     "archiveTier": {
       "label": "Niveau d'archivage",
@@ -43,15 +43,15 @@
     "never": "jamais",
     "registered": "enregistrée {{time}}",
     "openConsole": "Ouvrir la console",
-    "probeFailed": "Cette appliance n'a pas répondu à la dernière sonde — affichage de son dernier état connu.",
-    "probeFailedSince": "Cette appliance n'a pas répondu à la dernière sonde — affichage de son dernier état connu du {{time}}.",
-    "noStorage": "Aucun stockage signalé pour l'instant — actualisez une fois le provisionnement de l'appliance terminé, ou ouvrez sa console pour configurer le stockage."
+    "probeFailed": "Ce serveur de sauvegarde n'a pas répondu à la dernière sonde — affichage de son dernier état connu.",
+    "probeFailedSince": "Ce serveur de sauvegarde n'a pas répondu à la dernière sonde — affichage de son dernier état connu du {{time}}.",
+    "noStorage": "Aucun stockage signalé pour l'instant — actualisez une fois le provisionnement du serveur de sauvegarde terminé, ou ouvrez sa console pour configurer le stockage."
   },
   "legacy": {
     "localStorage": "Stockage local",
     "allRepositories": "Tous les référentiels",
-    "noLocalPools": "Cette appliance n'a aucun pool de stockage local — ses référentiels résident sur des cibles externes.",
-    "unsupported": "La gestion des disques et du RAID nécessite une version plus récente de l'appliance — affichage du récapitulatif des référentiels à la place."
+    "noLocalPools": "Ce serveur de sauvegarde n'a aucun pool de stockage local — ses référentiels résident sur des cibles externes.",
+    "unsupported": "La gestion des disques et du RAID nécessite une version plus récente du serveur de sauvegarde — affichage du récapitulatif des référentiels à la place."
   },
   "repos": {
     "toolbar": "Les référentiels immuables scellent chaque point de restauration pendant une fenêtre déterminée, de sorte qu'un compte compromis ne puisse ni le modifier ni le supprimer.",
@@ -82,12 +82,12 @@
     }
   },
   "addAppliance": {
-    "title": "Ajouter une appliance",
-    "description": "Déployez d'abord AltaStor sur le nouveau nœud, puis enregistrez son adresse ici. L'appliance continue de se gérer elle-même — cette console affiche son état et son stockage aux côtés de celui-ci.",
+    "title": "Ajouter un serveur de sauvegarde",
+    "description": "Déployez d'abord AltaStor sur le nouveau nœud, puis enregistrez son adresse ici. Le serveur de sauvegarde continue de se gérer lui-même — cette console affiche son état et son stockage aux côtés de celui-ci.",
     "addressLabel": "Adresse",
     "addressHint": "Hôte ou hôte:port — le plan de contrôle utilise par défaut le port 4980.",
     "nameLabel": "Nom (facultatif)",
-    "namePlaceholder": "Par défaut, le nom d'hôte de l'appliance",
+    "namePlaceholder": "Par défaut, le nom d'hôte du serveur de sauvegarde",
     "probing": "Sondage…",
     "registeredToast": "{{name}} enregistrée"
   },
@@ -108,7 +108,7 @@
     "createButton": "Créer la grappe",
     "createdToast": "Grappe « {{name}} » créée",
     "createdToastDescription": "{{level}} · {{size}} utilisable. Elle apparaît sur la carte comme « pas encore pooled ».",
-    "buildStartedToast": "Construction de la grappe démarrée sur l'appliance",
+    "buildStartedToast": "Construction de la grappe démarrée sur le serveur de sauvegarde",
     "buildStartedToastDescription": "mdadm l'assemble en ce moment — elle apparaît sur la carte en quelques secondes. Sinon, consultez les alertes."
   },
   "diskAction": {
@@ -203,7 +203,7 @@
     },
     "rebuilding": "Reconstruction",
     "array": {
-      "osHint": "Miroir de l'OS — contient l'appliance elle-même, jamais de sauvegardes",
+      "osHint": "Miroir de l'OS — contient le serveur de sauvegarde lui-même, jamais de sauvegardes",
       "unpooledHint": "Pas encore pooled — aucun système de fichiers n'utilise cette grappe",
       "usable": "{{device}} · {{size}} utilisable",
       "rebuildLabel": "Reconstruction {{percent}} %",
@@ -213,7 +213,7 @@
       "spotlightAria": "Mettre en évidence la grappe {{name}} ({{id}})"
     },
     "disk": {
-      "notReportedAria": "Disque membre (non signalé par l'appliance)",
+      "notReportedAria": "Disque membre (non signalé par le serveur de sauvegarde)",
       "ariaIn": "Disque {{slot}} — {{status}} dans {{array}}",
       "aria": "Disque {{slot}} — {{status}}",
       "title": "{{slot}} · {{model}} · {{status}}",
@@ -227,7 +227,7 @@
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",
       "smartErrors": "Erreurs SMART",
-      "smartNotCollected": "La télémétrie SMART n'est pas encore collectée depuis cette appliance.",
+      "smartNotCollected": "La télémétrie SMART n'est pas encore collectée depuis ce serveur de sauvegarde.",
       "replaceDisk": "Remplacer le disque",
       "markFailed": "Marquer comme défaillant",
       "markFailedHint": "Prépare le disque au retrait — la grappe se dégrade et se reconstruit sur un disque de secours à chaud lorsqu'un est disponible."

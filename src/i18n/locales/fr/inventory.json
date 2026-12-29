@@ -248,7 +248,7 @@
     "removedToast": "{{name}} retiré",
     "removedDesc": "Ses points de restauration sont conservés et restent restaurables.",
     "removeErrorToast": "Impossible de retirer le serveur",
-    "removeErrorDesc": "L’appliance n’a pas confirmé le retrait. Rien n’a été modifié — réessayez.",
+    "removeErrorDesc": "Le serveur de sauvegarde n’a pas confirmé le retrait. Rien n’a été modifié — réessayez.",
     "removeConfirmTitle": "Retirer {{name}} ?",
     "removeConfirmDesc": "Cette action désenregistre l’agent AltaStor et retire le serveur de l’inventaire. Les tâches qui l’incluaient cessent de le couvrir.",
     "removeKeptBold": "Ses points de restauration sont conservés.",
@@ -338,7 +338,7 @@
     "registeredToast": "{{name}} enregistré",
     "registeredDesc": "L’agent inventorie ses disques et volumes. Ajoutez-le à une tâche de sauvegarde pour commencer à le protéger.",
     "errorToast": "Impossible d’enregistrer le serveur",
-    "errorDesc": "L’appliance n’a pas pu joindre cette adresse ou déployer l’agent. Vérifiez le nom et l’IP, puis réessayez.",
+    "errorDesc": "Le serveur de sauvegarde n’a pas pu joindre cette adresse ou déployer l’agent. Vérifiez le nom et l’IP, puis réessayez.",
     "title": "Enregistrer un serveur physique",
     "description": "AltaStor déploie son agent de sauvegarde sur le serveur et inventorie ses disques et volumes. Sauvegardez-le en bare-metal, par disque ou au niveau des fichiers — comme une VM, sans hyperviseur.",
     "nameLabel": "Nom du serveur / FQDN",
@@ -362,7 +362,7 @@
     "title": "Retirer {{name}} ?",
     "description": "Arrête la découverte et retire <1>{{hosts}} et {{vms}}</1> de l'inventaire. Les points de restauration existants sont conservés et restent restaurables.",
     "blockedDescription": "Cet environnement ne peut pas encore être retiré :",
-    "proxmoxNote": "AltaStor retire du cluster son jeton d’API et sa clé SSH. L’utilisateur PVE abr@pve, son rôle, le paquet abr-pve-backup et le stockage abr restent, pour d’autres appliances.",
+    "proxmoxNote": "AltaStor retire du cluster son jeton d’API et sa clé SSH. L’utilisateur PVE abr@pve, son rôle, le paquet abr-pve-backup et le stockage abr restent, pour d’autres serveurs de sauvegarde.",
     "jobsBlock_one": "<1>{{count}}</1> tâche cible encore cet environnement — réorientez-la ou supprimez-la d'abord.",
     "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore cet environnement — réorientez-les ou supprimez-les d'abord.",
     "runsBlock_one": "<1>{{count}}</1> sauvegarde ou restauration est encore en cours sur cet environnement — retirez-le une fois l'exécution terminée.",
@@ -421,7 +421,7 @@
       "setup": "Le mot de passe root sert une seule fois, via SSH, à configurer le cluster pour AltaStor ; il n’est pas conservé. La configuration :",
       "setupAgain": "L’enregistrement reconfigure le cluster avec ce mot de passe, via SSH, et vérifie ou renouvelle ce que la première configuration a créé ; le mot de passe n’est pas conservé :",
       "setupKey": "installe la clé SSH propre à AltaStor pour root, qui n’exécute que l’assistant de nœud d’AltaStor ;",
-      "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour cette appliance ;",
+      "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour ce serveur de sauvegarde ;",
       "setupPackage": "installe le paquet abr-pve-backup avec apt sur chaque nœud en marche, ses dépendances venant des dépôts Debian des nœuds ;",
       "setupStorage": "ajoute le stockage de sauvegarde abr.",
       "setupNeeds": "Cela peut prendre quelques minutes. Les sauvegardes vont dans un référentiel S3, un référentiel SMB ou un référentiel local partagé, que chaque nœud doit atteindre."
@@ -451,7 +451,7 @@
       "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}",
       "componentsLabel": "Composants AltaStor sur les nœuds",
       "componentsUnknown": "Pas encore enregistré : le cluster a été configuré avant qu'AltaStor ne conserve les versions. Configurez-le à nouveau avec le mot de passe root pour les enregistrer.",
-      "componentsHint": "Le paquet abr-pve-backup tel que la dernière configuration l'a trouvé ou installé. Configurer à nouveau le cluster installe la version de cette appliance sur les nœuds qui en ont une plus ancienne."
+      "componentsHint": "Le paquet abr-pve-backup tel que la dernière configuration l'a trouvé ou installé. Configurer à nouveau le cluster installe la version de ce serveur de sauvegarde sur les nœuds qui en ont une plus ancienne."
     },
     "skipTlsLabel": "Ignorer la vérification TLS",
     "description": "Mettez à jour les informations de connexion qu’AltaStor utilise pour joindre cet environnement.",
@@ -476,9 +476,9 @@
       "inherit": "Hériter du global (actuellement : {{api}})",
       "inheritUnknown": "Hériter du global",
       "libraryLabel": "Bibliothèque VDDK",
-      "libraryHint": "Chemin complet du fichier de bibliothèque vixDiskLib sur l’appliance. Laissez vide pour en hériter.",
+      "libraryHint": "Chemin complet du fichier de bibliothèque vixDiskLib sur le serveur de sauvegarde. Laissez vide pour en hériter.",
       "libraryNotUsed": "Aucune bibliothèque VDDK n’est utilisée : cet environnement accède à ses disques par SOAP.",
-      "libraryUnsupported": "L’abr-vmdk-tool de cette appliance ne peut pas charger un fichier de bibliothèque nommé.",
+      "libraryUnsupported": "L’abr-vmdk-tool de ce serveur de sauvegarde ne peut pas charger un fichier de bibliothèque nommé.",
       "reset": "Rétablir la valeur par défaut",
       "inEffect": "En vigueur"
     }
@@ -507,7 +507,7 @@
     "oneFailedTitle": "Impossible de réanalyser {{name}}",
     "oneFailedDesc": "Son inventaire reste inchangé.",
     "failedCause": "{{name}} : {{reason}}",
-    "noReason": "l’appliance n’a donné aucune raison",
+    "noReason": "le serveur de sauvegarde n’a donné aucune raison",
     "moreFailed_one": "…et {{count}} autre.",
     "moreFailed_other": "…et {{count}} autres."
   },
@@ -544,10 +544,10 @@
       "retentionDays_other": "{{count}} jours",
       "note": "Ces valeurs viennent de la tâche et du référentiel cible, pas de cette exécution — modifiez-les dans <1>{{job}}</1> et elles s'appliqueront à toutes les exécutions, celle-ci comprise."
     },
-    "jobScopeNote_one": "L'appliance exécute une complète synthétique par tâche : {{job}} fusionnera donc aussi la chaîne de {{count}} autre VM qu'elle protège.",
-    "jobScopeNote_other": "L'appliance exécute une complète synthétique par tâche : {{job}} fusionnera donc aussi les chaînes de {{count}} autres VM qu'elle protège.",
+    "jobScopeNote_one": "Le serveur de sauvegarde exécute une complète synthétique par tâche : {{job}} fusionnera donc aussi la chaîne de {{count}} autre VM qu'elle protège.",
+    "jobScopeNote_other": "Le serveur de sauvegarde exécute une complète synthétique par tâche : {{job}} fusionnera donc aussi les chaînes de {{count}} autres VM qu'elle protège.",
     "sourceDegraded": "{{repository}} signale des problèmes. La fusion lit chaque point de la chaîne : elle peut donc durer plus longtemps que d'habitude ou échouer en cours de route.",
-    "startFailed": "L'appliance a refusé l'exécution",
+    "startFailed": "Le serveur de sauvegarde a refusé l'exécution",
     "start": "Lancer la complète synthétique",
     "starting": "Démarrage…",
     "runInBackground": "Exécuter en arrière-plan",
@@ -578,12 +578,12 @@
       "job-running": "{{job}} est en cours d'exécution. Attendez la fin — une fusion lancée maintenant lirait une chaîne encore en cours d'écriture."
     },
     "failure": {
-      "generic": "La fusion a échoué. Le journal de l'exécution contient l'explication de l'appliance.",
+      "generic": "La fusion a échoué. Le journal de l'exécution contient l'explication du serveur de sauvegarde.",
       "mismatchedDisks": "Les points de restauration de cette chaîne décrivent des disques différents — un disque a été ajouté à la VM ou retiré en cours de chaîne. Lancez une sauvegarde complète pour démarrer une nouvelle chaîne, puis fusionnez celle-ci.",
       "missingArtifacts": "Certains points de restauration de cette chaîne n'ont plus leurs fichiers de sauvegarde stockés : la chaîne ne peut pas être fusionnée. Vérifiez le référentiel, puis lancez une sauvegarde complète pour repartir sur une nouvelle chaîne.",
       "outOfSpace": "Le référentiel cible n'a plus d'espace. Une complète synthétique a besoin de la place d'une sauvegarde complète entière avant que les anciens points n'expirent.",
-      "permissionDenied": "L'appliance n'a pas pu écrire dans le référentiel cible. Vérifiez les identifiants du référentiel et les permissions de son stockage.",
-      "repositoryGone": "Un référentiel nécessaire à cette fusion n'est plus enregistré sur l'appliance.",
+      "permissionDenied": "Le serveur de sauvegarde n'a pas pu écrire dans le référentiel cible. Vérifiez les identifiants du référentiel et les permissions de son stockage.",
+      "repositoryGone": "Un référentiel nécessaire à cette fusion n'est plus enregistré sur le serveur de sauvegarde.",
       "destinationCollision": "La complète fusionnée serait écrite exactement là où est stockée la chaîne qu'elle lit. Choisissez un autre référentiel cible.",
       "repositoryUnsupported": "Le référentiel ne peut pas fusionner une chaîne de sauvegarde. Les complètes synthétiques exigent un référentiel local, SMB ou S3.",
       "invalidChain": "La chaîne n'est pas dans un état fusionnable : elle doit commencer par une sauvegarde complète et ne contenir que des incrémentielles ensuite.",
@@ -618,7 +618,7 @@
     "failed": "Échec du verrouillage",
     "lockedTip": "Verrouillée contre les hôtes : les hôtes Hyper-V et les nœuds Proxmox VE peuvent lire cette sauvegarde, mais plus la modifier ni la supprimer.",
     "lockedAt": "Verrouillée {{when}}.",
-    "failedTip": "La sauvegarde est conservée, mais n’a pas pu être verrouillée contre les hôtes, qui peuvent donc encore la modifier. L’appliance réessaie en arrière-plan.",
+    "failedTip": "La sauvegarde est conservée, mais n’a pas pu être verrouillée contre les hôtes, qui peuvent donc encore la modifier. Le serveur de sauvegarde réessaie en arrière-plan.",
     "failedAt": "Dernière tentative {{when}}."
   },
   "objectLock": {

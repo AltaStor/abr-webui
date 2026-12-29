@@ -252,7 +252,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const demoRefusal = err instanceof DemoCredentialsError ? err.message : null;
       set({
         pending: false,
-        error: apiErrorMessage(err) ?? demoRefusal ?? "Couldn't reach the appliance. Try again.",
+        error: apiErrorMessage(err) ?? demoRefusal ?? "Couldn't reach the backup server. Try again.",
       });
       return false;
     }

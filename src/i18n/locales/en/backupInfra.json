@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Backup infrastructure",
-    "description": "Your AltaStor appliances and the storage your backups live in — the fleet's nodes, arrays and pools, and the repositories your backups target.",
+    "description": "Your AltaStor backup servers and the storage your backups live in — the fleet's nodes, arrays and pools, and the repositories your backups target.",
     "navAria": "Backup infrastructure sections"
   },
   "sections": {
@@ -10,14 +10,14 @@
       "blurb": "Backup targets & storage"
     },
     "appliances": {
-      "label": "Appliances",
+      "label": "Backup servers",
       "blurb": "AltaStor nodes, storage & tiers"
     }
   },
   "fleet": {
-    "count_one": "{{count}} appliance",
-    "count_other": "{{count}} appliances",
-    "addAppliance": "Add appliance",
+    "count_one": "{{count}} backup server",
+    "count_other": "{{count}} backup servers",
+    "addAppliance": "Add backup server",
     "thisConsole": "This console",
     "healthy": "Healthy",
     "unreachable": "Unreachable",
@@ -25,10 +25,10 @@
     "pools_one": "{{count}} pool",
     "pools_other": "{{count}} pools",
     "removedToast": "{{name}} removed",
-    "removedToastDescription": "The appliance itself keeps running — it's just no longer shown here.",
+    "removedToastDescription": "The backup server itself keeps running — it's just no longer shown here.",
     "removeDialog": {
       "title": "Remove {{name}}?",
-      "body": "The appliance at <1>{{endpoint}}</1> keeps running and keeps all its data — it just disappears from this console. You can re-add it by address at any time."
+      "body": "The backup server at <1>{{endpoint}}</1> keeps running and keeps all its data — it just disappears from this console. You can re-add it by address at any time."
     },
     "archiveTier": {
       "label": "Archive tier",
@@ -43,15 +43,15 @@
     "never": "never",
     "registered": "registered {{time}}",
     "openConsole": "Open console",
-    "probeFailed": "This appliance didn't answer the last probe — showing its last known state.",
-    "probeFailedSince": "This appliance didn't answer the last probe — showing its last known state from {{time}}.",
-    "noStorage": "No storage reported yet — refresh once the appliance finishes provisioning, or open its console to set up storage."
+    "probeFailed": "This backup server didn't answer the last probe — showing its last known state.",
+    "probeFailedSince": "This backup server didn't answer the last probe — showing its last known state from {{time}}.",
+    "noStorage": "No storage reported yet — refresh once the backup server finishes provisioning, or open its console to set up storage."
   },
   "legacy": {
     "localStorage": "Local storage",
     "allRepositories": "All repositories",
-    "noLocalPools": "This appliance has no local storage pools — its repositories live on external targets.",
-    "unsupported": "Disk & RAID management needs a newer appliance version — showing the repository summary instead."
+    "noLocalPools": "This backup server has no local storage pools — its repositories live on external targets.",
+    "unsupported": "Disk & RAID management needs a newer backup server version — showing the repository summary instead."
   },
   "repos": {
     "kpi": {
@@ -78,12 +78,12 @@
     }
   },
   "addAppliance": {
-    "title": "Add appliance",
-    "description": "Deploy AltaStor on the new node first, then register its address here. The appliance keeps managing itself — this console shows its health and storage alongside this one.",
+    "title": "Add backup server",
+    "description": "Deploy AltaStor on the new node first, then register its address here. The backup server keeps managing itself — this console shows its health and storage alongside this one.",
     "addressLabel": "Address",
     "addressHint": "Host or host:port — the control plane defaults to port 4980.",
     "nameLabel": "Name (optional)",
-    "namePlaceholder": "Defaults to the appliance's hostname",
+    "namePlaceholder": "Defaults to the backup server's hostname",
     "probing": "Probing…",
     "registeredToast": "{{name}} registered"
   },
@@ -104,7 +104,7 @@
     "createButton": "Create array",
     "createdToast": "Array \"{{name}}\" created",
     "createdToastDescription": "{{level}} · {{size}} usable. It appears on the map as \"not yet pooled\".",
-    "buildStartedToast": "Array build started on the appliance",
+    "buildStartedToast": "Array build started on the backup server",
     "buildStartedToastDescription": "mdadm is assembling it now — it appears on the map within a few seconds. If it doesn't, check Alerts."
   },
   "diskAction": {
@@ -199,7 +199,7 @@
     },
     "rebuilding": "Rebuilding",
     "array": {
-      "osHint": "OS mirror — holds the appliance itself, never backups",
+      "osHint": "OS mirror — holds the backup server itself, never backups",
       "unpooledHint": "Not yet pooled — no filesystem uses this array",
       "usable": "{{device}} · {{size}} usable",
       "rebuildLabel": "Rebuild {{percent}}%",
@@ -209,7 +209,7 @@
       "spotlightAria": "Spotlight array {{name}} ({{id}})"
     },
     "disk": {
-      "notReportedAria": "Member disk (not reported by the appliance)",
+      "notReportedAria": "Member disk (not reported by the backup server)",
       "ariaIn": "Disk {{slot}} — {{status}} in {{array}}",
       "aria": "Disk {{slot}} — {{status}}",
       "title": "{{slot}} · {{model}} · {{status}}",
@@ -223,7 +223,7 @@
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
       "smartErrors": "SMART errors",
-      "smartNotCollected": "SMART telemetry isn't collected from this appliance yet.",
+      "smartNotCollected": "SMART telemetry isn't collected from this backup server yet.",
       "replaceDisk": "Replace disk",
       "markFailed": "Mark as failed",
       "markFailedHint": "Prepares the disk for removal — the array degrades and rebuilds onto a hot spare when one is available."

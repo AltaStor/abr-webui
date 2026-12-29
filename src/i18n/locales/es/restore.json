@@ -51,12 +51,12 @@
       "desc": "Arrancando {{name}} directamente desde la copia de seguridad…"
     },
     "unreachable": {
-      "title": "No se pudo contactar con la appliance"
+      "title": "No se pudo contactar con el servidor de copias"
     },
     "instantUnreachableDesc": "La restauración instantánea no se inició. Compruebe el backend e inténtelo de nuevo.",
     "restoreUnreachableDesc": "La restauración no se inició. Compruebe el backend e inténtelo de nuevo.",
     "refused": {
-      "title": "La appliance rechazó la restauración",
+      "title": "El servidor de copias rechazó la restauración",
       "desc": "Es posible que el punto de restauración se haya depurado — elija otro punto e inténtelo de nuevo."
     },
     "started": {
@@ -269,7 +269,7 @@
       "pickTarget": "Elija un entorno de destino arriba",
       "converted": "Convertido {{from}} → {{to}}",
       "bootsOn": "Arranca en el host de {{name}}",
-      "blocked": "Esta appliance no puede restaurar en otro hipervisor."
+      "blocked": "Este servidor de copias no puede restaurar en otro hipervisor."
     },
     "originalOverwriteWarning": "Esta operación sobrescribirá la VM existente en su host y almacén de datos actuales una vez restaurados todos los discos. Esta acción no se puede deshacer.",
     "originalOverwriteWarning_hyperv": "Esto apaga la VM, devuelve sus procesadores y su memoria a lo que registró la copia y sustituye sus discos por los restaurados, eliminando los archivos de disco actuales cuando la VM ya apunta a los nuevos. Sus adaptadores de red se vuelven a conectar a los conmutadores virtuales y VLAN que registró la copia. Se rechaza una VM con puntos de control, y también un host al que le falta un conmutador que registró la copia: elimine antes los puntos de control o vuelva a crear el conmutador, o restaure en una ubicación nueva. Esta acción no se puede deshacer.",
@@ -399,10 +399,10 @@
       "title": "Exportar como archivo",
       "desc": "Materialice el disco como un archivo de disco virtual que puede adjuntar a cualquier máquina — seguro para la inspección o la recuperación en paralelo."
     },
-    "exportCallout": "El disco se reconstruye en un archivo <1>{{format}}</1> en la appliance — no se toca nada en {{owner}}. Descárguelo cuando esté listo.",
+    "exportCallout": "El disco se reconstruye en un archivo <1>{{format}}</1> en el servidor de copias — no se toca nada en {{owner}}. Descárguelo cuando esté listo.",
     "rawImage": "imagen de disco sin procesar",
     "sub": {
-      "exportOnAppliance": "{{format}} en la appliance",
+      "exportOnAppliance": "{{format}} en el servidor de copias",
       "overwrites": "Sobrescribe el dispositivo original"
     },
     "dest": {
@@ -451,7 +451,7 @@
     },
     "blocked": {
       "title": "Este destino no puede recibir la copia",
-      "body": "Mover esta VM de {{from}} a {{to}} implica convertir sus discos y adaptar el invitado, algo que esta appliance no puede hacer. Elija un destino con {{from}}.",
+      "body": "Mover esta VM de {{from}} a {{to}} implica convertir sus discos y adaptar el invitado, algo que este servidor de copias no puede hacer. Elija un destino con {{from}}.",
       "notBuilt": "Aún no implementado",
       "unaffected": "La copia de seguridad en sí queda intacta. Sigue siendo restaurable en su ubicación original y en cualquier destino con el mismo hipervisor que el original."
     }
@@ -467,7 +467,7 @@
       },
       "discardError": {
         "title": "No se pudo descartar la VM instantánea",
-        "desc": "La appliance rechazó la solicitud."
+        "desc": "El servidor de copias rechazó la solicitud."
       }
     },
     "subtitle": {
@@ -486,7 +486,7 @@
   "refusal": {
     "pointUnavailable": {
       "title": "Este punto de restauración no se puede leer",
-      "desc": "La appliance tiene el punto pero no lo abre: puede estar sellado, depurado o en un almacenamiento que está desconectado. Elija otro punto o vuelva a poner ese almacenamiento en línea."
+      "desc": "El servidor de copias tiene el punto pero no lo abre: puede estar sellado, depurado o en un almacenamiento que está desconectado. Elija otro punto o vuelva a poner ese almacenamiento en línea."
     },
     "pointMissing": {
       "title": "Este punto de restauración ya no existe",
@@ -494,7 +494,7 @@
     },
     "targetUnreachable": {
       "title": "El entorno de destino no respondió",
-      "desc": "La appliance está registrada en este entorno pero ahora mismo no puede comunicarse con él, así que no puede colocar la VM. Compruebe el host y las credenciales del entorno y vuelva a intentarlo."
+      "desc": "El servidor de copias está registrado en este entorno pero ahora mismo no puede comunicarse con él, así que no puede colocar la VM. Compruebe el host y las credenciales del entorno y vuelva a intentarlo."
     },
     "targetNotScanned": {
       "title": "El entorno de destino no se ha analizado",
@@ -502,7 +502,7 @@
     },
     "targetMissing": {
       "title": "Ese entorno de destino ya no existe",
-      "desc": "La appliance ya no tiene el entorno que ofreció este asistente. Vuelva a empezar y elija un destino de la lista actual."
+      "desc": "El servidor de copias ya no tiene el entorno que ofreció este asistente. Vuelva a empezar y elija un destino de la lista actual."
     },
     "placementMissing": {
       "title": "La ubicación elegida ya no existe",
@@ -522,27 +522,27 @@
     },
     "unsupported": {
       "title": "Esta restauración no es compatible",
-      "desc": "El modo o la opción que pidió el asistente no está implementado en esta appliance, así que no se inició nada. Pruebe otro modo de restauración."
+      "desc": "El modo o la opción que pidió el asistente no está implementado en este servidor de copias, así que no se inició nada. Pruebe otro modo de restauración."
     },
     "rejected": {
-      "title": "La appliance rechazó la restauración",
+      "title": "El servidor de copias rechazó la restauración",
       "desc": "Dio un motivo para el que esta consola no tiene una frase propia. No se inició nada."
     },
     "signedOut": {
       "title": "Su sesión ha terminado",
-      "desc": "La appliance ya no acepta esta sesión, así que la restauración ni siquiera se intentó. Vuelva a iniciar sesión e inténtelo de nuevo."
+      "desc": "El servidor de copias ya no acepta esta sesión, así que la restauración ni siquiera se intentó. Vuelva a iniciar sesión e inténtelo de nuevo."
     },
     "versionMismatch": {
-      "title": "Las versiones de la consola y la appliance no coinciden",
-      "desc": "Hablan versiones de API distintas, así que la restauración no se envió. Actualice la consola o la appliance para que ambas estén en la misma versión."
+      "title": "Las versiones de la consola y el servidor de copias no coinciden",
+      "desc": "Hablan versiones de API distintas, así que la restauración no se envió. Actualice la consola o el servidor de copias para que ambos estén en la misma versión."
     },
     "unreachable": {
-      "title": "No se pudo contactar con la appliance",
+      "title": "No se pudo contactar con el servidor de copias",
       "desc": "La restauración no se inició. Compruebe el backend e inténtelo de nuevo."
     },
     "noSession": {
       "title": "La restauración no se inició",
-      "desc": "La appliance aceptó la solicitud pero no indicó ninguna sesión de restauración, así que no hay nada en ejecución. Compruebe Actividad y vuelva a intentarlo."
+      "desc": "El servidor de copias aceptó la solicitud pero no indicó ninguna sesión de restauración, así que no hay nada en ejecución. Compruebe Actividad y vuelva a intentarlo."
     },
     "encryptionKeyUnavailable": {
       "title": "AltaStor no tiene clave para esta copia",

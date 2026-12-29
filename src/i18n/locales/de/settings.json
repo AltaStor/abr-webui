@@ -6,8 +6,8 @@
     "title": "Einstellungen",
     "description": "Konfigurieren Sie die Darstellung, Benachrichtigungen und Sicherheit der Konsole.",
     "unreachable": {
-      "title": "Konfiguration dieser Appliance konnte nicht gelesen werden",
-      "description": "Die Appliance konnte ihre Einstellungen nicht laden. Die unten angezeigten Werte können Standardwerte oder veraltet sein. Änderungen können erst gespeichert werden, wenn die Einstellungen wieder geladen wurden."
+      "title": "Konfiguration dieses Backup-Servers konnte nicht gelesen werden",
+      "description": "Der Backup-Server konnte seine Einstellungen nicht laden. Die unten angezeigten Werte können Standardwerte oder veraltet sein. Änderungen können erst gespeichert werden, wenn die Einstellungen wieder geladen wurden."
     }
   },
   "rail": {
@@ -49,7 +49,7 @@
     "unsavedChanges": "Nicht gespeicherte Änderungen",
     "saveChanges": "Änderungen speichern",
     "removeItem": "{{value}} entfernen",
-    "saveUnavailable": "Appliance nicht erreichbar — Speichern deaktiviert",
+    "saveUnavailable": "Backup-Server nicht erreichbar — Speichern deaktiviert",
     "saveLocally": "In diesem Browser speichern"
   },
   "units": {
@@ -57,7 +57,7 @@
     "cores_other": "{{count}} Kerne"
   },
   "toast": {
-    "connectLive": "Verbinden Sie sich mit einer Live-Appliance, um dies zu nutzen.",
+    "connectLive": "Verbinden Sie sich mit einer Live-Server, um dies zu nutzen.",
     "copyFailed": "In die Zwischenablage kopieren fehlgeschlagen"
   },
   "appearance": {
@@ -70,7 +70,7 @@
     },
     "theme": {
       "label": "Design",
-      "description": "Standardmäßig dunkel — die Appliance mag es nachts am liebsten.",
+      "description": "Standardmäßig dunkel — der Backup-Server mag es nachts am liebsten.",
       "dark": "Dunkel",
       "light": "Hell"
     },
@@ -147,8 +147,8 @@
       "hours_other": "{{count}} Stunden",
       "minutes_one": "{{count}} Minute",
       "minutes_other": "{{count}} Minuten",
-      "limit": "Unabhängig von der Aktivität endet diese Sitzung um {{time}}: das Limit der Appliance ab der Anmeldung.",
-      "noLimit": "Die Appliance setzt kein Limit ab der Anmeldung: Eine aktive Sitzung bleibt angemeldet."
+      "limit": "Unabhängig von der Aktivität endet diese Sitzung um {{time}}: das Limit des Backup-Servers ab der Anmeldung.",
+      "noLimit": "Der Backup-Server setzt kein Limit ab der Anmeldung: Eine aktive Sitzung bleibt angemeldet."
     },
     "certificate": {
       "title": "HTTPS-Zertifikat",
@@ -244,7 +244,7 @@
       },
       "viewer": {
         "label": "Betrachter",
-        "blurb": "Nur-Lese-Zugriff auf die gesamte Appliance"
+        "blurb": "Nur-Lese-Zugriff auf den gesamten Backup-Server"
       }
     },
     "userStatus": {
@@ -254,7 +254,7 @@
     },
     "users": {
       "title": "Benutzer",
-      "description": "Personen, die sich an dieser Appliance anmelden können, und ihre Berechtigungen.",
+      "description": "Personen, die sich an diesem Backup-Server anmelden können, und ihre Berechtigungen.",
       "invite": "Benutzer einladen",
       "columns": {
         "user": "Benutzer",
@@ -279,7 +279,7 @@
     },
     "removeUser": {
       "title": "{{name}} entfernen?",
-      "description": "Der Zugriff auf diese Appliance geht sofort verloren. Der Audit-Verlauf bleibt erhalten. Dies kann nicht rückgängig gemacht werden."
+      "description": "Der Zugriff auf diesen Backup-Server geht sofort verloren. Der Audit-Verlauf bleibt erhalten. Dies kann nicht rückgängig gemacht werden."
     },
     "tokens": {
       "title": "API-Token",
@@ -317,8 +317,8 @@
     },
     "keyEscrow": {
       "title": "Hinterlegung der Verschlüsselungsschlüssel",
-      "description": "Eine Kopie Ihrer Backup-Verschlüsselungsschlüssel, die diese Appliance überdauert.",
-      "warning": "Schlüssel für verschlüsselte Backups liegen nur im Katalog dieser Appliance. Geht der Katalog verloren, lassen sich diese Wiederherstellungspunkte nicht mehr entschlüsseln — obwohl die Daten im Repository unversehrt sind. Exportieren Sie regelmäßig und bewahren Sie das Archiv an einem anderen Ort auf.",
+      "description": "Eine Kopie Ihrer Backup-Verschlüsselungsschlüssel, die dieser Backup-Server überdauert.",
+      "warning": "Schlüssel für verschlüsselte Backups liegen nur im Katalog dieses Backup-Servers. Geht der Katalog verloren, lassen sich diese Wiederherstellungspunkte nicht mehr entschlüsseln — obwohl die Daten im Repository unversehrt sind. Exportieren Sie regelmäßig und bewahren Sie das Archiv an einem anderen Ort auf.",
       "passwordLabel": "Archivkennwort",
       "passwordHint": "Mindestens {{count}} Zeichen. Es schützt als Einziges die Schlüssel und Anmeldedaten im Archiv.",
       "confirmLabel": "Archivkennwort bestätigen",
@@ -328,16 +328,16 @@
       "exporting": "Wird exportiert…",
       "toast": {
         "done": "Katalog exportiert",
-        "doneDescription": "{{jobs}} und {{backups}} samt ihren Verschlüsselungsschlüsseln. Bewahren Sie das Archiv außerhalb dieser Appliance auf.",
+        "doneDescription": "{{jobs}} und {{backups}} samt ihren Verschlüsselungsschlüsseln. Bewahren Sie das Archiv außerhalb dieses Backup-Servers auf.",
         "failed": "Katalog konnte nicht exportiert werden",
-        "failedDescription": "Die Appliance hat kein Archiv erzeugt. Versuchen Sie es gleich noch einmal."
+        "failedDescription": "Der Backup-Server hat kein Archiv erzeugt. Versuchen Sie es gleich noch einmal."
       },
       "import": {
         "title": "Archiv importieren",
-        "description": "Holen Sie Jobs und Wiederherstellungspunkte mit ihren Verschlüsselungsschlüsseln aus einem Archiv zurück, das hier oder auf einer anderen Appliance exportiert wurde: nach einem Neuaufbau oder auf eine neue Appliance.",
+        "description": "Holen Sie Jobs und Wiederherstellungspunkte mit ihren Verschlüsselungsschlüsseln aus einem Archiv zurück, das hier oder auf einem anderen Backup-Server exportiert wurde: nach einem Neuaufbau oder auf einen neuen Backup-Server.",
         "open": "Archiv importieren…",
         "dialogTitle": "Katalogarchiv importieren",
-        "dialogDescription": "Die Jobs des Archivs, Wiederherstellungspunkte mit ihren Verschlüsselungsschlüsseln, Repositorys, Umgebungen und Benutzer kommen in den Katalog dieser Appliance.",
+        "dialogDescription": "Die Jobs des Archivs, Wiederherstellungspunkte mit ihren Verschlüsselungsschlüsseln, Repositorys, Umgebungen und Benutzer kommen in den Katalog dieses Backup-Servers.",
         "warning": "Datensätze mit derselben ID werden durch die des Archivs überschrieben, alles andere hier bleibt erhalten. Ein Konto mit demselben Namen wie eines im Archiv wird durch dieses ersetzt und abgemeldet, auch Ihres, falls es dazugehört. Servereinstellungen im Archiv werden nicht angewendet.",
         "fileLabel": "Archivdatei",
         "chooseFile": "Datei auswählen…",
@@ -351,7 +351,7 @@
         "refusal": {
           "wrong_password": "Dieses Passwort öffnet das Archiv nicht.",
           "invalid_export": "Diese Datei ist kein Katalogarchiv aus der Schlüsselhinterlegung. {{detail}}",
-          "incompatible_export": "Dieses Archiv stammt aus einer Version, die diese Appliance nicht importieren kann. {{detail}}"
+          "incompatible_export": "Dieses Archiv stammt aus einer Version, die dieser Backup-Server nicht importieren kann. {{detail}}"
         },
         "done": "{{file}} importiert.",
         "tables": {
@@ -387,28 +387,28 @@
   "vmware": {
     "title": "VMware-Zugriff",
     "description": "Wie AltaStor die Datenträger von vCenter- und ESXi-VMs liest und schreibt. Jede Umgebung ohne eigene API oder VDDK-Bibliothek verwendet diese Werte; die erweiterten Einstellungen einer Umgebung überschreiben sie.",
-    "liveOnly": "Verbinden Sie sich mit einer Live-Appliance, um zu sehen und zu ändern, wie sie VMware-Datenträger erreicht.",
+    "liveOnly": "Verbinden Sie sich mit einer Live-Server, um zu sehen und zu ändern, wie sie VMware-Datenträger erreicht.",
     "loading": "VMware-Zugriffseinstellungen werden gelesen …",
     "loadFailed": "Die VMware-Zugriffseinstellungen konnten nicht gelesen werden.",
     "api": {
       "label": "Standard-API",
-      "hint": "LibreVDDK liest und schreibt Datenträger über die mit AltaStor gelieferte VDDK-Bibliothek. VDDK verwendet das VDDK von VMware, dessen Bibliothek Sie unten mit vollständigem Pfad angeben. SOAP benötigt keine Bibliothek auf der Appliance.",
+      "hint": "LibreVDDK liest und schreibt Datenträger über die mit AltaStor gelieferte VDDK-Bibliothek. VDDK verwendet das VDDK von VMware, dessen Bibliothek Sie unten mit vollständigem Pfad angeben. SOAP benötigt keine Bibliothek auf dem Backup-Server.",
       "optionUnavailable": "{{api}} (nicht verfügbar)",
       "optionNotInstalled": "{{api}} (nicht installiert)"
     },
     "library": {
       "label": "Standard-VDDK-Bibliothek",
-      "hint": "Der vollständige Pfad der libvixDiskLib.so von VMware auf der Appliance. Sie muss im Ordner lib64 ihres VDDK-Pakets bleiben: Nur über diesen Ordner werden ihre Transport-Plugins gefunden.",
-      "found": "Auf dieser Appliance gefunden:",
+      "hint": "Der vollständige Pfad der libvixDiskLib.so von VMware auf dem Backup-Server. Sie muss im Ordner lib64 ihres VDDK-Pakets bleiben: Nur über diesen Ordner werden ihre Transport-Plugins gefunden.",
+      "found": "Auf diesem Backup-Server gefunden:",
       "pathMissing": "Geben Sie den vollständigen Pfad der VDDK-Bibliothek von VMware ein.",
-      "libreMissing": "LibreVDDK ist auf dieser Appliance nicht installiert. Wählen Sie VDDK und geben Sie den vollständigen Pfad der Bibliothek von VMware ein, oder wählen Sie SOAP.",
+      "libreMissing": "LibreVDDK ist auf diesem Backup-Server nicht installiert. Wählen Sie VDDK und geben Sie den vollständigen Pfad der Bibliothek von VMware ein, oder wählen Sie SOAP.",
       "inEffect": "Wirksam",
-      "missing": "Datei existiert nicht auf der Appliance",
-      "unsupported": "Das abr-vmdk-tool dieser Appliance kann keine benannte Bibliotheksdatei laden. Installieren Sie einen neueren AltaStor-Build, um eine zu wählen; bis dahin wird die Bibliothek des VDDK-Verzeichnisses verwendet."
+      "missing": "Datei existiert nicht auf dem Backup-Server",
+      "unsupported": "Das abr-vmdk-tool dieses Backup-Servers kann keine benannte Bibliotheksdatei laden. Installieren Sie einen neueren AltaStor-Build, um eine zu wählen; bis dahin wird die Bibliothek des VDDK-Verzeichnisses verwendet."
     },
     "directory": {
       "label": "VDDK-Verzeichnis",
-      "environment": "Mit ABR_VMDK_TOOL_VDDK_DIR auf der Appliance festgelegt. Ein dort installiertes VDDK von VMware hat seine Bibliothek unter lib64/libvixDiskLib.so.",
+      "environment": "Mit ABR_VMDK_TOOL_VDDK_DIR auf dem Backup-Server festgelegt. Ein dort installiertes VDDK von VMware hat seine Bibliothek unter lib64/libvixDiskLib.so.",
       "default": "Der Ordner vddk neben abr-vmdk-tool. Ein dort installiertes VDDK von VMware hat seine Bibliothek unter lib64/libvixDiskLib.so."
     },
     "updateAll": {
@@ -433,13 +433,13 @@
   },
   "history": {
     "title": "Verlauf",
-    "description": "Wie lange die Appliance beendete Sitzungen und Audit-Einträge aufbewahrt.",
+    "description": "Wie lange der Backup-Server beendete Sitzungen und Audit-Einträge aufbewahrt.",
     "loading": "Verlaufsgrenzen werden gelesen…",
     "loadFailed": "Die Verlaufsgrenzen konnten nicht gelesen werden.",
     "sessions": {
       "title": "Sitzungsverlauf",
       "description": "Beendete Sicherungen, Wiederherstellungen und die anderen Läufe unter Aktivität. Ältere Sitzungen werden automatisch entfernt; eine Sitzung, die noch gebraucht wird, etwa weil ein Wiederherstellungspunkt sie nennt, bleibt unabhängig von ihrem Alter erhalten.",
-      "oneStaysOn": "Eine der beiden Grenzen bleibt aktiv: Die Appliance hält ihre Sitzungen im Arbeitsspeicher."
+      "oneStaysOn": "Eine der beiden Grenzen bleibt aktiv: Der Backup-Server hält seine Sitzungen im Arbeitsspeicher."
     },
     "audit": {
       "title": "Audit-Protokoll",
@@ -527,6 +527,10 @@
     "appliance": {
       "title": "Backup-Server",
       "applianceName": "Name des Backup-Servers",
+      "defaultName": {
+        "appliance": "AltaStor Appliance",
+        "package": "AltaStor Backup-Server"
+      },
       "hostname": "Hostname",
       "version": "Server-Version",
       "webuiBuild": "Build der Webkonsole",
@@ -536,9 +540,9 @@
       "uptime": "Betriebszeit",
       "cpu": "CPU",
       "memory": "Arbeitsspeicher",
-      "probeFailed": "Hardware-Details konnten nicht von der Appliance gelesen werden. Von ihr gemeldete Felder erscheinen als „—“.",
+      "probeFailed": "Hardware-Details konnten nicht vom Backup-Server gelesen werden. Von ihm gemeldete Felder erscheinen als „—“.",
       "timezone": "Zeitzone",
-      "timezoneValue": "{{zone}}, auf der Appliance festgelegt"
+      "timezoneValue": "{{zone}}, auf dem Backup-Server festgelegt"
     },
     "license": {
       "title": "Ressourcen"
@@ -691,7 +695,7 @@
     "area": {
       "auth": "Anmeldung & Sitzung",
       "dashboard": "Dashboard",
-      "system": "Appliance",
+      "system": "Backup-Server",
       "tls": "HTTPS-Zertifikat",
       "user": "Benutzer",
       "role": "Rollen",
@@ -744,7 +748,7 @@
   },
   "email": {
     "title": "E-Mail-Benachrichtigungen",
-    "description": "Die Appliance schickt den Empfängern unten über Ihren SMTP-Server eine E-Mail, wenn ein gewähltes Ereignis eintritt.",
+    "description": "Der Backup-Server schickt den Empfängern unten über Ihren SMTP-Server eine E-Mail, wenn ein gewähltes Ereignis eintritt.",
     "enable": "E-Mail-Benachrichtigungen senden",
     "on": "Ein",
     "off": "Aus",
@@ -756,9 +760,9 @@
       "hide": "Einstellungen ausblenden"
     },
     "unsaved": "Nicht gespeichert",
-    "liveOnly": "Verbinden Sie sich mit einer Live-Appliance, um E-Mail-Benachrichtigungen einzurichten.",
+    "liveOnly": "Verbinden Sie sich mit einer Live-Server, um E-Mail-Benachrichtigungen einzurichten.",
     "loading": "E-Mail-Einstellungen werden gelesen …",
-    "loadFailed": "Die E-Mail-Einstellungen konnten nicht von der Appliance gelesen werden.",
+    "loadFailed": "Die E-Mail-Einstellungen konnten nicht vom Backup-Server gelesen werden.",
     "saved": "E-Mail-Benachrichtigungen gespeichert.",
     "saveFailed": "E-Mail-Einstellungen nicht gespeichert",
     "lastChanged": "Zuletzt geändert von {{user}},",
@@ -774,7 +778,7 @@
         "none": "Nichts wird verschlüsselt, auch das Passwort nicht. Nur für ein Relay in einem vertrauenswürdigen Netz (meist Port 25)."
       },
       "verifyTls": "Serverzertifikat prüfen",
-      "verifyTlsOn": "Die Appliance muss dem Zertifikat vertrauen, und es muss diesen Server nennen.",
+      "verifyTlsOn": "Der Backup-Server muss dem Zertifikat vertrauen, und es muss diesen Server nennen.",
       "verifyTlsOff": "Jedes Zertifikat wird akzeptiert, ein Rechner dazwischen könnte also Mails und Anmeldung mitlesen.",
       "timeout": "Zeitlimit (Sekunden)",
       "timeoutHint": "Wie lange auf den Server gewartet wird, 5–300."
@@ -783,13 +787,13 @@
       "title": "Authentifizierung",
       "password": "Benutzername und Passwort",
       "none": "Keine",
-      "noneHint": "Für ein Relay, das Mails der Appliance ohne Anmeldung annimmt.",
+      "noneHint": "Für ein Relay, das Mails des Backup-Servers ohne Anmeldung annimmt.",
       "unencryptedWarning": "Die Verbindung ist nicht verschlüsselt, die Anmeldung geht also im Klartext über das Netz. Wählen Sie STARTTLS oder SSL/TLS.",
       "username": "Benutzername",
       "passwordLabel": "Passwort"
     },
     "secret": {
-      "stored": "Auf der Appliance gespeichert. Leer lassen, um es zu behalten.",
+      "stored": "Auf dem Backup-Server gespeichert. Leer lassen, um es zu behalten.",
       "keepPlaceholder": "•••••••• (gespeichert)",
       "willClear": "Wird beim Speichern entfernt.",
       "remove": "Entfernen",
@@ -834,7 +838,7 @@
       "sending": "Wird gesendet …",
       "to": "Test senden an",
       "toPlaceholder": "Test an (Standard: die Empfänger)",
-      "unreachable": "Die Appliance antwortete nicht.",
+      "unreachable": "Der Backup-Server antwortete nicht.",
       "sent": "Test-E-Mail an {{to}} gesendet ({{ms}} ms).",
       "refused": "Der Server lehnte ab: {{list}}.",
       "checkInbox": "Prüfen Sie, ob sie ankam; ein Spamfilter kann sie noch zurückhalten. Ungespeicherte Änderungen wurden verwendet, aber nicht gespeichert.",
@@ -882,8 +886,8 @@
     "saveFailed": "{{name}}-Einstellungen nicht gespeichert",
     "setup": "So richten Sie es ein",
     "apprise": {
-      "via": "Nachrichten gehen über Apprise {{version}} auf der Appliance hinaus.",
-      "missing": "Apprise ist auf der Appliance nicht installiert (das Paket apprise), daher können keine Nachrichten gesendet werden. Lassen Sie es installieren; bis dahin lassen sich Plattformen einrichten, aber nicht einschalten oder testen."
+      "via": "Nachrichten gehen über Apprise {{version}} auf dem Backup-Server hinaus.",
+      "missing": "Apprise ist auf dem Backup-Server nicht installiert (das Paket apprise), daher können keine Nachrichten gesendet werden. Lassen Sie es installieren; bis dahin lassen sich Plattformen einrichten, aber nicht einschalten oder testen."
     },
     "events": {
       "title": "Ereignisse mit Nachricht",
@@ -901,7 +905,7 @@
         "delivery_refused": "Der Dienst lehnte die Nachricht ab",
         "delivery_failed": "Der Dienst nahm die Nachricht nicht an",
         "timed_out": "Das Senden dauerte zu lange und wurde abgebrochen",
-        "apprise_missing": "Apprise ist auf der Appliance nicht installiert",
+        "apprise_missing": "Apprise ist auf dem Backup-Server nicht installiert",
         "apprise_not_started": "Apprise ließ sich nicht starten",
         "apprise_url_refused": "Apprise kann diese Einstellungen nicht lesen",
         "apprise_failed": "Apprise schlug fehl",
@@ -938,11 +942,11 @@
   },
   "messaging": {
     "title": "Messaging-Plattformen",
-    "description": "Nachrichten an Telegram, Slack, Discord oder ntfy, wenn ein gewähltes Ereignis eintritt, gesendet über Apprise auf der Appliance.",
+    "description": "Nachrichten an Telegram, Slack, Discord oder ntfy, wenn ein gewähltes Ereignis eintritt, gesendet über Apprise auf dem Backup-Server.",
     "experimental": "Messaging-Plattformen sind noch in Entwicklung. Ihre Einrichtung kann sich in einer späteren Version ändern, oder sie werden entfernt, und eine Nachricht kann verspätet oder gar nicht ankommen. Lassen Sie E-Mail für Meldungen eingeschaltet, die Sie nicht verpassen dürfen.",
-    "liveOnly": "Verbinden Sie sich mit einer Live-Appliance, um Messaging-Plattformen einzurichten.",
+    "liveOnly": "Verbinden Sie sich mit einer Live-Server, um Messaging-Plattformen einzurichten.",
     "loading": "Messaging-Plattformen werden gelesen …",
-    "loadFailed": "Die Messaging-Plattformen konnten nicht von der Appliance gelesen werden.",
+    "loadFailed": "Die Messaging-Plattformen konnten nicht vom Backup-Server gelesen werden.",
     "add": "Plattform hinzufügen",
     "addPlaceholder": "Plattform wählen …",
     "allAdded": "Alle Plattformen sind hinzugefügt",
@@ -973,7 +977,7 @@
     "removeFailed": "{{name}} nicht entfernt",
     "removeDialog": {
       "title": "{{name}} entfernen?",
-      "description": "Die Einstellungen und das {{secret}} werden von der Appliance gelöscht, und es geht nichts mehr hinaus, bis die Plattform wieder hinzugefügt wird. Der Zustellverlauf bleibt."
+      "description": "Die Einstellungen und das {{secret}} werden vom Backup-Server gelöscht, und es geht nichts mehr hinaus, bis die Plattform wieder hinzugefügt wird. Der Zustellverlauf bleibt."
     },
     "secret": {
       "telegram": "Bot-Token",

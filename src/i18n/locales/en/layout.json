@@ -16,7 +16,7 @@
     "createJob": "Create backup job",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "connectLive": "Connect to live appliance",
+    "connectLive": "Connect to live server",
     "switchDemo": "Switch to demo simulation",
     "currentLanguage": "In use",
     "runJobLabel": "Run · {{name}}",
@@ -27,7 +27,7 @@
     "jobDisabled": "“{{name}}” is disabled",
     "jobDisabledDescription": "Enable the job to run it.",
     "runRefused": "Couldn’t start “{{name}}”",
-    "runRefusedDescription": "The appliance didn’t start the run and gave no reason. Try again from the job’s page."
+    "runRefusedDescription": "The backup server didn’t start the run and gave no reason. Try again from the job’s page."
   },
   "topbar": {
     "openMenu": "Open menu",
@@ -42,11 +42,11 @@
     "navigation": "Navigation",
     "navigationMenu": "Main navigation menu",
     "demoData": "Demo data",
-    "demoDataTip": "Showing the built-in demo world. {{shortcut}} → “Connect to live appliance” to switch.",
+    "demoDataTip": "Showing the built-in demo world. {{shortcut}} → “Connect to live server” to switch.",
     "reconnecting": "Reconnecting…",
-    "reconnectingTip": "Lost the appliance event stream — reconnecting.",
+    "reconnectingTip": "Lost the server's event stream — reconnecting.",
     "demoSimulation": "Demo simulation",
-    "liveAppliance": "Live appliance",
+    "liveAppliance": "Live server",
     "role": "Role: {{role}}"
   },
   "notifications": {
@@ -71,8 +71,8 @@
       },
       "body": {
         "success": "The run finished with no errors.",
-        "warning": "The run finished, but the appliance reported warnings.",
-        "failed": "The appliance reported the run as failed.",
+        "warning": "The run finished, but the backup server reported warnings.",
+        "failed": "The backup server reported the run as failed.",
         "stopped": "The run was stopped before it finished."
       },
       "capacity": {
@@ -84,11 +84,11 @@
   },
   "apiVersionBanner": {
     "title": "Incompatible API version",
-    "fallback": "The console and appliance API versions are incompatible. Reload after the deployment finishes, or contact your administrator.",
+    "fallback": "The console and server API versions are incompatible. Reload after the deployment finishes, or contact your administrator.",
     "reload": "Reload"
   },
   "offline": {
-    "title": "Lost contact with the appliance.",
+    "title": "Lost contact with the backup server.",
     "body": "Nothing on this page is updating — runs, capacity and alerts are whatever they were when the connection dropped. Reconnecting in the background."
   },
   "clockJump": {

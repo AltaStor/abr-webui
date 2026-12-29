@@ -572,7 +572,7 @@ export const flrSim: FlrClient = {
     s.download = { startedAt: Date.now(), user: me(), filename, format: chosen, items: items.length, bytes: Math.max(bytes, 1) };
     s.lastRequestAt = Date.now();
     const text = [
-      "AltaStor demo world: a real appliance streams this download as an archive.",
+      "AltaStor demo world: a real backup server streams this download as an archive.",
       `${filename} would hold, from ${s.vmName}:`,
       ...items.map((item) => `  ${s.volumes.find((v) => v.id === item.volume)?.drive ? `${s.volumes.find((v) => v.id === item.volume)?.drive}:` : ""}${item.path} (volume ${item.volume})`),
       "",

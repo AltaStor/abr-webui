@@ -7,8 +7,8 @@
   "connected": "Verbunden",
   "disconnected": "Getrennt",
   "error": {
-    "rejected": "Die Appliance hat die Anfrage abgelehnt (HTTP {{status}}).",
-    "unreachable": "Die Appliance ist nicht erreichbar."
+    "rejected": "Der Backup-Server hat die Anfrage abgelehnt (HTTP {{status}}).",
+    "unreachable": "Der Backup-Server ist nicht erreichbar."
   },
   "deploy": {
     "stages": {
@@ -73,7 +73,7 @@
       "hyperv": {
         "title": "Einen Hyper-V-Host oder -Cluster verbinden",
         "endpointLabel": "Host- oder Cluster-Adresse",
-        "blurb": "AltaStor registriert den Hyper-V-Host und erkennt dessen VMs. In der Live-Appliance wird ein Host durch das Bereitstellen des RCT-Backup-Agents über SSH eingebunden."
+        "blurb": "AltaStor registriert den Hyper-V-Host und erkennt dessen VMs. In der Live-Server wird ein Host durch das Bereitstellen des RCT-Backup-Agents über SSH eingebunden."
       }
     },
     "titleFallback": "Eine Quelle verbinden",
@@ -92,8 +92,8 @@
     "doneTitle": "{{name}} verbunden – {{hosts}}, {{vms}} erkannt",
     "doneDesc": "Sie befinden sich jetzt in Ihrem Inventar, alle ungeschützt – wählen Sie die Quelle im Estate-Baum aus, um ihre VMs zu sehen, und erstellen Sie dann einen Backup-Job, um sie zu schützen.",
     "errorTitle": "Verbindung fehlgeschlagen",
-    "errorDefault": "Die Appliance konnte keine Verbindung zu diesem Endpunkt herstellen.",
-    "errorUnreachable": "Die Appliance konnte diesen Endpunkt nicht erreichen. Überprüfen Sie Adresse und Anmeldedaten und versuchen Sie es erneut.",
+    "errorDefault": "Der Backup-Server konnte keine Verbindung zu diesem Endpunkt herstellen.",
+    "errorUnreachable": "Der Backup-Server konnte diesen Endpunkt nicht erreichen. Überprüfen Sie Adresse und Anmeldedaten und versuchen Sie es erneut.",
     "connect": "Verbinden & erkennen",
     "connectingButton": "Verbindung wird hergestellt…",
     "toastConnected": "{{name}} verbunden",
@@ -108,9 +108,9 @@
       "password": "Passwort",
       "advanced": "Erweitert",
       "port": "Agent-API-Port",
-      "portHelp": "Der Port, auf dem der Agent lauscht. AltaStor öffnet ihn in der Host-Firewall, beschränkt auf die Appliance. Standard {{port}}.",
+      "portHelp": "Der Port, auf dem der Agent lauscht. AltaStor öffnet ihn in der Host-Firewall, beschränkt auf den Backup-Server. Standard {{port}}.",
       "portError": "Geben Sie einen Port zwischen 1 und 65535 ein.",
-      "credentialsNote": "Die Anmeldedaten werden einmalig über SSH zur Installation des Dienstes verwendet. Danach authentifiziert sich AltaStor mit einem pro Host erstellten, an diese Appliance gebundenen Schlüssel – dieses Passwort wird nicht mehr benötigt.",
+      "credentialsNote": "Die Anmeldedaten werden einmalig über SSH zur Installation des Dienstes verwendet. Danach authentifiziert sich AltaStor mit einem pro Host erstellten, an diesen Backup-Server gebundenen Schlüssel – dieses Passwort wird nicht mehr benötigt.",
       "credentialsNoteOndemand": " SSH wird anschließend auf dem Host gesperrt; aktivieren Sie es vor einem künftigen Update oder Entfernen erneut.",
       "deploying": "Der Agent wird auf <1>{{host}}</1> bereitgestellt…",
       "deployedHealthy": "Der Agent ist installiert und meldet einen fehlerfreien Status.",
@@ -124,8 +124,8 @@
     "toastConnected": "Hyper-V-Host verbunden",
     "startError": {
       "inProgress": "Für diesen Host läuft bereits eine Bereitstellung.",
-      "rejected": "Die Appliance hat die Bereitstellung abgelehnt (HTTP {{status}}).",
-      "unreachable": "Die Appliance konnte für den Start der Bereitstellung nicht erreicht werden."
+      "rejected": "Der Backup-Server hat die Bereitstellung abgelehnt (HTTP {{status}}).",
+      "unreachable": "Der Backup-Server konnte für den Start der Bereitstellung nicht erreicht werden."
     },
     "successFallback": "Host verbunden – VMs erkannt.",
     "ssh": {

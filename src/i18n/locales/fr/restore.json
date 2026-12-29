@@ -51,12 +51,12 @@
       "desc": "Démarrage de {{name}} directement depuis la sauvegarde…"
     },
     "unreachable": {
-      "title": "Impossible de joindre l'appliance"
+      "title": "Impossible de joindre le serveur de sauvegarde"
     },
     "instantUnreachableDesc": "La restauration instantanée n'a pas été démarrée. Vérifiez le backend et réessayez.",
     "restoreUnreachableDesc": "La restauration n'a pas été démarrée. Vérifiez le backend et réessayez.",
     "refused": {
-      "title": "L'appliance a refusé la restauration",
+      "title": "Le serveur de sauvegarde a refusé la restauration",
       "desc": "Le point de restauration a peut-être été purgé — choisissez un autre point et réessayez."
     },
     "started": {
@@ -269,7 +269,7 @@
       "pickTarget": "Choisissez un environnement cible ci-dessus",
       "converted": "Converti {{from}} → {{to}}",
       "bootsOn": "Démarre sur l'hôte de {{name}}",
-      "blocked": "Cette appliance ne peut pas restaurer vers un autre hyperviseur."
+      "blocked": "Ce serveur de sauvegarde ne peut pas restaurer vers un autre hyperviseur."
     },
     "originalOverwriteWarning": "Cette opération écrasera la VM existante sur son hôte et son datastore actuels une fois tous les disques restaurés. Cette action est irréversible.",
     "originalOverwriteWarning_hyperv": "Cette opération éteint la VM, ramène ses processeurs et sa mémoire à ce que la sauvegarde a enregistré et remplace ses disques par ceux restaurés, en supprimant les fichiers de disque actuels une fois que la VM pointe vers les nouveaux. Ses cartes réseau sont reconnectées aux commutateurs virtuels et VLAN que la sauvegarde a enregistrés. Une VM avec des points de contrôle est refusée, tout comme un hôte qui n’a plus un commutateur enregistré par la sauvegarde : supprimez d’abord les points de contrôle ou recréez le commutateur, ou restaurez vers un nouvel emplacement. Cette action est irréversible.",
@@ -344,12 +344,12 @@
     "networkMapHint": "Les réseaux source proviennent des cartes réseau de la VM elle-même ; la liste cible n'affiche que les commutateurs virtuels de l'hôte sélectionné, et celui du même nom est sélectionné automatiquement — choisissez-en un autre dans la liste si besoin.",
     "networkMapHint_hyperv": "Chaque carte réseau est connectée au commutateur virtuel que vous choisissez pour elle sur l’hôte cible ; un commutateur du même nom est sélectionné automatiquement. La présence de chaque commutateur sur l’hôte est vérifiée avant toute écriture.",
     "networkMapHint_proxmox": "Chaque carte réseau est connectée au pont que vous choisissez pour elle sur le nœud cible ; un pont du même nom est sélectionné automatiquement. Le nœud est vérifié pour chaque pont avant toute écriture.",
-    "networkMapIncomplete_one": "Choisissez un réseau cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
-    "networkMapIncomplete_other": "Choisissez un réseau cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
-    "networkMapIncomplete_hyperv_one": "Choisissez un commutateur virtuel cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
-    "networkMapIncomplete_hyperv_other": "Choisissez un commutateur virtuel cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
-    "networkMapIncomplete_proxmox_one": "Choisissez un pont cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
-    "networkMapIncomplete_proxmox_other": "Choisissez un pont cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_one": "Choisissez un réseau cible pour {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_other": "Choisissez un réseau cible pour ces adaptateurs : {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_hyperv_one": "Choisissez un commutateur virtuel cible pour {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_hyperv_other": "Choisissez un commutateur virtuel cible pour ces adaptateurs : {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_proxmox_one": "Choisissez un pont cible pour {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_proxmox_other": "Choisissez un pont cible pour ces adaptateurs : {{adapters}} — le serveur de sauvegarde prend le mappage en une seule fois, pas adaptateur par adaptateur.",
     "powerOn": "Allumer après la restauration",
     "powerOnHint": "Démarre la VM dès que la restauration est terminée.",
     "powerOnYes": "S’allume après la restauration",
@@ -399,10 +399,10 @@
       "title": "Exporter en tant que fichier",
       "desc": "Matérialisez le disque en un fichier de disque virtuel que vous pouvez attacher à n'importe quelle machine — sûr pour l'inspection ou la récupération côte à côte."
     },
-    "exportCallout": "Le disque est reconstruit en un fichier <1>{{format}}</1> sur l'appliance — rien n'est touché sur {{owner}}. Téléchargez-le lorsqu'il est prêt.",
+    "exportCallout": "Le disque est reconstruit en un fichier <1>{{format}}</1> sur le serveur de sauvegarde — rien n'est touché sur {{owner}}. Téléchargez-le lorsqu'il est prêt.",
     "rawImage": "image disque brute",
     "sub": {
-      "exportOnAppliance": "{{format}} sur l'appliance",
+      "exportOnAppliance": "{{format}} sur le serveur de sauvegarde",
       "overwrites": "Écrase le périphérique d'origine"
     },
     "dest": {
@@ -451,7 +451,7 @@
     },
     "blocked": {
       "title": "Cette cible ne peut pas recevoir la copie",
-      "body": "Déplacer cette VM de {{from}} vers {{to}} suppose de convertir ses disques et d’adapter l’invité, ce que cette appliance ne sait pas faire. Choisissez une cible sous {{from}}.",
+      "body": "Déplacer cette VM de {{from}} vers {{to}} suppose de convertir ses disques et d’adapter l’invité, ce que ce serveur de sauvegarde ne sait pas faire. Choisissez une cible sous {{from}}.",
       "notBuilt": "Pas encore implémenté",
       "unaffected": "La sauvegarde elle-même reste intacte. Elle demeure restaurable à l’emplacement d’origine et vers toute cible exécutant le même hyperviseur que l’originale."
     }
@@ -467,7 +467,7 @@
       },
       "discardError": {
         "title": "Impossible d'ignorer la VM instantanée",
-        "desc": "L'appliance a refusé la requête."
+        "desc": "Le serveur de sauvegarde a refusé la requête."
       }
     },
     "subtitle": {
@@ -486,7 +486,7 @@
   "refusal": {
     "pointUnavailable": {
       "title": "Ce point de restauration ne peut pas être lu",
-      "desc": "L’appliance possède ce point mais refuse de l’ouvrir — il peut être scellé, purgé, ou stocké sur un support hors ligne. Choisissez un autre point, ou remettez ce stockage en ligne."
+      "desc": "Le serveur de sauvegarde possède ce point mais refuse de l’ouvrir — il peut être scellé, purgé, ou stocké sur un support hors ligne. Choisissez un autre point, ou remettez ce stockage en ligne."
     },
     "pointMissing": {
       "title": "Ce point de restauration n’existe plus",
@@ -494,7 +494,7 @@
     },
     "targetUnreachable": {
       "title": "L’environnement cible n’a pas répondu",
-      "desc": "L’appliance est enregistrée auprès de cet environnement mais ne parvient pas à le joindre pour l’instant, elle ne peut donc pas y placer la VM. Vérifiez l’hôte et les identifiants de l’environnement, puis réessayez."
+      "desc": "Le serveur de sauvegarde est enregistré auprès de cet environnement mais ne parvient pas à le joindre pour l’instant, il ne peut donc pas y placer la VM. Vérifiez l’hôte et les identifiants de l’environnement, puis réessayez."
     },
     "targetNotScanned": {
       "title": "L’environnement cible n’a pas été analysé",
@@ -502,7 +502,7 @@
     },
     "targetMissing": {
       "title": "Cet environnement cible n’existe plus",
-      "desc": "L’appliance ne connaît plus l’environnement proposé par cet assistant. Recommencez et choisissez une cible dans la liste actuelle."
+      "desc": "Le serveur de sauvegarde ne connaît plus l’environnement proposé par cet assistant. Recommencez et choisissez une cible dans la liste actuelle."
     },
     "placementMissing": {
       "title": "L’emplacement choisi n’existe plus",
@@ -522,27 +522,27 @@
     },
     "unsupported": {
       "title": "Cette restauration n’est pas prise en charge",
-      "desc": "Le mode ou l’option demandé par l’assistant n’est pas implémenté sur cette appliance, rien n’a donc été démarré. Essayez un autre mode de restauration."
+      "desc": "Le mode ou l’option demandé par l’assistant n’est pas implémenté sur ce serveur de sauvegarde, rien n’a donc été démarré. Essayez un autre mode de restauration."
     },
     "rejected": {
-      "title": "L'appliance a refusé la restauration",
+      "title": "Le serveur de sauvegarde a refusé la restauration",
       "desc": "Elle a donné une raison pour laquelle cette console n’a pas de formulation propre. Rien n’a été démarré."
     },
     "signedOut": {
       "title": "Votre session a pris fin",
-      "desc": "L’appliance n’accepte plus cette session : la restauration n’a jamais été tentée. Reconnectez-vous, puis réessayez."
+      "desc": "Le serveur de sauvegarde n’accepte plus cette session : la restauration n’a jamais été tentée. Reconnectez-vous, puis réessayez."
     },
     "versionMismatch": {
-      "title": "Les versions de la console et de l’appliance diffèrent",
-      "desc": "Elles parlent des versions d’API différentes, la restauration n’a donc pas été envoyée. Mettez à jour la console ou l’appliance pour les aligner sur la même version."
+      "title": "Les versions de la console et du serveur de sauvegarde diffèrent",
+      "desc": "Elles parlent des versions d’API différentes, la restauration n’a donc pas été envoyée. Mettez à jour la console ou le serveur de sauvegarde pour les aligner sur la même version."
     },
     "unreachable": {
-      "title": "Impossible de joindre l'appliance",
+      "title": "Impossible de joindre le serveur de sauvegarde",
       "desc": "La restauration n'a pas été démarrée. Vérifiez le backend et réessayez."
     },
     "noSession": {
       "title": "La restauration n’a pas démarré",
-      "desc": "L’appliance a accepté la demande mais n’a nommé aucune session de restauration : rien n’est en cours. Vérifiez Activité, puis réessayez."
+      "desc": "Le serveur de sauvegarde a accepté la demande mais n’a nommé aucune session de restauration : rien n’est en cours. Vérifiez Activité, puis réessayez."
     },
     "encryptionKeyUnavailable": {
       "title": "AltaStor n’a aucune clé pour cette sauvegarde",
@@ -552,7 +552,7 @@
   "encryptionKey": {
     "title": "Clé de chiffrement",
     "desc": "Ce point de restauration est chiffré. AltaStor le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
-    "unknownDesc": "L’appliance n’a pas enregistré si ce point de restauration est chiffré. S’il l’est, AltaStor le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
+    "unknownDesc": "Le serveur de sauvegarde n’a pas enregistré si ce point de restauration est chiffré. S’il l’est, AltaStor le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
     "requiredDesc": "AltaStor n’a aucune clé pour ce point de restauration — la tâche qui la détenait a disparu, ou sa clé a été remplacée. Saisissez la clé avec laquelle cette sauvegarde a été écrite.",
     "useAnother": "Utiliser une autre clé",
     "label": "Clé",

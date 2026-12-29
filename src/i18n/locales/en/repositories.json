@@ -149,8 +149,8 @@
       "session_lock": "Locked sessions",
       "exists": "Folder exists",
       "is_directory": "Is a folder",
-      "readable": "Readable by the appliance",
-      "writable": "Writable by the appliance",
+      "readable": "Readable by the backup server",
+      "writable": "Writable by the backup server",
       "permissions": "Folder permissions",
       "filesystem_probe": "Test write",
       "storage_location_consistency": "Same storage as recorded",
@@ -233,7 +233,7 @@
     "sessionsLocked": "Sessions locked",
     "sessionsNotLocked": "Sessions not locked",
     "hostsAccount": "Hosts: {{account}}",
-    "lockBackground": "Sessions not locked yet, and those that failed to lock, are locked by this appliance in the background every 15 minutes.",
+    "lockBackground": "Sessions not locked yet, and those that failed to lock, are locked by this backup server in the background every 15 minutes.",
     "maintenance": "Maintenance",
     "scanningIntegrity": "Rescanning",
     "verifying": "Verifying",
@@ -274,7 +274,7 @@
       "countLocked": "{{count}} locked",
       "countPending": "{{count}} not locked yet",
       "countFailed": "{{count}} failed to lock",
-      "background": "this appliance locks them in the background every 15 minutes"
+      "background": "this backup server locks them in the background every 15 minutes"
     },
     "immutability": "Immutability",
     "immutabilityOff": "Off — backups stay deletable",
@@ -309,8 +309,8 @@
     "toast": {
       "failed": {
         "title": "Couldn't add repository",
-        "description": "The appliance refused the request — check the path and capacity, then try again.",
-        "s3Description": "The appliance refused the request — check the bucket, endpoint, and access keys, then try again."
+        "description": "The backup server refused the request — check the path and capacity, then try again.",
+        "s3Description": "The backup server refused the request — check the bucket, endpoint, and access keys, then try again."
       },
       "shareOffline": {
         "title": "Repository added, but the share is offline",
@@ -348,13 +348,13 @@
     "mountedByHandHint": "Leave this off and the backup server mounts the share itself, also after a restart. Turn it on only if you mounted the share yourself, for example in /etc/fstab.",
     "mountPathHint": "The folder where you mounted the same share. The backup server keeps the manifests, merges chains and verifies backups there.",
     "smbNotMounted": "Is the share mounted at {{path}}? A share that is not mounted looks like a folder that does not exist. Mount it there, or turn off “The share is already mounted on this server” and the backup server mounts it itself.",
-    "sharedHint": "This appliance shares a local repository's folder over SMB right away, so Hyper-V hosts and Proxmox VE nodes can back up into it.",
+    "sharedHint": "This backup server shares a local repository's folder over SMB right away, so Hyper-V hosts and Proxmox VE nodes can back up into it.",
     "mountPathRequired": "Enter the folder the share is mounted at.",
     "shareCredentials": "Share credentials",
     "username": "Username",
     "password": "Password",
     "domainLabel": "Domain / workgroup <1>(optional)</1>",
-    "credentialsNote": "Used to mount the SMB/CIFS share. The password is stored in the appliance credential vault and never shown again.",
+    "credentialsNote": "Used to mount the SMB/CIFS share. The password is stored in the backup server's credential vault and never shown again.",
     "storageMode": "Storage mode",
     "mode": {
       "deduplicated": {
@@ -368,7 +368,7 @@
     },
     "storageModeNote": "Turn dedup off when the share is on a dedup appliance/NAS, or when faster restores and lower CPU matter more than space.",
     "adding": "Adding…",
-    "checking": "The appliance is checking the repository. On a slow server, or with a host account, this can take a few minutes.",
+    "checking": "The backup server is checking the repository. On a slow server, or with a host account, this can take a few minutes.",
     "blocker": {
       "name": "Fix the name to add the repository.",
       "s3Location": "Enter the bucket and region.",
@@ -399,7 +399,7 @@
       "verifyTlsAria": "Verify the endpoint’s TLS certificate",
       "immutability": {
         "label": "Immutable backups (Object Lock)",
-        "hint": "Every backup written here is locked in the bucket for the retention period and cannot be deleted or overwritten until it expires — not by this appliance, and not by anyone who takes over its credentials.",
+        "hint": "Every backup written here is locked in the bucket for the retention period and cannot be deleted or overwritten until it expires — not by this backup server, and not by anyone who takes over its credentials.",
         "aria": "Write backups under S3 Object Lock retention",
         "modeLabel": "Lock mode",
         "mode": {
@@ -408,7 +408,7 @@
         },
         "modeHint": {
           "governance": "An account holding the bypass permission can still lift a lock early. Protects against a compromised backup account while leaving a deliberate administrator a way out.",
-          "compliance": "Nobody can shorten or remove a lock before it expires — not the appliance, not the account root. Storage is paid for until the last lock lapses."
+          "compliance": "Nobody can shorten or remove a lock before it expires — not the backup server, not the account root. Storage is paid for until the last lock lapses."
         },
         "retentionLabel": "Lock for (days)",
         "retentionInvalid": "Enter a whole number of days between 1 and {{max}}.",
@@ -422,7 +422,7 @@
       "testing": "Testing…"
     },
     "otherServer": {
-      "hint": "Both servers can use this location: each keeps its own backups there. Add it to share it with that server, or when this appliance replaces it.",
+      "hint": "Both servers can use this location: each keeps its own backups there. Add it to share it with that server, or when this server replaces it.",
       "add": "Add anyway"
     }
   },
@@ -438,7 +438,7 @@
       }
     },
     "title": "Delete {{name}}?",
-    "description": "The repository is taken off this appliance, unmounted and unshared where it was, and no job can store in it. The folder or bucket itself is not deleted, and whatever files are left in it stay there. This can't be undone, but the same storage can be added again.",
+    "description": "The repository is taken off this backup server, unmounted and unshared where it was, and no job can store in it. The folder or bucket itself is not deleted, and whatever files are left in it stay there. This can't be undone, but the same storage can be added again.",
     "blockedDescription": "This repository can't be deleted yet:",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this repository — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this repository — repoint or remove them first.",
@@ -509,11 +509,11 @@
     "passwordUnchanged": "Unchanged",
     "passwordRequired": "Enter the account's password.",
     "accountRequired": "Enter the account the backup server mounts the share with.",
-    "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. Without an account, only VMware jobs can use the share. Only a share that this appliance itself serves with Samba must write as the user the appliance runs as (force user); a share for a host account must not have force user.",
+    "accountHint": "The backup server opens the share with this account, and so do the hosts unless a host account is given below. Without an account, only VMware jobs can use the share. Only a share that the backup server itself serves with Samba must write as the user it runs as (force user); a share for a host account must not have force user.",
     "accountHintMounted": "The backup server mounts the share with this account, and the hosts open it with it too unless a host account is given below. The account needs write access, and the file server must offer SMB 3.1.1 with encryption. A Samba share for a host account must not have force user.",
     "host": {
       "label": "Host account",
-      "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",
+      "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this backup server. Give it share permission Change and Read & execute on the folder.",
       "usernameLabel": "Account",
       "remove": "Remove host account",
       "keep": "Keep host account",
@@ -574,8 +574,8 @@
     "missing_other": "{{count}} restore points lack a disk backup.",
     "chainBroken_one": "{{count}} restore point has a broken chain.",
     "chainBroken_other": "{{count}} restore points have a broken chain.",
-    "configBackupThere_one": "The repository holds {{count}} configuration backup this appliance can take. With its password, keys and credentials come back too.",
-    "configBackupThere_other": "The repository holds {{count}} configuration backups this appliance can take. With the password of one, keys and credentials come back too.",
+    "configBackupThere_one": "The repository holds {{count}} configuration backup this backup server can take. With its password, keys and credentials come back too.",
+    "configBackupThere_other": "The repository holds {{count}} configuration backups this backup server can take. With the password of one, keys and credentials come back too.",
     "configBackupForAdmin_one": "The repository holds {{count}} configuration backup. An administrator can rebuild with it to bring back keys and credentials too.",
     "configBackupForAdmin_other": "The repository holds {{count}} configuration backups. An administrator can rebuild with one to bring back keys and credentials too.",
     "foreign_one": "{{count}} session was written by server {{server}} and is skipped.",
@@ -639,18 +639,18 @@
   },
   "configBackups": {
     "title": "Configuration backups",
-    "description": "Encrypted copies of the configuration of this appliance and of any other server that uses the repository. Each server keeps its own.",
+    "description": "Encrypted copies of the configuration of this backup server and of any other one that uses the repository. Each server keeps its own.",
     "storeOpen": "Back up now…",
     "store": "Back up now",
     "storeTitle": "Back up the configuration to {{name}}",
-    "storeDescription": "Stores a new backup of this appliance's configuration. The newest 14 made by hand are kept; those of jobs and of other servers stay.",
+    "storeDescription": "Stores a new backup of this server's configuration. The newest 14 made by hand are kept; those of jobs and of other servers stay.",
     "stored": "Configuration stored in {{name}}",
     "restoreOpen": "Restore…",
     "restore": "Restore",
     "restoring": "Restoring…",
     "restoreTitle": "Restore the configuration from {{name}}",
     "restoredFrom": "Configuration restored from {{name}}",
-    "restoreDescription": "The backup's jobs, restore points with their encryption keys, repositories, environments and users go into this appliance's catalog.",
+    "restoreDescription": "The backup's jobs, restore points with their encryption keys, repositories, environments and users go into this backup server's catalog.",
     "restoreWarning": "Records with the same ID are overwritten by the backup's, and everything else here is kept. An account with the same name as one in the backup is replaced by it and signed out, yours too if it is among them. Server settings in the backup are not applied.",
     "restoredToast": "Configuration restored",
     "passwordRequired": "Enter the password the backup was made with.",
@@ -680,8 +680,8 @@
     "held_one": "{{count}} older backup stays until Object Lock releases it.",
     "held_other": "{{count}} older backups stay until Object Lock releases them.",
     "otherServer": {
-      "restore": "This backup is of another server. After the restore this appliance goes on as {{server}}, under its server ID {{id}}. Restore it only when this appliance replaces that server.",
-      "rebuild": "This backup is of another server, {{server}} ({{id}}), and its sessions come with it. An appliance that holds no restore points yet goes on as that server, under its server ID."
+      "restore": "This backup is of another server. After the restore this server goes on as {{server}}, under its server ID {{id}}. Restore it only when this server replaces that one.",
+      "rebuild": "This backup is of another server, {{server}} ({{id}}), and its sessions come with it. A server that holds no restore points yet goes on as that server, under its server ID."
     }
   },
   "newDisk": {

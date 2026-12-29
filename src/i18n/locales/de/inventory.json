@@ -248,7 +248,7 @@
     "removedToast": "{{name}} entfernt",
     "removedDesc": "Seine Wiederherstellungspunkte bleiben erhalten und wiederherstellbar.",
     "removeErrorToast": "Server konnte nicht entfernt werden",
-    "removeErrorDesc": "Die Appliance hat das Entfernen nicht bestätigt. Es wurde nichts geändert — versuchen Sie es erneut.",
+    "removeErrorDesc": "Der Backup-Server hat das Entfernen nicht bestätigt. Es wurde nichts geändert — versuchen Sie es erneut.",
     "removeConfirmTitle": "{{name}} entfernen?",
     "removeConfirmDesc": "Dadurch wird der AltaStor-Agent abgemeldet und der Server aus dem Inventar entfernt. Jobs, die ihn erfasst haben, decken ihn nicht mehr ab.",
     "removeKeptBold": "Seine Wiederherstellungspunkte bleiben erhalten.",
@@ -338,7 +338,7 @@
     "registeredToast": "{{name}} registriert",
     "registeredDesc": "Der Agent inventarisiert seine Datenträger und Volumes. Fügen Sie ihn zu einem Backup-Job hinzu, um mit dem Schutz zu beginnen.",
     "errorToast": "Server konnte nicht registriert werden",
-    "errorDesc": "Die Appliance konnte diese Adresse nicht erreichen oder den Agenten nicht bereitstellen. Prüfen Sie Name und IP und versuchen Sie es erneut.",
+    "errorDesc": "Der Backup-Server konnte diese Adresse nicht erreichen oder den Agenten nicht bereitstellen. Prüfen Sie Name und IP und versuchen Sie es erneut.",
     "title": "Physischen Server registrieren",
     "description": "AltaStor stellt seinen Backup-Agenten auf dem Server bereit und inventarisiert dessen Datenträger und Volumes. Sichern Sie ihn Bare-Metal, pro Datenträger oder auf Dateiebene — genau wie eine VM, ohne Hypervisor.",
     "nameLabel": "Servername / FQDN",
@@ -362,7 +362,7 @@
     "title": "{{name}} entfernen?",
     "description": "Beendet die Erkennung und entfernt <1>{{hosts}} und {{vms}}</1> aus dem Inventar. Vorhandene Wiederherstellungspunkte bleiben erhalten und wiederherstellbar.",
     "blockedDescription": "Diese Umgebung kann noch nicht entfernt werden:",
-    "proxmoxNote": "AltaStor nimmt sein API-Token und seinen SSH-Schlüssel vom Cluster zurück. Der PVE-Benutzer abr@pve, seine Rolle, das Paket abr-pve-backup und der Speicher abr bleiben für andere Appliances erhalten.",
+    "proxmoxNote": "AltaStor nimmt sein API-Token und seinen SSH-Schlüssel vom Cluster zurück. Der PVE-Benutzer abr@pve, seine Rolle, das Paket abr-pve-backup und der Speicher abr bleiben für andere Backup-Server erhalten.",
     "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf diese Umgebung — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
     "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf diese Umgebung — richten Sie sie zuerst neu aus oder entfernen Sie sie.",
     "runsBlock_one": "<1>{{count}}</1> Sicherung oder Wiederherstellung läuft noch in dieser Umgebung — entfernen Sie sie, wenn der Lauf beendet ist.",
@@ -421,7 +421,7 @@
       "setup": "Das Root-Passwort wird einmal über SSH verwendet, um den Cluster für AltaStor einzurichten; es wird nicht gespeichert. Die Einrichtung:",
       "setupAgain": "Beim Speichern wird der Cluster mit diesem Passwort über SSH erneut eingerichtet, und was die erste Einrichtung angelegt hat, wird geprüft oder erneuert; das Passwort wird nicht gespeichert:",
       "setupKey": "installiert AltaStors eigenen SSH-Schlüssel für root, der nur AltaStors Knoten-Helper ausführt;",
-      "setupToken": "legt die Rolle AltaStorBackup und den PVE-Benutzer abr@pve mit einem API-Token für diese Appliance an;",
+      "setupToken": "legt die Rolle AltaStorBackup und den PVE-Benutzer abr@pve mit einem API-Token für diesen Backup-Server an;",
       "setupPackage": "installiert das Paket abr-pve-backup mit apt auf jedem laufenden Knoten, sodass seine Abhängigkeiten aus den Debian-Repositorys der Knoten kommen;",
       "setupStorage": "fügt den Sicherungsspeicher abr hinzu.",
       "setupNeeds": "Das kann einige Minuten dauern. Backups gehen in ein S3-Repository, ein SMB-Repository oder ein freigegebenes lokales, das jeder Knoten erreichen muss."
@@ -451,7 +451,7 @@
       "setupFailed": "Der Cluster konnte nicht erneut eingerichtet werden: {{reason}}",
       "componentsLabel": "AltaStor-Komponenten auf den Knoten",
       "componentsUnknown": "Noch nicht erfasst: Der Cluster wurde eingerichtet, bevor AltaStor die Versionen festhielt. Richten Sie ihn mit dem root-Passwort erneut ein, um sie zu erfassen.",
-      "componentsHint": "Das Paket abr-pve-backup, wie die letzte Einrichtung es vorfand oder installierte. Eine erneute Einrichtung installiert die Version dieser Appliance auf Knoten mit einer älteren."
+      "componentsHint": "Das Paket abr-pve-backup, wie die letzte Einrichtung es vorfand oder installierte. Eine erneute Einrichtung installiert die Version dieses Backup-Servers auf Knoten mit einer älteren."
     },
     "skipTlsLabel": "TLS-Überprüfung überspringen",
     "description": "Aktualisieren Sie die Verbindungsdaten, mit denen AltaStor diese Umgebung erreicht.",
@@ -476,9 +476,9 @@
       "inherit": "Global übernehmen (derzeit: {{api}})",
       "inheritUnknown": "Global übernehmen",
       "libraryLabel": "VDDK-Bibliothek",
-      "libraryHint": "Vollständiger Pfad der vixDiskLib-Bibliotheksdatei auf der Appliance. Leer lassen, um sie zu übernehmen.",
+      "libraryHint": "Vollständiger Pfad der vixDiskLib-Bibliotheksdatei auf dem Backup-Server. Leer lassen, um sie zu übernehmen.",
       "libraryNotUsed": "Es wird keine VDDK-Bibliothek verwendet: Diese Umgebung erreicht ihre Datenträger über SOAP.",
-      "libraryUnsupported": "Das abr-vmdk-tool dieser Appliance kann keine benannte Bibliotheksdatei laden.",
+      "libraryUnsupported": "Das abr-vmdk-tool dieses Backup-Servers kann keine benannte Bibliotheksdatei laden.",
       "reset": "Auf Standard zurücksetzen",
       "inEffect": "Wirksam"
     }
@@ -507,7 +507,7 @@
     "oneFailedTitle": "{{name}} konnte nicht neu gescannt werden",
     "oneFailedDesc": "Ihr Bestand bleibt unverändert.",
     "failedCause": "{{name}}: {{reason}}",
-    "noReason": "die Appliance hat keinen Grund genannt",
+    "noReason": "der Backup-Server hat keinen Grund genannt",
     "moreFailed_one": "…und {{count}} weitere.",
     "moreFailed_other": "…und {{count}} weitere."
   },
@@ -544,10 +544,10 @@
       "retentionDays_other": "{{count}} Tage",
       "note": "Diese stammen aus dem Auftrag und dem Ziel-Repository, nicht aus diesem Lauf — ändern Sie sie in <1>{{job}}</1>, dann gelten sie für jeden Lauf, auch für diesen."
     },
-    "jobScopeNote_one": "Die Appliance führt synthetische Vollbackups pro Auftrag aus: {{job}} führt daher auch die Kette von {{count}} weiteren geschützten VM zusammen.",
-    "jobScopeNote_other": "Die Appliance führt synthetische Vollbackups pro Auftrag aus: {{job}} führt daher auch die Ketten von {{count}} weiteren geschützten VMs zusammen.",
+    "jobScopeNote_one": "Der Backup-Server führt synthetische Vollbackups pro Auftrag aus: {{job}} führt daher auch die Kette von {{count}} weiteren geschützten VM zusammen.",
+    "jobScopeNote_other": "Der Backup-Server führt synthetische Vollbackups pro Auftrag aus: {{job}} führt daher auch die Ketten von {{count}} weiteren geschützten VMs zusammen.",
     "sourceDegraded": "{{repository}} meldet Probleme. Die Zusammenführung liest jeden Punkt der Kette und kann daher länger dauern oder unterwegs fehlschlagen.",
-    "startFailed": "Die Appliance hat den Lauf abgelehnt",
+    "startFailed": "Der Backup-Server hat den Lauf abgelehnt",
     "start": "Synthetisches Vollbackup starten",
     "starting": "Wird gestartet…",
     "runInBackground": "Im Hintergrund ausführen",
@@ -578,12 +578,12 @@
       "job-running": "{{job}} läuft gerade. Warten Sie das Ende ab — eine jetzt gestartete Zusammenführung würde eine Kette lesen, in die noch geschrieben wird."
     },
     "failure": {
-      "generic": "Die Zusammenführung ist fehlgeschlagen. Das Protokoll des Laufs enthält die Darstellung der Appliance.",
+      "generic": "Die Zusammenführung ist fehlgeschlagen. Das Protokoll des Laufs enthält die Darstellung des Backup-Servers.",
       "mismatchedDisks": "Die Wiederherstellungspunkte dieser Kette beschreiben unterschiedliche Datenträger — mitten in der Kette wurde ein Datenträger hinzugefügt oder entfernt. Starten Sie mit einem Vollbackup eine neue Kette und führen Sie diese zusammen.",
       "missingArtifacts": "Für einige Wiederherstellungspunkte dieser Kette fehlen die gespeicherten Sicherungsdateien, die Kette lässt sich daher nicht zusammenführen. Prüfen Sie das Repository und starten Sie mit einem Vollbackup eine neue Kette.",
       "outOfSpace": "Im Ziel-Repository ist kein Speicherplatz mehr frei. Ein synthetisches Vollbackup braucht Platz für ein komplettes neues Vollbackup, bevor die alten Punkte auslaufen.",
-      "permissionDenied": "Die Appliance konnte nicht in das Ziel-Repository schreiben. Prüfen Sie die Zugangsdaten des Repositorys und die Berechtigungen seines Speichers.",
-      "repositoryGone": "Ein für diese Zusammenführung benötigtes Repository ist auf der Appliance nicht mehr registriert.",
+      "permissionDenied": "Der Backup-Server konnte nicht in das Ziel-Repository schreiben. Prüfen Sie die Zugangsdaten des Repositorys und die Berechtigungen seines Speichers.",
+      "repositoryGone": "Ein für diese Zusammenführung benötigtes Repository ist auf dem Backup-Server nicht mehr registriert.",
       "destinationCollision": "Das zusammengeführte Vollbackup würde genau dort geschrieben, wo die gelesene Kette liegt. Wählen Sie ein anderes Ziel-Repository.",
       "repositoryUnsupported": "Das Repository kann keine Sicherungskette zusammenführen. Synthetische Vollbackups benötigen ein lokales, SMB- oder S3-Repository.",
       "invalidChain": "Die Kette ist nicht in einem zusammenführbaren Zustand: Sie muss mit einem Vollbackup beginnen und danach nur Inkremente enthalten.",
@@ -618,7 +618,7 @@
     "failed": "Sperre fehlgeschlagen",
     "lockedTip": "Gegen die Hosts gesperrt: Die Hyper-V-Hosts und Proxmox-VE-Knoten können diese Sicherung lesen, aber nicht mehr ändern oder löschen.",
     "lockedAt": "Gesperrt {{when}}.",
-    "failedTip": "Die Sicherung bleibt erhalten, konnte aber nicht gegen die Hosts gesperrt werden, die sie also noch ändern können. Die Appliance versucht es im Hintergrund erneut.",
+    "failedTip": "Die Sicherung bleibt erhalten, konnte aber nicht gegen die Hosts gesperrt werden, die sie also noch ändern können. Der Backup-Server versucht es im Hintergrund erneut.",
     "failedAt": "Letzter Versuch {{when}}."
   },
   "objectLock": {

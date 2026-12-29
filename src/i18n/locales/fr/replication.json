@@ -121,7 +121,7 @@
       },
       "deleteFailed": {
         "title": "Impossible de supprimer {{name}}",
-        "description": "L'appliance n'a pas confirmé — la tâche est inchangée."
+        "description": "Le serveur de sauvegarde n'a pas confirmé — la tâche est inchangée."
       },
       "bulkStarted": {
         "title_one": "{{count}} tâche démarrée",
@@ -140,7 +140,7 @@
       },
       "bulkDeletedPartial": {
         "title": "{{deleted}} tâches sur {{total}} supprimées",
-        "description": "L'appliance n'a pas confirmé les autres — elles sont inchangées."
+        "description": "Le serveur de sauvegarde n'a pas confirmé les autres — elles sont inchangées."
       }
     }
   },
@@ -262,7 +262,7 @@
       "successRemoved": "Supprimé de {{target}}. « {{job}} » ré-amorce un réplica complet lors de sa prochaine exécution.",
       "successCleared": "L'enregistrement du réplica a été effacé. « {{job}} » amorce un réplica neuf lors de sa prochaine exécution.",
       "errorTitle": "Impossible de supprimer le réplica",
-      "errorBody": "L'appliance n'a pas confirmé la suppression. Rien n'a été supprimé — réessayez."
+      "errorBody": "Le serveur de sauvegarde n'a pas confirmé la suppression. Rien n'a été supprimé — réessayez."
     }
   },
   "confirm": {

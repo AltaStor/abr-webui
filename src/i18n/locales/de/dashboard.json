@@ -13,7 +13,7 @@
   },
   "error": {
     "title": "Dashboard-Übersicht konnte nicht geladen werden",
-    "body": "Die Appliance hat nicht geantwortet — diese Werte sind unbekannt, nicht null.",
+    "body": "Der Backup-Server hat nicht geantwortet — diese Werte sind unbekannt, nicht null.",
     "retry": "Erneut versuchen"
   },
   "kpi": {

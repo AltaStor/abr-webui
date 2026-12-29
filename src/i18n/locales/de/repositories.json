@@ -149,8 +149,8 @@
       "session_lock": "Gesperrte Sitzungen",
       "exists": "Ordner vorhanden",
       "is_directory": "Ist ein Ordner",
-      "readable": "Für die Appliance lesbar",
-      "writable": "Für die Appliance beschreibbar",
+      "readable": "Für den Backup-Server lesbar",
+      "writable": "Für den Backup-Server beschreibbar",
       "permissions": "Ordnerberechtigungen",
       "filesystem_probe": "Testschreibvorgang",
       "storage_location_consistency": "Gleicher Speicher wie erfasst",
@@ -233,7 +233,7 @@
     "sessionsLocked": "Sitzungen gesperrt",
     "sessionsNotLocked": "Sitzungen nicht gesperrt",
     "hostsAccount": "Hosts: {{account}}",
-    "lockBackground": "Noch nicht gesperrte Sitzungen und solche, deren Sperre fehlschlug, sperrt die Appliance im Hintergrund alle 15 Minuten.",
+    "lockBackground": "Noch nicht gesperrte Sitzungen und solche, deren Sperre fehlschlug, sperrt der Backup-Server im Hintergrund alle 15 Minuten.",
     "maintenance": "Wartung",
     "scanningIntegrity": "Wird erneut gescannt",
     "verifying": "Wird überprüft",
@@ -274,7 +274,7 @@
       "countLocked": "{{count}} gesperrt",
       "countPending": "{{count}} noch nicht gesperrt",
       "countFailed": "{{count}} Sperre fehlgeschlagen",
-      "background": "die Appliance sperrt sie im Hintergrund alle 15 Minuten"
+      "background": "der Backup-Server sperrt sie im Hintergrund alle 15 Minuten"
     },
     "immutability": "Unveränderlichkeit",
     "immutabilityOff": "Aus — Backups bleiben löschbar",
@@ -309,8 +309,8 @@
     "toast": {
       "failed": {
         "title": "Repository konnte nicht hinzugefügt werden",
-        "description": "Die Appliance hat die Anfrage abgelehnt — prüfen Sie Pfad und Kapazität und versuchen Sie es erneut.",
-        "s3Description": "Die Appliance hat die Anfrage abgelehnt — prüfen Sie Bucket, Endpunkt und Zugriffsschlüssel und versuchen Sie es erneut."
+        "description": "Der Backup-Server hat die Anfrage abgelehnt — prüfen Sie Pfad und Kapazität und versuchen Sie es erneut.",
+        "s3Description": "Der Backup-Server hat die Anfrage abgelehnt — prüfen Sie Bucket, Endpunkt und Zugriffsschlüssel und versuchen Sie es erneut."
       },
       "shareOffline": {
         "title": "Repository hinzugefügt, aber die Freigabe ist offline",
@@ -348,13 +348,13 @@
     "mountedByHandHint": "Lassen Sie dies aus, hängt der Backup-Server die Freigabe selbst ein, auch nach einem Neustart. Schalten Sie es nur ein, wenn Sie die Freigabe selbst eingehängt haben, etwa in /etc/fstab.",
     "mountPathHint": "Der Ordner, unter dem Sie dieselbe Freigabe eingehängt haben. Dort verwaltet der Backup-Server die Manifeste, führt Ketten zusammen und prüft Sicherungen.",
     "smbNotMounted": "Ist die Freigabe unter {{path}} eingehängt? Eine nicht eingehängte Freigabe erscheint als Ordner, den es nicht gibt. Hängen Sie sie dort ein, oder schalten Sie „Die Freigabe ist auf diesem Server bereits eingehängt“ aus, dann hängt der Backup-Server sie selbst ein.",
-    "sharedHint": "Diese Appliance gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts und Proxmox-VE-Knoten dorthin sichern können.",
+    "sharedHint": "Dieser Backup-Server gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts und Proxmox-VE-Knoten dorthin sichern können.",
     "mountPathRequired": "Geben Sie den Ordner ein, unter dem die Freigabe eingehängt ist.",
     "shareCredentials": "Freigabe-Anmeldedaten",
     "username": "Benutzername",
     "password": "Passwort",
     "domainLabel": "Domäne / Arbeitsgruppe <1>(optional)</1>",
-    "credentialsNote": "Wird zum Einbinden der SMB-/CIFS-Freigabe verwendet. Das Passwort wird im Anmeldedaten-Tresor der Appliance gespeichert und nie wieder angezeigt.",
+    "credentialsNote": "Wird zum Einbinden der SMB-/CIFS-Freigabe verwendet. Das Passwort wird im Anmeldedaten-Tresor des Backup-Servers gespeichert und nie wieder angezeigt.",
     "storageMode": "Speichermodus",
     "mode": {
       "deduplicated": {
@@ -368,7 +368,7 @@
     },
     "storageModeNote": "Deaktivieren Sie Dedup, wenn die Freigabe auf einer Dedup-Appliance/NAS liegt oder wenn schnellere Wiederherstellungen und geringere CPU-Last wichtiger sind als Platz.",
     "adding": "Wird hinzugefügt…",
-    "checking": "Die Appliance prüft das Repository. Auf einem langsamen Server oder mit Host-Konto kann das einige Minuten dauern.",
+    "checking": "Der Backup-Server prüft das Repository. Auf einem langsamen Server oder mit Host-Konto kann das einige Minuten dauern.",
     "blocker": {
       "name": "Korrigieren Sie den Namen, um das Repository hinzuzufügen.",
       "s3Location": "Geben Sie Bucket und Region ein.",
@@ -399,7 +399,7 @@
       "verifyTlsAria": "TLS-Zertifikat des Endpunkts prüfen",
       "immutability": {
         "label": "Unveränderliche Backups (Object Lock)",
-        "hint": "Jedes hier geschriebene Backup wird für die Aufbewahrungsdauer im Bucket gesperrt und kann bis zum Ablauf weder gelöscht noch überschrieben werden — weder von dieser Appliance noch von jemandem, der ihre Zugangsdaten übernimmt.",
+        "hint": "Jedes hier geschriebene Backup wird für die Aufbewahrungsdauer im Bucket gesperrt und kann bis zum Ablauf weder gelöscht noch überschrieben werden — weder von diesem Backup-Server noch von jemandem, der seine Zugangsdaten übernimmt.",
         "aria": "Backups mit S3-Object-Lock-Aufbewahrung schreiben",
         "modeLabel": "Sperrmodus",
         "mode": {
@@ -408,7 +408,7 @@
         },
         "modeHint": {
           "governance": "Ein Konto mit der Bypass-Berechtigung kann eine Sperre vorzeitig aufheben. Schützt vor einem kompromittierten Backup-Konto und lässt einer bewussten Administration einen Ausweg.",
-          "compliance": "Niemand kann eine Sperre vor Ablauf verkürzen oder aufheben — weder die Appliance noch der Konto-Root. Der Speicher wird bezahlt, bis die letzte Sperre abläuft."
+          "compliance": "Niemand kann eine Sperre vor Ablauf verkürzen oder aufheben — weder der Backup-Server noch der Konto-Root. Der Speicher wird bezahlt, bis die letzte Sperre abläuft."
         },
         "retentionLabel": "Sperren für (Tage)",
         "retentionInvalid": "Geben Sie eine ganze Zahl von Tagen zwischen 1 und {{max}} ein.",
@@ -422,7 +422,7 @@
       "testing": "Wird getestet…"
     },
     "otherServer": {
-      "hint": "Beide Server können diesen Speicherort nutzen: Jeder behält dort seine eigenen Sicherungen. Fügen Sie ihn hinzu, um ihn mit jenem Server zu teilen oder wenn diese Appliance ihn ersetzt.",
+      "hint": "Beide Server können diesen Speicherort nutzen: Jeder behält dort seine eigenen Sicherungen. Fügen Sie ihn hinzu, um ihn mit jenem Server zu teilen oder wenn dieser Backup-Server ihn ersetzt.",
       "add": "Trotzdem hinzufügen"
     }
   },
@@ -438,7 +438,7 @@
       }
     },
     "title": "{{name}} löschen?",
-    "description": "Das Repository wird aus dieser Appliance entfernt, gegebenenfalls ausgehängt und nicht mehr freigegeben, und kein Auftrag kann mehr darin speichern. Der Ordner oder Bucket selbst wird nicht gelöscht, und darin verbliebene Dateien bleiben erhalten. Das lässt sich nicht rückgängig machen, derselbe Speicher kann aber erneut hinzugefügt werden.",
+    "description": "Das Repository wird aus diesem Backup-Server entfernt, gegebenenfalls ausgehängt und nicht mehr freigegeben, und kein Auftrag kann mehr darin speichern. Der Ordner oder Bucket selbst wird nicht gelöscht, und darin verbliebene Dateien bleiben erhalten. Das lässt sich nicht rückgängig machen, derselbe Speicher kann aber erneut hinzugefügt werden.",
     "blockedDescription": "Dieses Repository kann noch nicht gelöscht werden:",
     "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf dieses Repository — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
     "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf dieses Repository — richten Sie sie zuerst neu aus oder entfernen Sie sie.",
@@ -509,15 +509,15 @@
     "passwordUnchanged": "Unverändert",
     "passwordRequired": "Geben Sie das Passwort des Kontos ein.",
     "accountRequired": "Geben Sie das Konto ein, mit dem der Backup-Server die Freigabe einhängt.",
-    "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Ohne Konto können nur VMware-Jobs die Freigabe nutzen. Nur eine Freigabe, die diese Appliance selbst mit Samba bereitstellt, muss als der Benutzer schreiben, unter dem die Appliance läuft (force user); eine Freigabe für ein Host-Konto darf kein force user haben.",
+    "accountHint": "Der Backup-Server öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Ohne Konto können nur VMware-Jobs die Freigabe nutzen. Nur eine Freigabe, die dieser Backup-Server selbst mit Samba bereitstellt, muss als der Benutzer schreiben, unter dem der Backup-Server läuft (force user); eine Freigabe für ein Host-Konto darf kein force user haben.",
     "accountHintMounted": "Der Backup-Server hängt die Freigabe mit diesem Konto ein, und die Hosts öffnen sie ebenfalls damit, sofern unten kein Host-Konto angegeben ist. Das Konto braucht Schreibzugriff, und der Dateiserver muss SMB 3.1.1 mit Verschlüsselung anbieten. Eine Samba-Freigabe für ein Host-Konto darf kein force user haben.",
     "host": {
       "label": "Host-Konto",
-      "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
+      "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf diesem Backup-Server bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
       "usernameLabel": "Konto",
       "remove": "Host-Konto entfernen",
       "keep": "Host-Konto behalten",
-      "checkHint": "Beim Speichern prüft die Appliance mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
+      "checkHint": "Beim Speichern prüft der Backup-Server mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
       "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, das jede Sicherung hier ändern und löschen kann. Neue Sitzungen werden nicht gesperrt, und bereits gesperrte sind nicht mehr geschützt.",
       "problem": {
         "hostPassword": "Geben Sie das Passwort des Host-Kontos ein.",
@@ -574,8 +574,8 @@
     "missing_other": "{{count}} Wiederherstellungspunkte haben eine fehlende Datenträgersicherung.",
     "chainBroken_one": "{{count}} Wiederherstellungspunkt hat eine unterbrochene Kette.",
     "chainBroken_other": "{{count}} Wiederherstellungspunkte haben eine unterbrochene Kette.",
-    "configBackupThere_one": "Das Repository enthält {{count}} Konfigurationssicherung, die diese Appliance verwenden kann. Mit ihrem Kennwort kommen auch Schlüssel und Zugangsdaten zurück.",
-    "configBackupThere_other": "Das Repository enthält {{count}} Konfigurationssicherungen, die diese Appliance verwenden kann. Mit dem Kennwort einer davon kommen auch Schlüssel und Zugangsdaten zurück.",
+    "configBackupThere_one": "Das Repository enthält {{count}} Konfigurationssicherung, die dieser Backup-Server verwenden kann. Mit ihrem Kennwort kommen auch Schlüssel und Zugangsdaten zurück.",
+    "configBackupThere_other": "Das Repository enthält {{count}} Konfigurationssicherungen, die dieser Backup-Server verwenden kann. Mit dem Kennwort einer davon kommen auch Schlüssel und Zugangsdaten zurück.",
     "configBackupForAdmin_one": "Das Repository enthält {{count}} Konfigurationssicherung. Ein Administrator kann damit wiederherstellen, sodass auch Schlüssel und Zugangsdaten zurückkommen.",
     "configBackupForAdmin_other": "Das Repository enthält {{count}} Konfigurationssicherungen. Ein Administrator kann mit einer davon wiederherstellen, sodass auch Schlüssel und Zugangsdaten zurückkommen.",
     "foreign_one": "{{count}} Sitzung wurde vom Server {{server}} geschrieben und wird übersprungen.",
@@ -629,18 +629,18 @@
   },
   "configBackups": {
     "title": "Konfigurationssicherungen",
-    "description": "Verschlüsselte Kopien der Konfiguration dieser Appliance und jedes anderen Servers, der das Repository nutzt. Jeder Server behält seine eigenen.",
+    "description": "Verschlüsselte Kopien der Konfiguration dieses Backup-Servers und jedes anderen Servers, der das Repository nutzt. Jeder Server behält seine eigenen.",
     "storeOpen": "Jetzt sichern…",
     "store": "Jetzt sichern",
     "storeTitle": "Konfiguration nach {{name}} sichern",
-    "storeDescription": "Legt eine neue Sicherung der Konfiguration dieser Appliance an. Die neuesten 14 von Hand erstellten bleiben erhalten, ebenso die von Jobs und anderen Servern.",
+    "storeDescription": "Legt eine neue Sicherung der Konfiguration dieses Backup-Servers an. Die neuesten 14 von Hand erstellten bleiben erhalten, ebenso die von Jobs und anderen Servern.",
     "stored": "Konfiguration in {{name}} gesichert",
     "restoreOpen": "Wiederherstellen…",
     "restore": "Wiederherstellen",
     "restoring": "Wird wiederhergestellt…",
     "restoreTitle": "Konfiguration aus {{name}} wiederherstellen",
     "restoredFrom": "Konfiguration aus {{name}} wiederhergestellt",
-    "restoreDescription": "Die Jobs, Wiederherstellungspunkte samt Verschlüsselungsschlüsseln, Repositories, Umgebungen und Benutzer der Sicherung kommen in den Katalog dieser Appliance.",
+    "restoreDescription": "Die Jobs, Wiederherstellungspunkte samt Verschlüsselungsschlüsseln, Repositories, Umgebungen und Benutzer der Sicherung kommen in den Katalog dieses Backup-Servers.",
     "restoreWarning": "Einträge mit derselben ID werden durch die der Sicherung überschrieben, alles andere bleibt. Ein Konto mit demselben Namen wie eines in der Sicherung wird durch dieses ersetzt und abgemeldet, auch Ihres, falls es dabei ist. Servereinstellungen der Sicherung werden nicht übernommen.",
     "restoredToast": "Konfiguration wiederhergestellt",
     "passwordRequired": "Geben Sie das Kennwort ein, mit dem die Sicherung erstellt wurde.",
@@ -670,8 +670,8 @@
     "held_one": "{{count}} ältere Sicherung bleibt, bis Object Lock sie freigibt.",
     "held_other": "{{count}} ältere Sicherungen bleiben, bis Object Lock sie freigibt.",
     "otherServer": {
-      "restore": "Diese Sicherung stammt von einem anderen Server. Nach der Wiederherstellung arbeitet diese Appliance als {{server}} weiter, unter dessen Server-ID {{id}}. Stellen Sie sie nur wieder her, wenn diese Appliance jenen Server ersetzt.",
-      "rebuild": "Diese Sicherung stammt von einem anderen Server, {{server}} ({{id}}), und seine Sitzungen werden mit übernommen. Eine Appliance, die noch keine Wiederherstellungspunkte enthält, arbeitet unter dessen Server-ID als jener Server weiter."
+      "restore": "Diese Sicherung stammt von einem anderen Server. Nach der Wiederherstellung arbeitet dieser Backup-Server als {{server}} weiter, unter dessen Server-ID {{id}}. Stellen Sie sie nur wieder her, wenn dieser Backup-Server jenen Server ersetzt.",
+      "rebuild": "Diese Sicherung stammt von einem anderen Server, {{server}} ({{id}}), und seine Sitzungen werden mit übernommen. Ein Backup-Server, der noch keine Wiederherstellungspunkte enthält, arbeitet unter dessen Server-ID als jener Server weiter."
     }
   },
   "newDisk": {

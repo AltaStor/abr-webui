@@ -6,8 +6,8 @@
     "title": "Paramètres",
     "description": "Configurez l’apparence, les notifications et la sécurité de la console.",
     "unreachable": {
-      "title": "Impossible de lire la configuration de cette appliance",
-      "description": "L’appliance n’a pas pu charger ses paramètres. Les valeurs ci-dessous peuvent être des valeurs par défaut ou être obsolètes. Les modifications ne peuvent pas être enregistrées tant que les paramètres n’ont pas été rechargés."
+      "title": "Impossible de lire la configuration de ce serveur de sauvegarde",
+      "description": "Le serveur de sauvegarde n’a pas pu charger ses paramètres. Les valeurs ci-dessous peuvent être des valeurs par défaut ou être obsolètes. Les modifications ne peuvent pas être enregistrées tant que les paramètres n’ont pas été rechargés."
     }
   },
   "rail": {
@@ -49,7 +49,7 @@
     "unsavedChanges": "Modifications non enregistrées",
     "saveChanges": "Enregistrer les modifications",
     "removeItem": "Supprimer {{value}}",
-    "saveUnavailable": "Appliance injoignable — enregistrement désactivé",
+    "saveUnavailable": "Serveur de sauvegarde injoignable — enregistrement désactivé",
     "saveLocally": "Enregistrer dans ce navigateur"
   },
   "units": {
@@ -57,7 +57,7 @@
     "cores_other": "{{count}} cœurs"
   },
   "toast": {
-    "connectLive": "Connectez-vous à une appliance active pour utiliser cette fonction.",
+    "connectLive": "Connectez-vous à un serveur de sauvegarde actif pour utiliser cette fonction.",
     "copyFailed": "Impossible de copier dans le presse-papiers"
   },
   "appearance": {
@@ -70,7 +70,7 @@
     },
     "theme": {
       "label": "Thème",
-      "description": "Sombre par défaut — l’appliance se sent mieux la nuit.",
+      "description": "Sombre par défaut — le serveur de sauvegarde se sent mieux la nuit.",
       "dark": "Sombre",
       "light": "Clair"
     },
@@ -141,20 +141,20 @@
       "savedDescription": "Délai d’inactivité mis à jour.",
       "applyFailed": {
         "title": "Délai d’inactivité non appliqué",
-        "description": "Enregistrée localement, mais l'appliance était injoignable — elle s'appliquera à la prochaine connexion."
+        "description": "Enregistrée localement, mais le serveur de sauvegarde était injoignable — elle s'appliquera à la prochaine connexion."
       },
       "hours_one": "{{count}} heure",
       "hours_other": "{{count}} heures",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
-      "limit": "Quelle que soit l’activité, cette session se termine à {{time}} : la limite de l’appliance depuis la connexion.",
-      "noLimit": "L’appliance ne fixe aucune limite depuis la connexion : une session active reste connectée."
+      "limit": "Quelle que soit l’activité, cette session se termine à {{time}} : la limite du serveur de sauvegarde depuis la connexion.",
+      "noLimit": "Le serveur de sauvegarde ne fixe aucune limite depuis la connexion : une session active reste connectée."
     },
     "certificate": {
       "title": "Certificat HTTPS",
       "description": "Le certificat avec lequel cette console et l'API REST sont servies. Elles ne sont accessibles qu'en HTTPS ; les requêtes HTTP sont redirigées.",
       "loading": "Lecture du certificat…",
-      "loadFailed": "Impossible de lire le certificat de l'appliance.",
+      "loadFailed": "Impossible de lire le certificat du serveur de sauvegarde.",
       "badge": {
         "generated": "Généré",
         "administrator": "Personnalisé",
@@ -173,9 +173,9 @@
       "intermediates_other": "{{count}} intermédiaires",
       "fingerprint": "Empreinte SHA-256",
       "copyFingerprint": "Copier l'empreinte",
-      "sourceGenerated": "Généré par cette appliance et renouvelé automatiquement avant son expiration. Les navigateurs affichent un avertissement de certificat non approuvé tant que vous n'en installez pas un d'une autorité de certification de confiance.",
+      "sourceGenerated": "Généré par ce serveur de sauvegarde et renouvelé automatiquement avant son expiration. Les navigateurs affichent un avertissement de certificat non approuvé tant que vous n'en installez pas un d'une autorité de certification de confiance.",
       "sourceInstalled": "Installé par {{user}} le {{when}}. Il n'est pas renouvelé automatiquement — installez-en un nouveau avant son expiration.",
-      "sourceManual": "Déposé manuellement sur l'appliance. Il n'est pas renouvelé automatiquement — installez-en un nouveau avant son expiration.",
+      "sourceManual": "Déposé manuellement sur le serveur de sauvegarde. Il n'est pas renouvelé automatiquement — installez-en un nouveau avant son expiration.",
       "anAdministrator": "un administrateur",
       "replace": "Remplacer le certificat",
       "revert": "Revenir à l'autosigné",
@@ -184,30 +184,30 @@
         "expired": "Ce certificat a expiré. Les navigateurs le refusent sans exception explicite — installez-en un nouveau.",
         "expiresSoon_one": "Ce certificat expire dans {{count}} jour et n'est pas renouvelé automatiquement.",
         "expiresSoon_other": "Ce certificat expire dans {{count}} jours et n'est pas renouvelé automatiquement.",
-        "expiresSoonAutoRenew_one": "Ce certificat expire dans {{count}} jour ; l'appliance le renouvelle automatiquement.",
-        "expiresSoonAutoRenew_other": "Ce certificat expire dans {{count}} jours ; l'appliance le renouvelle automatiquement.",
+        "expiresSoonAutoRenew_one": "Ce certificat expire dans {{count}} jour ; le serveur de sauvegarde le renouvelle automatiquement.",
+        "expiresSoonAutoRenew_other": "Ce certificat expire dans {{count}} jours ; le serveur de sauvegarde le renouvelle automatiquement.",
         "noNames": "Le certificat ne contient aucun nom d'hôte ni adresse IP (noms alternatifs du sujet). Les navigateurs ignorent le nom commun et le refusent donc pour toute adresse.",
-        "namesNotCovered": "Aucun des noms ou adresses de cette appliance ({{names}}) ne figure dans le certificat. Les navigateurs afficheront un avertissement sauf si la console est ouverte via un nom présent dans le certificat."
+        "namesNotCovered": "Aucun des noms ou adresses de ce serveur de sauvegarde ({{names}}) ne figure dans le certificat. Les navigateurs afficheront un avertissement sauf si la console est ouverte via un nom présent dans le certificat."
       },
       "toast": {
         "installed": "Certificat installé",
         "reverted": "Certificat autosigné rétabli",
         "reloaded": "Les nouvelles connexions l'utilisent déjà. Rechargez cette page pour que ce navigateur bascule aussi.",
-        "nextStart": "Enregistré. L'appliance l'utilisera à partir de son prochain redémarrage.",
+        "nextStart": "Enregistré. Le serveur de sauvegarde l'utilisera à partir de son prochain redémarrage.",
         "reload": "Recharger"
       },
       "revertDialog": {
         "title": "Revenir à un certificat autosigné ?",
-        "description": "Le certificat installé et sa clé sont supprimés ; l'appliance génère un nouveau certificat autosigné et l'utilise immédiatement. Les navigateurs afficheront de nouveau un avertissement, et les clients CLI qui faisaient confiance à la clé actuelle devront faire confiance à la nouvelle.",
+        "description": "Le certificat installé et sa clé sont supprimés ; le serveur de sauvegarde génère un nouveau certificat autosigné et l'utilise immédiatement. Les navigateurs afficheront de nouveau un avertissement, et les clients CLI qui faisaient confiance à la clé actuelle devront faire confiance à la nouvelle.",
         "confirm": "Rétablir"
       },
       "form": {
         "title": "Installer un certificat",
-        "intro": "Utilisez un certificat délivré par votre autorité de certification, ou votre propre certificat autosigné. L'appliance vérifie la paire avant de remplacer quoi que ce soit ; en cas d'erreur, le certificat actuel reste en place.",
+        "intro": "Utilisez un certificat délivré par votre autorité de certification, ou votre propre certificat autosigné. Le serveur de sauvegarde vérifie la paire avant de remplacer quoi que ce soit ; en cas d'erreur, le certificat actuel reste en place.",
         "certificateLabel": "Certificat (PEM)",
         "certificateHint": "D'abord le certificat du serveur, puis les certificats intermédiaires. Un fichier .pem combiné contenant aussi la clé remplit les deux champs.",
         "privateKeyLabel": "Clé privée (PEM)",
-        "privateKeyHint": "RSA (2048 bits ou plus) ou EC (P-256, P-384, P-521). Stockée sur l'appliance, lisible uniquement par son service.",
+        "privateKeyHint": "RSA (2048 bits ou plus) ou EC (P-256, P-384, P-521). Stockée sur le serveur de sauvegarde, lisible uniquement par son service.",
         "passphraseLabel": "Phrase secrète de la clé (facultatif)",
         "passphraseHint": "Uniquement pour une clé chiffrée. Utilisée une fois pour la lire, jamais stockée.",
         "loadFile": "Charger un fichier",
@@ -215,7 +215,7 @@
         "fileNotPem": "{{name}} ne contient ni certificat ni clé privée PEM. Convertissez d'abord les fichiers DER ou PKCS#12 (.pfx) en PEM.",
         "certificateRequired": "Collez ou chargez le certificat.",
         "privateKeyRequired": "Collez ou chargez la clé privée.",
-        "installFailed": "L'appliance n'a pas pu installer ce certificat.",
+        "installFailed": "Le serveur de sauvegarde n'a pas pu installer ce certificat.",
         "afterInstall": "Les nouvelles connexions reçoivent le certificat immédiatement. Les clients CLI qui faisaient confiance à la clé précédente refuseront de se connecter tant qu'ils ne feront pas confiance à la nouvelle.",
         "install": "Installer le certificat",
         "installing": "Installation…"
@@ -244,7 +244,7 @@
       },
       "viewer": {
         "label": "Observateur",
-        "blurb": "Lecture seule sur toute l’appliance"
+        "blurb": "Lecture seule sur tout le serveur de sauvegarde"
       }
     },
     "userStatus": {
@@ -254,7 +254,7 @@
     },
     "users": {
       "title": "Utilisateurs",
-      "description": "Les personnes qui peuvent se connecter à cette appliance et ce qu’elles peuvent faire.",
+      "description": "Les personnes qui peuvent se connecter à ce serveur de sauvegarde et ce qu’elles peuvent faire.",
       "invite": "Inviter un utilisateur",
       "columns": {
         "user": "Utilisateur",
@@ -279,7 +279,7 @@
     },
     "removeUser": {
       "title": "Supprimer {{name}} ?",
-      "description": "L’accès à cette appliance sera immédiatement perdu. L’historique d’audit est conservé. Cette action est irréversible."
+      "description": "L’accès à ce serveur de sauvegarde sera immédiatement perdu. L’historique d’audit est conservé. Cette action est irréversible."
     },
     "tokens": {
       "title": "Jetons API",
@@ -317,8 +317,8 @@
     },
     "keyEscrow": {
       "title": "Séquestre des clés de chiffrement",
-      "description": "Une copie de vos clés de chiffrement de sauvegarde qui survit à cette appliance.",
-      "warning": "Les clés des sauvegardes chiffrées n’existent que dans le catalogue de cette appliance. Si le catalogue est perdu, ces points de restauration ne peuvent plus être déchiffrés — alors même que les données sont intactes dans le référentiel. Exportez régulièrement et conservez l’archive ailleurs.",
+      "description": "Une copie de vos clés de chiffrement de sauvegarde qui survit à ce serveur de sauvegarde.",
+      "warning": "Les clés des sauvegardes chiffrées n’existent que dans le catalogue de ce serveur de sauvegarde. Si le catalogue est perdu, ces points de restauration ne peuvent plus être déchiffrés — alors même que les données sont intactes dans le référentiel. Exportez régulièrement et conservez l’archive ailleurs.",
       "passwordLabel": "Mot de passe de l’archive",
       "passwordHint": "Au moins {{count}} caractères. C’est la seule chose qui protège les clés et les identifiants contenus dans l’archive.",
       "confirmLabel": "Confirmer le mot de passe de l’archive",
@@ -328,16 +328,16 @@
       "exporting": "Exportation…",
       "toast": {
         "done": "Catalogue exporté",
-        "doneDescription": "{{jobs}} et {{backups}}, avec leurs clés de chiffrement. Conservez l’archive hors de cette appliance.",
+        "doneDescription": "{{jobs}} et {{backups}}, avec leurs clés de chiffrement. Conservez l’archive hors de ce serveur de sauvegarde.",
         "failed": "Impossible d’exporter le catalogue",
-        "failedDescription": "L’appliance n’a produit aucune archive. Réessayez dans un instant."
+        "failedDescription": "Le serveur de sauvegarde n’a produit aucune archive. Réessayez dans un instant."
       },
       "import": {
         "title": "Importer une archive",
-        "description": "Récupérez les tâches et les points de restauration, avec leurs clés de chiffrement, depuis une archive exportée ici ou sur une autre appliance : après une reconstruction, ou sur une nouvelle.",
+        "description": "Récupérez les tâches et les points de restauration, avec leurs clés de chiffrement, depuis une archive exportée ici ou sur un autre serveur de sauvegarde : après une reconstruction, ou sur un nouveau.",
         "open": "Importer une archive…",
         "dialogTitle": "Importer une archive du catalogue",
-        "dialogDescription": "Les tâches de l’archive, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs entrent dans le catalogue de cette appliance.",
+        "dialogDescription": "Les tâches de l’archive, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs entrent dans le catalogue de ce serveur de sauvegarde.",
         "warning": "Les enregistrements de même ID sont remplacés par ceux de l’archive, et tout le reste ici est conservé. Un compte portant le même nom qu’un compte de l’archive est remplacé par celui-ci et déconnecté, le vôtre aussi s’il en fait partie. Les paramètres du serveur contenus dans l’archive ne sont pas appliqués.",
         "fileLabel": "Fichier d’archive",
         "chooseFile": "Choisir un fichier…",
@@ -351,7 +351,7 @@
         "refusal": {
           "wrong_password": "Ce mot de passe n’ouvre pas cette archive.",
           "invalid_export": "Ce fichier n’est pas une archive du catalogue issue du séquestre des clés. {{detail}}",
-          "incompatible_export": "Cette archive provient d’une version que cette appliance ne peut pas importer. {{detail}}"
+          "incompatible_export": "Cette archive provient d’une version que ce serveur de sauvegarde ne peut pas importer. {{detail}}"
         },
         "done": "{{file}} importé.",
         "tables": {
@@ -387,28 +387,28 @@
   "vmware": {
     "title": "Accès VMware",
     "description": "Comment AltaStor lit et écrit les disques des VM vCenter et ESXi. Tout environnement sans API ni bibliothèque VDDK propre utilise ces valeurs ; les paramètres avancés d’un environnement les remplacent.",
-    "liveOnly": "Connectez-vous à une appliance réelle pour voir et modifier son accès aux disques VMware.",
+    "liveOnly": "Connectez-vous à un serveur de sauvegarde réel pour voir et modifier son accès aux disques VMware.",
     "loading": "Lecture des paramètres d’accès VMware…",
     "loadFailed": "Les paramètres d’accès VMware n’ont pas pu être lus.",
     "api": {
       "label": "API par défaut",
-      "hint": "LibreVDDK lit et écrit les disques par la bibliothèque VDDK fournie avec AltaStor. VDDK utilise le VDDK de VMware, dont vous indiquez le chemin complet de la bibliothèque ci-dessous. SOAP ne demande aucune bibliothèque sur l’appliance.",
+      "hint": "LibreVDDK lit et écrit les disques par la bibliothèque VDDK fournie avec AltaStor. VDDK utilise le VDDK de VMware, dont vous indiquez le chemin complet de la bibliothèque ci-dessous. SOAP ne demande aucune bibliothèque sur le serveur de sauvegarde.",
       "optionUnavailable": "{{api}} (non disponible)",
       "optionNotInstalled": "{{api}} (non installé)"
     },
     "library": {
       "label": "Bibliothèque VDDK par défaut",
-      "hint": "Le chemin complet de la libvixDiskLib.so de VMware sur l’appliance. Elle doit rester dans le dossier lib64 de son paquet VDDK : ses plugins de transport ne sont trouvés que par ce dossier.",
-      "found": "Trouvées sur cette appliance :",
+      "hint": "Le chemin complet de la libvixDiskLib.so de VMware sur le serveur de sauvegarde. Elle doit rester dans le dossier lib64 de son paquet VDDK : ses plugins de transport ne sont trouvés que par ce dossier.",
+      "found": "Trouvées sur ce serveur de sauvegarde :",
       "pathMissing": "Saisissez le chemin complet de la bibliothèque VDDK de VMware.",
-      "libreMissing": "LibreVDDK n’est pas installé sur cette appliance. Choisissez VDDK et saisissez le chemin complet de la bibliothèque de VMware, ou choisissez SOAP.",
+      "libreMissing": "LibreVDDK n’est pas installé sur ce serveur de sauvegarde. Choisissez VDDK et saisissez le chemin complet de la bibliothèque de VMware, ou choisissez SOAP.",
       "inEffect": "En vigueur",
-      "missing": "fichier introuvable sur l’appliance",
-      "unsupported": "L’abr-vmdk-tool de cette appliance ne peut pas charger un fichier de bibliothèque nommé. Installez une version plus récente d’AltaStor pour en choisir un ; d’ici là, la bibliothèque du répertoire VDDK est utilisée."
+      "missing": "fichier introuvable sur le serveur de sauvegarde",
+      "unsupported": "L’abr-vmdk-tool de ce serveur de sauvegarde ne peut pas charger un fichier de bibliothèque nommé. Installez une version plus récente d’AltaStor pour en choisir un ; d’ici là, la bibliothèque du répertoire VDDK est utilisée."
     },
     "directory": {
       "label": "Répertoire VDDK",
-      "environment": "Défini par ABR_VMDK_TOOL_VDDK_DIR sur l’appliance. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so.",
+      "environment": "Défini par ABR_VMDK_TOOL_VDDK_DIR sur le serveur de sauvegarde. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so.",
       "default": "Le dossier vddk à côté d’abr-vmdk-tool. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so."
     },
     "updateAll": {
@@ -433,13 +433,13 @@
   },
   "history": {
     "title": "Historique",
-    "description": "Durée pendant laquelle l’appliance conserve les sessions terminées et les entrées d’audit.",
+    "description": "Durée pendant laquelle le serveur de sauvegarde conserve les sessions terminées et les entrées d’audit.",
     "loading": "Lecture des limites d’historique…",
     "loadFailed": "Les limites d’historique n’ont pas pu être lues.",
     "sessions": {
       "title": "Historique des sessions",
       "description": "Sauvegardes, restaurations et autres exécutions terminées listées dans Activité. Les sessions plus anciennes sont supprimées automatiquement ; une session encore nécessaire, par exemple citée par un point de restauration, est conservée quel que soit son âge.",
-      "oneStaysOn": "L’une des deux limites reste active : l’appliance garde ses sessions en mémoire."
+      "oneStaysOn": "L’une des deux limites reste active : le serveur de sauvegarde garde ses sessions en mémoire."
     },
     "audit": {
       "title": "Journal d’audit",
@@ -527,6 +527,10 @@
     "appliance": {
       "title": "Serveur de sauvegarde",
       "applianceName": "Nom du serveur de sauvegarde",
+      "defaultName": {
+        "appliance": "AltaStor Appliance",
+        "package": "Serveur de sauvegarde AltaStor"
+      },
       "hostname": "Nom d’hôte",
       "version": "Version du serveur",
       "webuiBuild": "Build de la console web",
@@ -536,9 +540,9 @@
       "uptime": "Temps de fonctionnement",
       "cpu": "CPU",
       "memory": "Mémoire",
-      "probeFailed": "Impossible de lire les détails matériels depuis l'appliance. Les champs qu'elle rapporte s'affichent en « — ».",
+      "probeFailed": "Impossible de lire les détails matériels depuis le serveur de sauvegarde. Les champs qu'il rapporte s'affichent en « — ».",
       "timezone": "Fuseau horaire",
-      "timezoneValue": "{{zone}}, défini sur l’appliance"
+      "timezoneValue": "{{zone}}, défini sur le serveur de sauvegarde"
     },
     "license": {
       "title": "Ressources"
@@ -691,7 +695,7 @@
     "area": {
       "auth": "Connexion et session",
       "dashboard": "Tableau de bord",
-      "system": "Appliance",
+      "system": "Serveur de sauvegarde",
       "tls": "Certificat HTTPS",
       "user": "Utilisateurs",
       "role": "Rôles",
@@ -744,7 +748,7 @@
   },
   "email": {
     "title": "Notifications par e-mail",
-    "description": "L’appliance envoie un e-mail aux destinataires ci-dessous, via votre serveur SMTP, quand un événement choisi se produit.",
+    "description": "Le serveur de sauvegarde envoie un e-mail aux destinataires ci-dessous, via votre serveur SMTP, quand un événement choisi se produit.",
     "enable": "Envoyer les notifications par e-mail",
     "on": "Activées",
     "off": "Désactivées",
@@ -756,9 +760,9 @@
       "hide": "Masquer les paramètres"
     },
     "unsaved": "Non enregistré",
-    "liveOnly": "Connectez-vous à une appliance réelle pour configurer les notifications par e-mail.",
+    "liveOnly": "Connectez-vous à un serveur de sauvegarde réel pour configurer les notifications par e-mail.",
     "loading": "Lecture des réglages e-mail…",
-    "loadFailed": "Impossible de lire les réglages e-mail sur l’appliance.",
+    "loadFailed": "Impossible de lire les réglages e-mail sur le serveur de sauvegarde.",
     "saved": "Notifications par e-mail enregistrées.",
     "saveFailed": "Réglages e-mail non enregistrés",
     "lastChanged": "Dernière modification par {{user}},",
@@ -774,7 +778,7 @@
         "none": "Rien n’est chiffré, pas même le mot de passe. Seulement pour un relais sur un réseau de confiance (souvent le port 25)."
       },
       "verifyTls": "Vérifier le certificat du serveur",
-      "verifyTlsOn": "L’appliance doit faire confiance au certificat, qui doit nommer ce serveur.",
+      "verifyTlsOn": "Le serveur de sauvegarde doit faire confiance au certificat, qui doit nommer ce serveur.",
       "verifyTlsOff": "Tout certificat est accepté : une machine intermédiaire pourrait lire les e-mails et l’authentification.",
       "timeout": "Délai (secondes)",
       "timeoutHint": "Combien de temps attendre le serveur, de 5 à 300."
@@ -783,13 +787,13 @@
       "title": "Authentification",
       "password": "Nom d’utilisateur et mot de passe",
       "none": "Aucune",
-      "noneHint": "Pour un relais qui accepte les e-mails de l’appliance sans authentification.",
+      "noneHint": "Pour un relais qui accepte les e-mails du serveur de sauvegarde sans authentification.",
       "unencryptedWarning": "La connexion n’est pas chiffrée : l’authentification circule en clair. Choisissez STARTTLS ou SSL/TLS.",
       "username": "Nom d’utilisateur",
       "passwordLabel": "Mot de passe"
     },
     "secret": {
-      "stored": "Enregistré sur l’appliance. Laissez vide pour le conserver.",
+      "stored": "Enregistré sur le serveur de sauvegarde. Laissez vide pour le conserver.",
       "keepPlaceholder": "•••••••• (enregistré)",
       "willClear": "Supprimé à l’enregistrement.",
       "remove": "Supprimer",
@@ -834,7 +838,7 @@
       "sending": "Envoi…",
       "to": "Envoyer le test à",
       "toPlaceholder": "Test à (par défaut : les destinataires)",
-      "unreachable": "L’appliance n’a pas répondu.",
+      "unreachable": "Le serveur de sauvegarde n’a pas répondu.",
       "sent": "E-mail de test envoyé à {{to}} ({{ms}} ms).",
       "refused": "Le serveur a refusé : {{list}}.",
       "checkInbox": "Vérifiez qu’il est arrivé ; un filtre anti-spam peut encore le retenir. Les modifications non enregistrées ont été utilisées sans être enregistrées.",
@@ -882,8 +886,8 @@
     "saveFailed": "Réglages {{name}} non enregistrés",
     "setup": "Comment le configurer",
     "apprise": {
-      "via": "Les messages partent via Apprise {{version}} sur l’appliance.",
-      "missing": "Apprise n’est pas installé sur l’appliance (le paquet apprise) : aucun message ne peut partir. Demandez son installation ; d’ici là, les plateformes peuvent être configurées mais pas activées ni testées."
+      "via": "Les messages partent via Apprise {{version}} sur le serveur de sauvegarde.",
+      "missing": "Apprise n’est pas installé sur le serveur de sauvegarde (le paquet apprise) : aucun message ne peut partir. Demandez son installation ; d’ici là, les plateformes peuvent être configurées mais pas activées ni testées."
     },
     "events": {
       "title": "Événements qui envoient un message",
@@ -901,7 +905,7 @@
         "delivery_refused": "Le service a refusé le message",
         "delivery_failed": "Le service n’a pas pris le message",
         "timed_out": "L’envoi a pris trop de temps et a été arrêté",
-        "apprise_missing": "Apprise n’est pas installé sur l’appliance",
+        "apprise_missing": "Apprise n’est pas installé sur le serveur de sauvegarde",
         "apprise_not_started": "Apprise n’a pas pu démarrer",
         "apprise_url_refused": "Apprise ne sait pas lire ces réglages",
         "apprise_failed": "Apprise a échoué",
@@ -938,11 +942,11 @@
   },
   "messaging": {
     "title": "Plateformes de messagerie",
-    "description": "Des messages vers Telegram, Slack, Discord ou ntfy quand un événement choisi se produit, envoyés via Apprise sur l’appliance.",
+    "description": "Des messages vers Telegram, Slack, Discord ou ntfy quand un événement choisi se produit, envoyés via Apprise sur le serveur de sauvegarde.",
     "experimental": "Les plateformes de messagerie sont encore en cours de développement. Leur configuration peut changer dans une version ultérieure, ou elles peuvent être retirées, et un message peut arriver en retard ou ne pas arriver. Gardez l’e-mail activé pour les alertes à ne pas manquer.",
-    "liveOnly": "Connectez-vous à une appliance réelle pour configurer les plateformes de messagerie.",
+    "liveOnly": "Connectez-vous à un serveur de sauvegarde réel pour configurer les plateformes de messagerie.",
     "loading": "Lecture des plateformes de messagerie…",
-    "loadFailed": "Impossible de lire les plateformes de messagerie sur l’appliance.",
+    "loadFailed": "Impossible de lire les plateformes de messagerie sur le serveur de sauvegarde.",
     "add": "Ajouter une plateforme",
     "addPlaceholder": "Choisir une plateforme…",
     "allAdded": "Toutes les plateformes sont ajoutées",
@@ -973,7 +977,7 @@
     "removeFailed": "{{name}} non retiré",
     "removeDialog": {
       "title": "Retirer {{name}} ?",
-      "description": "Ses réglages et son {{secret}} sont supprimés de l’appliance, et plus rien ne part tant qu’elle n’est pas ajoutée à nouveau. Son historique d’envois est conservé."
+      "description": "Ses réglages et son {{secret}} sont supprimés du serveur de sauvegarde, et plus rien ne part tant qu’elle n’est pas ajoutée à nouveau. Son historique d’envois est conservé."
     },
     "secret": {
       "telegram": "jeton du bot",

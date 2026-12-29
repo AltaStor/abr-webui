@@ -314,10 +314,10 @@
     "deleted": "{{name}} eliminado",
     "pointsSafe": "Los puntos de restauración siguen a salvo en tus repositorios.",
     "deleteFailed": "No se pudo eliminar {{name}}",
-    "deleteFailedDesc": "El appliance no confirmó la eliminación; el trabajo no se ha modificado.",
+    "deleteFailedDesc": "El servidor de copias no confirmó la eliminación; el trabajo no se ha modificado.",
     "enableFailed": "No se pudo activar {{name}}",
     "disableFailed": "No se pudo deshabilitar {{name}}",
-    "enableDisableFailedDesc": "El appliance rechazó la solicitud; el trabajo no se ha modificado.",
+    "enableDisableFailedDesc": "El servidor de copias rechazó la solicitud; el trabajo no se ha modificado.",
     "bulkStarted_one": "{{count}} trabajo iniciado",
     "bulkStarted_other": "{{count}} trabajos iniciados",
     "bulkStartedSome": "Algunos estaban deshabilitados o ya en ejecución.",
@@ -325,13 +325,13 @@
     "bulkDisabled_one": "{{count}} trabajo deshabilitado",
     "bulkDisabled_other": "{{count}} trabajos deshabilitados",
     "bulkDisabledPartial": "{{disabled}} de {{total}} trabajos deshabilitados",
-    "bulkDisabledPartialDesc": "El appliance no confirmó el resto; no se han modificado.",
+    "bulkDisabledPartialDesc": "El servidor de copias no confirmó el resto; no se han modificado.",
     "bulkDeleted_one": "{{count}} trabajo eliminado",
     "bulkDeleted_other": "{{count}} trabajos eliminados",
     "bulkDeletedPartial": "{{deleted}} de {{total}} trabajos eliminados",
-    "bulkDeletedPartialDesc": "El appliance no confirmó el resto; no se han modificado.",
+    "bulkDeletedPartialDesc": "El servidor de copias no confirmó el resto; no se han modificado.",
     "runRefused": "No se pudo iniciar {{name}}",
-    "runRefusedDesc": "La appliance no inició la ejecución ni indicó el motivo. Vuelve a intentarlo en un momento.",
+    "runRefusedDesc": "El servidor de copias no inició la ejecución ni indicó el motivo. Vuelve a intentarlo en un momento.",
     "runRefusedDisabledDesc": "El trabajo está deshabilitado: habilítalo para ejecutarlo."
   },
   "delete": {
@@ -422,7 +422,7 @@
     },
     "protected_one": "{{done}} de {{count}} VM protegida",
     "protected_other": "{{done}} de {{count}} VM protegidas",
-    "staging": "Leyendo y preparando <1>{{name}}</1> en el appliance",
+    "staging": "Leyendo y preparando <1>{{name}}</1> en el servidor de copias",
     "storingReplication": "Replicando al <1>host de destino</1> · a nivel de bloque, sin deduplicación",
     "storingBackup": "Almacenando en el <1>repositorio</1> · deduplicación + compresión",
     "reading": "Leyendo <1>{{name}}</1>",
@@ -498,7 +498,7 @@
     "marginalUsable": "escritura marginal de los puntos utilizables",
     "marginalJob": "escritura marginal de este trabajo",
     "measuredFor": "medido para {{measured}}/{{total}} puntos",
-    "notMeasured": "no medido por este appliance",
+    "notMeasured": "no medido por este servidor de copias",
     "restorePoints": "Puntos de restauración",
     "pointsIncompleteHint": "{{incomplete}} incompleto(s) · {{count}} {{noun}}",
     "pointsAcrossHint": "en {{count}} {{noun}}",
@@ -576,7 +576,7 @@
       },
       "scheduled": {
         "label": "Programado",
-        "copy": "El appliance verificará los archivos cuando no haya actividad de copia de seguridad ni de restauración."
+        "copy": "El servidor de copias verificará los archivos cuando no haya actividad de copia de seguridad ni de restauración."
       },
       "manual": {
         "label": "Comprobaciones manuales",
@@ -639,7 +639,7 @@
     "restore": "Restaurar"
   },
   "backupsTab": {
-    "removedTip": "La VM ya no está en el inventario: se eliminó ella o su entorno, o la copia viene de otro appliance. Sus puntos de restauración se restauran en una nueva ubicación, en un entorno de la misma plataforma.",
+    "removedTip": "La VM ya no está en el inventario: se eliminó ella o su entorno, o la copia viene de otro servidor de copias. Sus puntos de restauración se restauran en una nueva ubicación, en un entorno de la misma plataforma.",
     "emptyTitle": "Aún no hay copias de seguridad almacenadas",
     "emptyDescription": "A medida que se ejecutan tus trabajos, los puntos de restauración que crean se muestran aquí, agrupados por trabajo y luego por la VM que protege cada uno. Los puntos permanecen en la lista incluso después de eliminar su trabajo.",
     "import": "Importar copias de seguridad",
@@ -783,7 +783,7 @@
     "successDesc_one": "{{count}} punto de restauración eliminado de {{name}}.",
     "successDesc_other": "{{count}} puntos de restauración eliminados de {{name}}.",
     "errorTitle": "No se pudo eliminar la copia de seguridad",
-    "errorUnreachable": "Appliance no accesible",
+    "errorUnreachable": "Servidor de copias no accesible",
     "gfsTitle": "Estas copias están retenidas por una política GFS",
     "gfsWarn_one": "{{count}} punto de restauración aquí está marcado para retención a largo plazo (grandfather-father-son). Al eliminarlo se descarta una copia de archivo que la política conservaba.",
     "gfsWarn_other": "{{count}} puntos de restauración aquí están marcados para retención a largo plazo (grandfather-father-son). Al eliminarlos se descartan copias de archivo que la política conservaba.",
@@ -853,7 +853,7 @@
       }
     },
     "title": "Importar copias de seguridad",
-    "description": "Adjunta copias de seguridad de AltaStor desde una carpeta del appliance —por ejemplo, copiadas desde otro appliance o desde un recurso compartido de repositorio SMB— como un repositorio de solo lectura. La carpeta se lee en su sitio y nunca se modifica.",
+    "description": "Adjunta copias de seguridad de AltaStor desde una carpeta del servidor de copias —por ejemplo, copiadas desde otro servidor de copias o desde un recurso compartido de repositorio SMB— como un repositorio de solo lectura. La carpeta se lee en su sitio y nunca se modifica.",
     "whereLive": "¿Dónde están las copias de seguridad?",
     "freeOf": "{{free}} libre de {{total}}",
     "upOneFolder": "Subir una carpeta",
@@ -866,7 +866,7 @@
     "pathPlaceholder": "…o escribe una ruta, p. ej. /mnt/usb/altastor-backups",
     "pathLabel": "Ruta que explorar",
     "browse": "Explorar",
-    "chunksMissing": "Este almacén enumera copias de seguridad pero no contiene <1>datos de fragmentos</1>: parece una copia del almacén interno de un appliance, cuyos bytes residen en sus archivos de paquete. Nada de aquí sería restaurable, por lo que la importación está deshabilitada.",
+    "chunksMissing": "Este almacén enumera copias de seguridad pero no contiene <1>datos de fragmentos</1>: parece una copia del almacén interno de un servidor de copias, cuyos bytes residen en sus archivos de paquete. Nada de aquí sería restaurable, por lo que la importación está deshabilitada.",
     "ofSelected": "de {{total}} seleccionado(s)",
     "logical": "{{size}} lógico",
     "alreadyCataloged": "{{count}} ya catalogado(s)",
@@ -929,10 +929,10 @@
       "targetEnv": "Elige un entorno de destino para la réplica.",
       "repository": "Elige un repositorio donde guardar las copias de seguridad.",
       "scheduleDays": "Elija al menos un día para la planificación de copias.",
-      "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
-      "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este servidor de copias. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
+      "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este servidor de copias. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
       "repositoryWithoutAccount": "{{repository}} no tiene cuenta con la que los hosts Hyper-V y los nodos de Proxmox VE abran su recurso, y no reciben ninguna otra. Dele una en sus ajustes, en Repositorios, o elija otro repositorio.",
-      "s3Keys": "{{repository}} no tiene clave de acceso ni clave secreta, así que este appliance no puede usarlo. Dele ambas en la línea de comandos del appliance (abr repo edit --name \"{{repository}}\" --access-key <clave> --secret-key), o elija otro repositorio.",
+      "s3Keys": "{{repository}} no tiene clave de acceso ni clave secreta, así que este servidor de copias no puede usarlo. Dele ambas en la línea de comandos del servidor de copias (abr repo edit --name \"{{repository}}\" --access-key <clave> --secret-key), o elija otro repositorio.",
       "pveBandwidth": "El límite de ancho de banda debe ser un número entero de MiB/s, de 0 a {{max}}.",
       "gfsCount": "El número GFS {{period}} debe ser un número entero de 0 a {{max}}."
     },
@@ -951,7 +951,7 @@
       "createdRun": "{{name}} creado — iniciando ahora",
       "created": "{{name}} creado",
       "createdDesc": "{{objects}} · {{schedule}} · {{retention}}.",
-      "rejected": "El appliance rechazó el trabajo",
+      "rejected": "El servidor de copias rechazó el trabajo",
       "rejectedDesc": "Revisa la configuración e inténtalo de nuevo."
     },
     "replicaPoints_one": "{{count}} punto en la réplica",
@@ -1114,7 +1114,7 @@
       "term": "copia de Proxmox VE",
       "help": "Proxmox VE respalda la VM él mismo, con vzdump en el nodo de la VM en modo instantánea, a través del proveedor de copias de AltaStor. Si el agente invitado de QEMU está activado en las opciones de la VM, PVE congela los sistemas de archivos del invitado para la instantánea; sin él, la copia es coherente ante fallos. PVE solo sigue los bloques cambiados mientras la VM está en marcha: una VM reiniciada, detenida o movida con sus discos a otro almacenamiento desde su copia anterior se respalda entera.",
       "unchangedStoppedVmHint": {
-        "skip": "Una VM detenida que no se ha ejecutado desde su copia anterior recibe un punto de restauración sin cambios, escrito por el appliance, sin ejecutar vzdump.",
+        "skip": "Una VM detenida que no se ha ejecutado desde su copia anterior recibe un punto de restauración sin cambios, escrito por el servidor de copias, sin ejecutar vzdump.",
         "full": "vzdump respalda cada VM detenida y lee sus discos enteros cada vez."
       },
       "bandwidthUnit": "MiB/s",
@@ -1125,7 +1125,7 @@
       "suggested": "Sugeridas",
       "all": "Todas las zonas horarias",
       "yours": "su zona horaria",
-      "appliance": "la del appliance",
+      "appliance": "la del servidor de copias",
       "explain": "{{time}} son las {{viewer}} en su reloj.",
       "explainSame": "{{time}} es la misma hora en su reloj.",
       "explainNextDay": "{{time}} son las {{viewer}} del día siguiente en su reloj.",

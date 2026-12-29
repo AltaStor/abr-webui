@@ -324,10 +324,10 @@
     "deleted": "Deleted {{name}}",
     "pointsSafe": "Restore points are still safe in your repositories.",
     "deleteFailed": "Couldn't delete {{name}}",
-    "deleteFailedDesc": "The appliance didn't confirm the deletion — the job is untouched.",
+    "deleteFailedDesc": "The backup server didn't confirm the deletion — the job is untouched.",
     "enableFailed": "Couldn't enable {{name}}",
     "disableFailed": "Couldn't disable {{name}}",
-    "enableDisableFailedDesc": "The appliance rejected the request — the job is untouched.",
+    "enableDisableFailedDesc": "The backup server rejected the request — the job is untouched.",
     "bulkStarted_one": "Started {{count}} job",
     "bulkStarted_other": "Started {{count}} jobs",
     "bulkStartedSome": "Some were disabled or already running.",
@@ -335,15 +335,15 @@
     "bulkDisabled_one": "Disabled {{count}} job",
     "bulkDisabled_other": "Disabled {{count}} jobs",
     "bulkDisabledPartial": "Disabled {{disabled}} of {{total}} jobs",
-    "bulkDisabledPartialDesc": "The appliance didn't confirm the rest — they are untouched.",
+    "bulkDisabledPartialDesc": "The backup server didn't confirm the rest — they are untouched.",
     "bulkDeleted_one": "Deleted {{count}} job",
     "bulkDeleted_other": "Deleted {{count}} jobs",
     "bulkDeletedPartial": "Deleted {{deleted}} of {{total}} jobs",
-    "bulkDeletedPartialDesc": "The appliance didn't confirm the rest — they are untouched.",
+    "bulkDeletedPartialDesc": "The backup server didn't confirm the rest — they are untouched.",
     "runRefused": "Couldn’t start {{name}}",
-    "runRefusedDesc": "The appliance didn’t start the run and gave no reason. Try again in a moment.",
+    "runRefusedDesc": "The backup server didn’t start the run and gave no reason. Try again in a moment.",
     "runRefusedDisabledDesc": "The job is disabled — enable it to run it.",
-    "copyNothingStarted": "A backup copy job starts a copy for each VM its sources hold restore points of. If they hold none yet, there is nothing to copy; otherwise the appliance may not have been reachable."
+    "copyNothingStarted": "A backup copy job starts a copy for each VM its sources hold restore points of. If they hold none yet, there is nothing to copy; otherwise the backup server may not have been reachable."
   },
   "delete": {
     "titleOne": "Delete this job?",
@@ -437,7 +437,7 @@
     },
     "protected_one": "{{done}} of {{count}} VM protected",
     "protected_other": "{{done}} of {{count}} VMs protected",
-    "staging": "Reading & staging <1>{{name}}</1> on the appliance",
+    "staging": "Reading & staging <1>{{name}}</1> on the backup server",
     "storingReplication": "Replicating to the <1>target host</1> · block-level, no dedup",
     "storingBackup": "Storing to <1>repository</1> · dedup + compress",
     "reading": "Reading <1>{{name}}</1>",
@@ -517,7 +517,7 @@
     "marginalUsable": "marginal write from usable points",
     "marginalJob": "marginal write from this job",
     "measuredFor": "measured for {{measured}}/{{total}} points",
-    "notMeasured": "not measured by this appliance",
+    "notMeasured": "not measured by this backup server",
     "restorePoints": "Restore points",
     "pointsIncompleteHint": "{{incomplete}} incomplete · {{count}} {{noun}}",
     "pointsAcrossHint": "across {{count}} {{noun}}",
@@ -598,7 +598,7 @@
       },
       "scheduled": {
         "label": "Scheduled",
-        "copy": "The appliance will verify files when backup and restore activity is clear."
+        "copy": "The backup server will verify files when backup and restore activity is clear."
       },
       "manual": {
         "label": "Manual checks",
@@ -661,7 +661,7 @@
     "restore": "Restore"
   },
   "backupsTab": {
-    "removedTip": "The VM is no longer in the inventory: it was removed, its environment was, or the backup came from another appliance. Its restore points restore to a new location, in an environment of the same platform.",
+    "removedTip": "The VM is no longer in the inventory: it was removed, its environment was, or the backup came from another backup server. Its restore points restore to a new location, in an environment of the same platform.",
     "emptyTitle": "No backups stored yet",
     "emptyDescription": "As your jobs run, the restore points they create are listed here — grouped by job, then by the VM each protects. Points stay listed even after their job is deleted.",
     "import": "Import backups",
@@ -692,7 +692,7 @@
       "none": "Not encrypted",
       "noneTip": "This object's restore points are stored unencrypted",
       "unknown": "Encryption unknown",
-      "unknownTip": "The appliance didn't record whether these restore points are encrypted",
+      "unknownTip": "The backup server didn't record whether these restore points are encrypted",
       "unreportedTip_one": "{{count}} restore point was written without a record of whether it is encrypted",
       "unreportedTip_other": "{{count}} restore points were written without a record of whether they are encrypted",
       "jobOnTip": "This job encrypts new restore points; the ones already stored stay as they were written",
@@ -789,7 +789,7 @@
     "unencrypted": "Not encrypted",
     "unencryptedTip": "This backup's data is stored unencrypted",
     "unreported": "Not reported",
-    "unreportedTip": "The appliance didn't record whether this backup's data is encrypted",
+    "unreportedTip": "The backup server didn't record whether this backup's data is encrypted",
     "compression": "Compression level {{level}}",
     "restoreAria": "Restore this point"
   },
@@ -805,7 +805,7 @@
     "successDesc_one": "{{count}} restore point removed for {{name}}.",
     "successDesc_other": "{{count}} restore points removed for {{name}}.",
     "errorTitle": "Couldn't delete backup",
-    "errorUnreachable": "Appliance unreachable",
+    "errorUnreachable": "Backup server unreachable",
     "gfsTitle": "These backups are kept by a GFS policy",
     "gfsWarn_one": "{{count}} restore point here is marked for long-term retention (grandfather-father-son). Deleting it discards an archive copy the policy was holding.",
     "gfsWarn_other": "{{count}} restore points here are marked for long-term retention (grandfather-father-son). Deleting them discards archive copies the policy was holding.",
@@ -882,7 +882,7 @@
       }
     },
     "title": "Import backups",
-    "description": "Attach AltaStor backups from a folder on the appliance — for example copied from another appliance or an SMB repository share — as a read-only repository. The folder is read in place and never modified.",
+    "description": "Attach AltaStor backups from a folder on the backup server — for example copied from another backup server or an SMB repository share — as a read-only repository. The folder is read in place and never modified.",
     "whereLive": "Where do the backups live?",
     "freeOf": "{{free}} free of {{total}}",
     "upOneFolder": "Up one folder",
@@ -895,7 +895,7 @@
     "pathPlaceholder": "…or type a path, e.g. /mnt/usb/altastor-backups",
     "pathLabel": "Path to browse",
     "browse": "Browse",
-    "chunksMissing": "This store lists backups but holds <1>no chunk data</1> — it looks like a copy of an appliance's internal store, whose bytes live in its pack files. Nothing here would be restorable, so import is disabled.",
+    "chunksMissing": "This store lists backups but holds <1>no chunk data</1> — it looks like a copy of a backup server's internal store, whose bytes live in its pack files. Nothing here would be restorable, so import is disabled.",
     "ofSelected": "of {{total}} selected",
     "logical": "{{size}} logical",
     "alreadyCataloged": "{{count}} already cataloged",
@@ -957,10 +957,10 @@
       "targetEnv": "Pick a target environment for the replica.",
       "repository": "Pick a repository to store backups in.",
       "scheduleDays": "Pick at least one day for the backup schedule.",
-      "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this appliance. Pick another repository, or share this one in its settings under Repositories.",
-      "pveRepository": "Proxmox VE VMs need an S3 repository, an SMB repository or a shared local one: the PVE nodes write the backups themselves and cannot reach {{repository}}, which only this appliance reaches. Pick another repository, or share this one in its settings under Repositories.",
+      "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this backup server. Pick another repository, or share this one in its settings under Repositories.",
+      "pveRepository": "Proxmox VE VMs need an S3 repository, an SMB repository or a shared local one: the PVE nodes write the backups themselves and cannot reach {{repository}}, which only this backup server reaches. Pick another repository, or share this one in its settings under Repositories.",
       "repositoryWithoutAccount": "{{repository}} has no account for the Hyper-V hosts and Proxmox VE nodes to open its share with, and they are lent no other. Give it one in its settings under Repositories, or pick another repository.",
-      "s3Keys": "{{repository}} has no access key and secret key, so this appliance cannot use it. Give it both on the command line of the appliance (abr repo edit --name \"{{repository}}\" --access-key <key> --secret-key), or pick another repository.",
+      "s3Keys": "{{repository}} has no access key and secret key, so this backup server cannot use it. Give it both on the server's command line (abr repo edit --name \"{{repository}}\" --access-key <key> --secret-key), or pick another repository.",
       "pveBandwidth": "The bandwidth limit must be a whole number of MiB/s, from 0 to {{max}}.",
       "gfsCount": "The {{period}} GFS count must be a whole number from 0 to {{max}}."
     },
@@ -979,7 +979,7 @@
       "createdRun": "Created {{name}} — starting now",
       "created": "Created {{name}}",
       "createdDesc": "{{objects}} · {{schedule}} · {{retention}}.",
-      "rejected": "The appliance rejected the job",
+      "rejected": "The backup server rejected the job",
       "rejectedDesc": "Check the configuration and try again."
     },
     "editDescription": "Adjust scope, schedule, retention, or protection — changes apply on the next run.",
@@ -1071,7 +1071,7 @@
       "compressionHelp": "Allows you to adjust the compression level to balance backup size, processing speed, and CPU usage.\n0 = no compression, fastest processing\n9 = more data savings, higher CPU usage",
       "compressionHint": "Lower compression levels are faster, higher levels save more space and bandwidth. Default is 3.",
       "encryptionKeyLabel": "Encryption key",
-      "encryptionKeyCustomHint": "You hold the key. Restore points written with it can be restored on any AltaStor appliance, even if this one and its catalog are gone.",
+      "encryptionKeyCustomHint": "You hold the key. Restore points written with it can be restored on any AltaStor backup server, even if this one and its catalog are gone.",
       "encryptionKeyKeep": "Leave it empty to keep the key this job already uses.",
       "encryptionKeyPlaceholder": "At least 12 characters",
       "encryptionKeyGenerate": "Generate",
@@ -1079,11 +1079,11 @@
       "encryptionKeyCopyFailed": "Couldn't copy the key",
       "encryptionKeyShow": "Show key",
       "encryptionKeyHide": "Hide key",
-      "encryptionKeyEscrow": "Store this key outside the appliance now. Backups written with it can't be restored without it, and AltaStor won't show it again.",
+      "encryptionKeyEscrow": "Store this key outside the backup server now. Backups written with it can't be restored without it, and AltaStor won't show it again.",
       "encryptionKeyReplaces": "This replaces the job's current key: restore points already written keep the key they were written with.",
       "encryptionKeyError": {
         "empty": "Enter a key, or generate one.",
-        "whitespace": "A key can't start or end with a space — the appliance stores it without one, so it wouldn't be the key you saved.",
+        "whitespace": "A key can't start or end with a space — the backup server stores it without one, so it wouldn't be the key you saved.",
         "tooShort": "Use at least 12 characters.",
         "tooSimple": "Mix at least three of: lowercase, uppercase, digits, symbols — or generate a key."
       },
@@ -1130,7 +1130,7 @@
       "term": "Proxmox VE backup",
       "help": "Proxmox VE backs a VM up itself, with vzdump on the VM's node in snapshot mode, through AltaStor's backup provider. When the QEMU guest agent is enabled in the VM's options, PVE freezes the guest's file systems for the snapshot; without it the backup is crash-consistent. PVE tracks changed blocks only while a VM runs: a VM restarted, stopped, or moved with its disks to other storage since its previous backup is backed up in full.",
       "unchangedStoppedVmHint": {
-        "skip": "A stopped VM that has not run since its previous backup gets a restore point without changes, written by the appliance, with no vzdump run.",
+        "skip": "A stopped VM that has not run since its previous backup gets a restore point without changes, written by the backup server, with no vzdump run.",
         "full": "vzdump backs up every stopped VM, and reads its disks in full each time."
       },
       "bandwidthUnit": "MiB/s",
@@ -1237,7 +1237,7 @@
       "periodicSub": "Copies each VM's newest state on a schedule, by hand or after another job",
       "immediate": "Immediate",
       "immediateSub": "Copies every new restore point as soon as the backup that made it ends",
-      "immediateLocked": "This job has a schedule, and the appliance can't remove a schedule from a job, so it stays periodic. To copy immediately, create a new backup copy job."
+      "immediateLocked": "This job has a schedule, and the backup server can't remove a schedule from a job, so it stays periodic. To copy immediately, create a new backup copy job."
     },
     "form": {
       "title": "New backup copy job",
@@ -1256,7 +1256,7 @@
       "onSchedule": "On a schedule",
       "onScheduleOn": "Copies the newest state of each VM at these times.",
       "onScheduleOff": "Off: the job copies when you start it, or after the job picked below.",
-      "scheduleLocked": "This job has a schedule, which the appliance can't remove from a job. Change it below, or disable the job.",
+      "scheduleLocked": "This job has a schedule, which the backup server can't remove from a job. Change it below, or disable the job.",
       "runAfter": "Also run after",
       "runAfterNone": "No other job",
       "runAfterHint": "Copies each time a run of {{job}} ends, once all of its VMs are done.",
@@ -1319,7 +1319,7 @@
       "rightAway_other": "A VM whose copy fails is tried again up to {{count}} times, right away, in the same session.",
       "apart_one": "A VM whose copy fails is tried again once, {{minutes}} min later, in the same session.",
       "apart_other": "A VM whose copy fails is tried again up to {{count}} times, {{minutes}} min apart, in the same session.",
-      "defaults": "The appliance's default for this mode is {{count}}, {{minutes}} min apart. A stop and a configuration error are never retried.",
+      "defaults": "The backup server's default for this mode is {{count}}, {{minutes}} min apart. A stop and a configuration error are never retried.",
       "shortNone": "None",
       "shortRightAway": "{{count}}, right away",
       "shortApart": "{{count}}, {{minutes}} min apart"
@@ -1336,7 +1336,7 @@
       "windowDays": "Pick at least one day for each copy window rule.",
       "windowSameTime": "A copy window rule starts and ends at the same time. Pick another end, or 00:00 to 00:00 for the whole day.",
       "encryptedSources": "The sources hold encrypted restore points. Turn on encryption under Advanced, with a key of this job's own, so the copies stay encrypted.",
-      "hypervDestination": "The sources hold Hyper-V VMs. A Hyper-V restore reads its disks from the Hyper-V host, which can't reach {{repository}}, an unshared folder of this appliance. Copy them to an S3 repository, an SMB repository with its share, or a shared local repository.",
+      "hypervDestination": "The sources hold Hyper-V VMs. A Hyper-V restore reads its disks from the Hyper-V host, which can't reach {{repository}}, an unshared folder of this backup server. Copy them to an S3 repository, an SMB repository with its share, or a shared local repository.",
       "pveDestination": "The sources hold Proxmox VE VMs. A Proxmox VE restore reads its disks on the node, which can't reach {{repository}}. Copy them to an S3 repository, an SMB repository, or a shared local repository."
     },
     "firstRun": {
@@ -1518,11 +1518,11 @@
     "form": {
       "title": "New configuration backup job",
       "editTitle": "Edit configuration backup job",
-      "description": "Store the configuration of this appliance, encrypted, in one or more repositories: its jobs, restore points, repositories, environments and users.",
+      "description": "Store the configuration of this backup server, encrypted, in one or more repositories: its jobs, restore points, repositories, environments and users.",
       "editDescription": "Changes apply from the next run.",
       "descriptionLabel": "Description (optional)",
       "repositories": "Select repositories",
-      "repositoriesHint": "Each run stores one copy in every repository you select. Pick at least one that is not on this appliance: a copy on its own disk is lost together with it.",
+      "repositoriesHint": "Each run stores one copy in every repository you select. Pick at least one that is not on this backup server: a copy on its own disk is lost together with it.",
       "heldByLock_one": "Object Lock keeps each copy for {{count}} day",
       "heldByLock_other": "Object Lock keeps each copy for {{count}} days",
       "password": "Password",
@@ -1541,7 +1541,7 @@
       "enabledHint": "It runs on its schedule, and when you start it.",
       "disabledHint": "It does not run until you enable it."
     },
-    "passwordWarning": "The backup holds the credentials and encryption keys in the catalog, protected only by this password. The password cannot be recovered, and without it the backup cannot be restored. Keep it somewhere other than this appliance.",
+    "passwordWarning": "The backup holds the credentials and encryption keys in the catalog, protected only by this password. The password cannot be recovered, and without it the backup cannot be restored. Keep it somewhere other than this backup server.",
     "confirmLabel": "Repeat the password",
     "passwordHint": "At least {{count}} characters.",
     "removed_one": "{{count}} older backup removed",
@@ -1561,7 +1561,7 @@
     },
     "summary": {
       "stores": "Stores",
-      "configuration": "Appliance configuration",
+      "configuration": "Server configuration",
       "repositories": "Repositories",
       "nextRun": "Next run",
       "keepValue_one": "{{count}} per repository",

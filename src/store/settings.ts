@@ -76,7 +76,7 @@ const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toI
  */
 export const DEFAULT_SETTINGS: AppSettings = {
   general: {
-    applianceName: "AltaStor Appliance",
+    applianceName: "",
     hostname: "",
     organization: "",
     contactEmail: "",
@@ -219,6 +219,11 @@ const SETTINGS_VERSION = 3;
 /** Deep-ish merge that keeps saved values but backfills any newly-added keys
  * from defaults (so a same-version schema change never leaves a section
  * half-populated). Older-versioned or malformed data falls back to defaults. */
+/** The configured name. Builds before ABR-1058 stored their default as if it
+ *  were one; the default now follows the kind of installation (About). */
+const savedServerName = (general?: Partial<GeneralSettings>): string =>
+  !general?.applianceName || general.applianceName === "AltaStor Appliance" ? "" : general.applianceName;
+
 function hydrate(): AppSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
   try {
@@ -228,7 +233,7 @@ function hydrate(): AppSettings {
     if (parsed?.v !== SETTINGS_VERSION || !parsed.settings) return DEFAULT_SETTINGS;
     const saved = parsed.settings;
     return {
-      general: { ...DEFAULT_SETTINGS.general, ...saved.general },
+      general: { ...DEFAULT_SETTINGS.general, ...saved.general, applianceName: savedServerName(saved.general) },
       appearance: { ...DEFAULT_SETTINGS.appearance, ...saved.appearance },
       notifications: {
         ...DEFAULT_SETTINGS.notifications,

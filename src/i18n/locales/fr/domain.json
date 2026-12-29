@@ -86,20 +86,20 @@
   },
   "worldMode": {
     "live": {
-      "title": "Connecté à l’appliance en direct",
+      "title": "Connecté au serveur de sauvegarde en direct",
       "description": "Vous consultez à présent le véritable backend."
     },
     "sim": {
       "title": "Basculé sur la simulation de démonstration",
-      "description": "Données de démonstration autonomes — l’appliance n’est pas affectée."
+      "description": "Données de démonstration autonomes — le serveur de sauvegarde n’est pas affecté."
     },
     "error": {
-      "title": "Impossible de joindre l’appliance",
-      "description": "Vérifiez que l’appliance est sous tension et joignable sur votre réseau, puis réessayez."
+      "title": "Impossible de joindre le serveur de sauvegarde",
+      "description": "Vérifiez que le serveur de sauvegarde est sous tension et joignable sur votre réseau, puis réessayez."
     },
     "unreachable": {
-      "title": "Appliance injoignable — affichage de données de démonstration",
-      "description": "Tout ce qui suit est un exemple autonome, pas vos systèmes. Vérifiez que l’appliance est sous tension et joignable, puis rechargez. {{shortcut}} → « Se connecter à l’appliance » pour réessayer."
+      "title": "Serveur de sauvegarde injoignable — affichage de données de démonstration",
+      "description": "Tout ce qui suit est un exemple autonome, pas vos systèmes. Vérifiez que le serveur de sauvegarde est sous tension et joignable, puis rechargez. {{shortcut}} → « Se connecter au serveur de sauvegarde » pour réessayer."
     }
   },
   "consistency": {

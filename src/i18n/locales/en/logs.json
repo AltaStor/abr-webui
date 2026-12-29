@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Logs",
-    "description": "The appliance's own system log, and the audit log of every command and user change."
+    "description": "The backup server's own system log, and the audit log of every command and user change."
   },
   "actions": {
     "refreshLog": "Refresh the system log",
@@ -33,9 +33,9 @@
     "lineCount_other": "{{formatted}} lines",
     "filteredToSources_one": " · filtered to {{count}} source",
     "filteredToSources_other": " · filtered to {{count}} sources",
-    "serverLogUnavailable": "Showing events derived from this console's data: the appliance's own log couldn't be read ({{reason}}).",
-    "serverLogUnreachable": "the appliance did not answer",
-    "serverLogMissing": "The appliance found no server log to read. It looked in: {{paths}}."
+    "serverLogUnavailable": "Showing events derived from this console's data: the backup server's own log couldn't be read ({{reason}}).",
+    "serverLogUnreachable": "the backup server did not answer",
+    "serverLogMissing": "The backup server found no server log to read. It looked in: {{paths}}."
   },
   "tabs": {
     "system": "System log",
@@ -85,6 +85,6 @@
     "newer": "Newer records",
     "older": "Older records",
     "note": "Every command from the console, the CLI, automation and the API is recorded with the role the user held at the time — allowed, denied or failed. Page loads in this console are not. Passwords, keys and tokens are masked before a record is written.",
-    "demo": "The demo has no audit log. Connect to a live appliance to read it."
+    "demo": "The demo has no audit log. Connect to a live server to read it."
   }
 }

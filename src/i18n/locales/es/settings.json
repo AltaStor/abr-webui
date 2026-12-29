@@ -7,7 +7,7 @@
     "description": "Configura la apariencia, las notificaciones y la seguridad de la consola.",
     "unreachable": {
       "title": "No se pudo leer la configuración de este dispositivo",
-      "description": "El appliance no pudo cargar sus ajustes. Los valores que aparecen a continuación pueden ser predeterminados o estar desactualizados. Los cambios no se pueden guardar hasta que los ajustes vuelvan a cargarse."
+      "description": "El servidor de copias no pudo cargar sus ajustes. Los valores que aparecen a continuación pueden ser predeterminados o estar desactualizados. Los cambios no se pueden guardar hasta que los ajustes vuelvan a cargarse."
     }
   },
   "rail": {
@@ -57,7 +57,7 @@
     "cores_other": "{{count}} núcleos"
   },
   "toast": {
-    "connectLive": "Conéctate a una appliance activa para usar esto.",
+    "connectLive": "Conéctate a un servidor de copias activo para usar esto.",
     "copyFailed": "No se pudo copiar al portapapeles"
   },
   "appearance": {
@@ -70,7 +70,7 @@
     },
     "theme": {
       "label": "Tema",
-      "description": "Oscuro por defecto: la appliance está más a gusto de noche.",
+      "description": "Oscuro por defecto: el servidor de copias está más a gusto de noche.",
       "dark": "Oscuro",
       "light": "Claro"
     },
@@ -147,8 +147,8 @@
       "hours_other": "{{count}} horas",
       "minutes_one": "{{count}} minuto",
       "minutes_other": "{{count}} minutos",
-      "limit": "Haya actividad o no, esta sesión termina a las {{time}}: el límite del appliance desde el inicio de sesión.",
-      "noLimit": "El appliance no fija un límite desde el inicio de sesión: una sesión activa sigue abierta."
+      "limit": "Haya actividad o no, esta sesión termina a las {{time}}: el límite del servidor de copias desde el inicio de sesión.",
+      "noLimit": "El servidor de copias no fija un límite desde el inicio de sesión: una sesión activa sigue abierta."
     },
     "certificate": {
       "title": "Certificado HTTPS",
@@ -244,7 +244,7 @@
       },
       "viewer": {
         "label": "Observador",
-        "blurb": "Solo lectura en toda la appliance"
+        "blurb": "Solo lectura en todo el servidor de copias"
       }
     },
     "userStatus": {
@@ -254,7 +254,7 @@
     },
     "users": {
       "title": "Usuarios",
-      "description": "Personas que pueden iniciar sesión en esta appliance y lo que pueden hacer.",
+      "description": "Personas que pueden iniciar sesión en este servidor de copias y lo que pueden hacer.",
       "invite": "Invitar usuario",
       "columns": {
         "user": "Usuario",
@@ -279,7 +279,7 @@
     },
     "removeUser": {
       "title": "¿Eliminar a {{name}}?",
-      "description": "Perderá el acceso a esta appliance de inmediato. Su historial de auditoría se conserva. Esto no se puede deshacer."
+      "description": "Perderá el acceso a este servidor de copias de inmediato. Su historial de auditoría se conserva. Esto no se puede deshacer."
     },
     "tokens": {
       "title": "Tokens de API",
@@ -334,10 +334,10 @@
       },
       "import": {
         "title": "Importar un archivo",
-        "description": "Recupere los trabajos y los puntos de restauración, con sus claves de cifrado, desde un archivo exportado aquí o en otro appliance: tras una reconstrucción, o en uno nuevo.",
+        "description": "Recupere los trabajos y los puntos de restauración, con sus claves de cifrado, desde un archivo exportado aquí o en otro servidor de copias: tras una reconstrucción, o en uno nuevo.",
         "open": "Importar archivo…",
         "dialogTitle": "Importar un archivo del catálogo",
-        "dialogDescription": "Los trabajos del archivo, los puntos de restauración con sus claves de cifrado, los repositorios, los entornos y los usuarios pasan al catálogo de este appliance.",
+        "dialogDescription": "Los trabajos del archivo, los puntos de restauración con sus claves de cifrado, los repositorios, los entornos y los usuarios pasan al catálogo de este servidor de copias.",
         "warning": "Los registros con el mismo ID se sobrescriben con los del archivo, y todo lo demás se conserva. Una cuenta con el mismo nombre que una del archivo se sustituye por ella y se cierra su sesión, también la suya si está entre ellas. La configuración del servidor del archivo no se aplica.",
         "fileLabel": "Archivo",
         "chooseFile": "Elegir archivo…",
@@ -351,7 +351,7 @@
         "refusal": {
           "wrong_password": "Esa contraseña no abre este archivo.",
           "invalid_export": "Este fichero no es un archivo del catálogo de la custodia de claves. {{detail}}",
-          "incompatible_export": "Este archivo procede de una versión que este appliance no puede importar. {{detail}}"
+          "incompatible_export": "Este archivo procede de una versión que este servidor de copias no puede importar. {{detail}}"
         },
         "done": "{{file}} importado.",
         "tables": {
@@ -387,28 +387,28 @@
   "vmware": {
     "title": "Acceso a VMware",
     "description": "Cómo AltaStor lee y escribe los discos de las VM de vCenter y ESXi. Todo entorno sin API ni biblioteca VDDK propias usa estos valores; la configuración avanzada de un entorno los sobrescribe.",
-    "liveOnly": "Conéctese a un appliance real para ver y cambiar cómo accede a los discos de VMware.",
+    "liveOnly": "Conéctese a un servidor de copias real para ver y cambiar cómo accede a los discos de VMware.",
     "loading": "Leyendo la configuración de acceso a VMware…",
     "loadFailed": "No se pudo leer la configuración de acceso a VMware.",
     "api": {
       "label": "API predeterminada",
-      "hint": "LibreVDDK lee y escribe los discos mediante la biblioteca VDDK que incluye AltaStor. VDDK usa el VDDK de VMware, cuya biblioteca indica abajo por su ruta completa. SOAP no necesita ninguna biblioteca en el appliance.",
+      "hint": "LibreVDDK lee y escribe los discos mediante la biblioteca VDDK que incluye AltaStor. VDDK usa el VDDK de VMware, cuya biblioteca indica abajo por su ruta completa. SOAP no necesita ninguna biblioteca en el servidor de copias.",
       "optionUnavailable": "{{api}} (no disponible)",
       "optionNotInstalled": "{{api}} (no instalado)"
     },
     "library": {
       "label": "Biblioteca VDDK predeterminada",
-      "hint": "La ruta completa de la libvixDiskLib.so de VMware en el appliance. Debe quedarse en la carpeta lib64 de su paquete VDDK: sus plugins de transporte solo se encuentran a través de esa carpeta.",
-      "found": "Encontradas en este appliance:",
+      "hint": "La ruta completa de la libvixDiskLib.so de VMware en el servidor de copias. Debe quedarse en la carpeta lib64 de su paquete VDDK: sus plugins de transporte solo se encuentran a través de esa carpeta.",
+      "found": "Encontradas en este servidor de copias:",
       "pathMissing": "Escriba la ruta completa de la biblioteca VDDK de VMware.",
-      "libreMissing": "LibreVDDK no está instalado en este appliance. Elija VDDK y escriba la ruta completa de la biblioteca de VMware, o elija SOAP.",
+      "libreMissing": "LibreVDDK no está instalado en este servidor de copias. Elija VDDK y escriba la ruta completa de la biblioteca de VMware, o elija SOAP.",
       "inEffect": "En vigor",
-      "missing": "el archivo no existe en el appliance",
-      "unsupported": "El abr-vmdk-tool de este appliance no puede cargar un archivo de biblioteca con nombre. Instale una versión más reciente de AltaStor para elegir uno; mientras tanto se usa la biblioteca del directorio VDDK."
+      "missing": "el archivo no existe en el servidor de copias",
+      "unsupported": "El abr-vmdk-tool de este servidor de copias no puede cargar un archivo de biblioteca con nombre. Instale una versión más reciente de AltaStor para elegir uno; mientras tanto se usa la biblioteca del directorio VDDK."
     },
     "directory": {
       "label": "Directorio VDDK",
-      "environment": "Definido con ABR_VMDK_TOOL_VDDK_DIR en el appliance. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so.",
+      "environment": "Definido con ABR_VMDK_TOOL_VDDK_DIR en el servidor de copias. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so.",
       "default": "La carpeta vddk junto a abr-vmdk-tool. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so."
     },
     "updateAll": {
@@ -433,13 +433,13 @@
   },
   "history": {
     "title": "Historial",
-    "description": "Cuánto tiempo conserva el appliance las sesiones terminadas y los registros de auditoría.",
+    "description": "Cuánto tiempo conserva el servidor de copias las sesiones terminadas y los registros de auditoría.",
     "loading": "Leyendo los límites del historial…",
     "loadFailed": "No se pudieron leer los límites del historial.",
     "sessions": {
       "title": "Historial de sesiones",
       "description": "Copias de seguridad, restauraciones y las demás ejecuciones terminadas que aparecen en Actividad. Las sesiones más antiguas se eliminan automáticamente; una sesión que aún se necesita, como la que nombra un punto de restauración, se conserva sea cual sea su antigüedad.",
-      "oneStaysOn": "Uno de los dos límites permanece activo: el appliance mantiene sus sesiones en memoria."
+      "oneStaysOn": "Uno de los dos límites permanece activo: el servidor de copias mantiene sus sesiones en memoria."
     },
     "audit": {
       "title": "Registro de auditoría",
@@ -527,6 +527,10 @@
     "appliance": {
       "title": "Servidor de copia de seguridad",
       "applianceName": "Nombre del servidor de copia de seguridad",
+      "defaultName": {
+        "appliance": "AltaStor Appliance",
+        "package": "Servidor de copias AltaStor"
+      },
       "hostname": "Nombre de host",
       "version": "Versión del servidor",
       "webuiBuild": "Compilación de la consola web",
@@ -538,7 +542,7 @@
       "memory": "Memoria",
       "probeFailed": "No se pudieron leer los detalles de hardware del dispositivo. Los campos que él reporta se muestran como «—».",
       "timezone": "Zona horaria",
-      "timezoneValue": "{{zone}}, fijada en el appliance"
+      "timezoneValue": "{{zone}}, fijada en el servidor de copias"
     },
     "license": {
       "title": "Recursos"
@@ -691,7 +695,7 @@
     "area": {
       "auth": "Inicio de sesión y sesión",
       "dashboard": "Panel",
-      "system": "Appliance",
+      "system": "Servidor de copias",
       "tls": "Certificado HTTPS",
       "user": "Usuarios",
       "role": "Roles",
@@ -744,7 +748,7 @@
   },
   "email": {
     "title": "Notificaciones por correo",
-    "description": "El appliance envía un correo a los destinatarios de abajo, a través de su servidor SMTP, cuando ocurre un evento elegido.",
+    "description": "El servidor de copias envía un correo a los destinatarios de abajo, a través de su servidor SMTP, cuando ocurre un evento elegido.",
     "enable": "Enviar notificaciones por correo",
     "on": "Activadas",
     "off": "Desactivadas",
@@ -756,9 +760,9 @@
       "hide": "Ocultar configuración"
     },
     "unsaved": "Sin guardar",
-    "liveOnly": "Conéctese a un appliance real para configurar las notificaciones por correo.",
+    "liveOnly": "Conéctese a un servidor de copias real para configurar las notificaciones por correo.",
     "loading": "Leyendo la configuración de correo…",
-    "loadFailed": "No se pudo leer la configuración de correo del appliance.",
+    "loadFailed": "No se pudo leer la configuración de correo del servidor de copias.",
     "saved": "Notificaciones por correo guardadas.",
     "saveFailed": "Configuración de correo no guardada",
     "lastChanged": "Último cambio por {{user}},",
@@ -774,7 +778,7 @@
         "none": "Nada se cifra, tampoco la contraseña. Solo para un relay en una red de confianza (normalmente el puerto 25)."
       },
       "verifyTls": "Verificar el certificado del servidor",
-      "verifyTlsOn": "El appliance debe confiar en el certificado y este debe nombrar a este servidor.",
+      "verifyTlsOn": "El servidor de copias debe confiar en el certificado y este debe nombrar a este servidor.",
       "verifyTlsOff": "Se acepta cualquier certificado, así que una máquina intermedia podría leer el correo y el inicio de sesión.",
       "timeout": "Tiempo de espera (segundos)",
       "timeoutHint": "Cuánto esperar al servidor, de 5 a 300."
@@ -783,13 +787,13 @@
       "title": "Autenticación",
       "password": "Usuario y contraseña",
       "none": "Ninguna",
-      "noneHint": "Para un relay que acepta correo del appliance sin iniciar sesión.",
+      "noneHint": "Para un relay que acepta correo del servidor de copias sin iniciar sesión.",
       "unencryptedWarning": "La conexión no está cifrada, así que el inicio de sesión viaja en claro. Elija STARTTLS o SSL/TLS.",
       "username": "Usuario",
       "passwordLabel": "Contraseña"
     },
     "secret": {
-      "stored": "Guardado en el appliance. Déjelo vacío para conservarlo.",
+      "stored": "Guardado en el servidor de copias. Déjelo vacío para conservarlo.",
       "keepPlaceholder": "•••••••• (guardado)",
       "willClear": "Se quita al guardar.",
       "remove": "Quitar",
@@ -834,7 +838,7 @@
       "sending": "Enviando…",
       "to": "Enviar la prueba a",
       "toPlaceholder": "Prueba a (por defecto: los destinatarios)",
-      "unreachable": "El appliance no respondió.",
+      "unreachable": "El servidor de copias no respondió.",
       "sent": "Correo de prueba enviado a {{to}} ({{ms}} ms).",
       "refused": "El servidor rechazó: {{list}}.",
       "checkInbox": "Compruebe que llegó; un filtro de spam aún podría retenerlo. Se usaron los cambios sin guardar, pero no se guardaron.",
@@ -882,8 +886,8 @@
     "saveFailed": "Configuración de {{name}} no guardada",
     "setup": "Cómo configurarlo",
     "apprise": {
-      "via": "Los mensajes salen a través de Apprise {{version}} en el appliance.",
-      "missing": "Apprise no está instalado en el appliance (el paquete apprise), así que no se puede enviar ningún mensaje. Pida que lo instalen; hasta entonces, las plataformas se pueden configurar, pero no activar ni probar."
+      "via": "Los mensajes salen a través de Apprise {{version}} en el servidor de copias.",
+      "missing": "Apprise no está instalado en el servidor de copias (el paquete apprise), así que no se puede enviar ningún mensaje. Pida que lo instalen; hasta entonces, las plataformas se pueden configurar, pero no activar ni probar."
     },
     "events": {
       "title": "Eventos que envían un mensaje",
@@ -901,7 +905,7 @@
         "delivery_refused": "El servicio rechazó el mensaje",
         "delivery_failed": "El servicio no aceptó el mensaje",
         "timed_out": "El envío tardó demasiado y se detuvo",
-        "apprise_missing": "Apprise no está instalado en el appliance",
+        "apprise_missing": "Apprise no está instalado en el servidor de copias",
         "apprise_not_started": "No se pudo iniciar Apprise",
         "apprise_url_refused": "Apprise no puede leer esta configuración",
         "apprise_failed": "Apprise falló",
@@ -938,11 +942,11 @@
   },
   "messaging": {
     "title": "Plataformas de mensajería",
-    "description": "Mensajes a Telegram, Slack, Discord o ntfy cuando ocurre un evento elegido, enviados a través de Apprise en el appliance.",
+    "description": "Mensajes a Telegram, Slack, Discord o ntfy cuando ocurre un evento elegido, enviados a través de Apprise en el servidor de copias.",
     "experimental": "Las plataformas de mensajería siguen en desarrollo. Su configuración puede cambiar en una versión posterior, o pueden retirarse, y un mensaje puede llegar tarde o no llegar. Mantenga el correo activado para las alertas que no puede perderse.",
-    "liveOnly": "Conéctese a un appliance real para configurar las plataformas de mensajería.",
+    "liveOnly": "Conéctese a un servidor de copias real para configurar las plataformas de mensajería.",
     "loading": "Leyendo las plataformas de mensajería…",
-    "loadFailed": "No se pudieron leer las plataformas de mensajería del appliance.",
+    "loadFailed": "No se pudieron leer las plataformas de mensajería del servidor de copias.",
     "add": "Añadir una plataforma",
     "addPlaceholder": "Elija una plataforma…",
     "allAdded": "Todas las plataformas están añadidas",
@@ -973,7 +977,7 @@
     "removeFailed": "{{name}} no se quitó",
     "removeDialog": {
       "title": "¿Quitar {{name}}?",
-      "description": "Su configuración y su {{secret}} se borran del appliance, y no se envía nada hasta que se vuelva a añadir. Su historial de envíos se conserva."
+      "description": "Su configuración y su {{secret}} se borran del servidor de copias, y no se envía nada hasta que se vuelva a añadir. Su historial de envíos se conserva."
     },
     "secret": {
       "telegram": "token del bot",

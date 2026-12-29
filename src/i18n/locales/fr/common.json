@@ -44,11 +44,11 @@
     "toast": {
       "requested": {
         "title": "Arrêt demandé",
-        "description": "L’appliance arrête {{job}} — l’exécution se termine au prochain point de contrôle."
+        "description": "Le serveur de sauvegarde arrête {{job}} — l’exécution se termine au prochain point de contrôle."
       },
       "failed": {
         "title": "Impossible d’arrêter l’exécution",
-        "description": "{{job}} est toujours en cours — l’appliance n’a pas accepté la demande. Réessayez dans un instant."
+        "description": "{{job}} est toujours en cours — le serveur de sauvegarde n’a pas accepté la demande. Réessayez dans un instant."
       }
     }
   },
@@ -82,18 +82,18 @@
     "back": "Retour au tableau de bord",
     "staleBuild": {
       "title": "Cette vue doit être rechargée",
-      "description": "L'appliance a été mise à jour pendant que cette console était ouverte : la page demandée n'est plus sur le serveur. Recharger permet de récupérer la version actuelle.",
+      "description": "Le serveur de sauvegarde a été mis à jour pendant que cette console était ouverte : la page demandée n'est plus sur le serveur. Recharger permet de récupérer la version actuelle.",
       "reload": "Recharger la console"
     }
   },
   "featureUnavailable": {
     "replication": {
-      "title": "La réplication n’est pas disponible sur cette appliance",
+      "title": "La réplication n’est pas disponible sur ce serveur de sauvegarde",
       "description": "Cette version sauvegarde et restaure ; elle ne maintient pas de réplique active sur un second hôte. Le lien que vous avez suivi provient d’une console qui le fait. Rien n’est cassé ni perdu : vos travaux de sauvegarde et vos points de restauration sont intacts."
     },
     "notPermitted": {
       "title": "Votre rôle n’inclut pas cette page",
-      "description": "L’appliance ne permet à chaque rôle que les fonctions qui lui sont attribuées, et rien de ce que montre cette page n’est attribué au vôtre. Si vous en avez besoin, demandez à un administrateur de changer votre rôle."
+      "description": "Le serveur de sauvegarde ne permet à chaque rôle que les fonctions qui lui sont attribuées, et rien de ce que montre cette page n’est attribué au vôtre. Si vous en avez besoin, demandez à un administrateur de changer votre rôle."
     }
   },
   "experimental": {

@@ -33,7 +33,7 @@
       "pool": "pool"
     },
     "caption": {
-      "staging": "Leyendo y preparando la imagen de origen en la appliance; la transferencia al host de destino comienza a continuación.",
+      "staging": "Leyendo y preparando la imagen de origen en el servidor de copias; la transferencia al host de destino comienza a continuación.",
       "onWire": " ({{rate}} en el enlace)",
       "incremental": "Reconstruyendo la imagen a <1>{{rate}}</1> lógicos: una copia incremental reemite la imagen completa desde el repositorio a través de localhost, por lo que no es el rendimiento del enlace ni de escritura en el repositorio.",
       "processing": "Procesando <1>{{rate}}</1> de la imagen del invitado; la escritura en el repositorio es la huella física tras la compresión.",

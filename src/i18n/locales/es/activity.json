@@ -126,7 +126,7 @@
     "emptyTitle": "Nada que mostrar",
     "emptyDescription": "Es posible que la ejecución haya salido de la ventana de actividad.",
     "removedEmptyTitle": "Ya no se conserva",
-    "removedEmptyDescription": "El appliance conserva las sesiones el tiempo que indica Configuración → Historial, y eliminó esta junto con su registro.",
+    "removedEmptyDescription": "El servidor de copias conserva las sesiones el tiempo que indica Configuración → Historial, y eliminó esta junto con su registro.",
     "progressLabel": "Progreso de {{job}}",
     "rate": {
       "staging": "Preparando origen",

@@ -248,7 +248,7 @@
     "removedToast": "Removed {{name}}",
     "removedDesc": "Its restore points are kept and remain restorable.",
     "removeErrorToast": "Couldn't remove the server",
-    "removeErrorDesc": "The appliance didn't confirm the removal. Nothing changed — try again.",
+    "removeErrorDesc": "The backup server didn't confirm the removal. Nothing changed — try again.",
     "removeConfirmTitle": "Remove {{name}}?",
     "removeConfirmDesc": "This unregisters the AltaStor agent and removes the server from Inventory. Jobs that scoped it stop covering it.",
     "removeKeptBold": "Its restore points are kept.",
@@ -345,7 +345,7 @@
     "registeredToast": "Registered {{name}}",
     "registeredDesc": "The agent is inventorying its disks and volumes. Add it to a backup job to start protecting it.",
     "errorToast": "Couldn't register the server",
-    "errorDesc": "The appliance couldn't reach that address or deploy the agent. Check the name and IP, then try again.",
+    "errorDesc": "The backup server couldn't reach that address or deploy the agent. Check the name and IP, then try again.",
     "title": "Register a physical server",
     "description": "AltaStor deploys its backup agent to the server and inventories its disks and volumes. Back it up bare-metal, per disk, or file-level — same as a VM, no hypervisor needed.",
     "nameLabel": "Server name / FQDN",
@@ -370,7 +370,7 @@
     "title": "Remove {{name}}?",
     "description": "Stops discovery and removes <1>{{hosts}} and {{vms}}</1> from Inventory. Existing restore points are kept and stay restorable.",
     "blockedDescription": "This environment can't be removed yet:",
-    "proxmoxNote": "AltaStor takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other appliances.",
+    "proxmoxNote": "AltaStor takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other backup servers.",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this environment — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this environment — repoint or remove them first.",
     "runsBlock_one": "<1>{{count}}</1> backup or restore is still running on this environment — remove it when the run has finished.",
@@ -429,7 +429,7 @@
       "setup": "Root's password is used once, over SSH, to set the cluster up for AltaStor; it is not kept. The setup:",
       "setupAgain": "Saving sets the cluster up again with this password, over SSH, and checks or renews what the first setup made; the password is not kept:",
       "setupKey": "installs AltaStor's own SSH key for root, which runs AltaStor's node helper and nothing else;",
-      "setupToken": "creates the role AltaStorBackup and the PVE user abr@pve, with an API token for this appliance;",
+      "setupToken": "creates the role AltaStorBackup and the PVE user abr@pve, with an API token for this backup server;",
       "setupPackage": "installs the abr-pve-backup package on every node that is up, with apt, so its dependencies come from the nodes' Debian repositories;",
       "setupStorage": "adds the backup storage abr.",
       "setupNeeds": "It can take a few minutes. Backups go to an S3 repository, an SMB repository or a shared local one, which every node must reach."
@@ -464,7 +464,7 @@
       "setupFailed": "The cluster could not be set up again: {{reason}}",
       "componentsLabel": "AltaStor components on the nodes",
       "componentsUnknown": "Not recorded yet: the cluster was set up before AltaStor kept the versions. Set it up again with root's password to record them.",
-      "componentsHint": "The abr-pve-backup package as the last setup found or installed it. Setting the cluster up again installs this appliance's version on nodes that have an older one."
+      "componentsHint": "The abr-pve-backup package as the last setup found or installed it. Setting the cluster up again installs this backup server's version on nodes that have an older one."
     },
     "save": "Save changes",
     "saving": "Saving…",
@@ -484,9 +484,9 @@
       "inherit": "Inherit from global (currently: {{api}})",
       "inheritUnknown": "Inherit from global",
       "libraryLabel": "VDDK library",
-      "libraryHint": "Full path of the vixDiskLib library file on the appliance. Leave it empty to inherit.",
+      "libraryHint": "Full path of the vixDiskLib library file on the backup server. Leave it empty to inherit.",
       "libraryNotUsed": "No VDDK library is used: this environment reaches its disks over SOAP.",
-      "libraryUnsupported": "This appliance's abr-vmdk-tool cannot load a named library file.",
+      "libraryUnsupported": "This backup server's abr-vmdk-tool cannot load a named library file.",
       "reset": "Reset to default",
       "inEffect": "In effect"
     }
@@ -515,7 +515,7 @@
     "oneFailedTitle": "Couldn’t rescan {{name}}",
     "oneFailedDesc": "Its inventory is unchanged.",
     "failedCause": "{{name}}: {{reason}}",
-    "noReason": "the appliance gave no reason",
+    "noReason": "the backup server gave no reason",
     "moreFailed_one": "…and {{count}} more.",
     "moreFailed_other": "…and {{count}} more."
   },
@@ -552,10 +552,10 @@
       "retentionDays_other": "{{count}} days",
       "note": "These come from the job and the target repository, not from this run — change them in <1>{{job}}</1> and they apply to every run, including this one."
     },
-    "jobScopeNote_one": "The appliance runs a synthetic full per job, so {{job}} will also merge the chain of {{count}} other VM it protects.",
-    "jobScopeNote_other": "The appliance runs a synthetic full per job, so {{job}} will also merge the chains of {{count}} other VMs it protects.",
+    "jobScopeNote_one": "The backup server runs a synthetic full per job, so {{job}} will also merge the chain of {{count}} other VM it protects.",
+    "jobScopeNote_other": "The backup server runs a synthetic full per job, so {{job}} will also merge the chains of {{count}} other VMs it protects.",
     "sourceDegraded": "{{repository}} is reporting problems. The merge reads every point in the chain, so it may take longer than usual or fail partway.",
-    "startFailed": "The appliance refused the run",
+    "startFailed": "The backup server refused the run",
     "start": "Start synthetic full",
     "starting": "Starting…",
     "runInBackground": "Run in background",
@@ -586,12 +586,12 @@
       "job-running": "{{job}} is running. Wait for it to finish — a merge started now would read a chain that is still being written to."
     },
     "failure": {
-      "generic": "The merge failed. The run's log has the appliance's account of it.",
+      "generic": "The merge failed. The run's log has the backup server's account of it.",
       "mismatchedDisks": "The restore points in this chain describe different disks — a disk was added to or removed from the VM partway through it. Run a full backup to start a new chain, then merge that.",
       "missingArtifacts": "Some restore points in this chain no longer have their stored backup files, so the chain can't be merged. Verify the repository, then run a full backup to start a fresh chain.",
       "outOfSpace": "The target repository ran out of space. A synthetic full needs room for a whole new full backup before the old points age out.",
-      "permissionDenied": "The appliance couldn't write to the target repository. Check the repository's credentials and the permissions on its storage.",
-      "repositoryGone": "A repository this merge needed is no longer registered on the appliance.",
+      "permissionDenied": "The backup server couldn't write to the target repository. Check the repository's credentials and the permissions on its storage.",
+      "repositoryGone": "A repository this merge needed is no longer registered on the backup server.",
       "destinationCollision": "The merged full would be written exactly where the chain it reads from is stored. Pick a different target repository.",
       "repositoryUnsupported": "The repository can't merge a backup chain. Synthetic fulls need a local, SMB or S3 repository.",
       "invalidChain": "The chain isn't in a state that can be merged: it has to start with a full backup and hold only incrementals after it.",
@@ -633,7 +633,7 @@
     "failed": "Lock failed",
     "lockedTip": "Locked against the hosts: the Hyper-V hosts and Proxmox VE nodes can read this backup but no longer change or delete it.",
     "lockedAt": "Locked {{when}}.",
-    "failedTip": "The backup is kept, but it could not be locked against the hosts, which may still change it. This appliance tries again in the background.",
+    "failedTip": "The backup is kept, but it could not be locked against the hosts, which may still change it. This backup server tries again in the background.",
     "failedAt": "Last attempt {{when}}."
   },
   "objectLock": {

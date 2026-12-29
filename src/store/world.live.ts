@@ -58,7 +58,7 @@ function apiFailureMessage(err: unknown): string {
   if (err instanceof api.ApiError) {
     return api.apiErrorMessage(err) ?? `Request failed (${err.status})`;
   }
-  return "Appliance unreachable";
+  return "Backup server unreachable";
 }
 
 /** A configuration backup request, with the appliance's refusal as a value. */
@@ -1115,7 +1115,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           }
           return { ok: false, reason: "error", message: api.apiErrorMessage(err) ?? `Request failed (${err.status})` };
         }
-        return { ok: false, reason: "error", message: "Appliance unreachable" };
+        return { ok: false, reason: "error", message: "Backup server unreachable" };
       }
     },
 
@@ -1315,7 +1315,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           }
           return { ok: false, reason: "error", message };
         }
-        return { ok: false, reason: "error", message: "Appliance unreachable" };
+        return { ok: false, reason: "error", message: "Backup server unreachable" };
       }
     },
 
@@ -1489,7 +1489,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           }
           return { ok: false, reason: "error", message: apiFailureMessage(err) };
         }
-        return { ok: false, reason: "error", message: "Appliance unreachable" };
+        return { ok: false, reason: "error", message: "Backup server unreachable" };
       }
     },
 
@@ -1600,7 +1600,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       } catch (err) {
         return {
           ok: false,
-          message: api.apiErrorMessage(err) ?? "Appliance unreachable",
+          message: api.apiErrorMessage(err) ?? "Backup server unreachable",
           checks: [],
         };
       }

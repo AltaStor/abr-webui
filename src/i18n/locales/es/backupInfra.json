@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Infraestructura de copias de seguridad",
-    "description": "Sus appliances AltaStor y el almacenamiento donde residen sus copias de seguridad: los nodos, arreglos y pools de la flota, y los repositorios a los que apuntan sus copias de seguridad.",
+    "description": "Sus servidores de copias AltaStor y el almacenamiento donde residen sus copias de seguridad: los nodos, arreglos y pools de la flota, y los repositorios a los que apuntan sus copias de seguridad.",
     "navAria": "Secciones de la infraestructura de copias de seguridad"
   },
   "sections": {
@@ -10,14 +10,14 @@
       "blurb": "Destinos de copia de seguridad y almacenamiento inmutable"
     },
     "appliances": {
-      "label": "Appliances",
+      "label": "Servidores de copias",
       "blurb": "Nodos, almacenamiento y niveles de AltaStor"
     }
   },
   "fleet": {
-    "count_one": "{{count}} appliance",
-    "count_other": "{{count}} appliances",
-    "addAppliance": "Añadir appliance",
+    "count_one": "{{count}} servidor de copias",
+    "count_other": "{{count}} servidores de copias",
+    "addAppliance": "Añadir servidor de copias",
     "thisConsole": "Esta consola",
     "healthy": "Correcto",
     "unreachable": "Inaccesible",
@@ -25,10 +25,10 @@
     "pools_one": "{{count}} pool",
     "pools_other": "{{count}} pools",
     "removedToast": "{{name}} eliminada",
-    "removedToastDescription": "El appliance sigue funcionando; simplemente ya no se muestra aquí.",
+    "removedToastDescription": "El servidor de copias sigue funcionando; simplemente ya no se muestra aquí.",
     "removeDialog": {
       "title": "¿Eliminar {{name}}?",
-      "body": "El appliance en <1>{{endpoint}}</1> sigue funcionando y conserva todos sus datos; solo desaparece de esta consola. Puede volver a añadirlo por su dirección en cualquier momento."
+      "body": "El servidor de copias en <1>{{endpoint}}</1> sigue funcionando y conserva todos sus datos; solo desaparece de esta consola. Puede volver a añadirlo por su dirección en cualquier momento."
     },
     "archiveTier": {
       "label": "Nivel de archivo",
@@ -43,15 +43,15 @@
     "never": "nunca",
     "registered": "registrado {{time}}",
     "openConsole": "Abrir consola",
-    "probeFailed": "Este appliance no respondió al último sondeo; se muestra su último estado conocido.",
-    "probeFailedSince": "Este appliance no respondió al último sondeo; se muestra su último estado conocido de {{time}}.",
-    "noStorage": "Aún no se ha informado de almacenamiento: actualice cuando el appliance termine el aprovisionamiento, o abra su consola para configurar el almacenamiento."
+    "probeFailed": "Este servidor de copias no respondió al último sondeo; se muestra su último estado conocido.",
+    "probeFailedSince": "Este servidor de copias no respondió al último sondeo; se muestra su último estado conocido de {{time}}.",
+    "noStorage": "Aún no se ha informado de almacenamiento: actualice cuando el servidor de copias termine el aprovisionamiento, o abra su consola para configurar el almacenamiento."
   },
   "legacy": {
     "localStorage": "Almacenamiento local",
     "allRepositories": "Todos los repositorios",
-    "noLocalPools": "Este appliance no tiene pools de almacenamiento local; sus repositorios residen en destinos externos.",
-    "unsupported": "La gestión de discos y RAID requiere una versión más reciente del appliance; se muestra el resumen de repositorios en su lugar."
+    "noLocalPools": "Este servidor de copias no tiene pools de almacenamiento local; sus repositorios residen en destinos externos.",
+    "unsupported": "La gestión de discos y RAID requiere una versión más reciente del servidor de copias; se muestra el resumen de repositorios en su lugar."
   },
   "repos": {
     "toolbar": "Los repositorios inmutables sellan cada punto de restauración durante una ventana fija, de modo que una cuenta comprometida no pueda alterarlo ni eliminarlo.",
@@ -82,12 +82,12 @@
     }
   },
   "addAppliance": {
-    "title": "Añadir appliance",
-    "description": "Despliegue primero AltaStor en el nuevo nodo y luego registre aquí su dirección. El appliance sigue gestionándose por sí mismo; esta consola muestra su estado y almacenamiento junto al de este.",
+    "title": "Añadir servidor de copias",
+    "description": "Despliegue primero AltaStor en el nuevo nodo y luego registre aquí su dirección. El servidor de copias sigue gestionándose por sí mismo; esta consola muestra su estado y almacenamiento junto al de este.",
     "addressLabel": "Dirección",
     "addressHint": "Host o host:puerto: el plano de control usa por defecto el puerto 4980.",
     "nameLabel": "Nombre (opcional)",
-    "namePlaceholder": "Por defecto, el nombre de host del appliance",
+    "namePlaceholder": "Por defecto, el nombre de host del servidor de copias",
     "probing": "Sondeando…",
     "registeredToast": "{{name}} registrada"
   },
@@ -108,7 +108,7 @@
     "createButton": "Crear arreglo",
     "createdToast": "Arreglo «{{name}}» creado",
     "createdToastDescription": "{{level}} · {{size}} utilizables. Aparece en el mapa como «aún sin pool».",
-    "buildStartedToast": "Construcción del arreglo iniciada en el appliance",
+    "buildStartedToast": "Construcción del arreglo iniciada en el servidor de copias",
     "buildStartedToastDescription": "mdadm lo está ensamblando ahora; aparece en el mapa en unos segundos. Si no, revise las alertas."
   },
   "diskAction": {
@@ -203,7 +203,7 @@
     },
     "rebuilding": "Reconstruyendo",
     "array": {
-      "osHint": "Reflejo del SO: contiene el propio appliance, nunca copias de seguridad",
+      "osHint": "Reflejo del SO: contiene el propio servidor de copias, nunca copias de seguridad",
       "unpooledHint": "Aún sin pool: ningún sistema de archivos usa este arreglo",
       "usable": "{{device}} · {{size}} utilizables",
       "rebuildLabel": "Reconstrucción {{percent}} %",
@@ -213,7 +213,7 @@
       "spotlightAria": "Destacar el arreglo {{name}} ({{id}})"
     },
     "disk": {
-      "notReportedAria": "Disco miembro (no informado por el appliance)",
+      "notReportedAria": "Disco miembro (no informado por el servidor de copias)",
       "ariaIn": "Disco {{slot}} — {{status}} en {{array}}",
       "aria": "Disco {{slot}} — {{status}}",
       "title": "{{slot}} · {{model}} · {{status}}",
@@ -227,7 +227,7 @@
       "days_one": "{{count}} día",
       "days_other": "{{count}} días",
       "smartErrors": "Errores SMART",
-      "smartNotCollected": "La telemetría SMART aún no se recopila de este appliance.",
+      "smartNotCollected": "La telemetría SMART aún no se recopila de este servidor de copias.",
       "replaceDisk": "Reemplazar disco",
       "markFailed": "Marcar como fallido",
       "markFailedHint": "Prepara el disco para su extracción: el arreglo se degrada y se reconstruye en un repuesto en caliente cuando hay uno disponible."

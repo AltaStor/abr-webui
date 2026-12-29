@@ -149,8 +149,8 @@
       "session_lock": "Sesiones bloqueadas",
       "exists": "La carpeta existe",
       "is_directory": "Es una carpeta",
-      "readable": "Legible por el appliance",
-      "writable": "Escribible por el appliance",
+      "readable": "Legible por el servidor de copias",
+      "writable": "Escribible por el servidor de copias",
       "permissions": "Permisos de la carpeta",
       "filesystem_probe": "Escritura de prueba",
       "storage_location_consistency": "Mismo almacenamiento que el registrado",
@@ -233,7 +233,7 @@
     "sessionsLocked": "Sesiones bloqueadas",
     "sessionsNotLocked": "Sesiones sin bloquear",
     "hostsAccount": "Hosts: {{account}}",
-    "lockBackground": "Las sesiones aún sin bloquear, y las que no se pudieron bloquear, las bloquea el appliance en segundo plano cada 15 minutos.",
+    "lockBackground": "Las sesiones aún sin bloquear, y las que no se pudieron bloquear, las bloquea el servidor de copias en segundo plano cada 15 minutos.",
     "maintenance": "Mantenimiento",
     "scanningIntegrity": "Analizando de nuevo",
     "verifying": "Verificando",
@@ -274,7 +274,7 @@
       "countLocked": "{{count}} bloqueadas",
       "countPending": "{{count}} aún sin bloquear",
       "countFailed": "{{count}} con bloqueo fallido",
-      "background": "el appliance las bloquea en segundo plano cada 15 minutos"
+      "background": "el servidor de copias las bloquea en segundo plano cada 15 minutos"
     },
     "immutability": "Inmutabilidad",
     "immutabilityOff": "Desactivada: las copias siguen siendo eliminables",
@@ -309,8 +309,8 @@
     "toast": {
       "failed": {
         "title": "No se pudo añadir el repositorio",
-        "description": "La appliance rechazó la solicitud — compruebe la ruta y la capacidad, y vuelva a intentarlo.",
-        "s3Description": "La appliance rechazó la solicitud — compruebe el bucket, el endpoint y las claves de acceso, y vuelva a intentarlo."
+        "description": "El servidor de copias rechazó la solicitud — compruebe la ruta y la capacidad, y vuelva a intentarlo.",
+        "s3Description": "El servidor de copias rechazó la solicitud — compruebe el bucket, el endpoint y las claves de acceso, y vuelva a intentarlo."
       },
       "shareOffline": {
         "title": "Repositorio añadido, pero el recurso compartido está sin conexión",
@@ -348,13 +348,13 @@
     "mountedByHandHint": "Déjelo desactivado y el servidor de copias montará el recurso por sí mismo, también tras un reinicio. Actívelo solo si montó usted el recurso, por ejemplo en /etc/fstab.",
     "mountPathHint": "La carpeta donde montó el mismo recurso compartido. Allí el servidor de copias guarda los manifiestos, fusiona las cadenas y verifica las copias.",
     "smbNotMounted": "¿Está montado el recurso en {{path}}? Un recurso sin montar aparece como una carpeta que no existe. Móntelo ahí, o desactive «El recurso ya está montado en este servidor» y el servidor de copias lo montará por sí mismo.",
-    "sharedHint": "Este appliance comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V y los nodos Proxmox VE puedan hacer copias en ella.",
+    "sharedHint": "Este servidor de copias comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V y los nodos Proxmox VE puedan hacer copias en ella.",
     "mountPathRequired": "Introduzca la carpeta donde está montado el recurso.",
     "shareCredentials": "Credenciales del recurso compartido",
     "username": "Nombre de usuario",
     "password": "Contraseña",
     "domainLabel": "Dominio / grupo de trabajo <1>(opcional)</1>",
-    "credentialsNote": "Se utilizan para montar el recurso compartido SMB/CIFS. La contraseña se almacena en el almacén de credenciales de la appliance y no se vuelve a mostrar.",
+    "credentialsNote": "Se utilizan para montar el recurso compartido SMB/CIFS. La contraseña se almacena en el almacén de credenciales del servidor de copias y no se vuelve a mostrar.",
     "storageMode": "Modo de almacenamiento",
     "mode": {
       "deduplicated": {
@@ -368,7 +368,7 @@
     },
     "storageModeNote": "Desactive la deduplicación cuando el recurso compartido esté en una appliance/NAS de deduplicación, o cuando unas restauraciones más rápidas y una menor CPU importen más que el espacio.",
     "adding": "Añadiendo…",
-    "checking": "El appliance está comprobando el repositorio. En un servidor lento, o con una cuenta de host, puede tardar unos minutos.",
+    "checking": "El servidor de copias está comprobando el repositorio. En un servidor lento, o con una cuenta de host, puede tardar unos minutos.",
     "blocker": {
       "name": "Corrija el nombre para añadir el repositorio.",
       "s3Location": "Introduzca el bucket y la región.",
@@ -399,7 +399,7 @@
       "verifyTlsAria": "Verificar el certificado TLS del endpoint",
       "immutability": {
         "label": "Copias de seguridad inmutables (Object Lock)",
-        "hint": "Cada copia escrita aquí queda bloqueada en el bucket durante el periodo de retención y no puede eliminarse ni sobrescribirse hasta que expire: ni por esta appliance ni por quien se haga con sus credenciales.",
+        "hint": "Cada copia escrita aquí queda bloqueada en el bucket durante el periodo de retención y no puede eliminarse ni sobrescribirse hasta que expire: ni por este servidor de copias ni por quien se haga con sus credenciales.",
         "aria": "Escribir copias de seguridad con retención de S3 Object Lock",
         "modeLabel": "Modo de bloqueo",
         "mode": {
@@ -408,7 +408,7 @@
         },
         "modeHint": {
           "governance": "Una cuenta con el permiso de omisión aún puede levantar un bloqueo antes de tiempo. Protege frente a una cuenta de copia comprometida y deja una salida a un administrador deliberado.",
-          "compliance": "Nadie puede acortar ni retirar un bloqueo antes de que expire: ni la appliance ni la cuenta raíz. El almacenamiento se paga hasta que caduque el último bloqueo."
+          "compliance": "Nadie puede acortar ni retirar un bloqueo antes de que expire: ni el servidor de copias ni la cuenta raíz. El almacenamiento se paga hasta que caduque el último bloqueo."
         },
         "retentionLabel": "Bloquear durante (días)",
         "retentionInvalid": "Introduzca un número entero de días entre 1 y {{max}}.",
@@ -438,7 +438,7 @@
       }
     },
     "title": "¿Eliminar {{name}}?",
-    "description": "El repositorio se quita de este appliance, se desmonta y deja de compartirse si lo estaba, y ningún trabajo puede guardar en él. La carpeta o el bucket no se borran, y los archivos que queden en ellos se conservan. No se puede deshacer, pero el mismo almacenamiento puede añadirse de nuevo.",
+    "description": "El repositorio se quita de este servidor de copias, se desmonta y deja de compartirse si lo estaba, y ningún trabajo puede guardar en él. La carpeta o el bucket no se borran, y los archivos que queden en ellos se conservan. No se puede deshacer, pero el mismo almacenamiento puede añadirse de nuevo.",
     "blockedDescription": "Este repositorio todavía no se puede eliminar:",
     "jobsBlock_one": "<1>{{count}}</1> trabajo aún tiene como destino este repositorio — rediríjalo o elimínelo primero.",
     "jobsBlock_other": "<1>{{count}}</1> trabajos aún tienen como destino este repositorio — rediríjalos o elimínelos primero.",
@@ -509,15 +509,15 @@
     "passwordUnchanged": "Sin cambios",
     "passwordRequired": "Introduzca la contraseña de la cuenta.",
     "accountRequired": "Introduzca la cuenta con la que el servidor de copias monta el recurso.",
-    "accountHint": "El appliance abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. Sin cuenta, solo los trabajos de VMware pueden usar el recurso. Solo un recurso que este mismo appliance sirve con Samba debe escribir como el usuario con el que se ejecuta el appliance (force user); un recurso para una cuenta de host no debe tener force user.",
+    "accountHint": "El servidor de copias abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. Sin cuenta, solo los trabajos de VMware pueden usar el recurso. Solo un recurso que este mismo servidor de copias sirve con Samba debe escribir como el usuario con el que se ejecuta el servidor de copias (force user); un recurso para una cuenta de host no debe tener force user.",
     "accountHintMounted": "El servidor de copias monta el recurso con esta cuenta, y los hosts también lo abren con ella, salvo que se indique abajo una cuenta de host. La cuenta necesita acceso de escritura y el servidor de archivos debe ofrecer SMB 3.1.1 con cifrado. Un recurso de Samba para una cuenta de host no debe tener force user.",
     "host": {
       "label": "Cuenta de host",
-      "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este appliance. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",
+      "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este servidor de copias. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",
       "usernameLabel": "Cuenta",
       "remove": "Quitar la cuenta de host",
       "keep": "Mantener la cuenta de host",
-      "checkHint": "Al guardarla, el appliance comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
+      "checkHint": "Al guardarla, el servidor de copias comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
       "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio, que puede cambiar y borrar todas las copias que hay aquí. Las sesiones nuevas no se bloquean y las ya bloqueadas dejan de estar protegidas.",
       "problem": {
         "hostPassword": "Introduzca la contraseña de la cuenta de host.",

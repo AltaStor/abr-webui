@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Journaux",
-    "description": "Le journal système de l’appliance et le journal d’audit de chaque commande et modification d’utilisateur."
+    "description": "Le journal système du serveur de sauvegarde et le journal d’audit de chaque commande et modification d’utilisateur."
   },
   "actions": {
     "refreshLog": "Actualiser le journal système",
@@ -33,9 +33,9 @@
     "lineCount_other": "{{formatted}} lignes",
     "filteredToSources_one": " · filtré sur {{count}} source",
     "filteredToSources_other": " · filtré sur {{count}} sources",
-    "serverLogUnavailable": "Affichage d’événements déduits des données de cette console : le journal de l’appliance n’a pas pu être lu ({{reason}}).",
-    "serverLogUnreachable": "l’appliance n’a pas répondu",
-    "serverLogMissing": "L’appliance n’a trouvé aucun journal serveur. Elle a cherché dans : {{paths}}."
+    "serverLogUnavailable": "Affichage d’événements déduits des données de cette console : le journal du serveur de sauvegarde n’a pas pu être lu ({{reason}}).",
+    "serverLogUnreachable": "le serveur de sauvegarde n’a pas répondu",
+    "serverLogMissing": "Le serveur de sauvegarde n’a trouvé aucun journal serveur. Il a cherché dans : {{paths}}."
   },
   "tabs": {
     "system": "Journal système",
@@ -85,6 +85,6 @@
     "newer": "Entrées plus récentes",
     "older": "Entrées plus anciennes",
     "note": "Chaque commande de la console, de la CLI, de l’automatisation et de l’API est enregistrée avec le rôle de l’utilisateur à ce moment — autorisée, refusée ou échouée. Les chargements de page de cette console ne le sont pas. Mots de passe, clés et jetons sont masqués avant l’écriture.",
-    "demo": "La démo n’a pas de journal d’audit. Connectez-vous à une appliance active pour le lire."
+    "demo": "La démo n’a pas de journal d’audit. Connectez-vous à un serveur de sauvegarde actif pour le lire."
   }
 }

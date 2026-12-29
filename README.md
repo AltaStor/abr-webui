@@ -10,7 +10,7 @@ API and renders no data of its own.
 
 ## Features
 
-- **Dashboard** — appliance health and backup posture at a glance
+- **Dashboard** — backup server health and backup posture at a glance
 - **Backups** (`/jobs`) — backup jobs and the restore points they produce,
   backup copy jobs that copy them into another repository, and replication
   jobs that keep a replica of a VM on a target host
@@ -20,20 +20,20 @@ API and renders no data of its own.
   and Proxmox VE clusters, and the VMs they run
 - **Repositories** — local, SMB and S3 repositories (with Object Lock), and the
   default one new backup jobs start on
-- **Logs** — the appliance's system log and audit log, and the support bundle
+- **Logs** — the backup server's system log and audit log, and the support bundle
 - **Settings** — appearance (date and time formats), notifications (e-mail and
   messaging platforms), security (sign-out, two-factor sign-in, HTTPS
   certificate, encryption key escrow), VMware access, users and roles, about
 - **Auth**, **Setup** — sign-in and first-run setup
 
-What each user sees and can do follows their role on the appliance (see
-`doc/RBAC.md` in `abr-core`); the appliance enforces it either way.
+What each user sees and can do follows their role on the backup server (see
+`doc/RBAC.md` in `abr-core`); the server enforces it either way.
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 ## Times and time zones
 
-Every time the console prints is **server time**, the appliance's own time
+Every time the console prints is **server time**, the backup server's own time
 zone, written without a zone label ("4 Nov 2026 01:00"); the top bar names that
 zone once ("Server time 16:08 · City (UTC+2)"). Hover a time to see the
 same moment in UTC, and on your computer when your computer is on another
@@ -50,7 +50,7 @@ The console signs you out after the inactivity time set in Settings →
 Security (a click, key press, scroll or page change counts as activity; the
 console's own background refreshes don't), warns a minute before, and says on
 the sign-in page why the session ended. A session also ends a fixed time after
-sign-in, whatever the activity (the appliance's `ABR_WEB_SESSION_LIFETIME_SECONDS`),
+sign-in, whatever the activity (the server's `ABR_WEB_SESSION_LIFETIME_SECONDS`),
 with a warning five minutes before. Two-factor sign-in with an authenticator
 app is switched on per user in Settings → Security; the shield in the top bar
 shows whether it is on.

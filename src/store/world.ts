@@ -243,13 +243,13 @@ async function activate(mode: WorldMode, allowFallback: boolean): Promise<void> 
       // instead (see the banner in Providers.tsx) and leave the world empty.
       useWorldStore.setState({
         apiVersionError:
-          apiErrorMessage(err) ?? "The console and appliance API versions are incompatible.",
+          apiErrorMessage(err) ?? "The console and server API versions are incompatible.",
       });
       if (allowFallback) return; // boot: best-effort, the banner already reports it
       throw err; // explicit switch: let the caller know it didn't take
     }
     if (mode === "live" && allowFallback) {
-      console.warn("[world] appliance unreachable — falling back to demo simulation:", err);
+      console.warn("[world] backup server unreachable — falling back to demo simulation:", err);
       toast.info(i18n.t("domain:worldMode.unreachable.title"), {
         description: i18n.t("domain:worldMode.unreachable.description", { shortcut: paletteShortcut() }),
         duration: 8000,

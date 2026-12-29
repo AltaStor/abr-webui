@@ -121,7 +121,7 @@
       },
       "deleteFailed": {
         "title": "{{name}} konnte nicht gelöscht werden",
-        "description": "Die Appliance hat nicht bestätigt — der Job bleibt unverändert."
+        "description": "Der Backup-Server hat nicht bestätigt — der Job bleibt unverändert."
       },
       "bulkStarted": {
         "title_one": "{{count}} Job gestartet",
@@ -140,7 +140,7 @@
       },
       "bulkDeletedPartial": {
         "title": "{{deleted}} von {{total}} Jobs gelöscht",
-        "description": "Die Appliance hat die übrigen nicht bestätigt — sie bleiben unverändert."
+        "description": "Der Backup-Server hat die übrigen nicht bestätigt — sie bleiben unverändert."
       }
     }
   },
@@ -262,7 +262,7 @@
       "successRemoved": "Von {{target}} entfernt. „{{job}}“ befüllt bei seinem nächsten Lauf ein vollständiges Replikat neu.",
       "successCleared": "Der Replikat-Eintrag wurde entfernt. „{{job}}“ befüllt bei seinem nächsten Lauf ein neues Replikat.",
       "errorTitle": "Replikat konnte nicht gelöscht werden",
-      "errorBody": "Die Appliance hat das Löschen nicht bestätigt. Es wurde nichts entfernt — versuchen Sie es erneut."
+      "errorBody": "Der Backup-Server hat das Löschen nicht bestätigt. Es wurde nichts entfernt — versuchen Sie es erneut."
     }
   },
   "confirm": {

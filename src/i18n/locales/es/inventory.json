@@ -248,7 +248,7 @@
     "removedToast": "{{name}} quitado",
     "removedDesc": "Sus puntos de restauración se conservan y siguen siendo restaurables.",
     "removeErrorToast": "No se pudo quitar el servidor",
-    "removeErrorDesc": "La appliance no confirmó la eliminación. No se cambió nada — inténtalo de nuevo.",
+    "removeErrorDesc": "El servidor de copias no confirmó la eliminación. No se cambió nada — inténtalo de nuevo.",
     "removeConfirmTitle": "¿Quitar {{name}}?",
     "removeConfirmDesc": "Esto da de baja el agente de AltaStor y quita el servidor del inventario. Los trabajos que lo incluían dejan de cubrirlo.",
     "removeKeptBold": "Sus puntos de restauración se conservan.",
@@ -338,7 +338,7 @@
     "registeredToast": "{{name}} registrado",
     "registeredDesc": "El agente está inventariando sus discos y volúmenes. Añádelo a un trabajo de copia de seguridad para empezar a protegerlo.",
     "errorToast": "No se pudo registrar el servidor",
-    "errorDesc": "La appliance no pudo alcanzar esa dirección ni desplegar el agente. Comprueba el nombre y la IP, y vuelve a intentarlo.",
+    "errorDesc": "El servidor de copias no pudo alcanzar esa dirección ni desplegar el agente. Comprueba el nombre y la IP, y vuelve a intentarlo.",
     "title": "Registrar un servidor físico",
     "description": "AltaStor despliega su agente de copia de seguridad en el servidor e inventaría sus discos y volúmenes. Haz copia de seguridad bare-metal, por disco o a nivel de archivos — igual que una VM, sin necesidad de hipervisor.",
     "nameLabel": "Nombre del servidor / FQDN",
@@ -362,7 +362,7 @@
     "title": "¿Quitar {{name}}?",
     "description": "Detiene la detección y quita <1>{{hosts}} y {{vms}}</1> del inventario. Los puntos de restauración existentes se conservan y siguen siendo restaurables.",
     "blockedDescription": "Este entorno aún no se puede quitar:",
-    "proxmoxNote": "AltaStor retira del clúster su token de API y su clave SSH. El usuario de PVE abr@pve, su rol, el paquete abr-pve-backup y el almacenamiento abr se quedan, para otros appliances.",
+    "proxmoxNote": "AltaStor retira del clúster su token de API y su clave SSH. El usuario de PVE abr@pve, su rol, el paquete abr-pve-backup y el almacenamiento abr se quedan, para otros servidores de copias.",
     "jobsBlock_one": "<1>{{count}}</1> trabajo aún tiene como destino este entorno — rediríjalo o elimínelo primero.",
     "jobsBlock_other": "<1>{{count}}</1> trabajos aún tienen como destino este entorno — rediríjalos o elimínelos primero.",
     "runsBlock_one": "<1>{{count}}</1> copia de seguridad o restauración sigue en curso en este entorno: quítelo cuando la ejecución haya terminado.",
@@ -421,7 +421,7 @@
       "setup": "La contraseña de root se usa una vez, por SSH, para configurar el clúster para AltaStor; no se guarda. La configuración:",
       "setupAgain": "Al guardar, el clúster se vuelve a configurar con esta contraseña, por SSH, y se comprueba o renueva lo que hizo la primera configuración; la contraseña no se guarda:",
       "setupKey": "instala la clave SSH propia de AltaStor para root, que solo ejecuta el asistente de nodo de AltaStor;",
-      "setupToken": "crea el rol AltaStorBackup y el usuario de PVE abr@pve, con un token de API para este appliance;",
+      "setupToken": "crea el rol AltaStorBackup y el usuario de PVE abr@pve, con un token de API para este servidor de copias;",
       "setupPackage": "instala el paquete abr-pve-backup con apt en cada nodo activo, de modo que sus dependencias vienen de los repositorios de Debian de los nodos;",
       "setupStorage": "añade el almacenamiento de copias abr.",
       "setupNeeds": "Puede tardar unos minutos. Las copias van a un repositorio S3, a un repositorio SMB o a uno local compartido, al que debe llegar cada nodo."
@@ -451,7 +451,7 @@
       "setupFailed": "No se pudo volver a configurar el clúster: {{reason}}",
       "componentsLabel": "Componentes de AltaStor en los nodos",
       "componentsUnknown": "Aún no registrado: el clúster se configuró antes de que AltaStor guardara las versiones. Vuelva a configurarlo con la contraseña de root para registrarlas.",
-      "componentsHint": "El paquete abr-pve-backup tal como la última configuración lo encontró o instaló. Configurar el clúster de nuevo instala la versión de este appliance en los nodos que tienen una más antigua."
+      "componentsHint": "El paquete abr-pve-backup tal como la última configuración lo encontró o instaló. Configurar el clúster de nuevo instala la versión de este servidor de copias en los nodos que tienen una más antigua."
     },
     "skipTlsLabel": "Omitir la verificación TLS",
     "description": "Actualice los datos de conexión que AltaStor usa para acceder a este entorno.",
@@ -476,9 +476,9 @@
       "inherit": "Heredar del global (actualmente: {{api}})",
       "inheritUnknown": "Heredar del global",
       "libraryLabel": "Biblioteca VDDK",
-      "libraryHint": "Ruta completa del archivo de biblioteca vixDiskLib en el appliance. Déjela vacía para heredarla.",
+      "libraryHint": "Ruta completa del archivo de biblioteca vixDiskLib en el servidor de copias. Déjela vacía para heredarla.",
       "libraryNotUsed": "No se usa ninguna biblioteca VDDK: este entorno accede a sus discos por SOAP.",
-      "libraryUnsupported": "El abr-vmdk-tool de este appliance no puede cargar un archivo de biblioteca con nombre.",
+      "libraryUnsupported": "El abr-vmdk-tool de este servidor de copias no puede cargar un archivo de biblioteca con nombre.",
       "reset": "Restablecer valor predeterminado",
       "inEffect": "En vigor"
     }
@@ -507,7 +507,7 @@
     "oneFailedTitle": "No se pudo reescanear {{name}}",
     "oneFailedDesc": "Su inventario no ha cambiado.",
     "failedCause": "{{name}}: {{reason}}",
-    "noReason": "la appliance no indicó el motivo",
+    "noReason": "el servidor de copias no indicó el motivo",
     "moreFailed_one": "…y {{count}} más.",
     "moreFailed_other": "…y {{count}} más."
   },
@@ -618,7 +618,7 @@
     "failed": "Bloqueo fallido",
     "lockedTip": "Bloqueada frente a los hosts: los hosts Hyper-V y los nodos de Proxmox VE pueden leer esta copia, pero ya no cambiarla ni borrarla.",
     "lockedAt": "Bloqueada {{when}}.",
-    "failedTip": "La copia se conserva, pero no se pudo bloquear frente a los hosts, que aún pueden cambiarla. El appliance lo vuelve a intentar en segundo plano.",
+    "failedTip": "La copia se conserva, pero no se pudo bloquear frente a los hosts, que aún pueden cambiarla. El servidor de copias lo vuelve a intentar en segundo plano.",
     "failedAt": "Último intento {{when}}."
   },
   "objectLock": {

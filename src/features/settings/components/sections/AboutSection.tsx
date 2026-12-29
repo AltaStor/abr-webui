@@ -124,7 +124,12 @@ export function AboutSection() {
   const identity: { icon: LucideIcon; label: string; value: string; mono?: boolean; title?: string }[] = [
     // Name and hostname are configuration, not hardware: the appliance's own
     // hostname wins, the configured one stands in, UNKNOWN if neither is set.
-    { icon: Server, label: t("about.appliance.applianceName"), value: general.applianceName || UNKNOWN },
+    {
+      icon: Server,
+      label: t("about.appliance.applianceName"),
+      // Without a name of its own the server goes by what it is (ABR-1058).
+      value: general.applianceName || (pending ?? t(`about.appliance.defaultName.${info?.installation ?? "package"}`)),
+    },
     {
       icon: Globe,
       label: t("about.appliance.hostname"),

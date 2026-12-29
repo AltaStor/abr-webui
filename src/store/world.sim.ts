@@ -93,7 +93,7 @@ const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(_id++).toString(3
  *  share and account names. */
 const simToken = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 /** The hidden share and account the appliance makes for a shared local repository. */
-const simShare = () => ({ server: "abr-appliance.local", share: `abr-${simToken()}$`, username: `abr-smb-${simToken()}` });
+const simShare = () => ({ server: "abr-server.local", share: `abr-${simToken()}$`, username: `abr-smb-${simToken()}` });
 const nowIso = () => new Date().toISOString();
 
 /**
@@ -1994,7 +1994,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       if (!before || before.type !== "local") {
         return Promise.resolve<RepositoryWriteResult>({
           ok: false,
-          message: "Only a local repository is shared from this appliance",
+          message: "Only a local repository is shared from this backup server",
           checks: [],
         });
       }

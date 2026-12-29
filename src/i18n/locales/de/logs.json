@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Protokolle",
-    "description": "Das Systemprotokoll der Appliance und das Audit-Protokoll aller Befehle und Benutzeränderungen."
+    "description": "Das Systemprotokoll des Backup-Servers und das Audit-Protokoll aller Befehle und Benutzeränderungen."
   },
   "actions": {
     "refreshLog": "Systemprotokoll aktualisieren",
@@ -33,9 +33,9 @@
     "lineCount_other": "{{formatted}} Zeilen",
     "filteredToSources_one": " · gefiltert nach {{count}} Quelle",
     "filteredToSources_other": " · gefiltert nach {{count}} Quellen",
-    "serverLogUnavailable": "Es werden aus den Daten dieser Konsole abgeleitete Ereignisse angezeigt: Das Protokoll der Appliance konnte nicht gelesen werden ({{reason}}).",
-    "serverLogUnreachable": "die Appliance hat nicht geantwortet",
-    "serverLogMissing": "Die Appliance hat kein Serverprotokoll gefunden. Gesucht wurde in: {{paths}}."
+    "serverLogUnavailable": "Es werden aus den Daten dieser Konsole abgeleitete Ereignisse angezeigt: Das Protokoll des Backup-Servers konnte nicht gelesen werden ({{reason}}).",
+    "serverLogUnreachable": "der Backup-Server hat nicht geantwortet",
+    "serverLogMissing": "Der Backup-Server hat kein Serverprotokoll gefunden. Gesucht wurde in: {{paths}}."
   },
   "tabs": {
     "system": "Systemprotokoll",
@@ -85,6 +85,6 @@
     "newer": "Neuere Einträge",
     "older": "Ältere Einträge",
     "note": "Jeder Befehl aus der Konsole, der CLI, Automatisierung und der API wird mit der Rolle aufgezeichnet, die der Benutzer zu diesem Zeitpunkt hatte – erlaubt, verweigert oder fehlgeschlagen. Seitenaufrufe in dieser Konsole nicht. Passwörter, Schlüssel und Token werden vor dem Schreiben maskiert.",
-    "demo": "Die Demo hat kein Audit-Protokoll. Verbinden Sie sich mit einer Live-Appliance, um es zu lesen."
+    "demo": "Die Demo hat kein Audit-Protokoll. Verbinden Sie sich mit einer Live-Server, um es zu lesen."
   }
 }

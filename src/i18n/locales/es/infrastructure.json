@@ -7,8 +7,8 @@
   "connected": "Conectado",
   "disconnected": "Desconectado",
   "error": {
-    "rejected": "La appliance rechazó la solicitud (HTTP {{status}}).",
-    "unreachable": "La appliance no es accesible."
+    "rejected": "El servidor de copias rechazó la solicitud (HTTP {{status}}).",
+    "unreachable": "El servidor de copias no es accesible."
   },
   "deploy": {
     "stages": {
@@ -73,7 +73,7 @@
       "hyperv": {
         "title": "Conectar un host o clúster de Hyper-V",
         "endpointLabel": "Dirección del host o clúster",
-        "blurb": "AltaStor registra el host de Hyper-V y detecta sus VMs. En la appliance en producción, un host se incorpora implementando el agente de copia de seguridad RCT por SSH."
+        "blurb": "AltaStor registra el host de Hyper-V y detecta sus VMs. En el servidor de copias en producción, un host se incorpora implementando el agente de copia de seguridad RCT por SSH."
       }
     },
     "titleFallback": "Conectar una fuente",
@@ -92,8 +92,8 @@
     "doneTitle": "{{name}} conectada — {{hosts}}, {{vms}} detectadas",
     "doneDesc": "Ahora están en su inventario, todas sin protección: seleccione la fuente en el árbol del estate para ver sus VMs y luego cree un trabajo de copia de seguridad para empezar a protegerlas.",
     "errorTitle": "No se pudo conectar",
-    "errorDefault": "La appliance no pudo conectarse a ese endpoint.",
-    "errorUnreachable": "La appliance no pudo alcanzar ese endpoint. Compruebe la dirección y las credenciales e inténtelo de nuevo.",
+    "errorDefault": "El servidor de copias no pudo conectarse a ese endpoint.",
+    "errorUnreachable": "El servidor de copias no pudo alcanzar ese endpoint. Compruebe la dirección y las credenciales e inténtelo de nuevo.",
     "connect": "Conectar y detectar",
     "connectingButton": "Conectando…",
     "toastConnected": "{{name}} conectada",
@@ -108,9 +108,9 @@
       "password": "Contraseña",
       "advanced": "Avanzado",
       "port": "Puerto de la API del agente",
-      "portHelp": "El puerto en el que escucha el agente. AltaStor lo abre en el firewall del host, limitado a la appliance. Predeterminado {{port}}.",
+      "portHelp": "El puerto en el que escucha el agente. AltaStor lo abre en el firewall del host, limitado al servidor de copias. Predeterminado {{port}}.",
       "portError": "Introduzca un puerto entre 1 y 65535.",
-      "credentialsNote": "Las credenciales se usan una sola vez, por SSH, para instalar el servicio. Después, AltaStor se autentica con una clave por host vinculada a esta appliance: no necesitará esta contraseña de nuevo.",
+      "credentialsNote": "Las credenciales se usan una sola vez, por SSH, para instalar el servicio. Después, AltaStor se autentica con una clave por host vinculada a este servidor de copias: no necesitará esta contraseña de nuevo.",
       "credentialsNoteOndemand": " Luego SSH queda bloqueado en el host; vuelva a habilitarlo antes de una futura actualización o eliminación.",
       "deploying": "Implementando el agente en <1>{{host}}</1>…",
       "deployedHealthy": "El agente está instalado y reporta un estado correcto.",
@@ -124,8 +124,8 @@
     "toastConnected": "Host de Hyper-V conectado",
     "startError": {
       "inProgress": "Ya hay una implementación en curso para este host.",
-      "rejected": "La appliance rechazó la implementación (HTTP {{status}}).",
-      "unreachable": "No se pudo alcanzar la appliance para iniciar la implementación."
+      "rejected": "El servidor de copias rechazó la implementación (HTTP {{status}}).",
+      "unreachable": "No se pudo alcanzar el servidor de copias para iniciar la implementación."
     },
     "successFallback": "Host conectado — VMs detectadas.",
     "ssh": {

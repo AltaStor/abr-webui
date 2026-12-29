@@ -24,7 +24,7 @@
       "pool": "pool"
     },
     "caption": {
-      "staging": "Reading and staging the source image on the appliance — the transfer to the target host starts next.",
+      "staging": "Reading and staging the source image on the backup server — the transfer to the target host starts next.",
       "onWire": " ({{rate}} on the wire)",
       "incremental": "Reconstructing image at <1>{{rate}}</1> logical — an incremental re-emits the full image from the repository over localhost, so this isn’t wire or repo-write throughput.",
       "processing": "Processing <1>{{rate}}</1> of the guest image; repository write is the physical footprint after compression.",

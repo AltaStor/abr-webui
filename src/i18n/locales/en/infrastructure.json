@@ -7,8 +7,8 @@
   "connected": "Connected",
   "disconnected": "Disconnected",
   "error": {
-    "rejected": "The appliance rejected the request (HTTP {{status}}).",
-    "unreachable": "The appliance is unreachable."
+    "rejected": "The backup server rejected the request (HTTP {{status}}).",
+    "unreachable": "The backup server is unreachable."
   },
   "deploy": {
     "stages": {
@@ -73,7 +73,7 @@
       "hyperv": {
         "title": "Connect a Hyper-V host or cluster",
         "endpointLabel": "Host or cluster address",
-        "blurb": "AltaStor registers the Hyper-V host and discovers its VMs. In the live appliance a host is onboarded by deploying the RCT backup agent over SSH."
+        "blurb": "AltaStor registers the Hyper-V host and discovers its VMs. On a live server a host is onboarded by deploying the RCT backup agent over SSH."
       }
     },
     "titleFallback": "Connect a source",
@@ -92,8 +92,8 @@
     "doneTitle": "{{name}} connected — {{hosts}}, {{vms}} discovered",
     "doneDesc": "They're in your inventory now, all unprotected — select the source in the estate tree to see its VMs, then create a backup job to start protecting them.",
     "errorTitle": "Couldn't connect",
-    "errorDefault": "The appliance couldn't connect to that endpoint.",
-    "errorUnreachable": "The appliance couldn't reach that endpoint. Check the address and credentials, then try again.",
+    "errorDefault": "The backup server couldn't connect to that endpoint.",
+    "errorUnreachable": "The backup server couldn't reach that endpoint. Check the address and credentials, then try again.",
     "connect": "Connect & discover",
     "connectingButton": "Connecting…",
     "toastConnected": "{{name}} connected",
@@ -108,9 +108,9 @@
       "password": "Password",
       "advanced": "Advanced",
       "port": "Agent API port",
-      "portHelp": "The port the agent listens on. AltaStor opens it in the host firewall, scoped to the appliance. Default {{port}}.",
+      "portHelp": "The port the agent listens on. AltaStor opens it in the host firewall, scoped to the backup server. Default {{port}}.",
       "portError": "Enter a port between 1 and 65535.",
-      "credentialsNote": "Credentials are used once, over SSH, to install the service. After that AltaStor authenticates with a per-host key pinned to this appliance — you won't need this password again.",
+      "credentialsNote": "Credentials are used once, over SSH, to install the service. After that AltaStor authenticates with a per-host key pinned to this backup server — you won't need this password again.",
       "credentialsNoteOndemand": " SSH is then locked on the host; re-enable it before a future update or removal.",
       "deploying": "Deploying the agent to <1>{{host}}</1>…",
       "deployedHealthy": "The agent is installed and reporting healthy.",
@@ -124,8 +124,8 @@
     "toastConnected": "Hyper-V host connected",
     "startError": {
       "inProgress": "A deploy for this host is already in progress.",
-      "rejected": "The appliance rejected the deploy (HTTP {{status}}).",
-      "unreachable": "Couldn't reach the appliance to start the deploy."
+      "rejected": "The backup server rejected the deploy (HTTP {{status}}).",
+      "unreachable": "Couldn't reach the backup server to start the deploy."
     },
     "successFallback": "Host connected — VMs discovered.",
     "ssh": {

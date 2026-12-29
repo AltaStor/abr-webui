@@ -187,7 +187,7 @@ export function CommandPalette() {
                 label={theme === "dark" ? t("cmdPalette.switchToLight") : t("cmdPalette.switchToDark")}
               />
               <Item
-                value={`${mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")} world mode demo simulation live appliance`}
+                value={`${mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")} world mode demo simulation live server appliance`}
                 onSelect={() => void onSwitchWorld()}
                 icon={mode === "sim" ? <Server className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 label={mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")}

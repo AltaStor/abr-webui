@@ -13,7 +13,7 @@
   },
   "error": {
     "title": "Could not load the dashboard summary",
-    "body": "The appliance did not answer, so these figures are unknown — they are not zero.",
+    "body": "The backup server did not answer, so these figures are unknown — they are not zero.",
     "retry": "Retry"
   },
   "kpi": {

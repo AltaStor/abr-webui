@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Backup-Infrastruktur",
-    "description": "Ihre AltaStor Appliances und der Speicher, in dem Ihre Backups liegen — die Nodes, Arrays und Pools der Flotte sowie die Repositorys, auf die Ihre Backups zielen.",
+    "description": "Ihre AltaStor Backup-Server und der Speicher, in dem Ihre Backups liegen — die Nodes, Arrays und Pools der Flotte sowie die Repositorys, auf die Ihre Backups zielen.",
     "navAria": "Abschnitte der Backup-Infrastruktur"
   },
   "sections": {
@@ -10,14 +10,14 @@
       "blurb": "Backup-Ziele & unveränderlicher Speicher"
     },
     "appliances": {
-      "label": "Appliances",
+      "label": "Backup-Server",
       "blurb": "AltaStor Nodes, Speicher & Tiers"
     }
   },
   "fleet": {
-    "count_one": "{{count}} Appliance",
-    "count_other": "{{count}} Appliances",
-    "addAppliance": "Appliance hinzufügen",
+    "count_one": "{{count}} Backup-Server",
+    "count_other": "{{count}} Backup-Server",
+    "addAppliance": "Backup-Server hinzufügen",
     "thisConsole": "Diese Konsole",
     "healthy": "Fehlerfrei",
     "unreachable": "Nicht erreichbar",
@@ -25,10 +25,10 @@
     "pools_one": "{{count}} Pool",
     "pools_other": "{{count}} Pools",
     "removedToast": "{{name}} entfernt",
-    "removedToastDescription": "Die Appliance läuft weiter — sie wird hier nur nicht mehr angezeigt.",
+    "removedToastDescription": "Der Backup-Server läuft weiter — er wird hier nur nicht mehr angezeigt.",
     "removeDialog": {
       "title": "{{name}} entfernen?",
-      "body": "Die Appliance unter <1>{{endpoint}}</1> läuft weiter und behält alle ihre Daten — sie verschwindet lediglich aus dieser Konsole. Sie können sie jederzeit über ihre Adresse erneut hinzufügen."
+      "body": "Der Backup-Server unter <1>{{endpoint}}</1> läuft weiter und behält alle seine Daten — er verschwindet lediglich aus dieser Konsole. Sie können ihn jederzeit über seine Adresse erneut hinzufügen."
     },
     "archiveTier": {
       "label": "Archiv-Tier",
@@ -43,15 +43,15 @@
     "never": "nie",
     "registered": "registriert {{time}}",
     "openConsole": "Konsole öffnen",
-    "probeFailed": "Diese Appliance hat auf die letzte Prüfung nicht geantwortet — es wird ihr letzter bekannter Zustand angezeigt.",
-    "probeFailedSince": "Diese Appliance hat auf die letzte Prüfung nicht geantwortet — es wird ihr letzter bekannter Zustand von {{time}} angezeigt.",
-    "noStorage": "Noch kein Speicher gemeldet — aktualisieren Sie, sobald die Appliance die Bereitstellung abgeschlossen hat, oder öffnen Sie ihre Konsole, um Speicher einzurichten."
+    "probeFailed": "Dieser Backup-Server hat auf die letzte Prüfung nicht geantwortet — es wird sein letzter bekannter Zustand angezeigt.",
+    "probeFailedSince": "Dieser Backup-Server hat auf die letzte Prüfung nicht geantwortet — es wird sein letzter bekannter Zustand von {{time}} angezeigt.",
+    "noStorage": "Noch kein Speicher gemeldet — aktualisieren Sie, sobald der Backup-Server die Bereitstellung abgeschlossen hat, oder öffnen Sie seine Konsole, um Speicher einzurichten."
   },
   "legacy": {
     "localStorage": "Lokaler Speicher",
     "allRepositories": "Alle Repositorys",
-    "noLocalPools": "Diese Appliance hat keine lokalen Speicher-Pools — ihre Repositorys liegen auf externen Zielen.",
-    "unsupported": "Die Datenträger- und RAID-Verwaltung erfordert eine neuere Appliance-Version — stattdessen wird die Repository-Übersicht angezeigt."
+    "noLocalPools": "Dieser Backup-Server hat keine lokalen Speicher-Pools — seine Repositorys liegen auf externen Zielen.",
+    "unsupported": "Die Datenträger- und RAID-Verwaltung erfordert eine neuere Server-Version — stattdessen wird die Repository-Übersicht angezeigt."
   },
   "repos": {
     "toolbar": "Unveränderliche Repositorys versiegeln jeden Wiederherstellungspunkt für ein festes Zeitfenster, sodass ein kompromittiertes Konto ihn nicht ändern oder löschen kann.",
@@ -82,12 +82,12 @@
     }
   },
   "addAppliance": {
-    "title": "Appliance hinzufügen",
-    "description": "Stellen Sie AltaStor zuerst auf dem neuen Node bereit und registrieren Sie dann hier seine Adresse. Die Appliance verwaltet sich weiterhin selbst — diese Konsole zeigt ihren Zustand und Speicher neben diesem an.",
+    "title": "Backup-Server hinzufügen",
+    "description": "Stellen Sie AltaStor zuerst auf dem neuen Node bereit und registrieren Sie dann hier seine Adresse. Der Backup-Server verwaltet sich weiterhin selbst — diese Konsole zeigt seinen Zustand und Speicher neben diesem an.",
     "addressLabel": "Adresse",
     "addressHint": "Host oder host:port — die Steuerungsebene verwendet standardmäßig Port 4980.",
     "nameLabel": "Name (optional)",
-    "namePlaceholder": "Standardmäßig der Hostname der Appliance",
+    "namePlaceholder": "Standardmäßig der Hostname des Backup-Servers",
     "probing": "Prüfung läuft…",
     "registeredToast": "{{name}} registriert"
   },
@@ -108,7 +108,7 @@
     "createButton": "Array erstellen",
     "createdToast": "Array „{{name}}“ erstellt",
     "createdToastDescription": "{{level}} · {{size}} nutzbar. Es erscheint auf der Karte als „noch nicht gepoolt“.",
-    "buildStartedToast": "Array-Aufbau auf der Appliance gestartet",
+    "buildStartedToast": "Array-Aufbau auf dem Backup-Server gestartet",
     "buildStartedToastDescription": "mdadm setzt es gerade zusammen — es erscheint innerhalb weniger Sekunden auf der Karte. Falls nicht, prüfen Sie die Warnungen."
   },
   "diskAction": {
@@ -203,7 +203,7 @@
     },
     "rebuilding": "Wird neu aufgebaut",
     "array": {
-      "osHint": "OS-Spiegel — enthält die Appliance selbst, niemals Backups",
+      "osHint": "OS-Spiegel — enthält den Backup-Server selbst, niemals Backups",
       "unpooledHint": "Noch nicht gepoolt — kein Dateisystem nutzt dieses Array",
       "usable": "{{device}} · {{size}} nutzbar",
       "rebuildLabel": "Rebuild {{percent}} %",
@@ -213,7 +213,7 @@
       "spotlightAria": "Array {{name}} ({{id}}) hervorheben"
     },
     "disk": {
-      "notReportedAria": "Mitglieds-Datenträger (nicht von der Appliance gemeldet)",
+      "notReportedAria": "Mitglieds-Datenträger (nicht vom Backup-Server gemeldet)",
       "ariaIn": "Datenträger {{slot}} — {{status}} in {{array}}",
       "aria": "Datenträger {{slot}} — {{status}}",
       "title": "{{slot}} · {{model}} · {{status}}",
@@ -227,7 +227,7 @@
       "days_one": "{{count}} Tag",
       "days_other": "{{count}} Tage",
       "smartErrors": "SMART-Fehler",
-      "smartNotCollected": "SMART-Telemetrie wird von dieser Appliance noch nicht erfasst.",
+      "smartNotCollected": "SMART-Telemetrie wird von diesem Backup-Server noch nicht erfasst.",
       "replaceDisk": "Datenträger ersetzen",
       "markFailed": "Als fehlerhaft markieren",
       "markFailedHint": "Bereitet den Datenträger für die Entnahme vor — das Array wird herabgestuft und baut auf einem Hot Spare neu auf, sofern einer verfügbar ist."

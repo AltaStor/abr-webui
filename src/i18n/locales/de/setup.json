@@ -11,7 +11,7 @@
   },
   "steps": {
     "welcome": "Willkommen",
-    "appliance": "Appliance",
+    "appliance": "Backup-Server",
     "storage": "Speicher",
     "repository": "Repository",
     "hypervisors": "Hypervisoren",
@@ -25,11 +25,11 @@
     "proxmox": "Proxmox VE"
   },
   "errors": {
-    "disksUnreadable": "Die Datenträger der Appliance konnten nicht gelesen werden – ist die Control Plane erreichbar?"
+    "disksUnreadable": "Die Datenträger des Backup-Servers konnten nicht gelesen werden – ist die Control Plane erreichbar?"
   },
   "welcome": {
     "state": {
-      "checking": "Appliance-Status wird geprüft…",
+      "checking": "Server-Status wird geprüft…",
       "unconfigured": "Werkszustand – nicht konfiguriert",
       "complete": "Bereits bereitgestellt",
       "inProgress": "Bereitstellung läuft"
@@ -44,22 +44,22 @@
     },
     "cores_one": "{{count}} Kern",
     "cores_other": "{{count}} Kerne",
-    "title": "Appliance einrichten",
-    "description": "In wenigen Minuten von Bare Metal zu gehärteten Backups: Appliance benennen, Speicher einrichten und Ihr erstes unveränderliches Repository versiegeln. Bis Sie anwenden, wird nichts auf die Datenträger geschrieben.",
-    "completeNote": "Diese Appliance ist bereits konfiguriert – das Anwenden eines neuen Manifests erfordert zunächst ein Zurücksetzen auf Werkseinstellungen über die Appliance-Konsole."
+    "title": "Backup-Server einrichten",
+    "description": "In wenigen Minuten von Bare Metal zu gehärteten Backups: Backup-Server benennen, Speicher einrichten und Ihr erstes unveränderliches Repository versiegeln. Bis Sie anwenden, wird nichts auf die Datenträger geschrieben.",
+    "completeNote": "Dieser Backup-Server ist bereits konfiguriert – das Anwenden eines neuen Manifests erfordert zunächst ein Zurücksetzen auf Werkseinstellungen über die Server-Konsole."
   },
   "appliance": {
-    "title": "Appliance",
-    "description": "Wie sich diese Appliance in Ihrem Netzwerk identifiziert.",
+    "title": "Backup-Server",
+    "description": "Wie sich dieser Backup-Server in Ihrem Netzwerk identifiziert.",
     "hostnameLabel": "Hostname",
     "hostnameError": "Nur Buchstaben, Ziffern und Bindestriche – bis zu 63 Zeichen.",
     "hostnameHint": "Buchstaben, Ziffern und Bindestriche – bis zu 63 Zeichen.",
     "networkLabel": "Netzwerk",
-    "networkValue": "DHCP · <1>{{ip}}</1> – Änderung über die Appliance-Konsole (F2)"
+    "networkValue": "DHCP · <1>{{ip}}</1> – Änderung über die Server-Konsole (F2)"
   },
   "storage": {
     "title": "Speicher",
-    "description": "Die von dieser Appliance erkannten Datenträger und das RAID-Layout, das daraus aufgebaut wird.",
+    "description": "Die von diesem Backup-Server erkannten Datenträger und das RAID-Layout, das daraus aufgebaut wird.",
     "columns": {
       "slot": "Steckplatz",
       "model": "Modell",
@@ -80,22 +80,22 @@
     "hotSpares_one": " + {{count}} Hot-Spare",
     "hotSpares_other": " + {{count}} Hot-Spares",
     "purpose": {
-      "system": "Betriebssystem-Spiegel – enthält die Appliance selbst, niemals Backups",
+      "system": "Betriebssystem-Spiegel – enthält den Backup-Server selbst, niemals Backups",
       "perf": "Performance-Tier – eingehende Backups landen hier zuerst",
       "staging": "Staging-Tier – schnelle Landezone vor dem Tiering",
       "bulk": "Kapazitäts-Tier – Langzeitaufbewahrung auf drehenden Datenträgern",
       "default": "Daten-Tier"
     },
     "usable": "≈ {{size}} nutzbar",
-    "leftover_one": "{{count}} Datenträger bleibt nicht zugewiesen – später unter Backup-Infrastruktur → Appliances zuweisen.",
-    "leftover_other": "{{count}} Datenträger bleiben nicht zugewiesen – später unter Backup-Infrastruktur → Appliances zuweisen.",
+    "leftover_one": "{{count}} Datenträger bleibt nicht zugewiesen – später unter Backup-Infrastruktur → Backup-Server zuweisen.",
+    "leftover_other": "{{count}} Datenträger bleiben nicht zugewiesen – später unter Backup-Infrastruktur → Backup-Server zuweisen.",
     "appliedAsShown": "Das Layout wird genau wie angezeigt angewendet. Benutzerdefinierte Layouts folgen später.",
     "leftoverInventory_one": "{{count}} Festplatte bleibt nicht zugewiesen — später über Inventar zuweisen.",
     "leftoverInventory_other": "{{count}} Festplatten bleiben nicht zugewiesen — später über Inventar zuweisen."
   },
   "repository": {
     "title": "Repository",
-    "description": "Ihr erstes Backup-Ziel – standardmäßig gehärtet. Sperren werden durch die Appliance-Uhr durchgesetzt, nicht durch guten Willen.",
+    "description": "Ihr erstes Backup-Ziel – standardmäßig gehärtet. Sperren werden durch die Server-Uhr durchgesetzt, nicht durch guten Willen.",
     "nameLabel": "Repository-Name",
     "namePlaceholder": "Gehärtetes Repository",
     "nameError": "Vergeben Sie einen Namen für das Repository.",
@@ -121,9 +121,9 @@
   },
   "review": {
     "title": "Prüfung",
-    "description": "Alles, was die Appliance werden wird. Prüfen Sie es – und wenden Sie es dann an.",
+    "description": "Alles, was der Backup-Server werden wird. Prüfen Sie es – und wenden Sie es dann an.",
     "groups": {
-      "appliance": "Appliance",
+      "appliance": "Backup-Server",
       "storage": "Speicher",
       "repository": "Repository",
       "hypervisors": "Hypervisoren"
@@ -141,11 +141,11 @@
     "encryptionValue": "AES-256 im Ruhezustand",
     "hypervisorValue": "{{endpoint}} als {{username}}",
     "hypervisorsEmpty": "Umgebungen später über das Inventar verbinden",
-    "destructiveNote": "Das Anwenden schreibt diese Konfiguration auf die Appliance. Der Aufbau des Speicher-Layouts ist für die beteiligten Datenträger destruktiv."
+    "destructiveNote": "Das Anwenden schreibt diese Konfiguration auf den Backup-Server. Der Aufbau des Speicher-Layouts ist für die beteiligten Datenträger destruktiv."
   },
   "apply": {
     "title": "Konfiguration wird angewendet",
-    "description": "Die Appliance führt das Manifest aus – Netzwerk, RAID-Arrays, XFS-Pool, Repository, Verbindungen.",
+    "description": "Der Backup-Server führt das Manifest aus – Netzwerk, RAID-Arrays, XFS-Pool, Repository, Verbindungen.",
     "stages": {
       "network": "Netzwerk & Identität",
       "storage-layout": "Speicher-Layout",
@@ -156,9 +156,9 @@
       "complete": "Abschließen"
     },
     "stagesAria": "Bereitstellungsphasen",
-    "errorRejected": "Die Appliance hat die Anfrage abgelehnt (HTTP {{status}}).",
-    "errorUnreachable": "Die Control Plane der Appliance konnte nicht erreicht werden.",
-    "ready": "Appliance bereit",
+    "errorRejected": "Der Backup-Server hat die Anfrage abgelehnt (HTTP {{status}}).",
+    "errorUnreachable": "Die Control Plane des Backup-Servers konnte nicht erreicht werden.",
+    "ready": "Backup-Server bereit",
     "repoSealed": "versiegelt",
     "repoCreated": "erstellt",
     "doneBody": "{{hostname}} ist bereitgestellt – Speicher online, Repository {{state}}. Zeit, etwas zu schützen.",

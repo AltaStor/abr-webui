@@ -2612,7 +2612,7 @@ export async function createInventoryBackupJob(input: InventoryBackupJobInput): 
         }),
       );
     } catch (err) {
-      warning = apiErrorMessage(err) ?? (err instanceof ApiError ? `Request failed (${err.status})` : "Appliance unreachable");
+      warning = apiErrorMessage(err) ?? (err instanceof ApiError ? `Request failed (${err.status})` : "Backup server unreachable");
     }
   }
   return { job: mapJob(created, useWorldStore.getState().sessions), recoveryKey, warning };
@@ -3791,7 +3791,7 @@ export async function getSupportBundle(): Promise<{ blob: Blob; filename: string
   const res = asDict(await request<Dict>("/system/support-bundle", { method: "POST", body: "{}" }));
   const archiveBase64 = str(res.archive_base64);
   if (!archiveBase64) {
-    throw new ApiError(502, { error: "The appliance returned an empty support bundle" });
+    throw new ApiError(502, { error: "The backup server returned an empty support bundle" });
   }
   const binary = atob(archiveBase64);
   const bytes = new Uint8Array(binary.length);
@@ -3827,7 +3827,7 @@ export async function exportCatalogSnapshot(
   );
   const archiveBase64 = str(res.archive_base64);
   if (!archiveBase64) {
-    throw new ApiError(502, { error: "The appliance returned an empty catalog export" });
+    throw new ApiError(502, { error: "The backup server returned an empty catalog export" });
   }
   const binary = atob(archiveBase64);
   const bytes = new Uint8Array(binary.length);
@@ -4194,6 +4194,8 @@ export interface ApplianceServiceInfo {
 export interface ApplianceInfo {
   hostname: string;
   version: string;
+  /** From the appliance image, or from packages on a host. */
+  installation: "appliance" | "package";
   os: string;
   kernel: string;
   mgmtIp: string;
@@ -4288,6 +4290,7 @@ export async function getSystemInfo(): Promise<ApplianceInfo> {
   return {
     hostname: str(res.hostname),
     version: str(res.version) || "4.1.0",
+    installation: str(res.installation) === "appliance" ? "appliance" : "package",
     os: str(res.os),
     kernel: str(res.kernel),
     mgmtIp: "",

@@ -314,10 +314,10 @@
     "deleted": "{{name}} gelöscht",
     "pointsSafe": "Wiederherstellungspunkte sind weiterhin sicher in Ihren Repositories.",
     "deleteFailed": "{{name}} konnte nicht gelöscht werden",
-    "deleteFailedDesc": "Die Appliance hat die Löschung nicht bestätigt – der Job bleibt unverändert.",
+    "deleteFailedDesc": "Der Backup-Server hat die Löschung nicht bestätigt – der Job bleibt unverändert.",
     "enableFailed": "{{name}} konnte nicht aktiviert werden",
     "disableFailed": "{{name}} konnte nicht deaktiviert werden",
-    "enableDisableFailedDesc": "Die Appliance hat die Anfrage abgelehnt – der Job bleibt unverändert.",
+    "enableDisableFailedDesc": "Der Backup-Server hat die Anfrage abgelehnt – der Job bleibt unverändert.",
     "bulkStarted_one": "{{count}} Job gestartet",
     "bulkStarted_other": "{{count}} Jobs gestartet",
     "bulkStartedSome": "Einige waren deaktiviert oder liefen bereits.",
@@ -325,13 +325,13 @@
     "bulkDisabled_one": "{{count}} Job deaktiviert",
     "bulkDisabled_other": "{{count}} Jobs deaktiviert",
     "bulkDisabledPartial": "{{disabled}} von {{total}} Jobs deaktiviert",
-    "bulkDisabledPartialDesc": "Die Appliance hat die übrigen nicht bestätigt – sie bleiben unverändert.",
+    "bulkDisabledPartialDesc": "Der Backup-Server hat die übrigen nicht bestätigt – sie bleiben unverändert.",
     "bulkDeleted_one": "{{count}} Job gelöscht",
     "bulkDeleted_other": "{{count}} Jobs gelöscht",
     "bulkDeletedPartial": "{{deleted}} von {{total}} Jobs gelöscht",
-    "bulkDeletedPartialDesc": "Die Appliance hat die übrigen nicht bestätigt – sie bleiben unverändert.",
+    "bulkDeletedPartialDesc": "Der Backup-Server hat die übrigen nicht bestätigt – sie bleiben unverändert.",
     "runRefused": "{{name}} konnte nicht gestartet werden",
-    "runRefusedDesc": "Die Appliance hat die Ausführung nicht gestartet und keinen Grund genannt. Versuchen Sie es gleich noch einmal.",
+    "runRefusedDesc": "Der Backup-Server hat die Ausführung nicht gestartet und keinen Grund genannt. Versuchen Sie es gleich noch einmal.",
     "runRefusedDisabledDesc": "Der Job ist deaktiviert — aktivieren Sie ihn, um ihn auszuführen."
   },
   "delete": {
@@ -422,7 +422,7 @@
     },
     "protected_one": "{{done}} von {{count}} VM geschützt",
     "protected_other": "{{done}} von {{count}} VMs geschützt",
-    "staging": "<1>{{name}}</1> wird auf der Appliance gelesen & bereitgestellt",
+    "staging": "<1>{{name}}</1> wird auf dem Backup-Server gelesen & bereitgestellt",
     "storingReplication": "Wird zum <1>Zielhost</1> repliziert · blockbasiert, keine Deduplizierung",
     "storingBackup": "Wird im <1>Repository</1> gespeichert · Deduplizierung + Komprimierung",
     "reading": "<1>{{name}}</1> wird gelesen",
@@ -498,7 +498,7 @@
     "marginalUsable": "marginaler Schreibvorgang aus nutzbaren Punkten",
     "marginalJob": "marginaler Schreibvorgang aus diesem Job",
     "measuredFor": "gemessen für {{measured}}/{{total}} Punkte",
-    "notMeasured": "von dieser Appliance nicht gemessen",
+    "notMeasured": "von diesem Backup-Server nicht gemessen",
     "restorePoints": "Wiederherstellungspunkte",
     "pointsIncompleteHint": "{{incomplete}} unvollständig · {{count}} {{noun}}",
     "pointsAcrossHint": "über {{count}} {{noun}}",
@@ -576,7 +576,7 @@
       },
       "scheduled": {
         "label": "Geplant",
-        "copy": "Die Appliance überprüft die Dateien, wenn keine Backup- und Wiederherstellungsaktivität ansteht."
+        "copy": "Der Backup-Server überprüft die Dateien, wenn keine Backup- und Wiederherstellungsaktivität ansteht."
       },
       "manual": {
         "label": "Manuelle Prüfungen",
@@ -639,7 +639,7 @@
     "restore": "Wiederherstellen"
   },
   "backupsTab": {
-    "removedTip": "Die VM ist nicht mehr im Bestand: Sie oder ihre Umgebung wurde entfernt, oder das Backup stammt von einer anderen Appliance. Ihre Wiederherstellungspunkte werden an einem neuen Ort wiederhergestellt, in einer Umgebung derselben Plattform.",
+    "removedTip": "Die VM ist nicht mehr im Bestand: Sie oder ihre Umgebung wurde entfernt, oder das Backup stammt von einem anderen Backup-Server. Ihre Wiederherstellungspunkte werden an einem neuen Ort wiederhergestellt, in einer Umgebung derselben Plattform.",
     "emptyTitle": "Noch keine Backups gespeichert",
     "emptyDescription": "Während Ihre Jobs ausgeführt werden, werden die erstellten Wiederherstellungspunkte hier aufgeführt – gruppiert nach Job und dann nach der VM, die sie schützen. Punkte bleiben auch dann aufgeführt, wenn ihr Job später gelöscht wird.",
     "import": "Backups importieren",
@@ -783,7 +783,7 @@
     "successDesc_one": "{{count}} Wiederherstellungspunkt für {{name}} entfernt.",
     "successDesc_other": "{{count}} Wiederherstellungspunkte für {{name}} entfernt.",
     "errorTitle": "Backup konnte nicht gelöscht werden",
-    "errorUnreachable": "Appliance nicht erreichbar",
+    "errorUnreachable": "Backup-Server nicht erreichbar",
     "gfsTitle": "Diese Backups werden von einer GFS-Richtlinie aufbewahrt",
     "gfsWarn_one": "{{count}} Wiederherstellungspunkt ist hier für die Langzeitaufbewahrung (Grandfather-Father-Son) markiert. Beim Löschen geht eine Archivkopie verloren, die die Richtlinie aufbewahrt hat.",
     "gfsWarn_other": "{{count}} Wiederherstellungspunkte sind hier für die Langzeitaufbewahrung (Grandfather-Father-Son) markiert. Beim Löschen gehen Archivkopien verloren, die die Richtlinie aufbewahrt hat.",
@@ -853,7 +853,7 @@
       }
     },
     "title": "Backups importieren",
-    "description": "Hängen Sie AltaStor-Backups aus einem Ordner auf der Appliance an – zum Beispiel von einer anderen Appliance oder einer SMB-Repository-Freigabe kopiert – als schreibgeschütztes Repository. Der Ordner wird an Ort und Stelle gelesen und nie verändert.",
+    "description": "Hängen Sie AltaStor-Backups aus einem Ordner auf dem Backup-Server an – zum Beispiel von einem anderen Backup-Server oder einer SMB-Repository-Freigabe kopiert – als schreibgeschütztes Repository. Der Ordner wird an Ort und Stelle gelesen und nie verändert.",
     "whereLive": "Wo befinden sich die Backups?",
     "freeOf": "{{free}} frei von {{total}}",
     "upOneFolder": "Einen Ordner nach oben",
@@ -866,7 +866,7 @@
     "pathPlaceholder": "…oder geben Sie einen Pfad ein, z. B. /mnt/usb/altastor-backups",
     "pathLabel": "Zu durchsuchender Pfad",
     "browse": "Durchsuchen",
-    "chunksMissing": "Dieser Speicher listet Backups auf, enthält aber <1>keine Chunk-Daten</1> – er sieht aus wie eine Kopie des internen Speichers einer Appliance, dessen Bytes in ihren Pack-Dateien liegen. Nichts hier wäre wiederherstellbar, daher ist der Import deaktiviert.",
+    "chunksMissing": "Dieser Speicher listet Backups auf, enthält aber <1>keine Chunk-Daten</1> – er sieht aus wie eine Kopie des internen Speichers eines Backup-Servers, dessen Bytes in seinen Pack-Dateien liegen. Nichts hier wäre wiederherstellbar, daher ist der Import deaktiviert.",
     "ofSelected": "von {{total}} ausgewählt",
     "logical": "{{size}} logisch",
     "alreadyCataloged": "{{count}} bereits katalogisiert",
@@ -929,10 +929,10 @@
       "targetEnv": "Wählen Sie eine Zielumgebung für das Replikat.",
       "repository": "Wählen Sie ein Repository für die Backups aus.",
       "scheduleDays": "Wählen Sie mindestens einen Tag für den Sicherungsplan.",
-      "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieser Appliance, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
-      "pveRepository": "Proxmox-VE-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: Die PVE-Knoten schreiben die Backups selbst und erreichen {{repository}} nicht, das nur diese Appliance erreicht. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
+      "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieses Backup-Servers, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
+      "pveRepository": "Proxmox-VE-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: Die PVE-Knoten schreiben die Backups selbst und erreichen {{repository}} nicht, das nur dieser Backup-Server erreicht. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
       "repositoryWithoutAccount": "{{repository}} hat kein Konto, mit dem die Hyper-V-Hosts und Proxmox-VE-Knoten seine Freigabe öffnen, und sie erhalten kein anderes. Geben Sie ihm eines in seinen Einstellungen unter Repositorys, oder wählen Sie ein anderes Repository.",
-      "s3Keys": "{{repository}} hat keinen Zugriffsschlüssel und keinen geheimen Schlüssel, daher kann diese Appliance es nicht nutzen. Geben Sie ihm beide auf der Befehlszeile der Appliance (abr repo edit --name \"{{repository}}\" --access-key <Schlüssel> --secret-key), oder wählen Sie ein anderes Repository.",
+      "s3Keys": "{{repository}} hat keinen Zugriffsschlüssel und keinen geheimen Schlüssel, daher kann dieser Backup-Server es nicht nutzen. Geben Sie ihm beide auf der Befehlszeile des Backup-Servers (abr repo edit --name \"{{repository}}\" --access-key <Schlüssel> --secret-key), oder wählen Sie ein anderes Repository.",
       "pveBandwidth": "Die Bandbreitenbegrenzung muss eine ganze Zahl von MiB/s zwischen 0 und {{max}} sein.",
       "gfsCount": "Die {{period}} GFS-Anzahl muss eine ganze Zahl von 0 bis {{max}} sein."
     },
@@ -951,7 +951,7 @@
       "createdRun": "{{name}} erstellt — wird jetzt gestartet",
       "created": "{{name}} erstellt",
       "createdDesc": "{{objects}} · {{schedule}} · {{retention}}.",
-      "rejected": "Die Appliance hat den Job abgelehnt",
+      "rejected": "Der Backup-Server hat den Job abgelehnt",
       "rejectedDesc": "Überprüfen Sie die Konfiguration und versuchen Sie es erneut."
     },
     "replicaPoints_one": "{{count}} Punkt auf dem Replikat",
@@ -1060,7 +1060,7 @@
       "compressionHelp": "Ermöglicht es Ihnen, die Komprimierungsstufe anzupassen, um Backup-Größe, Verarbeitungsgeschwindigkeit und CPU-Auslastung auszubalancieren.\n0 = keine Komprimierung, schnellste Verarbeitung\n9 = mehr Datenersparnis, höhere CPU-Auslastung",
       "compressionHint": "Niedrigere Komprimierungsstufen sind schneller, höhere sparen mehr Speicherplatz und Bandbreite. Standard ist 3.",
       "encryptionKeyLabel": "Verschlüsselungsschlüssel",
-      "encryptionKeyCustomHint": "Sie besitzen den Schlüssel. Damit geschriebene Wiederherstellungspunkte lassen sich auf jeder AltaStor-Appliance wiederherstellen, auch wenn diese und ihr Katalog verloren sind.",
+      "encryptionKeyCustomHint": "Sie besitzen den Schlüssel. Damit geschriebene Wiederherstellungspunkte lassen sich auf jedem AltaStor-Backup-Server wiederherstellen, auch wenn dieser und sein Katalog verloren sind.",
       "encryptionKeyKeep": "Leer lassen, um den Schlüssel zu behalten, den dieser Job bereits verwendet.",
       "encryptionKeyPlaceholder": "Mindestens 12 Zeichen",
       "encryptionKeyGenerate": "Erzeugen",
@@ -1068,11 +1068,11 @@
       "encryptionKeyCopyFailed": "Schlüssel konnte nicht kopiert werden",
       "encryptionKeyShow": "Schlüssel anzeigen",
       "encryptionKeyHide": "Schlüssel verbergen",
-      "encryptionKeyEscrow": "Bewahren Sie diesen Schlüssel jetzt außerhalb der Appliance auf. Damit geschriebene Backups sind ohne ihn nicht wiederherstellbar, und AltaStor zeigt ihn nicht erneut an.",
+      "encryptionKeyEscrow": "Bewahren Sie diesen Schlüssel jetzt außerhalb des Backup-Servers auf. Damit geschriebene Backups sind ohne ihn nicht wiederherstellbar, und AltaStor zeigt ihn nicht erneut an.",
       "encryptionKeyReplaces": "Dies ersetzt den aktuellen Schlüssel des Jobs: Bereits geschriebene Wiederherstellungspunkte behalten den Schlüssel, mit dem sie geschrieben wurden.",
       "encryptionKeyError": {
         "empty": "Geben Sie einen Schlüssel ein oder erzeugen Sie einen.",
-        "whitespace": "Ein Schlüssel darf nicht mit einem Leerzeichen beginnen oder enden — die Appliance speichert ihn ohne, es wäre also nicht der Schlüssel, den Sie gesichert haben.",
+        "whitespace": "Ein Schlüssel darf nicht mit einem Leerzeichen beginnen oder enden — der Backup-Server speichert ihn ohne, es wäre also nicht der Schlüssel, den Sie gesichert haben.",
         "tooShort": "Verwenden Sie mindestens 12 Zeichen.",
         "tooSimple": "Mischen Sie mindestens drei aus: Kleinbuchstaben, Großbuchstaben, Ziffern, Sonderzeichen — oder erzeugen Sie einen Schlüssel."
       }
@@ -1114,7 +1114,7 @@
       "term": "Proxmox-VE-Backup",
       "help": "Proxmox VE sichert eine VM selbst, mit vzdump auf ihrem Knoten im Snapshot-Modus, über AltaStors Backup-Provider. Ist der QEMU-Gastagent in den Optionen der VM aktiviert, friert PVE die Dateisysteme des Gasts für den Snapshot ein; ohne ihn ist das Backup absturzkonsistent. PVE verfolgt geänderte Blöcke nur, solange eine VM läuft: Eine VM, die seit ihrem vorigen Backup neu gestartet, angehalten oder mit ihren Datenträgern auf anderen Speicher verschoben wurde, wird vollständig gesichert.",
       "unchangedStoppedVmHint": {
-        "skip": "Eine angehaltene VM, die seit ihrem vorigen Backup nicht gelaufen ist, erhält einen Wiederherstellungspunkt ohne Änderungen, den die Appliance ohne vzdump-Lauf schreibt.",
+        "skip": "Eine angehaltene VM, die seit ihrem vorigen Backup nicht gelaufen ist, erhält einen Wiederherstellungspunkt ohne Änderungen, den der Backup-Server ohne vzdump-Lauf schreibt.",
         "full": "vzdump sichert jede angehaltene VM und liest ihre Datenträger dabei jedes Mal vollständig."
       },
       "bandwidthUnit": "MiB/s",
@@ -1125,7 +1125,7 @@
       "suggested": "Vorschläge",
       "all": "Alle Zeitzonen",
       "yours": "Ihre Zeitzone",
-      "appliance": "die der Appliance",
+      "appliance": "die des Backup-Servers",
       "explain": "{{time}} ist auf Ihrer Uhr {{viewer}}.",
       "explainSame": "{{time}} ist auf Ihrer Uhr dieselbe Uhrzeit.",
       "explainNextDay": "{{time}} ist auf Ihrer Uhr {{viewer}} am Folgetag.",
@@ -1198,11 +1198,11 @@
     "form": {
       "title": "Neuer Konfigurationssicherungs-Job",
       "editTitle": "Konfigurationssicherungs-Job bearbeiten",
-      "description": "Die Konfiguration dieser Appliance verschlüsselt in einem oder mehreren Repositories sichern: Jobs, Wiederherstellungspunkte, Repositories, Umgebungen und Benutzer.",
+      "description": "Die Konfiguration dieses Backup-Servers verschlüsselt in einem oder mehreren Repositories sichern: Jobs, Wiederherstellungspunkte, Repositories, Umgebungen und Benutzer.",
       "editDescription": "Änderungen gelten ab dem nächsten Lauf.",
       "descriptionLabel": "Beschreibung (optional)",
       "repositories": "Repositories auswählen",
-      "repositoriesHint": "Jeder Lauf legt in jedem ausgewählten Repository eine Kopie ab. Wählen Sie mindestens eines, das nicht auf dieser Appliance liegt: Eine Kopie auf ihrem eigenen Datenträger geht mit ihr verloren.",
+      "repositoriesHint": "Jeder Lauf legt in jedem ausgewählten Repository eine Kopie ab. Wählen Sie mindestens eines, das nicht auf diesem Backup-Server liegt: Eine Kopie auf seinem eigenen Datenträger geht mit ihm verloren.",
       "heldByLock_one": "Object Lock hält jede Kopie {{count}} Tag",
       "heldByLock_other": "Object Lock hält jede Kopie {{count}} Tage",
       "password": "Kennwort",
@@ -1221,7 +1221,7 @@
       "enabledHint": "Er läuft nach Zeitplan und wenn Sie ihn starten.",
       "disabledHint": "Er läuft erst, wenn Sie ihn aktivieren."
     },
-    "passwordWarning": "Die Sicherung enthält die Anmeldedaten und Verschlüsselungsschlüssel des Katalogs, geschützt nur durch dieses Kennwort. Es lässt sich nicht wiederherstellen, und ohne das Kennwort ist die Sicherung nicht wiederherstellbar. Bewahren Sie es außerhalb dieser Appliance auf.",
+    "passwordWarning": "Die Sicherung enthält die Anmeldedaten und Verschlüsselungsschlüssel des Katalogs, geschützt nur durch dieses Kennwort. Es lässt sich nicht wiederherstellen, und ohne das Kennwort ist die Sicherung nicht wiederherstellbar. Bewahren Sie es außerhalb dieses Backup-Servers auf.",
     "confirmLabel": "Kennwort wiederholen",
     "passwordHint": "Mindestens {{count}} Zeichen.",
     "removed_one": "{{count}} ältere Sicherung entfernt",
@@ -1241,7 +1241,7 @@
     },
     "summary": {
       "stores": "Sichert",
-      "configuration": "Konfiguration der Appliance",
+      "configuration": "Konfiguration des Backup-Servers",
       "repositories": "Repositories",
       "nextRun": "Nächster Lauf",
       "keepValue_one": "{{count}} je Repository",
