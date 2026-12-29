@@ -102,6 +102,9 @@ interface SyntheticFullWorld {
   sessions: Session[];
 }
 
+/** Deleted already, or being deleted: the appliance merges none of these. */
+const isLeaving = (p: RestorePoint) => p.withheld?.state === "inBin" || p.withheld?.state === "deleting";
+
 /**
  * The jobs that back up this VM and could, in principle, merge a chain for it —
  * i.e. the ones that have actually written restore points for it. A VM covered
@@ -113,7 +116,7 @@ interface SyntheticFullWorld {
 export function syntheticFullJobsForVm(vmId: string, world: SyntheticFullWorld): BackupJob[] {
   const byJob = new Map<string, string>();
   for (const point of world.restorePoints) {
-    if (point.vmId !== vmId) continue;
+    if (point.vmId !== vmId || isLeaving(point)) continue;
     const latest = byJob.get(point.jobId);
     if (!latest || point.createdAt > latest) byJob.set(point.jobId, point.createdAt);
   }
@@ -138,7 +141,7 @@ export function resolveSyntheticFullChain(
   jobId: string,
   world: SyntheticFullWorld,
 ): SyntheticFullChain | null {
-  const jobVmPoints = world.restorePoints.filter((p) => p.vmId === vmId && p.jobId === jobId);
+  const jobVmPoints = world.restorePoints.filter((p) => p.vmId === vmId && p.jobId === jobId && !isLeaving(p));
   if (jobVmPoints.length === 0) return null;
 
   /* A job that was repointed at another repository mid-history leaves this VM

@@ -25,6 +25,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   nothing had happened to it.
 - A VM counts as protected only by restore points that can be restored. One whose latest backup is missing, corrupt or
   deleted was shown as protected.
+- A synthetic full no longer counts deleted restore points in the chain it is about to merge.
 - While the console still loads its data, the Dashboard and the Backup, Activity, Inventory and Restore pages no longer
   say that there are no jobs, runs, VMs or backups.
 - The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives
