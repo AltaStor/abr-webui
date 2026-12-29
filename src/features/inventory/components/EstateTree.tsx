@@ -65,7 +65,7 @@ const HOST_STATUS_TONE: Record<HostStatus, string> = {
 
 /** Default open: down through clusters, so the hosts they hold — the tree's
  *  leaves — are visible without expanding each branch by hand. */
-function defaultOpen(nodes: TreeNode[], acc: Set<string>): Set<string> {
+function defaultOpen(nodes: TreeNode[], acc: Set<string> = new Set()): Set<string> {
   for (const n of nodes) {
     if (n.kind === "datacenter" || n.kind === "cluster") {
       acc.add(n.key);
@@ -129,17 +129,18 @@ export function EstateTree({
   onShowInventoryBackups,
 }: EstateTreeProps) {
   const { t } = useTranslation("inventory");
-  const [expanded, setExpanded] = useState<Set<string>>(() => defaultOpen(tree, new Set()));
+  const [expanded, setExpanded] = useState<Set<string>>(() => defaultOpen(tree));
 
-  // Top-level branches that appear after mount (e.g. a newly connected
-  // environment) arrive open, matching what defaultOpen would have done had
-  // they existed initially.
-  const knownTopKeys = useRef(new Set(tree.map((n) => n.key)));
+  // Branches that appear after mount arrive open, as they would have been had
+  // they existed initially: a newly connected environment, and the clusters
+  // its first scan finds under it a while later (ABR-1032). A branch seen
+  // before stays as the user left it.
+  const knownKeys = useRef(expanded);
   useEffect(() => {
-    const fresh = tree.filter((n) => !knownTopKeys.current.has(n.key));
+    const fresh = [...defaultOpen(tree)].filter((key) => !knownKeys.current.has(key));
     if (fresh.length === 0) return;
-    setExpanded((prev) => defaultOpen(fresh, new Set(prev)));
-    for (const n of fresh) knownTopKeys.current.add(n.key);
+    knownKeys.current = new Set([...knownKeys.current, ...fresh]);
+    setExpanded((prev) => new Set([...prev, ...fresh]));
   }, [tree]);
 
   const rows = useMemo(() => flattenEstate(tree, expanded), [tree, expanded]);

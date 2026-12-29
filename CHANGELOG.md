@@ -4,6 +4,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- A cluster that the first scan of a new environment finds opens by itself in the inventory tree.
+
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
   refused for jobs of every platform when the job is made or edited, with the command that gives it the keys. Before,
