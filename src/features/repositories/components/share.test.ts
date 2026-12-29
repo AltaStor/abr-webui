@@ -11,6 +11,7 @@ import {
   reachableFromHyperV,
   reachableFromPve,
   shareDraftChanged,
+  shareDraftProblem,
   shareToDraft,
 } from "./share.ts";
 
@@ -37,6 +38,15 @@ test("a new account or password keeps the share as it is stored", () => {
     username: "CORP\\other",
     password: "secret",
   });
+});
+
+test("only a share the server mounts itself needs an account", () => {
+  const draft = { ...shareToDraft(null), unc: "\\\\fs01\\backups" };
+  assert.equal(shareDraftProblem(draft), null);
+  assert.equal(shareDraftProblem(draft, null, true), "accountRequired");
+  assert.equal(shareDraftProblem({ ...draft, username: "abr" }, null, true), "password");
+  assert.equal(shareDraftProblem({ ...draft, username: "abr", password: "secret" }, null, true), null);
+  assert.equal(shareDraftProblem(shareToDraft(saved), saved, true), null);
 });
 
 test("another folder is a change", () => {

@@ -164,7 +164,7 @@ function EditRepositoryForm({
   // repository is added; nothing in it is edited here.
   const shareDirty = isSmb && shareDraftChanged(shareDraft, repo.share);
   const hostDirty = isSmb && hostAccountChanged(shareDraft, repo.share);
-  const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share) === null;
+  const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share, repo.mountedByServer) === null;
   const protectDirty = isSharedLocal && protect !== savedProtected;
   const removesHost = hostDirty && Boolean(repo.share?.hostUsername) && !shareDraft.hostUsername.trim();
   const dirty = nameDirty || lockDirty || shareDirty || hostDirty || protectDirty;
@@ -358,6 +358,7 @@ function EditRepositoryForm({
                 setSaveError(null);
               }}
               saved={repo.share}
+              accountRequired={repo.mountedByServer}
               disabled={saving}
             />
           )}

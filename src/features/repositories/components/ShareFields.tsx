@@ -29,6 +29,7 @@ export function ShareFields({
   draft,
   onChange,
   saved,
+  accountRequired = false,
   disabled = false,
 }: {
   idPrefix: string;
@@ -36,13 +37,17 @@ export function ShareFields({
   onChange: (next: ShareDraft) => void;
   /** The share already saved, whose password an empty field keeps. */
   saved?: RepositoryShare | null;
+  /** The server mounts the share itself, which takes an account. */
+  accountRequired?: boolean;
   disabled?: boolean;
 }) {
   const { t } = useTranslation("repositories");
   // An empty path is only *missing* once the operator has been to the field
   // and left it, not the moment the dialog opens.
   const [uncTouched, setUncTouched] = useState(false);
-  const problem = shareDraftProblem(draft, saved);
+  const [userTouched, setUserTouched] = useState(false);
+  const problem = shareDraftProblem(draft, saved, accountRequired);
+  const accountMissing = problem === "accountRequired" && userTouched;
   const uncProblem = problem === "unc" || (problem === "uncRequired" && uncTouched);
   const keepsPassword = Boolean(saved?.username) && saved?.username === draft.username.trim();
   const hostUsername = draft.hostUsername.trim();
@@ -60,7 +65,7 @@ export function ShareFields({
           <Network className="h-3.5 w-3.5 text-muted-foreground" />
           {t("share.label")}
         </Label>
-        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t("share.hint")}</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t(accountRequired ? "share.hintMounted" : "share.hint")}</p>
       </div>
 
       <div className="space-y-1.5">
@@ -85,16 +90,20 @@ export function ShareFields({
       <div className="grid grid-cols-2 items-end gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-share-user`}>
-            {t("share.usernameLabel")} <span className="text-muted-foreground">{t("share.optional")}</span>
+            {t("share.usernameLabel")}{" "}
+            {!accountRequired && <span className="text-muted-foreground">{t("share.optional")}</span>}
           </Label>
           <Input
             id={`${idPrefix}-share-user`}
             value={draft.username}
             disabled={disabled}
             onChange={(e) => onChange({ ...draft, username: e.target.value })}
+            onBlur={() => setUserTouched(true)}
             placeholder="CORP\backupsvc"
             autoComplete="off"
             spellCheck={false}
+            aria-invalid={accountMissing}
+            className={cn(accountMissing && "border-danger")}
           />
         </div>
         <div className="space-y-1.5">
@@ -113,8 +122,10 @@ export function ShareFields({
         <p className="col-span-2 text-[11px] leading-relaxed text-muted-foreground">
           {problem === "password" ? (
             <span className="text-danger">{t("share.passwordRequired")}</span>
+          ) : accountMissing ? (
+            <span className="text-danger">{t("share.accountRequired")}</span>
           ) : (
-            t("share.accountHint")
+            t(accountRequired ? "share.accountHintMounted" : "share.accountHint")
           )}
         </p>
       </div>

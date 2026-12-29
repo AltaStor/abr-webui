@@ -106,6 +106,8 @@ function AddRepositoryDialogBody() {
   const [type, setType] = useState<OfferedRepositoryType>("object-lock-s3");
   const [path, setPath] = useState("");
   const [pathTouched, setPathTouched] = useState(false);
+  // Off: the server mounts the share itself, with the account of the form.
+  const [mountedByHand, setMountedByHand] = useState(false);
   const [shareDraft, setShareDraft] = useState<ShareDraft>(EMPTY_SHARE_DRAFT);
   const [submitting, setSubmitting] = useState(false);
 
@@ -146,9 +148,10 @@ function AddRepositoryDialogBody() {
 
   const isS3 = type === "object-lock-s3";
   const isSmb = type === "smb";
-  // An SMB repository's folder has no default to fall back on: it is where
-  // this appliance already mounts the share, which only the operator knows.
-  const mountPathValid = !isSmb || path.trim() !== "";
+  // The server mounts an SMB share itself unless the operator says that it is
+  // mounted already; that folder has no default, as only the operator knows it.
+  const serverMounts = isSmb && !mountedByHand;
+  const mountPathValid = !isSmb || serverMounts || path.trim() !== "";
   const showMountPathError = pathTouched && !mountPathValid;
   const bucketValid = bucket.trim().length > 0;
   const regionValid = region.trim().length > 0;
@@ -172,6 +175,7 @@ function AddRepositoryDialogBody() {
   const nameProblem = name === "" ? null : resourceNameProblem(name);
   const nameErrorKey = resourceNameErrorKey(nameProblem);
   const nameValid = nameProblem === null;
+  const shareProblem = isSmb ? shareDraftProblem(shareDraft, null, serverMounts) : null;
   // Mirrors the orchestrator's own S3 validation (_validate_s3_configuration):
   // bucket and region are demanded outright, the access key and secret must
   // arrive as a pair, and the endpoint is optional but must parse as an http(s)
@@ -180,12 +184,11 @@ function AddRepositoryDialogBody() {
   // isn't asked for; local capacity is read from the filesystem after creation.
   const formValid = isS3
     ? bucketValid && regionValid && accessKeyValid && secretKeyValid && endpointWellFormed && lockDaysOk
-    : !isSmb || (mountPathValid && shareDraftProblem(shareDraft) === null);
+    : !isSmb || (mountPathValid && shareProblem === null);
   const canSubmit = formValid && nameValid && !submitting;
   /* What keeps Add shut, said beside it: "not-a-unc" left a dead button and
    * nothing pointing at the field (ABR-691). The fields say it themselves once
    * visited; this is for the ones not visited yet. */
-  const shareProblem = isSmb ? shareDraftProblem(shareDraft) : null;
   const submitBlocker = !nameValid
     ? t("add.blocker.name")
     : isS3
@@ -211,11 +214,12 @@ function AddRepositoryDialogBody() {
   // needs the same fields before it can say anything useful.
   const canTest = bucketValid && regionValid && endpointWellFormed && lockDaysOk && !testing;
   // The SMB test runs the add's own check, so it needs what the add needs.
-  const smbFormValid = isSmb && mountPathValid && shareDraftProblem(shareDraft) === null;
+  const smbFormValid = isSmb && mountPathValid && shareProblem === null;
   const canTestSmb = smbFormValid && !testing;
   // The connection test and the add both name the folder check that failed.
   const folderMissing =
     isSmb &&
+    mountedByHand &&
     [...(testResult?.checks ?? []), ...(createError?.checks ?? [])].some(
       (c) => c.name === "exists" && c.status === "failed",
     );
@@ -225,6 +229,7 @@ function AddRepositoryDialogBody() {
     setType("object-lock-s3");
     setPath("");
     setPathTouched(false);
+    setMountedByHand(false);
     setShareDraft(EMPTY_SHARE_DRAFT);
     setSubmitting(false);
     setBucket("");
@@ -281,7 +286,11 @@ function AddRepositoryDialogBody() {
     setCreateError(null);
     try {
       setTestResult(
-        await testSmbConnection({ path: path.trim(), share, hostAccount: draftToHostAccount(shareDraft) }),
+        await testSmbConnection({
+          path: serverMounts ? "" : path.trim(),
+          share,
+          hostAccount: draftToHostAccount(shareDraft),
+        }),
       );
     } finally {
       setTesting(false);
@@ -302,7 +311,7 @@ function AddRepositoryDialogBody() {
     const result = await createRepository({
       name: label,
       type,
-      path: isS3 ? `s3://${bucket.trim()}` : path.trim() || PATH_PLACEHOLDER[type],
+      path: isS3 ? `s3://${bucket.trim()}` : serverMounts ? "" : path.trim() || PATH_PLACEHOLDER[type],
       capacityGB: isS3 ? 0 : LOCAL_DEFAULT_CAPACITY_GB,
       s3: isS3
         ? {
@@ -624,6 +633,7 @@ function AddRepositoryDialogBody() {
                 <ShareFields
                   idPrefix="repo"
                   draft={shareDraft}
+                  accountRequired={serverMounts}
                   onChange={(draft) => {
                     setShareDraft(draft);
                     setTestResult(null);
@@ -631,30 +641,50 @@ function AddRepositoryDialogBody() {
                   }}
                 />
               )}
-              <div className="space-y-1.5">
-                <Label htmlFor="repo-path">{isSmb ? t("add.mountPathLabel") : t("add.pathLabel")}</Label>
-                <Input
-                  id="repo-path"
-                  value={path}
-                  onChange={(e) => {
-                    setPath(e.target.value);
-                    setTestResult(null);
-                    setCreateError(null);
-                  }}
-                  onBlur={() => setPathTouched(true)}
-                  placeholder={PATH_PLACEHOLDER[type]}
-                  aria-invalid={showMountPathError}
-                  className={cn("nums", showMountPathError && "border-danger")}
-                  spellCheck={false}
-                />
-                {showMountPathError ? (
-                  <p className="text-xs text-danger">{t("add.mountPathRequired")}</p>
-                ) : isSmb ? (
-                  <p className="text-xs text-muted-foreground">{t("add.mountPathHint")}</p>
-                ) : (
-                  type === "local" && <p className="text-xs text-muted-foreground">{t("add.sharedHint")}</p>
-                )}
-              </div>
+              {isSmb && (
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Label htmlFor="repo-mounted-by-hand">{t("add.mountedByHandLabel")}</Label>
+                    <p className="mt-1 text-xs text-muted-foreground">{t("add.mountedByHandHint")}</p>
+                  </div>
+                  <Switch
+                    id="repo-mounted-by-hand"
+                    checked={mountedByHand}
+                    onCheckedChange={(checked) => {
+                      setMountedByHand(checked);
+                      setPathTouched(false);
+                      setTestResult(null);
+                      setCreateError(null);
+                    }}
+                  />
+                </div>
+              )}
+              {!serverMounts && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="repo-path">{isSmb ? t("add.mountPathLabel") : t("add.pathLabel")}</Label>
+                  <Input
+                    id="repo-path"
+                    value={path}
+                    onChange={(e) => {
+                      setPath(e.target.value);
+                      setTestResult(null);
+                      setCreateError(null);
+                    }}
+                    onBlur={() => setPathTouched(true)}
+                    placeholder={PATH_PLACEHOLDER[type]}
+                    aria-invalid={showMountPathError}
+                    className={cn("nums", showMountPathError && "border-danger")}
+                    spellCheck={false}
+                  />
+                  {showMountPathError ? (
+                    <p className="text-xs text-danger">{t("add.mountPathRequired")}</p>
+                  ) : isSmb ? (
+                    <p className="text-xs text-muted-foreground">{t("add.mountPathHint")}</p>
+                  ) : (
+                    type === "local" && <p className="text-xs text-muted-foreground">{t("add.sharedHint")}</p>
+                  )}
+                </div>
+              )}
               {isSmb && (
                 <div className="space-y-2">
                   <Button
@@ -692,7 +722,7 @@ function AddRepositoryDialogBody() {
             </div>
           )}
           {/* "Path does not exist" names the folder, not the share: the share
-              has to be mounted there by the administrator first. */}
+              has to be mounted there first when the server does not do it. */}
           {folderMissing && (
             <p className="text-xs text-muted-foreground" data-testid="smb-not-mounted-hint">
               {t("add.smbNotMounted", { path: path.trim() })}

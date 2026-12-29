@@ -1304,6 +1304,7 @@ function mapRepository(r: Dict): Repository {
             hostUsername: strOrNull(r.host_username),
           }
         : null,
+    mountedByServer: str(r.type) === "smb" && asDict(r.metadata).managed_mount === true,
     isDefault: r.default === true,
     isInitial: r.initial === true,
     shared: r.support_hyperv === true,
@@ -3224,11 +3225,11 @@ export async function createRepository(
   if (wireType === "s3" && input.s3) {
     body.s3 = s3ConfigWireBody(input.s3);
   }
-  // An SMB repository's address is its share; the path is where the
-  // appliance mounts it.
+  // An SMB repository's address is its share. A path goes only for a share
+  // mounted by hand; without one the server mounts the share itself.
   if (wireType === "smb" && input.share) {
     delete body.address;
-    Object.assign(body, { path: input.path }, shareWireFields(input.share));
+    Object.assign(body, input.path ? { path: input.path } : {}, shareWireFields(input.share));
     if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   }
   if (input.force) body.force = true;
@@ -3324,7 +3325,7 @@ export async function testS3RepositoryConnection(s3: S3RepositoryConfig): Promis
  * locked and refused every change, as both accounts).
  */
 export async function testSmbRepositoryConnection(input: SmbConnectionTestInput): Promise<S3ConnectionTestResult> {
-  const body: Dict = { type: "smb", path: input.path, ...shareWireFields(input.share) };
+  const body: Dict = { type: "smb", ...(input.path && { path: input.path }), ...shareWireFields(input.share) };
   if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   const res = asDict(await request<Dict>("/repositories/test-smb", { method: "POST", body: JSON.stringify(body) }));
   return {

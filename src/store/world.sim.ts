@@ -1903,11 +1903,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     },
 
     createRepository: (input) => {
+      const id = uid("repo");
+      const mountedByServer = input.type === "smb" && !input.path;
       const repo: Repository = {
-        id: uid("repo"),
+        id,
         name: input.name,
         type: input.type,
-        path: input.path,
+        path: mountedByServer ? `/run/altastor-backup-mounts/${id}` : input.path,
+        mountedByServer,
         capacityGB: input.capacityGB,
         usedGB: 0,
         dedupRatio: 1,
@@ -2182,8 +2185,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     /* No share to reach: the demo world says what it would check. */
     testSmbConnection: (input) => {
       const host = input.hostAccount?.username;
+      const unc = `\\\\${input.share.server}\\${input.share.share}`;
+      const mounted = `${unc} was mounted with this account, written to and unmounted again`;
       const checks: S3ConnectionCheck[] = [
-        { name: "mounted", status: "ok", message: `${input.path} is the share \\\\${input.share.server}\\${input.share.share}` },
+        { name: "mounted", status: "ok", message: input.path ? `${input.path} is the share ${unc}` : mounted },
       ];
       if (host) {
         checks.push({
@@ -2192,7 +2197,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           message: `A probe session was opened for ${host}, written by it, locked and refused every change it then tried`,
         });
       }
-      return Promise.resolve({ ok: true, message: "SMB folder and share match", checks });
+      return Promise.resolve({ ok: true, message: input.path ? "SMB folder and share match" : mounted, checks });
     },
 
     testS3Connection: (config) => {

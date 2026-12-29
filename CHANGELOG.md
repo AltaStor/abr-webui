@@ -55,6 +55,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   refused for jobs of every platform when the job is made or edited, with the command that gives it the keys. Before,
   only Proxmox VE jobs were refused. The appliance signs in to S3 with nothing else any more and lists such a
   repository as unavailable. Needs abr-core with the same change.
+- Add repository takes an SMB share by its path and account alone: the backup server mounts it itself, for the
+  connection test too, and again after a restart. The folder is asked for only with "The share is already mounted on
+  this server" on. The account of such a repository can be changed but not removed.
 
 ## [v26.12] - 2026-12-25
 

@@ -1502,6 +1502,9 @@ export interface Repository {
    *  whose storage the appliance reaches at `path`, where it mounts it; or,
    *  for a `shared` local repository, the one the appliance made for `path`. */
   share?: RepositoryShare | null;
+  /** An SMB repository whose share the server mounts itself
+   *  (`metadata.managed_mount`): added without a path, it needs an account. */
+  mountedByServer?: boolean;
   /** The default repository (`default`): a new backup job stores here unless
    *  another one is picked. At most one; "Set as default" moves it. */
   isDefault?: boolean;
@@ -1659,6 +1662,7 @@ export interface S3RepositoryConfig {
 export interface CreateRepositoryInput {
   name: string;
   type: RepositoryType;
+  /** Empty for an SMB share the server is to mount itself. */
   path: string;
   capacityGB: number;
   /** Present only when type is "object-lock-s3". */
@@ -1672,7 +1676,8 @@ export interface CreateRepositoryInput {
 }
 
 /** What the SMB connection test sends: the share as the hosts reach it, the
- *  folder this appliance mounts it at, and its accounts. */
+ *  folder it is mounted at (empty: the server mounts it for the test), and its
+ *  accounts. */
 export interface SmbConnectionTestInput {
   path: string;
   share: RepositoryShareInput;
