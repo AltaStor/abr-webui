@@ -653,7 +653,7 @@ export function ChooseModeStep({
                 <SelectContent>
                   {targetEnvs.map((e) => (
                     <SelectItem key={e.id} value={e.id}>
-                      {e.name} · {PLATFORM_META[e.hypervisor].short} {e.version}
+                      {e.name} · {e.version || PLATFORM_META[e.hypervisor].short}
                     </SelectItem>
                   ))}
                 </SelectContent>

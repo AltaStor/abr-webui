@@ -528,7 +528,7 @@ function mapEnvironment(inv: Dict): Environment {
     name: str(inv.name) || str(inv.address) || "Environment",
     type,
     hypervisor,
-    version: str(inv.version) || (type === "vcenter" ? "vSphere" : ""),
+    version: str(inv.version),
     endpoint: str(inv.endpoint) || str(inv.address) || str(conn.endpoint) || str(conn.address),
     port: conn.port === undefined || conn.port === null ? undefined : num(conn.port),
     protocol: conn.protocol === "https" || conn.protocol === "http" ? conn.protocol : undefined,

@@ -30,6 +30,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   say that there are no jobs, runs, VMs or backups.
 - The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives
   "0 MB" as the size of one that was not measured.
+- The list of target environments in the restore wizard no longer names the platform twice ("vCenter · vSphere vSphere").
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

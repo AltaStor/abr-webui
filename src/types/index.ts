@@ -18,6 +18,8 @@ export interface Environment {
   name: string;
   type: EnvironmentType;
   hypervisor: Hypervisor;
+  /** With the product's name, e.g. "vSphere 8.0 U3"; empty when the appliance
+   *  does not report it. */
   version: string;
   endpoint: string;
   port?: number;
