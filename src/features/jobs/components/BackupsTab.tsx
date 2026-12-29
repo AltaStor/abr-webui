@@ -216,8 +216,9 @@ export function BackupsTab() {
       const found = run.sessionIds
         .map((id) => sessions.find((s) => s.id === id))
         .filter((s): s is Session => s !== undefined);
-      const visible = found.length === run.sessionIds.length;
-      if (!visible || found.some((s) => s.status === "running" || s.status === "queued")) {
+      // Still going, for as long as it takes: a full verify can read for hours.
+      if (found.some((s) => s.status === "running" || s.status === "queued")) continue;
+      if (found.length < run.sessionIds.length) {
         // Give up quietly once the feed has clearly not caught up: the runs are
         // still real and still in Activity, this row just stops claiming to
         // know about them.
