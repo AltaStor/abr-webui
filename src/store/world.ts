@@ -128,8 +128,8 @@ export const useWorldStore = create<WorldState>(() => ({
   deleteRestorePoint: (id, segmentId, force) =>
     driver?.actions.deleteRestorePoint(id, segmentId, force) ??
     Promise.resolve({ ok: false, reason: "error", message: "world not started" } as const),
-  verifyBackups: (chainIds) =>
-    driver?.actions.verifyBackups(chainIds) ??
+  verifyBackups: (chainIds, opts) =>
+    driver?.actions.verifyBackups(chainIds, opts) ??
     Promise.resolve({ ok: false, message: "world not started" } as const),
   runSyntheticFull: (input) =>
     driver?.actions.runSyntheticFull(input) ??

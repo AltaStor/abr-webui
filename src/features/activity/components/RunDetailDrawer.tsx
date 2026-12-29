@@ -35,7 +35,7 @@ import { DateTime } from "@/components/DateTime";
 import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
 import { ApiError, getSession, getSessionLog } from "@/services/api.http";
-import type { LogLevel, LogLine, Session, VmRunResult } from "@/types";
+import type { LogLevel, LogLine, QuickVerifyReport, Session, VmRunResult } from "@/types";
 import { isConfigBackup, isInventoryBackup, isDelete, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
@@ -116,6 +116,54 @@ export function RunDetailDrawer({ sessionId, onClose }: RunDetailDrawerProps) {
   );
 }
 
+/**
+ * What a quick verify leaves open (ABR-1048): the points still marked corrupt,
+ * whose mark it does not clear, and the disks whose data the storage had
+ * nothing to compare with, by the reason. The latter is normal for a folder
+ * and for older backups, so it is told as information.
+ */
+function QuickVerifyNotes({ report }: { report: QuickVerifyReport }) {
+  const { t } = useTranslation("activity");
+  const restorePoints = useWorldStore((st) => st.restorePoints);
+  const byReason = new Map<string, QuickVerifyReport["notCompared"]>();
+  for (const item of report.notCompared) byReason.set(item.reason, [...(byReason.get(item.reason) ?? []), item]);
+  return (
+    <>
+      {report.corruptPoints > 0 && (
+        <p className="border border-danger/30 bg-danger-subtle px-3 py-2 text-xs text-danger-text">
+          {t("drawer.quickVerify.corrupt", { count: report.corruptPoints })}
+        </p>
+      )}
+      {report.notCompared.length > 0 && (
+        <section className="border border-info/20 bg-info/[0.04] px-3 py-2 text-xs" data-testid="data-not-compared">
+          <h4 className="font-medium text-foreground">
+            {t("drawer.quickVerify.notCompared", { count: report.notCompared.length })}
+          </h4>
+          <p className="mt-0.5 text-muted-foreground">{t("drawer.quickVerify.notComparedNote")}</p>
+          <div className="mt-2 max-h-48 space-y-2 overflow-y-auto">
+            {[...byReason].map(([reason, items]) => (
+              <div key={reason}>
+                <p className="text-foreground">{t("drawer.quickVerify.reason", { reason })}</p>
+                <ul className="mt-0.5 space-y-0.5 text-muted-foreground">
+                  {items.map((item) => {
+                    const point = restorePoints.find((p) => p.id === item.pointId);
+                    return (
+                      <li key={`${item.pointId}:${item.disk}`} className="nums">
+                        {point ? <DateTime value={point.createdAt} /> : item.pointId}
+                        {item.disk && ` · ${t("drawer.quickVerify.disk", { disk: item.disk })}`}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
 function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobExists: boolean; onClose: () => void }) {
   const { t } = useTranslation("activity");
   const navigate = useNavigate();
@@ -171,7 +219,8 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   // into which — or that there was nothing new.
   const resultMessage = failedSynthetic
     ? syntheticFullFailureMessage(s.message ?? "")
-    : (s.message ?? (s.type === "backup-copy" || s.type === "replication" || configRun ? s.outcome : undefined));
+    : (s.message ??
+      (s.type === "backup-copy" || s.type === "replication" || configRun || s.quickVerify ? s.outcome : undefined));
   const consistencyNote = useConsistencyExplanation(copyRun ? undefined : s.consistency, s.consistencyReason);
   /* The same sentence for the per-VM row. It used to print the appliance's own
    * text while the banner above it printed the console's, so one failed merge
@@ -331,6 +380,8 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
         {s.consistency === "crash_consistent" && !copyRun && consistencyNote && (
           <p className="border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-text">{consistencyNote}</p>
         )}
+
+        {s.quickVerify && <QuickVerifyNotes report={s.quickVerify} />}
 
         {s.diskAccess && <DiskAccessFacts access={s.diskAccess} />}
 

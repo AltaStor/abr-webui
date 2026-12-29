@@ -663,6 +663,12 @@
     "label": "Kein Manifest im Repository",
     "tip": "Dieser Punkt lässt sich wie gewohnt wiederherstellen, ein Wiederaufbau des Katalogs aus seinem Repository würde ihn aber nicht finden. Prüfen oder verifizieren Sie das Repository, um sein Manifest zu speichern."
   },
+  "corrupt": {
+    "label": "Beschädigt",
+    "damagedTip": "Eine Überprüfung hat ergeben, dass die Dateien dieses Wiederherstellungspunkts nicht die richtigen sind. Er kann nicht wiederhergestellt werden.",
+    "dependentTip": "Er baut auf einem als beschädigt markierten Wiederherstellungspunkt auf und kann daher ebenfalls nicht wiederhergestellt werden.",
+    "foundAt": "Gefunden {{when}}"
+  },
   "diskAway": {
     "title": "Der Datenträger des Repositorys ist nicht eingehängt",
     "note": "Wiederherstellungspunkte darauf verlassen den Katalog, aber ihre Daten können jetzt nicht gelöscht werden und bleiben auf dem Datenträger.",

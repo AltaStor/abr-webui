@@ -14,7 +14,7 @@ import {
 } from "@/lib/restore-points";
 import type { BackupJob, RestorePoint } from "@/types";
 import { accentColor, jobTypeMeta } from "../lib";
-import { BackupJobVmRow } from "./BackupJobVmRow";
+import { BackupJobVmRow, type VerifyKind } from "./BackupJobVmRow";
 import { utcTitle } from "@/lib/time";
 
 /**
@@ -33,7 +33,7 @@ export function BackupJobRow({
   onToggleVm,
   sortDir,
   offlineRepoIds,
-  verifyingVmIds,
+  verifyingVms,
   onVerifyVm,
   onSyntheticFullVm,
   onRestoreVm,
@@ -49,8 +49,8 @@ export function BackupJobRow({
   sortDir: "asc" | "desc";
   offlineRepoIds: Set<string>;
   /** VM ids under THIS job whose chains are being verified right now. */
-  verifyingVmIds: Set<string>;
-  onVerifyVm: (vm: RestorePointJobVmGroup) => void;
+  verifyingVms: Map<string, VerifyKind>;
+  onVerifyVm: (vm: RestorePointJobVmGroup, kind: VerifyKind) => void;
   onSyntheticFullVm: (vm: RestorePointJobVmGroup) => void;
   onRestoreVm: (vm: RestorePointJobVmGroup) => void;
   onRestorePoint: (vm: RestorePointJobVmGroup, point: RestorePoint) => void;
@@ -151,8 +151,8 @@ export function BackupJobRow({
                 onToggle={() => onToggleVm(vm.vmId)}
                 sortDir={sortDir}
                 offlineRepoIds={offlineRepoIds}
-                verifying={verifyingVmIds.has(vm.vmId)}
-                onVerify={() => onVerifyVm(vm)}
+                verifying={verifyingVms.get(vm.vmId) ?? null}
+                onVerify={(kind) => onVerifyVm(vm, kind)}
                 onSyntheticFull={() => onSyntheticFullVm(vm)}
                 onRestore={() => onRestoreVm(vm)}
                 onRestorePoint={(point) => onRestorePoint(vm, point)}

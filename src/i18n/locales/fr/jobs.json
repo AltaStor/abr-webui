@@ -632,6 +632,7 @@
     "groupTitlePartial": "Données logiques sur les points de restauration complets de cet objet ; les mesures d’écriture du référentiel sont incomplètes",
     "latest": "le plus récent {{rel}} ({{abs}})",
     "unavailable": "{{count}} indisponible(s)",
+    "corrupt": "{{count}} corrompu(s)",
     "restore": "Restaurer"
   },
   "backupsTab": {
@@ -697,6 +698,37 @@
       "aria": "Vérifier la sauvegarde de {{vm}} issue de {{job}}",
       "running": "Vérification",
       "runningTip": "Un contrôle d’intégrité est en cours sur la sauvegarde stockée de cette VM. Suivez-le sur la page Activité.",
+      "kindsAria": "Choisir comment vérifier la sauvegarde de {{vm}} issue de {{job}}",
+      "kindsTip": "Choisir une vérification complète ou rapide",
+      "kind": {
+        "full": {
+          "label": "Vérification complète",
+          "note": "Lit toutes les données stockées et les contrôle. Le bouton à côté de ce menu la lance aussi."
+        },
+        "quick": {
+          "label": "Vérification rapide",
+          "note": "Contrôle l’index de chaque disque et la taille de son fichier de données, et sur S3 la somme de contrôle prise à l’envoi. Elle ne lit aucune donnée et ne remplace pas la vérification complète."
+        }
+      },
+      "quick": {
+        "running": "Vérification rapide",
+        "runningTip": "Une vérification rapide contrôle la sauvegarde stockée de cette VM sans lire ses données. Suivez-la sur la page Activité.",
+        "toast": {
+          "started": "Vérification rapide de {{vm}} lancée",
+          "startedDesc_one": "Contrôle de {{count}} point de restauration sans lire ses données. Suivez-le sur la page Activité.",
+          "startedDesc_other": "Contrôle de {{count}} points de restauration sans lire leurs données. Suivez-le sur la page Activité.",
+          "failedToStart": "Impossible de démarrer la vérification rapide",
+          "valid": "La vérification rapide de {{vm}} n’a trouvé aucun problème",
+          "validDesc": "Les données n’ont pas été lues : on ne sait donc pas si elles sont encore intactes. Une vérification complète les lit.",
+          "notComparedDesc_one": "Les données de {{count}} disque n’ont pas été comparées ; l’exécution dans Activité dit pourquoi. Aucune donnée n’a été lue : on ne sait donc pas si elles sont encore intactes.",
+          "notComparedDesc_other": "Les données de {{count}} disques n’ont pas été comparées ; l’exécution dans Activité dit pourquoi. Aucune donnée n’a été lue : on ne sait donc pas si elles sont encore intactes.",
+          "stillCorrupt_one": "{{count}} point de restauration de {{vm}} est toujours marqué comme corrompu",
+          "stillCorrupt_other": "{{count}} points de restauration de {{vm}} sont toujours marqués comme corrompus",
+          "stillCorruptDesc": "La vérification rapide n’a rien trouvé de nouveau, mais elle ne retire pas la marque. Une vérification complète la retire quand elle trouve les données intactes.",
+          "warnings": "La vérification rapide de {{vm}} s’est terminée avec des avertissements",
+          "invalid": "La vérification rapide de {{vm}} a trouvé un problème"
+        }
+      },
       "toast": {
         "started": "Vérification de {{vm}}",
         "startedDesc_one": "Relecture de {{count}} point de restauration. Suivez-la sur la page Activité.",

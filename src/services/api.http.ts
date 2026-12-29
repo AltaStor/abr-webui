@@ -102,6 +102,7 @@ import type {
   OsFamily,
   PowerState,
   ProxmoxVmDetails,
+  QuickVerifyReport,
   Replica,
   ReplicationInput,
   Repository,
@@ -113,6 +114,7 @@ import type {
   RepositoryValidationResult,
   RestorePlacementOptions,
   RestorePoint,
+  RestorePointCorruption,
   RestorePointSessionLock,
   RestoreSourceNic,
   RetentionRunResult,
@@ -721,6 +723,23 @@ export async function updateVsphereSettings(
   return { settings: mapVsphereSettings(res), updated };
 }
 
+/** The `verify` report of a quick verify; undefined for a full one, which has no `quick`. */
+function mapQuickVerify(raw: unknown): QuickVerifyReport | undefined {
+  const report = asDict(raw);
+  if (report.quick !== true) return undefined;
+  const skipped = Array.isArray(report.data_not_compared) ? (report.data_not_compared as Dict[]) : [];
+  const corrupt = asDict(report.corrupt).corrupt_now;
+  return {
+    notCompared: skipped.map(asDict).map((item) => ({
+      pointId: str(item.point_id),
+      // A disk's number or name, whichever its platform keys it by.
+      disk: item.disk_key == null ? "" : String(item.disk_key),
+      reason: str(item.message),
+    })),
+    corruptPoints: Array.isArray(corrupt) ? corrupt.length : 0,
+  };
+}
+
 function mapSession(s: Dict): Session {
   const job = asDict(s.job);
   const errors = Array.isArray(s.errors) ? (s.errors as Dict[]) : [];
@@ -877,6 +896,7 @@ function mapSession(s: Dict): Session {
     stopping,
     triggeredBy: triggerOf(str(s.triggered_by)),
     ...(isReplication ? { replication: mapReplicationReport(s.replication) } : {}),
+    ...(isVerify ? { quickVerify: mapQuickVerify(s.verify) } : {}),
     diskAccess: mapSessionDiskAccess(s),
   };
 }
@@ -1328,6 +1348,16 @@ function mapPointSessionLock(raw: unknown): RestorePointSessionLock | null {
   return null;
 }
 
+function mapPointCorruption(point: Dict): RestorePointCorruption | null {
+  if (str(point.status) !== "corrupt") return null;
+  const corruption = asDict(point.corruption);
+  return {
+    kind: str(corruption.kind) === "dependent" ? "dependent" : "damaged",
+    foundAt: strOrNull(corruption.found_at),
+    message: strOrNull(corruption.message),
+  };
+}
+
 function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
   const vm = asDict(chain.vm);
   const job = asDict(chain.job);
@@ -1360,6 +1390,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     lockedUntil: strOrNull(point.immutability_expires_at),
     manifestPending: point.manifest_pending === true,
     manifestError: strOrNull(point.manifest_error),
+    corruption: mapPointCorruption(point),
     environmentId: strOrNull(inventory.id),
     environmentName: strOrNull(inventory.name),
   };
@@ -3045,11 +3076,13 @@ export async function deleteRestorePoint(chainId: string, segmentId?: string, fo
  * request for a large chain — long enough for a proxy to give up on it. The
  * run is a normal session either way, so the console follows it the way it
  * follows a backup: through the session feed.
+ *
+ * A `quick` one reads no data (ABR-1048). An appliance whose disk tool cannot
+ * do it refuses with 409 `disk_tool_too_old`.
  */
-export async function verifyBackupChain(chainId: string): Promise<{ sessionId: string }> {
-  const res = asDict(
-    await request<Dict>(`/backups/${chainId}/verify?wait=false`, { method: "POST", body: "{}" }),
-  );
+export async function verifyBackupChain(chainId: string, quick = false): Promise<{ sessionId: string }> {
+  const body = JSON.stringify(quick ? { quick: true } : {});
+  const res = asDict(await request<Dict>(`/backups/${chainId}/verify?wait=false`, { method: "POST", body }));
   return { sessionId: str(res.session_id) || str(res.id) };
 }
 

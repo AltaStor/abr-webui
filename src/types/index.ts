@@ -1007,6 +1007,14 @@ export interface VmRunResult {
   message?: string;
 }
 
+/** What a quick verify leaves open (`verify` of its session). */
+export interface QuickVerifyReport {
+  /** The disks whose data the storage had nothing to compare with, and why. Not a problem. */
+  notCompared: { pointId: string; disk: string; reason: string }[];
+  /** Points of the chain marked corrupt once it ended; a quick verify clears no mark. */
+  corruptPoints: number;
+}
+
 export interface Session {
   id: string;
   jobId: string;
@@ -1089,6 +1097,8 @@ export interface Session {
     | "after-source";
   /** Replication sessions: what the run did to the replica. */
   replication?: ReplicationSessionReport;
+  /** Set on a finished quick verify, which read no data (ABR-1048). */
+  quickVerify?: QuickVerifyReport;
   /** vSphere sessions: the API and VDDK library the run uses (ABR-497). */
   diskAccess?: SessionDiskAccess;
   /**
@@ -1235,11 +1245,23 @@ export interface RestorePoint {
   manifestPending?: boolean;
   /** Why the repository refused the manifest. */
   manifestError?: string | null;
+  /** Set while the point is marked corrupt: a verify found its files damaged,
+   *  or those of a point it builds on. The appliance refuses to restore it. */
+  corruption?: RestorePointCorruption | null;
   /** The environment the VM was backed up from, as the point records it. It
    *  outlives the environment: the name is what is left to show once the
    *  environment has been removed. */
   environmentId?: string | null;
   environmentName?: string | null;
+}
+
+/** Why a restore point is marked corrupt (`corruption` of the point). */
+export interface RestorePointCorruption {
+  /** "damaged": its own files; "dependent": those of a point it builds on. */
+  kind: "damaged" | "dependent";
+  foundAt: string | null;
+  /** What the check found, in the appliance's words; none on a dependent point. */
+  message: string | null;
 }
 
 /** A target-environment datastore, scoped to the hosts it's actually mounted on. */

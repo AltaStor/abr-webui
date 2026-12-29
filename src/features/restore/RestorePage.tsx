@@ -92,7 +92,8 @@ export default function RestorePage() {
     [repositories],
   );
   /** Newest restore point for a VM whose repository is reachable — so we never
-   *  auto-select (and strand the wizard on) a point sitting on offline storage.
+   *  auto-select (and strand the wizard on) a point sitting on offline storage,
+   *  or one marked corrupt, which the appliance refuses to restore.
    *  None while the repositories are loading, when that is not known yet: the
    *  effect below selects it once they are. */
   const latestRestorablePoint = (targetVmId: string): RestorePoint | null => {
@@ -100,7 +101,7 @@ export default function RestorePage() {
     const forVm = restorePoints
       .filter((p) => p.vmId === targetVmId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return forVm.find((p) => !offlineRepoIds.has(p.repositoryId)) ?? null;
+    return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && !p.corruption) ?? null;
   };
 
   const [step, setStep] = useState(1);
@@ -170,7 +171,8 @@ export default function RestorePage() {
           (p) =>
             p.id === preselectPointId &&
             p.vmId === target.id &&
-            !offlineRepoIds.has(p.repositoryId),
+            !offlineRepoIds.has(p.repositoryId) &&
+            !p.corruption,
         )
       : undefined;
     const chosen = named ?? latestRestorablePoint(target.id);

@@ -78,7 +78,7 @@ export function movesNoVmData(session: Session): boolean {
  *  replication / configuration backup / backup. */
 export function runKind(session: Session): string {
   if (isRestore(session)) return i18n.t("activity:runKind.restore");
-  if (session.type === "verify") return i18n.t("activity:runKind.verify");
+  if (session.type === "verify") return i18n.t(session.quickVerify ? "activity:runKind.quickVerify" : "activity:runKind.verify");
   if (session.type === "delete") return i18n.t("activity:runKind.delete");
   if (session.type === "backup-copy") return i18n.t("activity:runKind.backupCopy");
   if (session.type === "replication") return i18n.t("activity:runKind.replication");

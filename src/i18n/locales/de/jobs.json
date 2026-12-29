@@ -632,6 +632,7 @@
     "groupTitlePartial": "Logische Daten über die vollständigen Wiederherstellungspunkte dieses Objekts; die Messungen der Repository-Schreibvorgänge sind unvollständig",
     "latest": "neuester {{rel}} ({{abs}})",
     "unavailable": "{{count}} nicht verfügbar",
+    "corrupt": "{{count}} beschädigt",
     "restore": "Wiederherstellen"
   },
   "backupsTab": {
@@ -697,6 +698,37 @@
       "aria": "Backup von {{vm}} aus {{job}} überprüfen",
       "running": "Wird überprüft",
       "runningTip": "Eine Integritätsprüfung läuft über das gespeicherte Backup dieser VM. Verfolgen Sie sie auf der Seite Aktivität.",
+      "kindsAria": "Art der Überprüfung für das Backup von {{vm}} aus {{job}} wählen",
+      "kindsTip": "Vollständige oder schnelle Überprüfung wählen",
+      "kind": {
+        "full": {
+          "label": "Vollständige Überprüfung",
+          "note": "Liest alle gespeicherten Daten und prüft sie. Die Schaltfläche neben diesem Menü startet sie ebenfalls."
+        },
+        "quick": {
+          "label": "Schnellprüfung",
+          "note": "Prüft den Index jeder Festplatte und die Größe ihrer Datendatei, auf S3 auch die beim Hochladen gebildete Prüfsumme. Sie liest keine Daten und ersetzt die vollständige Überprüfung nicht."
+        }
+      },
+      "quick": {
+        "running": "Schnellprüfung",
+        "runningTip": "Eine Schnellprüfung prüft das gespeicherte Backup dieser VM, ohne die Daten zu lesen. Verfolgen Sie sie auf der Seite Aktivität.",
+        "toast": {
+          "started": "Schnellprüfung von {{vm}} gestartet",
+          "startedDesc_one": "{{count}} Wiederherstellungspunkt wird geprüft, ohne die Daten zu lesen. Verfolgen Sie es auf der Seite Aktivität.",
+          "startedDesc_other": "{{count}} Wiederherstellungspunkte werden geprüft, ohne die Daten zu lesen. Verfolgen Sie es auf der Seite Aktivität.",
+          "failedToStart": "Schnellprüfung konnte nicht gestartet werden",
+          "valid": "Die Schnellprüfung von {{vm}} hat kein Problem gefunden",
+          "validDesc": "Die Daten wurden nicht gelesen, daher ist nicht bekannt, ob sie noch intakt sind. Eine vollständige Überprüfung liest sie.",
+          "notComparedDesc_one": "Die Daten von {{count}} Festplatte wurden nicht verglichen; der Lauf unter Aktivität nennt den Grund. Es wurden keine Daten gelesen, daher ist nicht bekannt, ob sie noch intakt sind.",
+          "notComparedDesc_other": "Die Daten von {{count}} Festplatten wurden nicht verglichen; der Lauf unter Aktivität nennt den Grund. Es wurden keine Daten gelesen, daher ist nicht bekannt, ob sie noch intakt sind.",
+          "stillCorrupt_one": "{{count}} Wiederherstellungspunkt von {{vm}} ist weiterhin als beschädigt markiert",
+          "stillCorrupt_other": "{{count}} Wiederherstellungspunkte von {{vm}} sind weiterhin als beschädigt markiert",
+          "stillCorruptDesc": "Die Schnellprüfung hat nichts Neues gefunden, hebt die Markierung aber nicht auf. Eine vollständige Überprüfung hebt sie auf, wenn sie die Daten intakt vorfindet.",
+          "warnings": "Die Schnellprüfung von {{vm}} endete mit Warnungen",
+          "invalid": "Die Schnellprüfung von {{vm}} hat ein Problem gefunden"
+        }
+      },
       "toast": {
         "started": "{{vm}} wird überprüft",
         "startedDesc_one": "{{count}} Wiederherstellungspunkt wird neu gelesen. Verfolgen Sie es auf der Seite Aktivität.",

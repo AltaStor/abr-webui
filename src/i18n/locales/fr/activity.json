@@ -7,6 +7,7 @@
   "runKind": {
     "restore": "Restauration",
     "verify": "Vérification",
+    "quickVerify": "Vérification rapide",
     "delete": "Suppression",
     "backupCopy": "Copie de sauvegarde",
     "diskBackup": "Sauvegarde de disque",
@@ -147,6 +148,15 @@
       "sent": "Envoyé",
       "duration": "Durée",
       "pending": "En attente"
+    },
+    "quickVerify": {
+      "corrupt_one": "{{count}} point de restauration de cette sauvegarde est marqué comme corrompu et ne peut pas être restauré. Une vérification rapide ne retire pas la marque.",
+      "corrupt_other": "{{count}} points de restauration de cette sauvegarde sont marqués comme corrompus et ne peuvent pas être restaurés. Une vérification rapide ne retire pas la marque.",
+      "notCompared_one": "Les données de {{count}} disque n’ont pas été comparées",
+      "notCompared_other": "Les données de {{count}} disques n’ont pas été comparées",
+      "notComparedNote": "Ce n’est pas un problème de la sauvegarde. C’est normal pour les dépôts locaux et SMB et pour les sauvegardes faites avant la v27.01.",
+      "reason": "Raison : {{reason}}",
+      "disk": "disque {{disk}}"
     },
     "log": "Journal",
     "footer": {

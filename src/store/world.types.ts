@@ -415,8 +415,9 @@ export interface WorldState extends WorldData {
   deleteRestorePoint(chainId: string, segmentId?: string, force?: boolean): Promise<RestorePointDeleteResult>;
   /** Re-read every artifact in these backup chains and check it against what
    *  the catalog recorded. Starts the runs and resolves — the verification
-   *  itself reports through the session feed like any other run. */
-  verifyBackups(chainIds: string[]): Promise<VerifyBackupResult>;
+   *  itself reports through the session feed like any other run. A `quick` one
+   *  checks the indexes and what the storage recorded, and reads no data. */
+  verifyBackups(chainIds: string[], opts?: { quick?: boolean }): Promise<VerifyBackupResult>;
   /** Merge a stored chain into a new full backup, without reading the source
    *  VM. Starts the run and resolves; the merge itself reports through the
    *  session feed like any other run, and lands as a new full restore point. */

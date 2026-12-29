@@ -632,6 +632,7 @@
     "groupTitlePartial": "Datos lógicos en los puntos de restauración completos de este objeto; las mediciones de escritura del repositorio están incompletas",
     "latest": "más reciente {{rel}} ({{abs}})",
     "unavailable": "{{count}} no disponible(s)",
+    "corrupt": "{{count}} dañado(s)",
     "restore": "Restaurar"
   },
   "backupsTab": {
@@ -697,6 +698,37 @@
       "aria": "Verificar la copia de {{vm}} de {{job}}",
       "running": "Verificando",
       "runningTip": "Se está ejecutando una comprobación de integridad sobre la copia almacenada de esta VM. Síguela en la página Actividad.",
+      "kindsAria": "Elegir cómo verificar la copia de {{vm}} de {{job}}",
+      "kindsTip": "Elegir una verificación completa o rápida",
+      "kind": {
+        "full": {
+          "label": "Verificación completa",
+          "note": "Lee todos los datos almacenados y los comprueba. El botón junto a este menú también la inicia."
+        },
+        "quick": {
+          "label": "Verificación rápida",
+          "note": "Comprueba el índice de cada disco y el tamaño de su archivo de datos, y en S3 la suma de comprobación tomada al subirlo. No lee datos y no sustituye a la verificación completa."
+        }
+      },
+      "quick": {
+        "running": "Verificación rápida",
+        "runningTip": "Una verificación rápida está comprobando la copia almacenada de esta VM sin leer sus datos. Síguela en la página Actividad.",
+        "toast": {
+          "started": "Verificación rápida de {{vm}} iniciada",
+          "startedDesc_one": "Comprobando {{count}} punto de restauración sin leer sus datos. Síguelo en la página Actividad.",
+          "startedDesc_other": "Comprobando {{count}} puntos de restauración sin leer sus datos. Síguelo en la página Actividad.",
+          "failedToStart": "No se pudo iniciar la verificación rápida",
+          "valid": "La verificación rápida de {{vm}} no encontró ningún problema",
+          "validDesc": "No se leyeron los datos, así que no se sabe si siguen intactos. Una verificación completa los lee.",
+          "notComparedDesc_one": "No se compararon los datos de {{count}} disco; la ejecución en Actividad dice por qué. No se leyeron datos, así que no se sabe si siguen intactos.",
+          "notComparedDesc_other": "No se compararon los datos de {{count}} discos; la ejecución en Actividad dice por qué. No se leyeron datos, así que no se sabe si siguen intactos.",
+          "stillCorrupt_one": "{{count}} punto de restauración de {{vm}} sigue marcado como dañado",
+          "stillCorrupt_other": "{{count}} puntos de restauración de {{vm}} siguen marcados como dañados",
+          "stillCorruptDesc": "La verificación rápida no encontró nada nuevo, pero no quita la marca. Una verificación completa la quita cuando encuentra los datos intactos.",
+          "warnings": "La verificación rápida de {{vm}} terminó con advertencias",
+          "invalid": "La verificación rápida de {{vm}} encontró un problema"
+        }
+      },
       "toast": {
         "started": "Verificando {{vm}}",
         "startedDesc_one": "Releyendo {{count}} punto de restauración. Síguelo en la página Actividad.",

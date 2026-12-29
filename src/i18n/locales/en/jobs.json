@@ -654,6 +654,7 @@
     "groupTitlePartial": "Logical data across this object’s complete restore points; repository-write measurements are incomplete",
     "latest": "latest {{rel}} ({{abs}})",
     "unavailable": "{{count}} unavailable",
+    "corrupt": "{{count}} corrupt",
     "restore": "Restore"
   },
   "backupsTab": {
@@ -719,6 +720,37 @@
       "aria": "Verify {{vm}}'s backup from {{job}}",
       "running": "Verifying",
       "runningTip": "An integrity check is running over this VM's stored backup. Follow it on the Activity page.",
+      "kindsAria": "Choose how to verify {{vm}}'s backup from {{job}}",
+      "kindsTip": "Choose a full or a quick verify",
+      "kind": {
+        "full": {
+          "label": "Full verify",
+          "note": "Reads all the stored data and checks it. The button beside this menu starts it too."
+        },
+        "quick": {
+          "label": "Quick verify",
+          "note": "Checks the index of each disk and the size of its data file, and on S3 the checksum taken at the upload. It reads no data and does not replace the full verify."
+        }
+      },
+      "quick": {
+        "running": "Quick verify",
+        "runningTip": "A quick verify is checking this VM's stored backup without reading its data. Follow it on the Activity page.",
+        "toast": {
+          "started": "Quick verify of {{vm}} started",
+          "startedDesc_one": "Checking {{count}} restore point without reading its data. Follow it on the Activity page.",
+          "startedDesc_other": "Checking {{count}} restore points without reading their data. Follow it on the Activity page.",
+          "failedToStart": "Quick verify could not be started",
+          "valid": "The quick verify of {{vm}} found no problem",
+          "validDesc": "The data was not read, so whether it is still intact is not known. A full verify reads it.",
+          "notComparedDesc_one": "The data of {{count}} disk was not compared; the run in Activity says why. No data was read, so whether it is still intact is not known.",
+          "notComparedDesc_other": "The data of {{count}} disks was not compared; the run in Activity says why. No data was read, so whether it is still intact is not known.",
+          "stillCorrupt_one": "{{count}} restore point of {{vm}} is still marked corrupt",
+          "stillCorrupt_other": "{{count}} restore points of {{vm}} are still marked corrupt",
+          "stillCorruptDesc": "The quick verify found nothing new, but it does not clear the mark. A full verify clears it when it finds the data intact.",
+          "warnings": "The quick verify of {{vm}} ended with warnings",
+          "invalid": "The quick verify of {{vm}} found a problem"
+        }
+      },
       "toast": {
         "started": "Verifying {{vm}}",
         "startedDesc_one": "Re-reading {{count}} restore point. Follow it on the Activity page.",

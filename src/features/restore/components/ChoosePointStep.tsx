@@ -11,6 +11,7 @@ import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
+import { CorruptBadge, corruptTip } from "@/components/CorruptBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,8 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
 
   const unreachableCount = points.filter((p) => offlineRepoIds.has(p.repositoryId)).length;
   const allUnreachable = points.length > 0 && unreachableCount === points.length;
+  const isBlocked = (p: RestorePoint) => offlineRepoIds.has(p.repositoryId) || Boolean(p.corruption);
+  const noneRestorable = points.length > 0 && points.every(isBlocked);
   const offlineTip = t("point.offlineTip");
 
   return (
@@ -95,7 +98,9 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
               ? t("point.checkingRepositories")
               : allUnreachable
                 ? t("point.allUnreachable")
-                : t("point.mostRecentSelected")}
+                : noneRestorable
+                  ? t("point.noneRestorable")
+                  : t(points.length > 0 && isBlocked(points[0]) ? "point.mostRecentRestorableSelected" : "point.mostRecentSelected")}
           </p>
         </div>
         {unreachableCount > 0 && (
@@ -140,6 +145,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                     {group.points.map((p) => {
                       const selected = p.id === selectedId;
                       const unavailable = offlineRepoIds.has(p.repositoryId);
+                      const blocked = isBlocked(p);
                       return (
                         <li key={p.id} className="relative flex items-stretch gap-2.5">
                           <span className="relative flex w-[17px] shrink-0 justify-center pt-[0.95rem]">
@@ -151,20 +157,22 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                                   ? "bg-primary"
                                   : unavailable
                                     ? "bg-warning"
-                                    : "bg-muted-foreground/40",
+                                    : p.corruption
+                                      ? "bg-danger"
+                                      : "bg-muted-foreground/40",
                               )}
                             />
                           </span>
                           <button
                             type="button"
-                            onClick={() => !unavailable && onSelect(p)}
+                            onClick={() => !blocked && onSelect(p)}
                             aria-pressed={selected}
-                            aria-disabled={unavailable}
-                            disabled={unavailable}
-                            title={unavailable ? offlineTip : undefined}
+                            aria-disabled={blocked}
+                            disabled={blocked}
+                            title={unavailable ? offlineTip : corruptTip(p)}
                             className={cn(
                               "flex min-w-0 flex-1 items-center gap-3 border px-3 py-2.5 text-left transition-colors duration-250",
-                              unavailable
+                              blocked
                                 ? "cursor-not-allowed border-border/50 bg-muted/30 opacity-60"
                                 : selected
                                   ? "border-primary/50 bg-primary/[0.06]"
@@ -199,6 +207,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                                     {t("point.badge.unavailable")}
                                   </Badge>
                                 )}
+                                <CorruptBadge point={p} />
                                 {p.encrypted && (
                                   <Badge
                                     variant="outline"

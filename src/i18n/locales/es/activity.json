@@ -7,6 +7,7 @@
   "runKind": {
     "restore": "Restauración",
     "verify": "Verificación",
+    "quickVerify": "Verificación rápida",
     "delete": "Eliminación",
     "backupCopy": "Copia de seguridad",
     "diskBackup": "Copia de seguridad de disco",
@@ -147,6 +148,15 @@
       "sent": "Enviado",
       "duration": "Duración",
       "pending": "Pendiente"
+    },
+    "quickVerify": {
+      "corrupt_one": "{{count}} punto de restauración de esta copia está marcado como dañado y no se puede restaurar. Una verificación rápida no quita la marca.",
+      "corrupt_other": "{{count}} puntos de restauración de esta copia están marcados como dañados y no se pueden restaurar. Una verificación rápida no quita la marca.",
+      "notCompared_one": "No se compararon los datos de {{count}} disco",
+      "notCompared_other": "No se compararon los datos de {{count}} discos",
+      "notComparedNote": "No es un problema de la copia. Es normal en repositorios locales y SMB y en copias hechas antes de v27.01.",
+      "reason": "Motivo: {{reason}}",
+      "disk": "disco {{disk}}"
     },
     "log": "Registro",
     "footer": {

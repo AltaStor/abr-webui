@@ -15,6 +15,7 @@ import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { useOnDiskAway } from "@/components/DiskAwayNote";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
+import { CorruptBadge, corruptTip } from "@/components/CorruptBadge";
 import type { RestorePoint } from "@/types";
 import { useCan } from "@/store/permissions";
 import { DateTime } from "@/components/DateTime";
@@ -45,7 +46,8 @@ export function RestorePointItem({
   // Without its disk a point can still leave the catalog; the dialog says its data stays (ABR-988).
   const diskAway = useOnDiskAway([point]);
   const deleteDisabled = unavailable && !diskAway;
-  const restoreDisabled = unavailable || restoreBlockedReason !== undefined;
+  const blockedReason = corruptTip(point) ?? restoreBlockedReason;
+  const restoreDisabled = unavailable || blockedReason !== undefined;
   return (
     <li className={cn("group flex items-center gap-3 py-2.5", unavailable && "opacity-60")}>
       <span
@@ -81,6 +83,7 @@ export function RestorePointItem({
               {t("point.unavailable")}
             </Badge>
           )}
+          <CorruptBadge point={point} />
           {point.encrypted && (
             <Badge
               variant="outline"
@@ -136,7 +139,7 @@ export function RestorePointItem({
             className="text-muted-foreground"
             onClick={onRestore}
             disabled={restoreDisabled}
-            title={unavailable ? offlineTip : restoreBlockedReason}
+            title={unavailable ? offlineTip : blockedReason}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t("actions.restore")}

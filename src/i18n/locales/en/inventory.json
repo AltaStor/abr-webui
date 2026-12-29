@@ -678,6 +678,12 @@
     "label": "No manifest in repository",
     "tip": "This restore point restores as usual, but a rebuild of the catalog from its repository would not find it. Rescan or verify the repository to save its manifest."
   },
+  "corrupt": {
+    "label": "Corrupt",
+    "damagedTip": "A verify found that the files of this restore point are not what they should be. It cannot be restored.",
+    "dependentTip": "It builds on a restore point that is marked corrupt, so it cannot be restored either.",
+    "foundAt": "Found {{when}}"
+  },
   "diskAway": {
     "title": "The repository's disk is not mounted",
     "note": "Restore points on it leave the catalog, but their data can't be deleted now and stays on the disk.",

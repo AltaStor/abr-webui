@@ -663,6 +663,12 @@
     "label": "Pas de manifeste dans le référentiel",
     "tip": "Ce point se restaure normalement, mais une reconstruction du catalogue depuis son référentiel ne le trouverait pas. Analysez ou vérifiez le référentiel pour enregistrer son manifeste."
   },
+  "corrupt": {
+    "label": "Corrompu",
+    "damagedTip": "Une vérification a trouvé que les fichiers de ce point de restauration ne sont pas ceux attendus. Il ne peut pas être restauré.",
+    "dependentTip": "Il s’appuie sur un point de restauration marqué comme corrompu et ne peut donc pas être restauré non plus.",
+    "foundAt": "Trouvé {{when}}"
+  },
   "diskAway": {
     "title": "Le disque du référentiel n’est pas monté",
     "note": "Les points de restauration qu’il contient quittent le catalogue, mais leurs données ne peuvent pas être supprimées maintenant et restent sur le disque.",

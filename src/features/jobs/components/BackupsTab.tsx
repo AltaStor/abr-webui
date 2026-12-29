@@ -20,7 +20,7 @@ import {
 import { EmptyState } from "@/components/EmptyState";
 import { formatStorage } from "@/lib/format";
 import { repositoryIsDown } from "@/lib/status";
-import type { RestorePoint, Session } from "@/types";
+import type { QuickVerifyReport, RestorePoint, Session } from "@/types";
 import {
   compressionRatioLabel,
   groupRestorePointsByJob,
@@ -29,6 +29,7 @@ import {
 import { useWorldStore } from "@/store/world";
 import { restoreLink } from "@/features/restore/link";
 import { BackupJobRow } from "./BackupJobRow";
+import type { VerifyKind } from "./BackupJobVmRow";
 import { SyntheticFullDialog } from "@/features/inventory/components/SyntheticFullDialog";
 import {
   DeleteJobVmBackupsDialog,
@@ -51,6 +52,8 @@ const AUTO_EXPAND_LIMIT = 5;
  */
 interface VerifyRun {
   vmName: string;
+  /** Asked for as a quick verify, which reads no data (ABR-1048). */
+  quick: boolean;
   sessionIds: string[];
   /** ms, for the give-up below. */
   startedAt: number;
@@ -161,21 +164,43 @@ export function BackupsTab() {
     });
 
   /* --------------------------- verification --------------------------- */
-  const handleVerifyVm = async (jobId: string, vm: RestorePointJobVmGroup) => {
+  const handleVerifyVm = async (jobId: string, vm: RestorePointJobVmGroup, quick: boolean) => {
     const key = vmKey(jobId, vm.vmId);
     if (verifyRuns[key]) return;
-    const result = await verifyBackups(vm.chainIds);
+    const result = await verifyBackups(vm.chainIds, { quick });
+    const texts = quick ? "backupsTab.verify.quick.toast" : "backupsTab.verify.toast";
     if (!result.ok) {
-      toast.error(t("backupsTab.verify.toast.failedToStart"), { description: result.message });
+      toast.error(t(`${texts}.failedToStart`), { description: result.message });
       return;
     }
-    toast.info(t("backupsTab.verify.toast.started", { vm: vm.name }), {
-      description: t("backupsTab.verify.toast.startedDesc", { count: vm.points.length }),
+    toast.info(t(`${texts}.started`, { vm: vm.name }), {
+      description: t(`${texts}.startedDesc`, { count: vm.points.length }),
     });
     setVerifyRuns((prev) => ({
       ...prev,
-      [key]: { vmName: vm.name, sessionIds: result.sessionIds, startedAt: Date.now() },
+      [key]: { vmName: vm.name, quick, sessionIds: result.sessionIds, startedAt: Date.now() },
     }));
+  };
+
+  /** The verdict of a quick verify that found nothing wrong: it never says that
+   *  the backup is verified, nor that a point marked corrupt is good again. */
+  const toastQuickResult = (vm: string, found: Session[]) => {
+    const total = (of: (report: QuickVerifyReport) => number) =>
+      found.reduce((sum, s) => sum + (s.quickVerify ? of(s.quickVerify) : 0), 0);
+    const corrupt = total((report) => report.corruptPoints);
+    const skipped = total((report) => report.notCompared.length);
+    if (corrupt > 0) {
+      toast.warning(t("backupsTab.verify.quick.toast.stillCorrupt", { vm, count: corrupt }), {
+        description: t("backupsTab.verify.quick.toast.stillCorruptDesc"),
+      });
+      return;
+    }
+    toast.success(t("backupsTab.verify.quick.toast.valid", { vm }), {
+      description:
+        skipped > 0
+          ? t("backupsTab.verify.quick.toast.notComparedDesc", { count: skipped })
+          : t("backupsTab.verify.quick.toast.validDesc"),
+    });
   };
 
   /* Follow the runs started above through the session feed and report each one
@@ -202,14 +227,20 @@ export function BackupsTab() {
       settled.push(key);
       const failed = found.filter((s) => s.status === "failed").length;
       const warned = found.filter((s) => s.status === "warning").length;
+      const texts = run.quick ? "backupsTab.verify.quick.toast" : "backupsTab.verify.toast";
       if (failed > 0) {
-        toast.error(t("backupsTab.verify.toast.invalid", { vm: run.vmName }), {
+        toast.error(t(`${texts}.invalid`, { vm: run.vmName }), {
           description: found.find((s) => s.status === "failed")?.message,
         });
       } else if (warned > 0) {
-        toast.warning(t("backupsTab.verify.toast.warnings", { vm: run.vmName }), {
+        toast.warning(t(`${texts}.warnings`, { vm: run.vmName }), {
           description: found.find((s) => s.status === "warning")?.message,
         });
+      } else if (found.some((s) => s.status === "stopped")) {
+        // Someone stopped it: there is no verdict to report.
+        continue;
+      } else if (found.some((s) => s.quickVerify)) {
+        toastQuickResult(run.vmName, found);
       } else {
         toast.success(t("backupsTab.verify.toast.valid", { vm: run.vmName }));
       }
@@ -222,12 +253,12 @@ export function BackupsTab() {
     });
   }, [sessions, verifyRuns, t]);
 
-  /** VM ids under a given job with a verification in flight. */
-  const verifyingVmIdsFor = (jobId: string) =>
-    new Set(
-      Object.keys(verifyRuns)
-        .filter((key) => key.startsWith(`${jobId}:`))
-        .map((key) => key.slice(jobId.length + 1)),
+  /** The VMs under a given job with a verification in flight, and its kind. */
+  const verifyingVmsFor = (jobId: string) =>
+    new Map<string, VerifyKind>(
+      Object.entries(verifyRuns)
+        .filter(([key]) => key.startsWith(`${jobId}:`))
+        .map(([key, run]) => [key.slice(jobId.length + 1), run.quick ? "quick" : "full"]),
     );
 
   const totalPoints = groups.reduce((a, g) => a + g.points.length, 0);
@@ -416,8 +447,8 @@ export function BackupsTab() {
               onToggleVm={(vmId) => toggleVm(group.jobId, vmId)}
               sortDir={sortDir}
               offlineRepoIds={offlineRepoIds}
-              verifyingVmIds={verifyingVmIdsFor(group.jobId)}
-              onVerifyVm={(vm) => void handleVerifyVm(group.jobId, vm)}
+              verifyingVms={verifyingVmsFor(group.jobId)}
+              onVerifyVm={(vm, kind) => void handleVerifyVm(group.jobId, vm, kind === "quick")}
               onSyntheticFullVm={(vm) =>
                 setSyntheticFullTarget({ jobId: group.jobId, vmId: vm.vmId, vmName: vm.name })
               }

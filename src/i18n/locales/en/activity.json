@@ -7,6 +7,7 @@
   "runKind": {
     "restore": "Restore",
     "verify": "Verification",
+    "quickVerify": "Quick verify",
     "delete": "Deletion",
     "backupCopy": "Backup copy",
     "diskBackup": "Disk backup",
@@ -155,6 +156,15 @@
       "sent": "Sent",
       "duration": "Duration",
       "pending": "Pending"
+    },
+    "quickVerify": {
+      "corrupt_one": "{{count}} restore point of this backup is marked corrupt and cannot be restored. A quick verify does not clear the mark.",
+      "corrupt_other": "{{count}} restore points of this backup are marked corrupt and cannot be restored. A quick verify does not clear the mark.",
+      "notCompared_one": "The data of {{count}} disk was not compared",
+      "notCompared_other": "The data of {{count}} disks was not compared",
+      "notComparedNote": "This is not a problem with the backup. It is normal for local and SMB repositories and for backups made before v27.01.",
+      "reason": "Reason: {{reason}}",
+      "disk": "disk {{disk}}"
     },
     "log": "Log",
     "footer": {

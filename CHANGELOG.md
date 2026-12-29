@@ -4,8 +4,19 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Added
+- Quick verify of a stored backup, in the menu beside the verify button of a VM on the Backups tab. It checks the index
+  of each disk and what the storage recorded at the upload, and reads no data, so it takes one request per disk. The
+  button itself still starts the full verify. The run in Activity says that it was a quick one and lists the disks
+  whose data could not be compared, with the reason; nothing in it says that the backup is proven intact. Needs
+  abr-core 27.01~pre+227 or later.
+- A restore point that a verify marked corrupt says so, with what was found, on the Backups tab, on the VM page and in
+  the restore wizard. It is no longer offered for restore, which the appliance refuses, and the wizard selects the
+  newest point that is not corrupt.
+
 ### Fixed
 - A cluster that the first scan of a new environment finds opens by itself in the inventory tree.
+- A verify that was stopped is no longer reported as "backup verified".
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

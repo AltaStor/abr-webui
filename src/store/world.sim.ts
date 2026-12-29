@@ -47,6 +47,7 @@ import type {
   ImmutabilityEffect,
   LogLine,
   ManifestOutcome,
+  QuickVerifyReport,
   ReplicationInput,
   ReplicationSettings,
   Repository,
@@ -220,6 +221,29 @@ function simCatalogCounts(state: WorldState): DemoCounts {
     repositories: state.repositories.length,
     hypervisors: state.environments.length,
     users: DEMO_USERS,
+  };
+}
+
+/**
+ * What a quick verify of a demo chain reports, in the appliance's words. The
+ * object storage took a checksum of the data when it was uploaded, so the data
+ * is compared there; a folder keeps none, so there every disk is listed.
+ */
+function simQuickVerify(
+  points: readonly RestorePoint[],
+  repositories: readonly Repository[],
+): { report: QuickVerifyReport; outcome: string } {
+  const compares = (p: RestorePoint) =>
+    repositories.find((r) => r.id === p.repositoryId)?.type === "object-lock-s3";
+  const notCompared = points
+    .filter((p) => !compares(p))
+    .map((p) => ({ pointId: p.id, disk: "2000", reason: "the storage has no checksum of the whole data file" }));
+  return {
+    report: { notCompared, corruptPoints: points.filter((p) => p.corruption).length },
+    outcome:
+      `Quick check of ${points.length} backup artifact(s) across ${points.length} restore point(s): every index is ` +
+      `in order, and the storage was given the right data for ${points.length - notCompared.length} of them. The ` +
+      "data was not read, so whether the storage still holds it intact is not known",
   };
 }
 
@@ -1791,8 +1815,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
      * appliance would produce — a verify session per chain, settling clean a
      * few seconds later — rather than resolving into nothing. What it cannot
      * do is FIND corruption: every simulated verification passes. */
-    verifyBackups: (chainIds) => {
+    verifyBackups: (chainIds, opts) => {
       const state = handle.get();
+      const quick = new Map<string, ReturnType<typeof simQuickVerify>>();
+      const seconds = opts?.quick ? 2 : 4;
       const sessionIds: string[] = [];
       const sessions: Session[] = [];
       const logs: Record<string, LogLine[]> = {};
@@ -1823,8 +1849,15 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           triggeredBy: "manual",
         });
         logs[id] = [
-          makeLog("info", `Verifying ${points.length} restore point(s) of ${vmName}`, vmName),
+          makeLog(
+            "info",
+            opts?.quick
+              ? `Started quick check of ${points.length} restore point(s) of ${vmName}`
+              : `Verifying ${points.length} restore point(s) of ${vmName}`,
+            vmName,
+          ),
         ];
+        if (opts?.quick) quick.set(id, simQuickVerify(points, state.repositories));
       }
       if (sessionIds.length === 0) {
         return Promise.resolve<VerifyBackupResult>({ ok: false, message: "No stored backups to verify" });
@@ -1846,19 +1879,23 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
                   status: "success" as const,
                   progress: 100,
                   finishedAt: nowIso(),
-                  durationSec: 4,
-                  vmResults: session.vmResults.map((r) => ({ ...r, status: "success" as const, durationSec: 4 })),
+                  durationSec: seconds,
+                  vmResults: session.vmResults.map((r) => ({ ...r, status: "success" as const, durationSec: seconds })),
+                  quickVerify: quick.get(session.id)?.report,
+                  outcome: quick.get(session.id)?.outcome,
                 }
               : session,
           ),
           liveLogs: Object.fromEntries(
             Object.entries(s.liveLogs).map(([id, lines]) =>
-              done.has(id) ? [id, [...lines, makeLog("success", "All artifacts verified")]] : [id, lines],
+              done.has(id)
+                ? [id, [...lines, makeLog("success", quick.get(id)?.outcome ?? "All artifacts verified")]]
+                : [id, lines],
             ),
           ),
           revision: s.revision + 1,
         }));
-      }, 4000);
+      }, seconds * 1000);
       return Promise.resolve<VerifyBackupResult>({ ok: true, sessionIds });
     },
 

@@ -1313,7 +1313,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }
     },
 
-    verifyBackups: async (chainIds) => {
+    verifyBackups: async (chainIds, opts) => {
       try {
         // One request per chain — the endpoint verifies a single chain, and a
         // VM's points under one job span two only when the job's repository
@@ -1322,7 +1322,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // once would have the appliance thrash the same storage.
         const sessionIds: string[] = [];
         for (const chainId of chainIds) {
-          const { sessionId } = await api.verifyBackupChain(chainId);
+          const { sessionId } = await api.verifyBackupChain(chainId, opts?.quick);
           if (sessionId) sessionIds.push(sessionId);
         }
         // The runs are already in flight; pull them into the feed now rather

@@ -663,6 +663,12 @@
     "label": "Sin manifiesto en el repositorio",
     "tip": "Este punto se restaura como siempre, pero una reconstrucción del catálogo desde su repositorio no lo encontraría. Analice o verifique el repositorio para guardar su manifiesto."
   },
+  "corrupt": {
+    "label": "Dañado",
+    "damagedTip": "Una verificación encontró que los archivos de este punto de restauración no son los que deberían ser. No se puede restaurar.",
+    "dependentTip": "Se basa en un punto de restauración marcado como dañado, así que tampoco se puede restaurar.",
+    "foundAt": "Encontrado {{when}}"
+  },
   "diskAway": {
     "title": "El disco del repositorio no está montado",
     "note": "Los puntos de restauración que contiene salen del catálogo, pero sus datos no se pueden eliminar ahora y permanecen en el disco.",

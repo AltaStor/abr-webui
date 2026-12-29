@@ -7,6 +7,7 @@
   "runKind": {
     "restore": "Wiederherstellung",
     "verify": "Überprüfung",
+    "quickVerify": "Schnellprüfung",
     "delete": "Löschung",
     "backupCopy": "Backup-Kopie",
     "diskBackup": "Datenträger-Backup",
@@ -147,6 +148,15 @@
       "sent": "Gesendet",
       "duration": "Dauer",
       "pending": "Ausstehend"
+    },
+    "quickVerify": {
+      "corrupt_one": "{{count}} Wiederherstellungspunkt dieses Backups ist als beschädigt markiert und kann nicht wiederhergestellt werden. Eine Schnellprüfung hebt die Markierung nicht auf.",
+      "corrupt_other": "{{count}} Wiederherstellungspunkte dieses Backups sind als beschädigt markiert und können nicht wiederhergestellt werden. Eine Schnellprüfung hebt die Markierung nicht auf.",
+      "notCompared_one": "Die Daten von {{count}} Festplatte wurden nicht verglichen",
+      "notCompared_other": "Die Daten von {{count}} Festplatten wurden nicht verglichen",
+      "notComparedNote": "Das ist kein Problem des Backups. Es ist normal bei lokalen und SMB-Repositorys und bei Backups, die vor v27.01 erstellt wurden.",
+      "reason": "Grund: {{reason}}",
+      "disk": "Festplatte {{disk}}"
     },
     "log": "Protokoll",
     "footer": {
