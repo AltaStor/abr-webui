@@ -536,8 +536,8 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
                 t("flr.selection.counting")
               ) : size ? (
                 t(size.complete ? "flr.selection.size" : "flr.selection.sizeAtLeast", {
-                  files: size.files,
-                  folders: size.folders,
+                  files: t("flr.selection.files", { count: size.files }),
+                  folders: t("flr.selection.folders", { count: size.folders }),
                   bytes: formatBytes(size.bytes),
                 })
               ) : null}

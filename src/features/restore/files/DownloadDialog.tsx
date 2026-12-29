@@ -69,8 +69,8 @@ export function DownloadDialog({
           <DialogDescription>
             {size
               ? t(size.complete ? "flr.selection.size" : "flr.selection.sizeAtLeast", {
-                  files: size.files,
-                  folders: size.folders,
+                  files: t("flr.selection.files", { count: size.files }),
+                  folders: t("flr.selection.folders", { count: size.folders }),
                   bytes: formatBytes(size.bytes),
                 })
               : t("flr.download.sizeUnknown")}

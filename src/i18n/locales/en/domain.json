@@ -99,7 +99,7 @@
     },
     "unreachable": {
       "title": "Can’t reach your appliance — showing demo data",
-      "description": "Everything below is a self-contained example, not your systems. Check the appliance is powered on and reachable, then reload. Press ⌘K → “Connect to live appliance” to retry."
+      "description": "Everything below is a self-contained example, not your systems. Check the appliance is powered on and reachable, then reload. Press {{shortcut}} → “Connect to live appliance” to retry."
     }
   },
   "consistency": {

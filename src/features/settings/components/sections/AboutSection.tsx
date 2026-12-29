@@ -173,7 +173,7 @@ export function AboutSection() {
       label: t("about.appliance.cpu"),
       // A probe that returned but couldn't read the core count is "unknown",
       // not "0 cores" — there is no real host with zero.
-      value: pending ?? (info && info.cpuCores > 0 ? `${info.cpuCores} ${t("units.cores")}` : UNKNOWN),
+      value: pending ?? (info && info.cpuCores > 0 ? t("units.cores", { count: info.cpuCores }) : UNKNOWN),
       mono: false,
     },
     {

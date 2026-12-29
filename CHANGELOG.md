@@ -44,6 +44,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A job without a schedule whose full backups have one is shown as "By hand, and scheduled full backups", and the message
   after a job is enabled says when it runs. It promised a next scheduled run for jobs that have none.
 - Refusals of the backup server no longer show the options and commands of the CLI that it adds in brackets.
+- Counts read correctly throughout the console: "1 restore point" and "2 warnings" in place of "1 restore point(s)" and
+  "2 warning", also in the report of Rebuild from repository, which leaves out what there is none of.
+- Smaller texts that came out wrong: the palette shortcut is named as on your keyboard, a VM without an IP address no
+  longer ends in a dot, a Debian guest is named in Browse files, and a synthetic full that is refused no longer says
+  that it merges restore points.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

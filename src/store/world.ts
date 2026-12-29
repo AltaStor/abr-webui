@@ -18,6 +18,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import i18n from "@/i18n";
 import { apiErrorMessage, isVersionMismatchError } from "@/services/api.http";
+import { paletteShortcut } from "@/lib/utils";
 import { createLiveDriver } from "./world.live";
 import { createSimDriver } from "./world.sim";
 import { roleRef, usePermissionsStore } from "./permissions";
@@ -250,7 +251,7 @@ async function activate(mode: WorldMode, allowFallback: boolean): Promise<void> 
     if (mode === "live" && allowFallback) {
       console.warn("[world] appliance unreachable — falling back to demo simulation:", err);
       toast.info(i18n.t("domain:worldMode.unreachable.title"), {
-        description: i18n.t("domain:worldMode.unreachable.description"),
+        description: i18n.t("domain:worldMode.unreachable.description", { shortcut: paletteShortcut() }),
         duration: 8000,
       });
       await activate("sim", false);

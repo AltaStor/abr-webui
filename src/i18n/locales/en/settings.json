@@ -53,7 +53,8 @@
     "saveLocally": "Save in this browser"
   },
   "units": {
-    "cores": "cores"
+    "cores_one": "{{count}} core",
+    "cores_other": "{{count}} cores"
   },
   "toast": {
     "connectLive": "Connect to a live appliance to use this.",
@@ -931,7 +932,7 @@
       "hostRequired": "Enter the SMTP server's host name or IP address.",
       "port": "Enter a port from 1 to 65535.",
       "timeout": "Enter 5 to 300 seconds.",
-      "usernameRequired": "Enter the user name the server signs in.",
+      "usernameRequired": "Enter the user name the server signs in with.",
       "passwordRequired": "Enter the password for that user.",
       "address": "Not an e-mail address.",
       "senderRequired": "Enter the address notifications are sent from.",

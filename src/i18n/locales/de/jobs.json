@@ -420,7 +420,8 @@
       "running": "läuft",
       "processing": ", verarbeitet {{name}}"
     },
-    "protected": "{{done}} von {{total}} {{noun}}(s) geschützt",
+    "protected_one": "{{done}} von {{count}} VM geschützt",
+    "protected_other": "{{done}} von {{count}} VMs geschützt",
     "staging": "<1>{{name}}</1> wird auf der Appliance gelesen & bereitgestellt",
     "storingReplication": "Wird zum <1>Zielhost</1> repliziert · blockbasiert, keine Deduplizierung",
     "storingBackup": "Wird im <1>Repository</1> gespeichert · Deduplizierung + Komprimierung",
@@ -1098,7 +1099,7 @@
       "yearly": "jährliche"
     },
     "loadingJob": "Job wird geladen",
-    "whatIs": "Was ist {{term}}?",
+    "aboutTerm": "Hilfe: {{term}}",
     "hyperv": {
       "title": "Hyper-V",
       "term": "Hyper-V-Backup",

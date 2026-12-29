@@ -487,7 +487,7 @@ function EditRepositoryForm({
                         {t("immutability.apply.confirm", {
                           count: restorePointCount,
                           mode: t(`immutability.mode.${saved.mode}`),
-                          days: saved.retentionDays,
+                          days: t("immutability.apply.days", { count: saved.retentionDays }),
                         })}
                       </p>
                       <div className="flex gap-2">

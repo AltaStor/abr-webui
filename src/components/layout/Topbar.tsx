@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LogOut, Menu, Moon, Play, Search, Server, Settings, ShieldCheck, ShieldOff, Sun } from "@/lib/icons";
-import { cn, isMacPlatform } from "@/lib/utils";
+import { cn, paletteShortcut } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
 import {
@@ -91,7 +91,7 @@ export function Topbar() {
         <Search className="h-4 w-4 shrink-0" />
         <span className="hidden flex-1 truncate text-left sm:block">{t("topbar.search")}</span>
         <kbd className="hidden items-center gap-0.5 border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:flex">
-          {isMacPlatform() ? "⌘K" : "Ctrl K"}
+          {paletteShortcut()}
         </kbd>
       </button>
 
@@ -100,7 +100,7 @@ export function Topbar() {
       {mode === "sim" && ready && (
         <span
           className="hidden items-center gap-1.5 border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
-          title={t("topbar.demoDataTip")}
+          title={t("topbar.demoDataTip", { shortcut: paletteShortcut() })}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
           {t("topbar.demoData")}

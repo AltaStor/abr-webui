@@ -40,7 +40,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Menu de navigation principal",
     "demoData": "Données de démonstration",
-    "demoDataTip": "Affichage de l’environnement de démonstration intégré. ⌘K → « Se connecter à l’appliance en direct » pour changer.",
+    "demoDataTip": "Affichage de l’environnement de démonstration intégré. {{shortcut}} → « Se connecter à l’appliance en direct » pour changer.",
     "reconnecting": "Reconnexion…",
     "reconnectingTip": "Le flux d’événements de l’appliance est interrompu — reconnexion en cours.",
     "demoSimulation": "Simulation de démonstration",

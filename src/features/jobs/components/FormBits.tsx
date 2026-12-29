@@ -16,7 +16,7 @@ export function HelpHint({ label, term }: { label: string; term: string }) {
     <Hint label={label}>
       <button
         type="button"
-        aria-label={t("create.whatIs", { term })}
+        aria-label={t("create.aboutTerm", { term })}
         className="inline-flex shrink-0 text-muted-foreground/70 transition-colors hover:text-foreground"
       >
         <HelpCircle className="h-3.5 w-3.5" />

@@ -99,7 +99,7 @@
     },
     "unreachable": {
       "title": "Appliance injoignable — affichage de données de démonstration",
-      "description": "Tout ce qui suit est un exemple autonome, pas vos systèmes. Vérifiez que l’appliance est sous tension et joignable, puis rechargez. ⌘K → « Se connecter à l’appliance » pour réessayer."
+      "description": "Tout ce qui suit est un exemple autonome, pas vos systèmes. Vérifiez que l’appliance est sous tension et joignable, puis rechargez. {{shortcut}} → « Se connecter à l’appliance » pour réessayer."
     }
   },
   "consistency": {

@@ -38,3 +38,6 @@ export function isMacPlatform(): boolean {
     navigator.userAgent;
   return /mac/i.test(platform);
 }
+
+/** The keys that open the command palette, as this computer names them. */
+export const paletteShortcut = () => (isMacPlatform() ? "⌘K" : "Ctrl K");

@@ -42,7 +42,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Main navigation menu",
     "demoData": "Demo data",
-    "demoDataTip": "Showing the built-in demo world. ⌘K → “Connect to live appliance” to switch.",
+    "demoDataTip": "Showing the built-in demo world. {{shortcut}} → “Connect to live appliance” to switch.",
     "reconnecting": "Reconnecting…",
     "reconnectingTip": "Lost the appliance event stream — reconnecting.",
     "demoSimulation": "Demo simulation",

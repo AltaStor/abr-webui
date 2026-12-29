@@ -40,7 +40,7 @@
     "navigation": "Navegación",
     "navigationMenu": "Menú de navegación principal",
     "demoData": "Datos de demostración",
-    "demoDataTip": "Mostrando el entorno de demostración integrado. ⌘K → «Conectar con la appliance en vivo» para cambiar.",
+    "demoDataTip": "Mostrando el entorno de demostración integrado. {{shortcut}} → «Conectar con la appliance en vivo» para cambiar.",
     "reconnecting": "Reconectando…",
     "reconnectingTip": "Se perdió el flujo de eventos de la appliance: reconectando.",
     "demoSimulation": "Simulación de demostración",

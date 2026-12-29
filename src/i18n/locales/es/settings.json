@@ -53,7 +53,8 @@
     "saveLocally": "Guardar en este navegador"
   },
   "units": {
-    "cores": "núcleos"
+    "cores_one": "{{count}} núcleo",
+    "cores_other": "{{count}} núcleos"
   },
   "toast": {
     "connectLive": "Conéctate a una appliance activa para usar esto.",

@@ -53,7 +53,8 @@
     "saveLocally": "Enregistrer dans ce navigateur"
   },
   "units": {
-    "cores": "cœurs"
+    "cores_one": "{{count}} cœur",
+    "cores_other": "{{count}} cœurs"
   },
   "toast": {
     "connectLive": "Connectez-vous à une appliance active pour utiliser cette fonction.",

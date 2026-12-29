@@ -198,11 +198,11 @@ function ReportView({
     <div className="space-y-3 text-sm">
       <p className="font-medium">
         {t(dry ? "rebuild.wouldRegister" : "rebuild.registered", {
-          points: report.points,
-          chains: report.chains,
-          sessions: report.sessionsFound,
-          known: report.alreadyRegistered,
+          points: t("rebuild.n.points", { count: report.points }),
+          chains: t("rebuild.n.inChains", { count: report.chains }),
+          sessions: t("rebuild.n.fromSessions", { count: report.sessionsFound }),
         })}
+        {report.alreadyRegistered > 0 && ` ${t("rebuild.known", { count: report.alreadyRegistered })}`}
       </p>
       {report.usedConfigBackup && (
         <p>
@@ -224,12 +224,12 @@ function ReportView({
           />
         </p>
       )}
-      {(report.gfsRestored > 0 || report.binRestored > 0) && (
-        <p>{t(dry ? "rebuild.states" : "rebuild.statesDone", { gfs: report.gfsRestored, bin: report.binRestored })}</p>
-      )}
+      {report.gfsRestored > 0 && <p>{t(dry ? "rebuild.gfs" : "rebuild.gfsDone", { count: report.gfsRestored })}</p>}
+      {report.binRestored > 0 && <p>{t(dry ? "rebuild.bin" : "rebuild.binDone", { count: report.binRestored })}</p>}
       {(report.missing > 0 || report.chainBroken > 0) && (
         <Note tone="warning">
-          <p>{t("rebuild.broken", { missing: report.missing, broken: report.chainBroken })}</p>
+          {report.missing > 0 && <p>{t("rebuild.missing", { count: report.missing })}</p>}
+          {report.chainBroken > 0 && <p>{t("rebuild.chainBroken", { count: report.chainBroken })}</p>}
         </Note>
       )}
       {dry && report.unusedConfigBackups > 0 && (
@@ -263,7 +263,15 @@ function ReportView({
         <p>{t("rebuild.withoutKeys", { count: report.chainsWithoutKeys.length })}</p>
       )}
       <Problems
-        title={t("rebuild.skipped", { orphan: report.orphan, foreign: report.foreign, unreadable: report.unreadable })}
+        title={t("rebuild.skipped", {
+          kinds: [
+            report.orphan > 0 && t("rebuild.n.orphan", { count: report.orphan }),
+            report.foreign > 0 && t("rebuild.n.foreign", { count: report.foreign }),
+            report.unreadable > 0 && t("rebuild.n.unreadable", { count: report.unreadable }),
+          ]
+            .filter(Boolean)
+            .join(", "),
+        })}
         items={report.skipped.map((item) => ({ session: item.session, reason: item.reason }))}
       />
       <Problems title={t("rebuild.brokenLinks", { count: report.brokenLinks.length })} items={report.brokenLinks} />
@@ -304,7 +312,11 @@ function InventoryBackupsNote({ report, dry }: { report: NonNullable<RebuildRepo
   return (
     <Note tone="warning">
       {report.inventories > 0 && (
-        <p>{t(dry ? "rebuild.inventoryBackups.wouldUse" : "rebuild.inventoryBackups.used", { count: report.used, found: report.inventories })}</p>
+        <p>
+          {t("rebuild.inventoryBackups.found", { count: report.inventories })}
+          {report.used > 0 &&
+            ` ${t(dry ? "rebuild.inventoryBackups.wouldUse" : "rebuild.inventoryBackups.used", { count: report.used })}`}
+        </p>
       )}
       {report.inventories > 0 && <p>{t("rebuild.inventoryBackups.jobNotRebuilt")}</p>}
       {report.problems.map((problem) => (
@@ -439,11 +451,13 @@ function KeyEntry({ chains }: { chains: string[] }) {
       )}
       {result && (
         <p>
-          {t("rebuild.keyResult", {
-            keyed: result.keyed,
-            unmatched: result.unmatched,
-            unreadable: result.unreadable,
-          })}
+          {[
+            t("rebuild.keyed", { count: result.keyed }),
+            result.unmatched > 0 && t("rebuild.unmatched", { count: result.unmatched }),
+            result.unreadable > 0 && t("rebuild.unreadable", { count: result.unreadable }),
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
       )}
     </div>

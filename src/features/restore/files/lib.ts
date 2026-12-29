@@ -98,7 +98,12 @@ export function modeString(mode: number | null): string {
 export function osLabel(session: FileSession): string | null {
   const os = session.os[0];
   if (!os) return null;
-  return os.product || [os.distro, os.version].filter(Boolean).join(" ") || os.type;
+  if (os.type === "windows") return os.product || "Windows";
+  // Inspection gives the version alone as Debian's product name ("13.7"), so
+  // the distribution goes before it, as in the appliance's own log.
+  const version = os.product || os.version || "";
+  if (!os.distro || version.toLowerCase().includes(os.distro.toLowerCase())) return version || os.type;
+  return `${os.distro.charAt(0).toUpperCase()}${os.distro.slice(1)} ${version}`.trim();
 }
 
 /** When the session closes at the latest: its lifetime from opening. */

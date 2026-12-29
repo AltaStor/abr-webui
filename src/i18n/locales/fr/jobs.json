@@ -420,7 +420,8 @@
       "running": "en cours",
       "processing": ", traitement de {{name}}"
     },
-    "protected": "{{done}} sur {{total}} {{noun}}(s) protégé(s)",
+    "protected_one": "{{done}} sur {{count}} VM protégée",
+    "protected_other": "{{done}} sur {{count}} VM protégées",
     "staging": "Lecture et préparation de <1>{{name}}</1> sur l’appliance",
     "storingReplication": "Réplication vers l’<1>hôte cible</1> · au niveau bloc, sans déduplication",
     "storingBackup": "Stockage dans le <1>référentiel</1> · déduplication + compression",
@@ -1098,7 +1099,7 @@
       "yearly": "annuel"
     },
     "loadingJob": "Chargement de la tâche",
-    "whatIs": "Qu’est-ce que {{term}} ?",
+    "aboutTerm": "Aide : {{term}}",
     "hyperv": {
       "title": "Hyper-V",
       "term": "sauvegarde Hyper-V",

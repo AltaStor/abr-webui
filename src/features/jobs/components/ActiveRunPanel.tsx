@@ -67,7 +67,6 @@ export function ActiveRunPanel({ session }: { session: Session }) {
 
   const objectsShort = t("objects.vms");
   const objectsHeading = t("objects.virtualMachines");
-  const objectNoun = t("objects.vmNoun");
 
   // Terminal states — the run has finished; show a completion banner, not a
   // live meter.
@@ -183,7 +182,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
               {terminal ? (
                 session.message ??
                 (replication || configRun ? session.outcome : undefined) ?? (
-                  <>{t("run.protected", { done: doneCount, total: session.vmCount, noun: objectNoun })}</>
+                  <>{t("run.protected", { done: doneCount, count: session.vmCount })}</>
                 )
               ) : session.stageMessage ? (
                 session.stageMessage

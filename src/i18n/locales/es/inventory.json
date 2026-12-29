@@ -521,6 +521,8 @@
     "jobLabel": "Trabajo de copia",
     "chainCount_one": "Fusionando {{count}} punto de restauración",
     "chainCount_other": "Fusionando {{count}} puntos de restauración",
+    "chainHolds_one": "{{count}} punto de restauración en la cadena",
+    "chainHolds_other": "{{count}} puntos de restauración en la cadena",
     "resultNote": "Resultado: un nuevo punto de restauración completo. Los puntos de arriba se conservan y siguen siendo restaurables.",
     "targetLabel": "Escribir el completo fusionado en",
     "targetCurrent": "actual",
@@ -625,7 +627,8 @@
     "tipMode": "El bloqueo de objetos ({{mode}}) protege este punto de restauración hasta el {{when}}: el almacenamiento se niega a cambiarlo o borrarlo antes, y un borrado pedido antes espera a que termine el bloqueo.",
     "deleteTitle": "Protegido por el bloqueo de objetos",
     "deleteNote_one": "{{count}} de estos {{total}} puntos de restauración está bloqueado hasta el {{when}}. El borrado se acepta, pero sigue en el repositorio hasta que termine su bloqueo.",
-    "deleteNote_other": "{{count}} de estos {{total}} puntos de restauración están bloqueados, el último hasta el {{when}}. El borrado se acepta, pero siguen en el repositorio hasta que terminen sus bloqueos."
+    "deleteNote_other": "{{count}} de estos {{total}} puntos de restauración están bloqueados, el último hasta el {{when}}. El borrado se acepta, pero siguen en el repositorio hasta que terminen sus bloqueos.",
+    "deleteNoteOnly": "Este punto de restauración está bloqueado hasta el {{when}}. El borrado se acepta, pero sigue en el repositorio hasta que termine su bloqueo."
   },
   "proxmox": {
     "mark": {

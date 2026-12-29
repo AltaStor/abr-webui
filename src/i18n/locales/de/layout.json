@@ -40,7 +40,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Hauptnavigationsmenü",
     "demoData": "Demodaten",
-    "demoDataTip": "Es wird die integrierte Demo-Umgebung angezeigt. ⌘K → „Mit Live-Appliance verbinden“, um zu wechseln.",
+    "demoDataTip": "Es wird die integrierte Demo-Umgebung angezeigt. {{shortcut}} → „Mit Live-Appliance verbinden“, um zu wechseln.",
     "reconnecting": "Verbindung wird wiederhergestellt…",
     "reconnectingTip": "Der Ereignisstream der Appliance ist unterbrochen – Verbindung wird wiederhergestellt.",
     "demoSimulation": "Demo-Simulation",

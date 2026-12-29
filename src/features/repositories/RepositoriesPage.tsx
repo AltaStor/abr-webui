@@ -137,7 +137,10 @@ export default function RepositoriesPage() {
           tone="neutral"
           hint={
             summary.volumes < repositories.length
-              ? t("kpi.totalCapacityVolumesHint", { count: repositories.length, volumes: summary.volumes })
+              ? t("kpi.totalCapacityVolumesHint", {
+                  count: repositories.length,
+                  volumes: t("kpi.volumes", { count: summary.volumes }),
+                })
               : t("kpi.totalCapacityHint", { count: repositories.length })
           }
         />

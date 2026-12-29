@@ -521,6 +521,8 @@
     "jobLabel": "Tâche de sauvegarde",
     "chainCount_one": "Fusion de {{count}} point de restauration",
     "chainCount_other": "Fusion de {{count}} points de restauration",
+    "chainHolds_one": "{{count}} point de restauration dans la chaîne",
+    "chainHolds_other": "{{count}} points de restauration dans la chaîne",
     "resultNote": "Résultat : un nouveau point de restauration complet. Les points ci-dessus sont conservés et restent restaurables.",
     "targetLabel": "Écrire la complète fusionnée dans",
     "targetCurrent": "actuel",
@@ -625,7 +627,8 @@
     "tipMode": "Le verrouillage d'objets ({{mode}}) protège ce point de restauration jusqu'au {{when}} : le stockage refuse de le modifier ou de le supprimer avant cette date, et une suppression demandée plus tôt attend la fin du verrouillage.",
     "deleteTitle": "Verrouillé par le verrouillage d'objets",
     "deleteNote_one": "{{count}} de ces {{total}} points de restauration est verrouillé jusqu'au {{when}}. La suppression est acceptée, mais il reste dans le référentiel jusqu'à la fin de son verrouillage.",
-    "deleteNote_other": "{{count}} de ces {{total}} points de restauration sont verrouillés, le dernier jusqu'au {{when}}. La suppression est acceptée, mais ils restent dans le référentiel jusqu'à la fin de leurs verrouillages."
+    "deleteNote_other": "{{count}} de ces {{total}} points de restauration sont verrouillés, le dernier jusqu'au {{when}}. La suppression est acceptée, mais ils restent dans le référentiel jusqu'à la fin de leurs verrouillages.",
+    "deleteNoteOnly": "Ce point de restauration est verrouillé jusqu'au {{when}}. La suppression est acceptée, mais il reste dans le référentiel jusqu'à la fin de son verrouillage."
   },
   "proxmox": {
     "mark": {

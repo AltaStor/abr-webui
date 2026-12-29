@@ -435,7 +435,8 @@
       "running": "running",
       "processing": ", processing {{name}}"
     },
-    "protected": "{{done}} of {{total}} {{noun}}(s) protected",
+    "protected_one": "{{done}} of {{count}} VM protected",
+    "protected_other": "{{done}} of {{count}} VMs protected",
     "staging": "Reading & staging <1>{{name}}</1> on the appliance",
     "storingReplication": "Replicating to the <1>target host</1> · block-level, no dedup",
     "storingBackup": "Storing to <1>repository</1> · dedup + compress",
@@ -1114,7 +1115,7 @@
       "yearly": "yearly"
     },
     "loadingJob": "Loading job",
-    "whatIs": "What is {{term}}?",
+    "aboutTerm": "About {{term}}",
     "hyperv": {
       "title": "Hyper-V",
       "term": "Hyper-V backup",
@@ -1162,7 +1163,7 @@
     "apply_one": "Remove {{count}} restore point",
     "apply_other": "Remove {{count}} restore points",
     "nothingToRemove": "Nothing to remove",
-    "previewNone_one": "None of the {{count}} restore point has expired yet.",
+    "previewNone_one": "The restore point has not expired yet.",
     "previewNone_other": "None of the {{count}} restore points has expired yet.",
     "previewSome_one": "{{count}} of {{total}} restore points has expired and would be removed.",
     "previewSome_other": "{{count}} of {{total}} restore points have expired and would be removed.",

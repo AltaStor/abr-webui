@@ -53,7 +53,8 @@
     "saveLocally": "In diesem Browser speichern"
   },
   "units": {
-    "cores": "Kerne"
+    "cores_one": "{{count}} Kern",
+    "cores_other": "{{count}} Kerne"
   },
   "toast": {
     "connectLive": "Verbinden Sie sich mit einer Live-Appliance, um dies zu nutzen.",

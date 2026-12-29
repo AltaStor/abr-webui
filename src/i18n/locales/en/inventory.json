@@ -529,6 +529,8 @@
     "jobLabel": "Backup job",
     "chainCount_one": "Merging {{count}} restore point",
     "chainCount_other": "Merging {{count}} restore points",
+    "chainHolds_one": "{{count}} restore point in the chain",
+    "chainHolds_other": "{{count}} restore points in the chain",
     "resultNote": "Result: one new full restore point. The points above are kept and stay restorable.",
     "targetLabel": "Write the merged full to",
     "targetCurrent": "current",
@@ -640,7 +642,8 @@
     "tipMode": "{{mode}} Object Lock protects this restore point until {{when}}: the storage refuses to change or delete it before then, and a delete asked for earlier waits until the lock ends.",
     "deleteTitle": "Locked by Object Lock",
     "deleteNote_one": "{{count}} of these {{total}} restore points is locked until {{when}}. The delete is accepted, but it stays in the repository until its lock ends.",
-    "deleteNote_other": "{{count}} of these {{total}} restore points are locked, the last until {{when}}. The delete is accepted, but they stay in the repository until their locks end."
+    "deleteNote_other": "{{count}} of these {{total}} restore points are locked, the last until {{when}}. The delete is accepted, but they stay in the repository until their locks end.",
+    "deleteNoteOnly": "This restore point is locked until {{when}}. The delete is accepted, but it stays in the repository until its lock ends."
   },
   "proxmox": {
     "mark": {

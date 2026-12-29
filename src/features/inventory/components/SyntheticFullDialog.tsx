@@ -262,7 +262,7 @@ export function SyntheticFullDialog({
             <div className="border border-border bg-muted/30 p-3">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium">
-                  {t("syntheticFull.chainCount", { count: chain.points.length })}
+                  {t(refusal ? "syntheticFull.chainHolds" : "syntheticFull.chainCount", { count: chain.points.length })}
                 </span>
                 <span className="nums text-muted-foreground">{formatStorage(chain.storedGB, 1)}</span>
               </div>
@@ -288,10 +288,12 @@ export function SyntheticFullDialog({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2.5 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
-                <ArrowRight className="h-3 w-3 shrink-0" />
-                {t("syntheticFull.resultNote")}
-              </p>
+              {!refusal && (
+                <p className="mt-2.5 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
+                  <ArrowRight className="h-3 w-3 shrink-0" />
+                  {t("syntheticFull.resultNote")}
+                </p>
+              )}
             </div>
 
             {/* ------------------------ target repository ------------------- */}

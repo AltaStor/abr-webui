@@ -67,9 +67,9 @@
     "successRate": {
       "label": "24h success rate",
       "success_one": "{{count}} success",
-      "success_other": "{{count}} success",
+      "success_other": "{{count}} successes",
       "warning_one": "{{count}} warning",
-      "warning_other": "{{count}} warning",
+      "warning_other": "{{count}} warnings",
       "failed_one": "{{count}} failed",
       "failed_other": "{{count}} failed",
       "stopped_one": "{{count}} stopped",

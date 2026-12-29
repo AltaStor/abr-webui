@@ -102,7 +102,7 @@ export function JobObjectsTab({ job }: Props) {
                   <span className="truncate font-medium">{vm.name}</span>
                 </div>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {envName.get(vm.environmentId) ?? vm.environmentId} · {vm.ipAddress}
+                  {[envName.get(vm.environmentId) ?? vm.environmentId, vm.ipAddress].filter(Boolean).join(" · ")}
                 </span>
               </div>
             </div>

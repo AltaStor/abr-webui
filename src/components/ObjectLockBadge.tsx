@@ -63,7 +63,11 @@ export function ObjectLockDeleteNote({ points }: { points: readonly Pick<Restore
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">{t("objectLock.deleteTitle")}</p>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {t("objectLock.deleteNote", { count: locked.count, total: points.length, when: formatDateTime(locked.until) })}
+          {t(points.length === 1 ? "objectLock.deleteNoteOnly" : "objectLock.deleteNote", {
+            count: locked.count,
+            total: points.length,
+            when: formatDateTime(locked.until),
+          })}
         </p>
       </div>
     </div>

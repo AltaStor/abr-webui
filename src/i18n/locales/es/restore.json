@@ -691,8 +691,12 @@
       "count_one": "{{count}} elemento seleccionado",
       "count_other": "{{count}} elementos seleccionados",
       "counting": "Contando…",
-      "size": "{{files}} archivos, {{folders}} carpetas, {{bytes}}",
-      "sizeAtLeast": "Al menos {{files}} archivos, {{folders}} carpetas, {{bytes}}",
+      "size": "{{files}}, {{folders}}, {{bytes}}",
+      "sizeAtLeast": "Al menos {{files}}, {{folders}}, {{bytes}}",
+      "files_one": "{{count}} archivo",
+      "files_other": "{{count}} archivos",
+      "folders_one": "{{count}} carpeta",
+      "folders_other": "{{count}} carpetas",
       "clear": "Borrar"
     },
     "download": {
