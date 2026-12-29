@@ -36,7 +36,7 @@ import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
-import { CorruptBadge, corruptTip } from "@/components/CorruptBadge";
+import { PointStateBadge, pointStateTip } from "@/components/PointStateBadge";
 import { PointEncryptionBadge, VmEncryptionBadge } from "./EncryptionBadge";
 import { utcTitle } from "@/lib/time";
 import { DateTime } from "@/components/DateTime";
@@ -107,6 +107,7 @@ export function BackupJobVmRow({
   const unreachable = vm.points.filter((p) => offlineRepoIds.has(p.repositoryId)).length;
   const allUnreachable = unreachable === vm.points.length;
   const corrupt = vm.points.filter((p) => p.corruption).length;
+  const withheld = vm.points.filter((p) => p.withheld).length;
   const restoreDisabled = allUnreachable;
   const orderedPoints = sortDir === "asc" ? [...vm.points].reverse() : vm.points;
   /* The points don't all share one encryption state (some encrypted, or some
@@ -197,6 +198,12 @@ export function BackupJobVmRow({
                 <>
                   <span aria-hidden>·</span>
                   <span className="text-danger-text">{t("rp.corrupt", { count: corrupt })}</span>
+                </>
+              )}
+              {withheld > 0 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="text-warning-text">{t("rp.withheld", { count: withheld })}</span>
                 </>
               )}
             </span>
@@ -318,8 +325,8 @@ function BackupPointRow({
   const { t } = useTranslation("jobs");
   const canRestore = useCan("restore.start");
   const offlineTip = t("point.offlineTip");
-  const corrupt = corruptTip(point);
-  const restoreDisabled = unavailable || corrupt !== undefined;
+  const blockedReason = pointStateTip(point);
+  const restoreDisabled = unavailable || blockedReason !== undefined;
   return (
     <li className={cn("flex items-center gap-3 py-2", unavailable && "opacity-60")}>
       <span
@@ -354,7 +361,7 @@ function BackupPointRow({
               {t("point.unavailable")}
             </Badge>
           )}
-          <CorruptBadge point={point} />
+          <PointStateBadge point={point} />
           <PointEncryptionBadge encrypted={point.encrypted} mixedChain={mixedEncryption} />
           <ConsistencyBadge consistency={point.consistency} reason={point.consistencyReason} />
           <SessionLockBadge lock={point.sessionLock} />
@@ -377,7 +384,7 @@ function BackupPointRow({
           variant="ghost"
           size="icon-sm"
           aria-label={t("point.restoreAria")}
-          title={unavailable ? offlineTip : (corrupt ?? t("rp.restore"))}
+          title={unavailable ? offlineTip : (blockedReason ?? t("rp.restore"))}
           className="shrink-0 text-muted-foreground"
           onClick={onRestore}
           disabled={restoreDisabled}

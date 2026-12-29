@@ -19,6 +19,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A verify that was stopped is no longer reported as "backup verified".
 - A verify that takes longer than a minute keeps its mark on the Backups tab and reports its result there. Before, the
   row went quiet after a minute, as if nothing ran.
+- A restore point whose data is missing, that builds on a missing one, that is being deleted or that is in the recycle
+  bin says so, on the Backups tab, on the VM page and in the restore wizard, and is no longer offered for restore, which
+  the appliance refuses. With the recycle bin on, a deleted backup came back in the lists after a few seconds as if
+  nothing had happened to it.
 - While the console still loads its data, the Dashboard and the Backup, Activity, Inventory and Restore pages no longer
   say that there are no jobs, runs, VMs or backups.
 - The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives

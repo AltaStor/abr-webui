@@ -1271,7 +1271,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // Points the storage kept under Object Lock are still there: only the
         // rest leave the lists.
         const held = new Set(report.heldPointIds);
-        if (!stopped) {
+        const vmId = handle.get().restorePoints.find((p) => p.chainId === chainId)?.vmId;
+        if (report.recycleBin && vmId) {
+          // Not gone either: the appliance lists them on, as deleted.
+          await refreshVmRestorePoints(vmId);
+        } else if (!stopped) {
           handle.set((s) => {
             if (segmentId === undefined) {
               return {

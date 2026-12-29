@@ -669,6 +669,25 @@
     "dependentTip": "Se basa en un punto de restauración marcado como dañado, así que tampoco se puede restaurar.",
     "foundAt": "Encontrado {{when}}"
   },
+  "withheld": {
+    "missing": {
+      "label": "Falta",
+      "tip": "Sus datos no se encontraron en el repositorio, así que no se puede restaurar. Un nuevo escaneo del repositorio los vuelve a buscar."
+    },
+    "chainBroken": {
+      "label": "Cadena rota",
+      "tip": "Se basa en un punto de restauración cuyos datos faltan, así que tampoco se puede restaurar."
+    },
+    "inBin": {
+      "label": "En la papelera",
+      "tip": "Se eliminó y se conserva en la papelera. No se puede restaurar hasta que abr backup undelete lo recupere."
+    },
+    "deleting": {
+      "label": "Eliminándose",
+      "tip": "Se está eliminando o espera a que termine el bloqueo del almacenamiento. No se puede restaurar."
+    },
+    "purgeAfter": "Se elimina definitivamente después del {{when}}"
+  },
   "diskAway": {
     "title": "El disco del repositorio no está montado",
     "note": "Los puntos de restauración que contiene salen del catálogo, pero sus datos no se pueden eliminar ahora y permanecen en el disco.",

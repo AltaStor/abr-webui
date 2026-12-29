@@ -115,6 +115,7 @@ import type {
   RestorePlacementOptions,
   RestorePoint,
   RestorePointCorruption,
+  RestorePointWithheld,
   RestorePointSessionLock,
   RestoreSourceNic,
   RetentionRunResult,
@@ -1358,6 +1359,20 @@ function mapPointCorruption(point: Dict): RestorePointCorruption | null {
   };
 }
 
+const WITHHELD_STATES: Record<string, RestorePointWithheld["state"]> = {
+  missing: "missing",
+  chain_broken: "chainBroken",
+  deleted: "inBin",
+  deleting: "deleting",
+};
+
+/** The catalog keeps a point whose data is gone, and one that is being deleted
+ *  or is in the recycle bin; the appliance restores none of them. */
+function mapPointWithheld(point: Dict): RestorePointWithheld | null {
+  const state = WITHHELD_STATES[str(point.status)];
+  return state ? { state, purgeAfter: strOrNull(point.purge_after) } : null;
+}
+
 function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
   const vm = asDict(chain.vm);
   const job = asDict(chain.job);
@@ -1391,6 +1406,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     manifestPending: point.manifest_pending === true,
     manifestError: strOrNull(point.manifest_error),
     corruption: mapPointCorruption(point),
+    withheld: mapPointWithheld(point),
     environmentId: strOrNull(inventory.id),
     environmentName: strOrNull(inventory.name),
   };

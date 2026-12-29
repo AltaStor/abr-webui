@@ -144,7 +144,7 @@
     "countFor_one": "{{count}} point de restauration pour <1>{{name}}</1>.",
     "countFor_other": "{{count}} points de restauration pour <1>{{name}}</1>.",
     "allUnreachable": "Aucun ne peut être sélectionné tant que son référentiel est hors ligne.",
-    "noneRestorable": "Aucun ne peut être sélectionné : chacun est marqué comme corrompu ou son dépôt est hors ligne.",
+    "noneRestorable": "Aucun ne peut être sélectionné : chacun indique ce qui empêche sa restauration, ou son dépôt est hors ligne.",
     "checkingRepositories": "Vérification des référentiels accessibles. Le point le plus récent est sélectionné ensuite.",
     "mostRecentSelected": "Le plus récent est sélectionné pour vous.",
     "mostRecentRestorableSelected": "Le plus récent pouvant être restauré est sélectionné pour vous.",

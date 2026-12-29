@@ -1248,11 +1248,24 @@ export interface RestorePoint {
   /** Set while the point is marked corrupt: a verify found its files damaged,
    *  or those of a point it builds on. The appliance refuses to restore it. */
   corruption?: RestorePointCorruption | null;
+  /** Set while the appliance lists the point but does not restore it for
+   *  another reason: its data is gone, or the point is on its way out. */
+  withheld?: RestorePointWithheld | null;
   /** The environment the VM was backed up from, as the point records it. It
    *  outlives the environment: the name is what is left to show once the
    *  environment has been removed. */
   environmentId?: string | null;
   environmentName?: string | null;
+}
+
+/** Why a point that is not corrupt is not restored either (its `status`). */
+export interface RestorePointWithheld {
+  /** "missing": the repository no longer holds its data; "chainBroken": that of
+   *  a point it builds on; "inBin": deleted, kept in the recycle bin;
+   *  "deleting": being deleted, or waiting for the storage's lock to end. */
+  state: "missing" | "chainBroken" | "inBin" | "deleting";
+  /** "inBin": when the appliance deletes it for good. */
+  purgeAfter: string | null;
 }
 
 /** Why a restore point is marked corrupt (`corruption` of the point). */

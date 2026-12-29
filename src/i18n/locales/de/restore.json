@@ -144,7 +144,7 @@
     "countFor_one": "{{count}} Wiederherstellungspunkt für <1>{{name}}</1>.",
     "countFor_other": "{{count}} Wiederherstellungspunkte für <1>{{name}}</1>.",
     "allUnreachable": "Keiner kann ausgewählt werden, solange sein Repository offline ist.",
-    "noneRestorable": "Keiner kann ausgewählt werden: Jeder ist als beschädigt markiert oder sein Repository ist offline.",
+    "noneRestorable": "Keiner kann ausgewählt werden: Bei jedem steht, was die Wiederherstellung verhindert, oder sein Repository ist offline.",
     "checkingRepositories": "Es wird geprüft, welche Repositorys erreichbar sind. Danach wird der aktuellste Punkt ausgewählt.",
     "mostRecentSelected": "Der aktuellste ist für Sie ausgewählt.",
     "mostRecentRestorableSelected": "Der neueste, der wiederhergestellt werden kann, ist für Sie ausgewählt.",

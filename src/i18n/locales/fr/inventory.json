@@ -669,6 +669,25 @@
     "dependentTip": "Il s’appuie sur un point de restauration marqué comme corrompu et ne peut donc pas être restauré non plus.",
     "foundAt": "Trouvé {{when}}"
   },
+  "withheld": {
+    "missing": {
+      "label": "Manquant",
+      "tip": "Ses données sont introuvables dans le dépôt, il ne peut donc pas être restauré. Une nouvelle analyse du dépôt les recherche à nouveau."
+    },
+    "chainBroken": {
+      "label": "Chaîne rompue",
+      "tip": "Il s’appuie sur un point de restauration dont les données manquent et ne peut donc pas être restauré non plus."
+    },
+    "inBin": {
+      "label": "Dans la corbeille",
+      "tip": "Il a été supprimé et reste dans la corbeille. Il ne peut pas être restauré tant que abr backup undelete ne l’a pas récupéré."
+    },
+    "deleting": {
+      "label": "En cours de suppression",
+      "tip": "Il est en cours de suppression ou attend la fin du verrou du stockage. Il ne peut pas être restauré."
+    },
+    "purgeAfter": "Supprimé définitivement après le {{when}}"
+  },
   "diskAway": {
     "title": "Le disque du référentiel n’est pas monté",
     "note": "Les points de restauration qu’il contient quittent le catalogue, mais leurs données ne peuvent pas être supprimées maintenant et restent sur le disque.",

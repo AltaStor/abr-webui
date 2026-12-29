@@ -41,6 +41,12 @@ export function selfContainedNote(): string {
   return i18n.t("domain:restorePoint.selfContainedNote");
 }
 
+/** Whether the appliance restores this point at all, wherever it is stored: it
+ *  refuses one marked corrupt, one whose data is gone and one being deleted. */
+export function isRestorable(point: Pick<RestorePoint, "corruption" | "withheld">): boolean {
+  return !point.corruption && !point.withheld;
+}
+
 /** One full backup and the incrementals chained onto it — the deletable unit.
  *  Mirrors the orchestrator's own grouping (`_segment_points` in abr_v41.py):
  *  within one chain, split chronologically at every "full" point. */

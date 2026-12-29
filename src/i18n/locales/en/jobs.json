@@ -655,6 +655,7 @@
     "latest": "latest {{rel}} ({{abs}})",
     "unavailable": "{{count}} unavailable",
     "corrupt": "{{count}} corrupt",
+    "withheld": "{{count}} can't be restored",
     "restore": "Restore"
   },
   "backupsTab": {

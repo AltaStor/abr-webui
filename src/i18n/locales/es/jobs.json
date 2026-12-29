@@ -633,6 +633,7 @@
     "latest": "más reciente {{rel}} ({{abs}})",
     "unavailable": "{{count}} no disponible(s)",
     "corrupt": "{{count}} dañado(s)",
+    "withheld": "{{count}} no se puede(n) restaurar",
     "restore": "Restaurar"
   },
   "backupsTab": {

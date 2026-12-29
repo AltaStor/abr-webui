@@ -684,6 +684,25 @@
     "dependentTip": "It builds on a restore point that is marked corrupt, so it cannot be restored either.",
     "foundAt": "Found {{when}}"
   },
+  "withheld": {
+    "missing": {
+      "label": "Missing",
+      "tip": "Its data was not found in the repository, so it cannot be restored. A rescan of the repository looks for it again."
+    },
+    "chainBroken": {
+      "label": "Chain broken",
+      "tip": "It builds on a restore point whose data is missing, so it cannot be restored either."
+    },
+    "inBin": {
+      "label": "In the recycle bin",
+      "tip": "It was deleted and is kept in the recycle bin. It cannot be restored until abr backup undelete brings it back."
+    },
+    "deleting": {
+      "label": "Being deleted",
+      "tip": "It is being deleted, or waits for the storage's lock on it to end. It cannot be restored."
+    },
+    "purgeAfter": "Deleted for good after {{when}}"
+  },
   "diskAway": {
     "title": "The repository's disk is not mounted",
     "note": "Restore points on it leave the catalog, but their data can't be deleted now and stays on the disk.",

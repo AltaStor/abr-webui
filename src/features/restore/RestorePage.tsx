@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/sonner";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import { repositoryIsDown } from "@/lib/status";
+import { isRestorable } from "@/lib/restore-points";
 import type { RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
 import { RestoreStepper, type StepDef } from "./components/RestoreStepper";
 import { ChooseVmStep } from "./components/ChooseVmStep";
@@ -95,7 +96,7 @@ export default function RestorePage() {
   );
   /** Newest restore point for a VM whose repository is reachable — so we never
    *  auto-select (and strand the wizard on) a point sitting on offline storage,
-   *  or one marked corrupt, which the appliance refuses to restore.
+   *  or one the appliance refuses to restore.
    *  None while the repositories are loading, when that is not known yet: the
    *  effect below selects it once they are. */
   const latestRestorablePoint = (targetVmId: string): RestorePoint | null => {
@@ -103,7 +104,7 @@ export default function RestorePage() {
     const forVm = restorePoints
       .filter((p) => p.vmId === targetVmId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && !p.corruption) ?? null;
+    return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
   };
 
   const [step, setStep] = useState(1);
@@ -174,7 +175,7 @@ export default function RestorePage() {
             p.id === preselectPointId &&
             p.vmId === target.id &&
             !offlineRepoIds.has(p.repositoryId) &&
-            !p.corruption,
+            isRestorable(p),
         )
       : undefined;
     const chosen = named ?? latestRestorablePoint(target.id);

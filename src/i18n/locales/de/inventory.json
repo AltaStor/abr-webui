@@ -669,6 +669,25 @@
     "dependentTip": "Er baut auf einem als beschädigt markierten Wiederherstellungspunkt auf und kann daher ebenfalls nicht wiederhergestellt werden.",
     "foundAt": "Gefunden {{when}}"
   },
+  "withheld": {
+    "missing": {
+      "label": "Fehlt",
+      "tip": "Seine Daten wurden im Repository nicht gefunden, daher kann er nicht wiederhergestellt werden. Ein erneuter Scan des Repositorys sucht wieder danach."
+    },
+    "chainBroken": {
+      "label": "Kette unterbrochen",
+      "tip": "Er baut auf einem Wiederherstellungspunkt auf, dessen Daten fehlen, und kann daher ebenfalls nicht wiederhergestellt werden."
+    },
+    "inBin": {
+      "label": "Im Papierkorb",
+      "tip": "Er wurde gelöscht und liegt im Papierkorb. Er kann erst wiederhergestellt werden, wenn abr backup undelete ihn zurückholt."
+    },
+    "deleting": {
+      "label": "Wird gelöscht",
+      "tip": "Er wird gelöscht oder wartet auf das Ende der Sperre des Speichers. Er kann nicht wiederhergestellt werden."
+    },
+    "purgeAfter": "Endgültig gelöscht nach {{when}}"
+  },
   "diskAway": {
     "title": "Der Datenträger des Repositorys ist nicht eingehängt",
     "note": "Wiederherstellungspunkte darauf verlassen den Katalog, aber ihre Daten können jetzt nicht gelöscht werden und bleiben auf dem Datenträger.",

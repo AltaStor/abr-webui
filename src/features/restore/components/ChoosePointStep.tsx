@@ -11,13 +11,13 @@ import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
-import { CorruptBadge, corruptTip } from "@/components/CorruptBadge";
+import { PointStateBadge, pointStateTip } from "@/components/PointStateBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
-import { compressionRatioLabel, pointTypeTooltip } from "@/lib/restore-points";
+import { compressionRatioLabel, isRestorable, pointTypeTooltip } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import i18n from "@/i18n";
@@ -77,7 +77,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
 
   const unreachableCount = points.filter((p) => offlineRepoIds.has(p.repositoryId)).length;
   const allUnreachable = points.length > 0 && unreachableCount === points.length;
-  const isBlocked = (p: RestorePoint) => offlineRepoIds.has(p.repositoryId) || Boolean(p.corruption);
+  const isBlocked = (p: RestorePoint) => offlineRepoIds.has(p.repositoryId) || !isRestorable(p);
   const noneRestorable = points.length > 0 && points.every(isBlocked);
   const offlineTip = t("point.offlineTip");
 
@@ -157,7 +157,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                                   ? "bg-primary"
                                   : unavailable
                                     ? "bg-warning"
-                                    : p.corruption
+                                    : !isRestorable(p)
                                       ? "bg-danger"
                                       : "bg-muted-foreground/40",
                               )}
@@ -169,7 +169,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                             aria-pressed={selected}
                             aria-disabled={blocked}
                             disabled={blocked}
-                            title={unavailable ? offlineTip : corruptTip(p)}
+                            title={unavailable ? offlineTip : pointStateTip(p)}
                             className={cn(
                               "flex min-w-0 flex-1 items-center gap-3 border px-3 py-2.5 text-left transition-colors duration-250",
                               blocked
@@ -207,7 +207,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                                     {t("point.badge.unavailable")}
                                   </Badge>
                                 )}
-                                <CorruptBadge point={p} />
+                                <PointStateBadge point={p} />
                                 {p.encrypted && (
                                   <Badge
                                     variant="outline"
