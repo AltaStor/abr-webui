@@ -1220,18 +1220,24 @@ function mapInventoryBackupSettings(job: Dict): InventoryBackupSettings {
   };
 }
 
+function hasS3Keys(r: Dict): boolean {
+  const s3 = asDict(r.s3);
+  return Boolean(str(s3.access_key_masked)) && s3.has_secret_key === true;
+}
+
 /** The appliance's repository `status` as one of the four console states.
  *  It says `unavailable` both when it cannot reach the storage and when the
  *  storage answers but the last Verify failed. A file repository it reached
  *  still carries its capacity, and an S3 one is never probed when listed, so a
- *  failed Verify on either is Critical and anything else Unavailable. Down
- *  wins over warnings; a reachable one with warnings is a Warning. */
+ *  failed Verify on either is Critical and anything else Unavailable, as is an
+ *  S3 one without the keys to reach it with. Down wins over warnings; a
+ *  reachable one with warnings is a Warning. */
 function repositoryStatusOf(r: Dict, status: string, warnings: string[]): Repository["status"] {
   if (status === "error") return "critical";
   if (status === "unavailable") {
     const lastVerify = asDict(r.last_verify);
     const verifyFailed = Object.keys(lastVerify).length > 0 && str(lastVerify.status) !== "success";
-    const reached = str(r.type) === "s3" || asDict(r.storage).capacity_bytes != null;
+    const reached = str(r.type) === "s3" ? hasS3Keys(r) : asDict(r.storage).capacity_bytes != null;
     return verifyFailed && reached ? "critical" : "unavailable";
   }
   return status === "available" && warnings.length === 0 ? "healthy" : "warning";
@@ -1278,7 +1284,7 @@ function mapRepository(r: Dict): Repository {
     shared: r.support_hyperv === true,
     sessionLock: mapRepositorySessionLock(r.session_lock),
     ...(str(r.type) === "s3"
-      ? { s3OwnKey: Boolean(str(asDict(r.s3).access_key_masked)) && asDict(r.s3).has_secret_key === true }
+      ? { s3HasKeys: hasS3Keys(r) }
       : {}),
     deleteBlock:
       r.can_delete === false
@@ -3062,7 +3068,6 @@ function s3ConfigWireBody(s3: S3RepositoryConfig): Dict {
     endpoint_url: s3.endpointUrl ?? "",
     access_key: s3.accessKey ?? "",
     secret_key: s3.secretKey ?? "",
-    profile: s3.profile ?? "",
     path_style: s3.pathStyle ?? Boolean(s3.endpointUrl),
     verify_tls: s3.verifyTls ?? true,
     // The appliance pairs these strictly (_validate_s3_configuration): mode

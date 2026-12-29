@@ -430,7 +430,7 @@
       "setupToken": "creates the role AltaStorBackup and the PVE user abr@pve, with an API token for this appliance;",
       "setupPackage": "installs the abr-pve-backup package on every node that is up, with apt, so its dependencies come from the nodes' Debian repositories;",
       "setupStorage": "adds the backup storage abr.",
-      "setupNeeds": "It can take a few minutes. Backups go to an S3 repository with an access key of its own, an SMB repository or a shared local one, which every node must reach."
+      "setupNeeds": "It can take a few minutes. Backups go to an S3 repository, an SMB repository or a shared local one, which every node must reach."
     },
     "toast": {
       "registered": "{{platform}} registered",

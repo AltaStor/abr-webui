@@ -4,7 +4,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { draftToShare, formatUnc, shareDraftChanged, shareToDraft } from "./share.ts";
+import {
+  draftToShare,
+  formatUnc,
+  lacksS3Keys,
+  reachableFromHyperV,
+  reachableFromPve,
+  shareDraftChanged,
+  shareToDraft,
+} from "./share.ts";
 
 const saved = { server: "fs01", share: "backups/abr/daily", username: "CORP\\abr", hostUsername: null };
 
@@ -35,4 +43,20 @@ test("another folder is a change", () => {
   const draft = { ...shareToDraft(saved), unc: "\\\\fs01\\backups\\abr\\weekly" };
   assert.equal(shareDraftChanged(draft, saved), true);
   assert.equal(draftToShare(draft, saved)?.share, "backups\\abr\\weekly");
+});
+
+test("only an S3 repository known to have no keys lacks them", () => {
+  assert.equal(lacksS3Keys({ type: "object-lock-s3", s3HasKeys: false }), true);
+  assert.equal(lacksS3Keys({ type: "object-lock-s3", s3HasKeys: true }), false);
+  assert.equal(lacksS3Keys({ type: "object-lock-s3" }), false);
+  assert.equal(lacksS3Keys({ type: "smb" }), false);
+});
+
+test("the hosts of every platform reach S3, and an SMB share they have an account for", () => {
+  for (const reachable of [reachableFromHyperV, reachableFromPve]) {
+    assert.equal(reachable({ type: "object-lock-s3" }), true);
+    assert.equal(reachable({ type: "smb", share: saved }), true);
+    assert.equal(reachable({ type: "smb", share: { ...saved, username: null } }), false);
+    assert.equal(reachable({ type: "local" }), false);
+  }
 });

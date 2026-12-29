@@ -55,7 +55,7 @@ import { useCan } from "@/store/permissions";
 import { useServerClockStore } from "@/store/serverClock";
 import { useWorldStore, type CreateJobInput } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
-import { lacksHostsAccount, reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
+import { lacksHostsAccount, lacksS3Keys, reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -825,6 +825,11 @@ function JobWizard({
     errors.push(t("create.errors.scheduleDays"));
   if (selected.size === 0 && !isCopy && !isReplication) errors.push(t("create.vm.scopeError"));
   if (!isReplication && !repository) errors.push(isCopy ? t("copy.errors.destination") : t("create.errors.repository"));
+  // An S3 repository without its keys serves no job on any platform. A
+  // replication reads the backups of its source job from theirs.
+  const usedRepository = isReplication ? replRepository : repository;
+  if (usedRepository && lacksS3Keys(usedRepository))
+    errors.push(t("create.errors.s3Keys", { repository: usedRepository.name }));
   // The appliance's own checks on a replication job (validate_replication_settings
   // in replication_settings.py), made here so the form names them first. The
   // source and placement are only checked while they can still change.
@@ -917,28 +922,25 @@ function JobWizard({
         repository: repository.name,
       }),
     );
-  // The PVE nodes write the backups themselves: S3 with a key of their own, or
-  // SMB with an account. The appliance refuses S3 without a key when a run
-  // starts and SMB without an account when the job is saved; named here first.
+  // The PVE nodes write the backups themselves: to S3, or to SMB with an
+  // account. The appliance refuses SMB without an account when the job is
+  // saved; named here first.
   if (pveSelected && repository && !reachableFromPve(repository))
     errors.push(
-      t(
-        repository.type === "object-lock-s3"
-          ? "create.errors.pveS3Key"
-          : lacksHostsAccount(repository)
-            ? "create.errors.repositoryWithoutAccount"
-            : "create.errors.pveRepository",
-        { repository: repository.name },
-      ),
+      t(lacksHostsAccount(repository) ? "create.errors.repositoryWithoutAccount" : "create.errors.pveRepository", {
+        repository: repository.name,
+      }),
     );
   /* Said at the repository field too, not only in the toast: the appliance's
    * refusal of the last save, else the same rule checked here. */
   const repositoryFieldError =
     repoRefusal && repository && repoRefusal.repositoryId === repository.id
       ? repoRefusal.message
-      : (hypervSelected || pveSelected) && repository && lacksHostsAccount(repository)
-        ? t("create.errors.repositoryWithoutAccount", { repository: repository.name })
-        : null;
+      : repository && lacksS3Keys(repository)
+        ? t("create.errors.s3Keys", { repository: repository.name })
+        : (hypervSelected || pveSelected) && repository && lacksHostsAccount(repository)
+          ? t("create.errors.repositoryWithoutAccount", { repository: repository.name })
+          : null;
   if (pveSelected && !bandwidthValid)
     errors.push(t("create.errors.pveBandwidth", { max: PVE_MAX_BANDWIDTH_LIMIT_MIB }));
   if (!isReplication)

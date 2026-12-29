@@ -1480,12 +1480,12 @@ export interface Repository {
    *  absent) for a repository the hosts do not write to through a share: S3,
    *  NFS, an unshared local folder, or a world that doesn't report it. */
   sessionLock?: RepositorySessionLock | null;
-  /** An S3 repository with an access key and secret key of its own
-   *  (`s3.access_key_masked`, `s3.has_secret_key`), rather than the
-   *  appliance's AWS profile. Proxmox VE nodes write and read the backups
-   *  themselves and cannot use that profile. Undefined for other types and for
-   *  a world that doesn't report it. */
-  s3OwnKey?: boolean;
+  /** Whether an S3 repository has its access key and secret key
+   *  (`s3.access_key_masked`, `s3.has_secret_key`). The appliance signs in
+   *  with nothing else, so it cannot use a repository that an earlier version
+   *  added without them. Undefined for other types and for a world that
+   *  doesn't report it. */
+  s3HasKeys?: boolean;
   /** Why the appliance will refuse to delete this repository (`can_delete`
    *  false), so the console can say so before anyone confirms. Null when
    *  nothing stands in the way; absent for a world that doesn't report it. */
@@ -1608,7 +1608,6 @@ export interface S3RepositoryConfig {
   endpointUrl?: string;
   accessKey?: string;
   secretKey?: string;
-  profile?: string;
   /** Path-style addressing (host/bucket) instead of virtual-hosted. Defaults
    *  to true when a custom endpoint is set (MinIO/Ceph/Wasabi). */
   pathStyle?: boolean;

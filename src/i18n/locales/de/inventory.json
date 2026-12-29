@@ -422,7 +422,7 @@
       "setupToken": "legt die Rolle AltaStorBackup und den PVE-Benutzer abr@pve mit einem API-Token für diese Appliance an;",
       "setupPackage": "installiert das Paket abr-pve-backup mit apt auf jedem laufenden Knoten, sodass seine Abhängigkeiten aus den Debian-Repositorys der Knoten kommen;",
       "setupStorage": "fügt den Sicherungsspeicher abr hinzu.",
-      "setupNeeds": "Das kann einige Minuten dauern. Backups gehen in ein S3-Repository mit eigenem Zugriffsschlüssel, ein SMB-Repository oder ein freigegebenes lokales, das jeder Knoten erreichen muss."
+      "setupNeeds": "Das kann einige Minuten dauern. Backups gehen in ein S3-Repository, ein SMB-Repository oder ein freigegebenes lokales, das jeder Knoten erreichen muss."
     },
     "toast": {
       "registered": "{{platform}} registriert",

@@ -66,6 +66,14 @@ export function lacksHostsAccount(repo: Pick<Repository, "type" | "share">): boo
   return repo.type === "smb" && Boolean(repo.share) && !repo.share?.username;
 }
 
+/** An S3 repository that an earlier version added without an access key and
+ *  secret key. No job on any platform can use it until it has both. The
+ *  appliance's own rule is `missing_s3_keys`. A repository whose keys the
+ *  world doesn't report is given the benefit of the doubt. */
+export function lacksS3Keys(repo: Pick<Repository, "type" | "s3HasKeys">): boolean {
+  return repo.type === "object-lock-s3" && repo.s3HasKeys === false;
+}
+
 /** Whether Hyper-V jobs can back up into this repository and restore from it.
  *  abr-vhdx-tool runs on the Hyper-V host, which reaches S3 repositories, SMB
  *  repositories through the share they name, and local repositories the
@@ -76,15 +84,13 @@ export function reachableFromHyperV(repo: Pick<Repository, "type" | "share">): b
 }
 
 /** Whether Proxmox VE jobs can back up into this repository and restore from
- *  it. The nodes write and read the backups themselves: an S3 repository with
- *  an access key of its own (they cannot use the appliance's AWS profile), an
+ *  it. The nodes write and read the backups themselves: an S3 repository, an
  *  SMB repository through its share, or a local repository the appliance
  *  shares over SMB; never an unshared folder on the appliance. The appliance's
- *  own rule is `node_repository` in its PVE plugin, checked when a run starts.
- *  An S3 repository whose key the world doesn't report is given the benefit of
- *  the doubt. */
-export function reachableFromPve(repo: Pick<Repository, "type" | "share" | "s3OwnKey">): boolean {
-  return (repo.type === "object-lock-s3" && repo.s3OwnKey !== false) || (Boolean(repo.share) && !lacksHostsAccount(repo));
+ *  own rule is `node_repository` in its PVE plugin, checked when a run
+ *  starts. */
+export function reachableFromPve(repo: Pick<Repository, "type" | "share">): boolean {
+  return repo.type === "object-lock-s3" || (Boolean(repo.share) && !lacksHostsAccount(repo));
 }
 
 export function shareToDraft(share: RepositoryShare | null | undefined): ShareDraft {

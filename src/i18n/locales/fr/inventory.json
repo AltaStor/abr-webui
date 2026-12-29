@@ -422,7 +422,7 @@
       "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour cette appliance ;",
       "setupPackage": "installe le paquet abr-pve-backup avec apt sur chaque nœud en marche, ses dépendances venant des dépôts Debian des nœuds ;",
       "setupStorage": "ajoute le stockage de sauvegarde abr.",
-      "setupNeeds": "Cela peut prendre quelques minutes. Les sauvegardes vont dans un référentiel S3 doté de sa propre clé d’accès, un référentiel SMB ou un référentiel local partagé, que chaque nœud doit atteindre."
+      "setupNeeds": "Cela peut prendre quelques minutes. Les sauvegardes vont dans un référentiel S3, un référentiel SMB ou un référentiel local partagé, que chaque nœud doit atteindre."
     },
     "toast": {
       "registered": "{{platform}} enregistré",

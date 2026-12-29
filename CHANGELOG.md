@@ -2,6 +2,14 @@
 
 All notable changes to the AltaStor WebUI are documented in this file.
 
+## Unreleased
+
+### Changed
+- An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
+  refused for jobs of every platform when the job is made or edited, with the command that gives it the keys. Before,
+  only Proxmox VE jobs were refused. The appliance signs in to S3 with nothing else any more and lists such a
+  repository as unavailable. Needs abr-core with the same change.
+
 ## [v26.12] - 2026-12-25
 
 Proxmox VE support, file-level restore, locked backup sessions, configuration backups of the appliance and of Proxmox VE

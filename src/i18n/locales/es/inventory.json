@@ -422,7 +422,7 @@
       "setupToken": "crea el rol AltaStorBackup y el usuario de PVE abr@pve, con un token de API para este appliance;",
       "setupPackage": "instala el paquete abr-pve-backup con apt en cada nodo activo, de modo que sus dependencias vienen de los repositorios de Debian de los nodos;",
       "setupStorage": "añade el almacenamiento de copias abr.",
-      "setupNeeds": "Puede tardar unos minutos. Las copias van a un repositorio S3 con clave de acceso propia, a un repositorio SMB o a uno local compartido, al que debe llegar cada nodo."
+      "setupNeeds": "Puede tardar unos minutos. Las copias van a un repositorio S3, a un repositorio SMB o a uno local compartido, al que debe llegar cada nodo."
     },
     "toast": {
       "registered": "{{platform}} registrado",
