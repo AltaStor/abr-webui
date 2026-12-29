@@ -185,11 +185,11 @@
   },
   "toast": {
     "rescanStarted": {
-      "title": "Análisis de integridad iniciado…",
-      "description": "Reverificando cada chunk de {{name}} con su manifiesto."
+      "title": "Nuevo análisis iniciado…",
+      "description": "Se comprueba que los archivos de los puntos de restauración de {{name}} están presentes. El análisis no lee sus datos; la verificación, sí."
     },
     "rescanFailed": {
-      "title": "No se pudo iniciar el análisis de integridad",
+      "title": "No se pudo iniciar el nuevo análisis",
       "description": "No se pudo analizar {{name}}. Vuelva a intentarlo en un momento."
     },
     "verifyOk": {
@@ -231,7 +231,7 @@
     "hostsAccount": "Hosts: {{account}}",
     "lockBackground": "Las sesiones aún sin bloquear, y las que no se pudieron bloquear, las bloquea el appliance en segundo plano cada 15 minutos.",
     "maintenance": "Mantenimiento",
-    "scanningIntegrity": "Analizando integridad",
+    "scanningIntegrity": "Analizando de nuevo",
     "verifying": "Verificando",
     "capacityOfFree": "de {{capacity}} · {{free}} libres",
     "volumeOfFree": "usados de {{capacity}} en su volumen · {{free}} libres",
@@ -341,7 +341,7 @@
     "mountPathLabel": "Montado en este appliance en",
     "mountPathHint": "La carpeta donde este appliance tiene montado el mismo recurso compartido; móntelo usted primero allí (por ejemplo en /etc/fstab), ya que el appliance no lo monta. Allí guarda los manifiestos, fusiona las cadenas y verifica las copias.",
     "smbNotMounted": "¿Está montado el recurso en {{path}}? El appliance solo llega al recurso por esa carpeta; un recurso inalcanzable o un montaje que falta aparece como una carpeta que no existe.",
-    "sharedHint": "Este appliance comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V puedan hacer copias en ella.",
+    "sharedHint": "Este appliance comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V y los nodos Proxmox VE puedan hacer copias en ella.",
     "mountPathRequired": "Introduzca la carpeta donde este appliance monta el recurso compartido.",
     "shareCredentials": "Credenciales del recurso compartido",
     "username": "Nombre de usuario",
@@ -493,7 +493,7 @@
   "share": {
     "label": "Ruta del recurso compartido (UNC)",
     "optional": "(opcional)",
-    "hint": "La ruta por la que cada host de Hyper-V alcanza este repositorio. abr-vhdx-tool escribe por ella las copias de Hyper-V desde el host.",
+    "hint": "La ruta por la que los hosts Hyper-V y los nodos Proxmox VE alcanzan este repositorio. Ellos mismos escriben sus copias por ella.",
     "uncRequired": "Introduzca la ruta UNC del recurso: \\\\servidor\\recurso.",
     "uncInvalid": "Introduzca una ruta UNC: \\\\servidor\\recurso, opcionalmente seguida de una carpeta del recurso.",
     "usernameLabel": "Cuenta del repositorio",

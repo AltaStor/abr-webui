@@ -86,7 +86,7 @@
     "vmsFilteredTitle": "Ninguna VM coincide con estos filtros",
     "vmsTitle": "No se encontraron máquinas virtuales",
     "vmsFilteredDesc": "Prueba a ampliar la búsqueda, borrar un filtro o elegir un alcance más amplio.",
-    "vmsDesc": "Usa «Añadir origen» para conectar una plataforma vCenter, ESXi o Hyper-V.",
+    "vmsDesc": "Use «Agregar entorno» para conectar un entorno vCenter, ESXi, Hyper-V o Proxmox VE.",
     "serversFilteredTitle": "Ningún servidor coincide con estos filtros",
     "serversTitle": "No hay servidores físicos",
     "serversFilteredDesc": "Prueba a ampliar la búsqueda o borrar un filtro.",
@@ -314,18 +314,18 @@
   },
   "deleteOne": {
     "deletedTitle": "Copia de seguridad eliminada",
-    "deletedDesc_one": "La copia de seguridad de {{name}} se quitó. Su almacenamiento se recupera en la próxima limpieza.",
-    "deletedDesc_other": "La copia de seguridad de {{name}} — {{count}} puntos de restauración — se quitó. Su almacenamiento se recupera en la próxima limpieza.",
+    "deletedDesc_one": "La copia de seguridad de {{name}} se quitó, con sus datos.",
+    "deletedDesc_other": "La copia de seguridad de {{name}} — {{count}} puntos de restauración — se quitó, con sus datos.",
     "alreadyTitle": "Ya se quitó",
     "alreadyDesc": "Esa copia de seguridad ya no existe.",
     "errorTitle": "No se pudo eliminar la copia de seguridad",
     "errorDesc": "La copia de seguridad no se pudo quitar. Inténtalo de nuevo en un momento.",
     "title": "¿Eliminar esta copia de seguridad?",
-    "desc": "Esto quita de forma permanente todos los puntos de restauración de esta copia de seguridad — completos e incrementales juntos. No se puede deshacer. No es posible eliminar un solo punto de forma independiente.",
+    "desc": "Esto quita todos los puntos de restauración de esta copia de seguridad — completos e incrementales juntos. No es posible eliminar un solo punto de forma independiente.",
     "pointCount_one": "{{count}} punto de restauración",
     "pointCount_other": "{{count}} puntos de restauración",
     "range": "{{from}} – {{to}}",
-    "recoverWarn": "Una vez eliminada, no podrás recuperar <1>{{name}}</1> a ningún punto de esta copia de seguridad.",
+    "recoverWarn": "Esto no se puede deshacer. Una vez eliminada la copia, <1>{{name}}</1> ya no se puede restaurar a ninguno de sus puntos.",
     "confirm": "Eliminar copia de seguridad",
     "deleting": "Eliminando…",
     "gfsTitle": "Esta copia está retenida por una política GFS",
@@ -569,9 +569,9 @@
       "no-chain": "Este trabajo aún no ha producido puntos de restauración para esta VM, así que no hay cadena que fusionar.",
       "chain-not-anchored": "El punto de restauración más antiguo de esta cadena es un incremental, sin una copia completa debajo. Un completo sintético necesita una copia completa sobre la que fusionar.",
       "no-incrementals": "La cadena solo contiene una copia completa sin incrementales, así que un completo sintético la copiaría sin cambios.",
-      "source-repository-unsupported": "{{repository}} no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local o de almacenamiento de objetos.",
+      "source-repository-unsupported": "{{repository}} no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local, SMB o S3.",
       "source-repository-offline": "{{repository}} no está accesible, así que no se puede leer la cadena almacenada en él.",
-      "target-repository-unsupported": "{{repository}} no puede albergar una copia fusionada. Elige un repositorio local o de almacenamiento de objetos.",
+      "target-repository-unsupported": "{{repository}} no puede albergar una copia fusionada. Elija un repositorio local, SMB o S3.",
       "target-repository-offline": "{{repository}} no está accesible, así que no se puede escribir en él el completo fusionado.",
       "job-running": "{{job}} se está ejecutando. Espera a que termine: una fusión iniciada ahora leería una cadena en la que todavía se está escribiendo."
     },
@@ -583,7 +583,7 @@
       "permissionDenied": "El dispositivo no pudo escribir en el repositorio de destino. Revisa las credenciales del repositorio y los permisos de su almacenamiento.",
       "repositoryGone": "Un repositorio que esta fusión necesitaba ya no está registrado en el dispositivo.",
       "destinationCollision": "El completo fusionado se escribiría justo donde está almacenada la cadena que lee. Elige otro repositorio de destino.",
-      "repositoryUnsupported": "El repositorio no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local o de almacenamiento de objetos.",
+      "repositoryUnsupported": "El repositorio no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local, SMB o S3.",
       "invalidChain": "La cadena no está en un estado que se pueda fusionar: tiene que empezar con una copia completa y contener solo incrementales después.",
       "noIncrementals": "La cadena solo contiene una copia completa sin incrementales, así que un completo sintético la copiaría sin cambios."
     }
@@ -689,6 +689,12 @@
       "tip": "Se está eliminando o espera a que termine el bloqueo del almacenamiento. No se puede restaurar."
     },
     "purgeAfter": "Se elimina definitivamente después del {{when}}"
+  },
+  "recycleBin": {
+    "moves_one": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} día. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero abr backup undelete los recupera.",
+    "moves_other": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} días. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero abr backup undelete los recupera.",
+    "binned_one": "{{count}} punto de restauración que ya está en la papelera se elimina definitivamente ahora.",
+    "binned_other": "{{count}} puntos de restauración que ya están en la papelera se eliminan definitivamente ahora."
   },
   "diskAway": {
     "title": "El disco del repositorio no está montado",

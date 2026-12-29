@@ -79,10 +79,10 @@
   },
   "restorePoint": {
     "tooltip": {
-      "full": "Full — this run read the whole disk. It restores on its own.",
-      "incremental": "Incremental — this run only read the blocks that changed since the last one. It still restores on its own; it doesn't depend on the full."
+      "full": "Full — this run read the whole disk. It needs no other restore point.",
+      "incremental": "Incremental — this run only read the blocks that changed since the last one. A restore also reads the full before it and the incrementals between them."
     },
-    "selfContainedNote": "Every point is independently restorable — “full” vs “incremental” is about how much data was ingested, not a restore dependency."
+    "selfContainedNote": "Each point is the whole VM as it was then. To restore an incremental, AltaStor also reads the full before it and the incrementals between them."
   },
   "worldMode": {
     "live": {

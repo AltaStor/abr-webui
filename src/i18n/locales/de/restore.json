@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Wiederherstellen",
-    "description": "Stellen Sie eine ganze Maschine aus einem Wiederherstellungspunkt wieder her."
+    "description": "Stellen Sie eine ganze Maschine oder einzelne Dateien aus einem Wiederherstellungspunkt wieder her."
   },
   "actions": {
     "continue": "Weiter",

@@ -42,7 +42,7 @@
     },
     "about": {
       "label": "Acerca de",
-      "blurb": "Versión, licencia y enlaces"
+      "blurb": "Versión y enlaces"
     }
   },
   "controls": {
@@ -611,7 +611,7 @@
     },
     "deleteUser": "Eliminar {{name}}",
     "editUser": "Editar {{name}}",
-    "lastAdminNote": "Deshabilitar a un usuario o darle una contraseña nueva cierra todas sus sesiones. Nadie puede cambiar su propio rol, ni asignar un rol o modificar a un usuario que permita más que su propio rol. El último administrador habilitado no se puede degradar, deshabilitar ni eliminar, para que siempre haya alguien que gestione los usuarios.",
+    "lastAdminNote": "Deshabilitar a un usuario o darle una contraseña nueva cierra todas sus sesiones. Nadie puede cambiar su propio rol, asignar un rol que permita más que el suyo ni modificar a un usuario que tenga un rol así. El último administrador habilitado no se puede degradar, deshabilitar ni eliminar, para que siempre haya alguien que gestione los usuarios.",
     "ownRole": "No puedes cambiar tu propio rol: debe hacerlo otro usuario que pueda gestionar usuarios.",
     "ownAccount": "Es su propia cuenta: otro usuario que pueda gestionar usuarios puede desactivarla o eliminarla.",
     "roleBeyondYours": "Este rol permite funciones que el tuyo no permite, así que no puedes asignarlo.",

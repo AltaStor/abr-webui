@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Restore",
-    "description": "Restore a whole machine from a restore point."
+    "description": "Restore a whole machine, or single files, from a restore point."
   },
   "actions": {
     "continue": "Continue",

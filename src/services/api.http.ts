@@ -178,9 +178,9 @@ function apiErrorMessage(err: unknown): string | null {
   if (!(err instanceof ApiError)) return null;
   const body = err.body as { error?: unknown } | null;
   const e = body?.error;
-  if (typeof e === "string") return e;
+  if (typeof e === "string") return readableApplianceText(e);
   if (e && typeof e === "object" && typeof (e as { message?: unknown }).message === "string") {
-    return (e as { message: string }).message;
+    return readableApplianceText((e as { message: string }).message);
   }
   return null;
 }
@@ -3094,6 +3094,12 @@ export async function deleteRestorePoint(chainId: string, segmentId?: string, fo
     recycleBin: Boolean(res.recycle_bin),
     message: strOrNull(res.message),
   };
+}
+
+/** The days the recycle bin keeps a deleted backup; 0 when it is off and a
+ *  delete is for good at once. Set with `abr settings`, not in the console. */
+export async function getRecycleBinDays(): Promise<number> {
+  return num(asDict(await request<Dict>("/system/recycle-bin")).keep_days);
 }
 
 /**

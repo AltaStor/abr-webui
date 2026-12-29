@@ -42,7 +42,7 @@
     },
     "about": {
       "label": "Über",
-      "blurb": "Version, Lizenz & Links"
+      "blurb": "Version & Links"
     }
   },
   "controls": {
@@ -611,7 +611,7 @@
     },
     "deleteUser": "{{name}} löschen",
     "editUser": "{{name}} bearbeiten",
-    "lastAdminNote": "Das Deaktivieren eines Benutzers oder ein neues Passwort meldet ihn überall ab. Niemand kann die eigene Rolle ändern, eine Rolle vergeben oder einen Benutzer ändern, die bzw. dessen Rolle mehr erlaubt als die eigene. Der letzte aktivierte Administrator kann weder herabgestuft, deaktiviert noch gelöscht werden, damit immer jemand Benutzer verwalten kann.",
+    "lastAdminNote": "Das Deaktivieren eines Benutzers oder ein neues Passwort meldet ihn überall ab. Niemand kann die eigene Rolle ändern, eine Rolle zuweisen, die mehr erlaubt als die eigene, oder einen Benutzer mit einer solchen Rolle ändern. Der letzte aktivierte Administrator kann weder herabgestuft, deaktiviert noch gelöscht werden, damit immer jemand Benutzer verwalten kann.",
     "ownRole": "Sie können Ihre eigene Rolle nicht ändern – das muss ein anderer Benutzer tun, der Benutzer verwalten darf.",
     "ownAccount": "Das ist Ihr eigenes Konto: Ein anderer Benutzer, der Benutzer verwalten darf, kann es deaktivieren oder löschen.",
     "roleBeyondYours": "Diese Rolle erlaubt Funktionen, die Ihre nicht erlaubt; Sie können sie daher nicht vergeben.",

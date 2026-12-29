@@ -79,10 +79,10 @@
   },
   "restorePoint": {
     "tooltip": {
-      "full": "Complète — cette exécution a lu l’intégralité du disque. Elle se restaure de façon autonome.",
-      "incremental": "Incrémentielle — cette exécution n’a lu que les blocs modifiés depuis la précédente. Elle se restaure malgré tout de façon autonome et ne dépend pas de la sauvegarde complète."
+      "full": "Complète — cette exécution a lu l’intégralité du disque. Elle n’a besoin d’aucun autre point de restauration.",
+      "incremental": "Incrémentielle — cette exécution n’a lu que les blocs modifiés depuis la précédente. Une restauration lit aussi la complète qui la précède et les incrémentielles entre les deux."
     },
-    "selfContainedNote": "Chaque point est restaurable indépendamment — « complète » vs « incrémentielle » indique le volume de données ingéré, et non une dépendance de restauration."
+    "selfContainedNote": "Chaque point est la VM entière telle qu’elle était alors. Pour restaurer un point incrémentiel, AltaStor lit aussi la complète qui le précède et les incrémentielles entre les deux."
   },
   "worldMode": {
     "live": {

@@ -930,6 +930,9 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
      * (`sessionsHasMore` stays false) and this has nothing to do. */
     loadOlderSessions: () => Promise.resolve(),
 
+    // The demo deletes at once, as an appliance does by default.
+    getRecycleBinDays: () => Promise.resolve(0),
+
     /* ------------------------- history limits ------------------------- */
     /* The appliance's `/system/history` in memory (src/mock/history.ts): the
      * limits, the demo's own sessions and a sample audit log, so the demo

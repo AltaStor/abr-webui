@@ -185,11 +185,11 @@
   },
   "toast": {
     "rescanStarted": {
-      "title": "Integrity scan started…",
-      "description": "Re-verifying every chunk in {{name}} against its manifest."
+      "title": "Rescan started…",
+      "description": "Checking that the files of the restore points in {{name}} are there. A rescan doesn't read their data; Verify does."
     },
     "rescanFailed": {
-      "title": "Couldn't start the integrity scan",
+      "title": "Couldn't start the rescan",
       "description": "{{name}} could not be scanned. Try again in a moment."
     },
     "verifyOk": {
@@ -231,7 +231,7 @@
     "hostsAccount": "Hosts: {{account}}",
     "lockBackground": "Sessions not locked yet, and those that failed to lock, are locked by this appliance in the background every 15 minutes.",
     "maintenance": "Maintenance",
-    "scanningIntegrity": "Scanning integrity",
+    "scanningIntegrity": "Rescanning",
     "verifying": "Verifying",
     "capacityOfFree": "of {{capacity}} · {{free}} free",
     "volumeOfFree": "used of {{capacity}} on its volume · {{free}} free",
@@ -341,7 +341,7 @@
     "mountPathLabel": "Mounted on this appliance at",
     "mountPathHint": "The folder where this appliance has the same share mounted; mount it there yourself first (for example in /etc/fstab), as this appliance does not mount it. It keeps the manifests, merges chains and verifies backups there.",
     "smbNotMounted": "Is the share mounted at {{path}}? This appliance reaches the share only through that folder, and an unreachable share or a mount that is missing reads as a folder that does not exist.",
-    "sharedHint": "This appliance shares a local repository's folder over SMB right away, so Hyper-V hosts can back up into it.",
+    "sharedHint": "This appliance shares a local repository's folder over SMB right away, so Hyper-V hosts and Proxmox VE nodes can back up into it.",
     "mountPathRequired": "Enter the folder this appliance mounts the share at.",
     "shareCredentials": "Share credentials",
     "username": "Username",
@@ -493,7 +493,7 @@
   "share": {
     "label": "Share path (UNC)",
     "optional": "(optional)",
-    "hint": "The path every Hyper-V host reaches this repository by. abr-vhdx-tool writes Hyper-V backups through it from the host.",
+    "hint": "The path Hyper-V hosts and Proxmox VE nodes reach this repository by. They write their backups through it themselves.",
     "uncRequired": "Enter the share's UNC path: \\\\server\\share.",
     "uncInvalid": "Enter a UNC path: \\\\server\\share, optionally with a folder of the share after it.",
     "usernameLabel": "Repository account",

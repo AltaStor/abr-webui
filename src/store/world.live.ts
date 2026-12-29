@@ -1131,6 +1131,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }
     },
 
+    getRecycleBinDays: () => api.getRecycleBinDays(),
+
     /* Older history, on request. The poll deliberately fetches only the newest
      * page, so this is how a screen reaches past it: one page further back,
      * merged in and then kept there by every later hydrate. Offsets shift when

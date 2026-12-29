@@ -398,6 +398,8 @@ export interface WorldState extends WorldData {
   /** Fetch the next (older) page of run history and add it to `sessions`.
    *  A no-op when nothing older remains or a load is already running. */
   loadOlderSessions(): Promise<void>;
+  /** The days the recycle bin keeps a deleted backup, 0 while it is off. */
+  getRecycleBinDays(): Promise<number>;
   /** Settings → History (ABR-702): how long sessions and audit records are
    *  kept, and what the appliance holds now. */
   getHistorySettings(): Promise<HistorySettings>;
@@ -532,6 +534,7 @@ export type WorldActions = Pick<
   | "deleteEnvironment"
   | "rescanEnvironment"
   | "loadOlderSessions"
+  | "getRecycleBinDays"
   | "getHistorySettings"
   | "updateHistorySettings"
   | "startRestore"

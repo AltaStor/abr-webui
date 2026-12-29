@@ -109,13 +109,18 @@ export function scheduleLabel(schedule: Schedule, disabled = false): string {
  * only when started by hand.
  */
 export function jobScheduleLabel(
-  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual" | "configBackup" | "inventoryBackup"> & {
+  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual" | "configBackup" | "inventoryBackup"> &
+    Partial<Pick<BackupJob, "activeFullSchedule" | "syntheticFullSchedule">> & {
     replication?: Pick<ReplicationSettings, "scheduled" | "runAfterSource" | "sourceJob">;
   },
 ): string {
   const disabled = job.state === "disabled";
-  // A backup job without a regular schedule (ABR-596).
-  if (job.manual && !disabled) return i18n.t("jobs:schedule.manual");
+  // A backup job without a regular schedule (ABR-596). Its full backups can
+  // still have one, and then it does run without being started (ABR-1055).
+  if (job.manual && !disabled) {
+    const fulls = job.activeFullSchedule?.enabled || job.syntheticFullSchedule?.enabled;
+    return i18n.t(fulls ? "jobs:schedule.manualWithFulls" : "jobs:schedule.manual");
+  }
   // Monthly and every few minutes are only told by its own settings.
   if (job.configBackup?.schedule && !disabled) return fullSchedulePattern(job.configBackup.schedule);
   if (job.inventoryBackup?.schedule && !disabled) return fullSchedulePattern(job.inventoryBackup.schedule);

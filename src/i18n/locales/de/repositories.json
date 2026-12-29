@@ -185,11 +185,11 @@
   },
   "toast": {
     "rescanStarted": {
-      "title": "Integritätsprüfung gestartet…",
-      "description": "Jeder Chunk in {{name}} wird erneut gegen sein Manifest verifiziert."
+      "title": "Erneuter Scan gestartet…",
+      "description": "Es wird geprüft, ob die Dateien der Wiederherstellungspunkte in {{name}} vorhanden sind. Ihre Daten liest nicht der Scan, sondern die Verifizierung."
     },
     "rescanFailed": {
-      "title": "Integritätsprüfung konnte nicht gestartet werden",
+      "title": "Der erneute Scan konnte nicht gestartet werden",
       "description": "{{name}} konnte nicht geprüft werden. Versuchen Sie es gleich erneut."
     },
     "verifyOk": {
@@ -231,7 +231,7 @@
     "hostsAccount": "Hosts: {{account}}",
     "lockBackground": "Noch nicht gesperrte Sitzungen und solche, deren Sperre fehlschlug, sperrt die Appliance im Hintergrund alle 15 Minuten.",
     "maintenance": "Wartung",
-    "scanningIntegrity": "Integrität wird geprüft",
+    "scanningIntegrity": "Wird erneut gescannt",
     "verifying": "Wird überprüft",
     "capacityOfFree": "von {{capacity}} · {{free}} frei",
     "volumeOfFree": "belegt von {{capacity}} auf seinem Volume · {{free}} frei",
@@ -341,7 +341,7 @@
     "mountPathLabel": "Auf dieser Appliance eingehängt unter",
     "mountPathHint": "Der Ordner, unter dem diese Appliance dieselbe Freigabe eingehängt hat; hängen Sie sie dort zuerst selbst ein (etwa in /etc/fstab), denn die Appliance hängt sie nicht ein. Dort verwaltet sie die Manifeste, führt Ketten zusammen und prüft Sicherungen.",
     "smbNotMounted": "Ist die Freigabe unter {{path}} eingehängt? Die Appliance erreicht die Freigabe nur über diesen Ordner; eine unerreichbare Freigabe oder ein fehlendes Einhängen erscheint als Ordner, den es nicht gibt.",
-    "sharedHint": "Diese Appliance gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts dorthin sichern können.",
+    "sharedHint": "Diese Appliance gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts und Proxmox-VE-Knoten dorthin sichern können.",
     "mountPathRequired": "Geben Sie den Ordner ein, unter dem diese Appliance die Freigabe einhängt.",
     "shareCredentials": "Freigabe-Anmeldedaten",
     "username": "Benutzername",
@@ -493,7 +493,7 @@
   "share": {
     "label": "Freigabepfad (UNC)",
     "optional": "(optional)",
-    "hint": "Der Pfad, über den jeder Hyper-V-Host dieses Repository erreicht. abr-vhdx-tool schreibt Hyper-V-Sicherungen vom Host aus darüber.",
+    "hint": "Der Pfad, über den Hyper-V-Hosts und Proxmox-VE-Knoten dieses Repository erreichen. Sie schreiben ihre Sicherungen selbst darüber.",
     "uncRequired": "Geben Sie den UNC-Pfad der Freigabe ein: \\\\server\\freigabe.",
     "uncInvalid": "Geben Sie einen UNC-Pfad ein: \\\\server\\freigabe, optional mit einem Ordner der Freigabe dahinter.",
     "usernameLabel": "Repository-Konto",

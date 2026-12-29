@@ -19,6 +19,7 @@ import { useWorldStore } from "@/store/world";
 import type { RestorePointJobVmGroup } from "@/lib/restore-points";
 import { utcTitle } from "@/lib/time";
 import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
+import { DeleteConsequence } from "@/components/DeleteConsequence";
 import { DiskAwayNote, toastKeptData, useOnDiskAway } from "@/components/DiskAwayNote";
 import type { RestorePointDeleteResult } from "@/store/world.types";
 
@@ -212,14 +213,14 @@ export function DeleteJobVmBackupsDialog({
 
         <ObjectLockDeleteNote points={vm.points} />
 
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <DeleteConsequence name={vm.name} points={vm.points}>
           <Trans
             i18nKey="deleteBackup.warning"
             ns="jobs"
             values={{ vm: vm.name }}
             components={{ 1: <span className="font-medium text-foreground" /> }}
           />
-        </p>
+        </DeleteConsequence>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

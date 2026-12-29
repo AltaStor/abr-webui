@@ -282,7 +282,9 @@ export default function JobsPage() {
     try {
       await setJobEnabled(job.id, enabled);
       toast.success(enabled ? t("toast.enabled", { name: job.name }) : t("toast.disabled", { name: job.name }), {
-        description: enabled ? t("toast.enabledDesc") : t("toast.disabledDesc"),
+        description: enabled
+          ? t("toast.enabledDesc", { when: jobScheduleLabel({ ...job, state: "idle" }) })
+          : t("toast.disabledDesc"),
       });
     } catch (err) {
       toast.error(enabled ? t("toast.enableFailed", { name: job.name }) : t("toast.disableFailed", { name: job.name }), {

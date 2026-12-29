@@ -185,11 +185,11 @@
   },
   "toast": {
     "rescanStarted": {
-      "title": "Analyse d'intégrité démarrée…",
-      "description": "Nouvelle vérification de chaque chunk de {{name}} par rapport à son manifeste."
+      "title": "Nouvelle analyse démarrée…",
+      "description": "Vérification de la présence des fichiers des points de restauration de {{name}}. L’analyse ne lit pas leurs données ; la vérification, si."
     },
     "rescanFailed": {
-      "title": "Impossible de démarrer l'analyse d'intégrité",
+      "title": "Impossible de démarrer la nouvelle analyse",
       "description": "{{name}} n'a pas pu être analysé. Réessayez dans un instant."
     },
     "verifyOk": {
@@ -231,7 +231,7 @@
     "hostsAccount": "Hôtes : {{account}}",
     "lockBackground": "Les sessions pas encore verrouillées, et celles dont le verrouillage a échoué, sont verrouillées par l’appliance en arrière-plan toutes les 15 minutes.",
     "maintenance": "Maintenance",
-    "scanningIntegrity": "Analyse de l'intégrité",
+    "scanningIntegrity": "Nouvelle analyse en cours",
     "verifying": "Vérification",
     "capacityOfFree": "sur {{capacity}} · {{free}} libres",
     "volumeOfFree": "utilisés sur {{capacity}} de son volume · {{free}} libres",
@@ -341,7 +341,7 @@
     "mountPathLabel": "Monté sur cette appliance dans",
     "mountPathHint": "Le dossier où cette appliance a monté ce même partage ; montez-le d’abord vous-même (par exemple dans /etc/fstab), car l’appliance ne le monte pas. Elle y tient les manifestes, fusionne les chaînes et vérifie les sauvegardes.",
     "smbNotMounted": "Le partage est-il monté sur {{path}} ? L’appliance n’atteint le partage que par ce dossier ; un partage injoignable ou un montage absent apparaît comme un dossier inexistant.",
-    "sharedHint": "Cette appliance partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V puissent y sauvegarder.",
+    "sharedHint": "Cette appliance partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V et les nœuds Proxmox VE puissent y sauvegarder.",
     "mountPathRequired": "Saisissez le dossier où cette appliance monte le partage.",
     "shareCredentials": "Identifiants du partage",
     "username": "Nom d'utilisateur",
@@ -493,7 +493,7 @@
   "share": {
     "label": "Chemin du partage (UNC)",
     "optional": "(facultatif)",
-    "hint": "Le chemin par lequel chaque hôte Hyper-V atteint ce référentiel. abr-vhdx-tool y écrit les sauvegardes Hyper-V depuis l’hôte.",
+    "hint": "Le chemin par lequel les hôtes Hyper-V et les nœuds Proxmox VE atteignent ce référentiel. Ils y écrivent eux-mêmes leurs sauvegardes.",
     "uncRequired": "Saisissez le chemin UNC du partage : \\\\serveur\\partage.",
     "uncInvalid": "Saisissez un chemin UNC : \\\\serveur\\partage, éventuellement suivi d’un dossier du partage.",
     "usernameLabel": "Compte du référentiel",

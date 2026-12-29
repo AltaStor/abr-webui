@@ -86,7 +86,7 @@
     "vmsFilteredTitle": "No VMs match these filters",
     "vmsTitle": "No virtual machines found",
     "vmsFilteredDesc": "Try widening your search, clearing a filter, or picking a broader scope.",
-    "vmsDesc": "Use “Add source” to connect a vCenter, ESXi or Hyper-V platform.",
+    "vmsDesc": "Use “Add environment” to connect a vCenter, ESXi, Hyper-V or Proxmox VE environment.",
     "serversFilteredTitle": "No servers match these filters",
     "serversTitle": "No physical servers",
     "serversFilteredDesc": "Try widening your search or clearing a filter.",
@@ -314,18 +314,18 @@
   },
   "deleteOne": {
     "deletedTitle": "Backup deleted",
-    "deletedDesc_one": "The backup for {{name}} was removed. Its storage is reclaimed on the next cleanup.",
-    "deletedDesc_other": "The backup for {{name}} — {{count}} restore points — was removed. Its storage is reclaimed on the next cleanup.",
+    "deletedDesc_one": "The backup for {{name}} was removed, with its data.",
+    "deletedDesc_other": "The backup for {{name}} — {{count}} restore points — was removed, with its data.",
     "alreadyTitle": "Already removed",
     "alreadyDesc": "That backup no longer exists.",
     "errorTitle": "Couldn't delete backup",
     "errorDesc": "The backup could not be removed. Try again in a moment.",
     "title": "Delete this backup?",
-    "desc": "This permanently removes every restore point in this backup — full and incremental together. It can't be undone. There is no way to delete a single point on its own.",
+    "desc": "This removes every restore point in this backup — full and incremental together. There is no way to delete a single point on its own.",
     "pointCount_one": "{{count}} restore point",
     "pointCount_other": "{{count}} restore points",
     "range": "{{from}} – {{to}}",
-    "recoverWarn": "Once removed, you won't be able to restore <1>{{name}}</1> to any point in this backup.",
+    "recoverWarn": "This can't be undone. Once the backup is deleted, <1>{{name}}</1> can't be restored to any point in it.",
     "confirm": "Delete backup",
     "deleting": "Deleting…",
     "gfsTitle": "This backup is kept by a GFS policy",
@@ -577,9 +577,9 @@
       "no-chain": "This job hasn't produced any restore points for this VM yet, so there is no chain to merge.",
       "chain-not-anchored": "This chain's oldest restore point is an incremental, with no full backup beneath it. A synthetic full needs a full backup to merge onto.",
       "no-incrementals": "The chain holds only a full backup with no incrementals, so a synthetic full would copy it unchanged.",
-      "source-repository-unsupported": "{{repository}} can't merge a backup chain. Synthetic fulls need a local or object-storage repository.",
+      "source-repository-unsupported": "{{repository}} can't merge a backup chain. Synthetic fulls need a local, SMB or S3 repository.",
       "source-repository-offline": "{{repository}} is unreachable, so the chain stored in it can't be read.",
-      "target-repository-unsupported": "{{repository}} can't hold a merged backup. Pick a local or object-storage repository.",
+      "target-repository-unsupported": "{{repository}} can't hold a merged backup. Pick a local, SMB or S3 repository.",
       "target-repository-offline": "{{repository}} is unreachable, so the merged full can't be written to it.",
       "job-running": "{{job}} is running. Wait for it to finish — a merge started now would read a chain that is still being written to."
     },
@@ -591,7 +591,7 @@
       "permissionDenied": "The appliance couldn't write to the target repository. Check the repository's credentials and the permissions on its storage.",
       "repositoryGone": "A repository this merge needed is no longer registered on the appliance.",
       "destinationCollision": "The merged full would be written exactly where the chain it reads from is stored. Pick a different target repository.",
-      "repositoryUnsupported": "The repository can't merge a backup chain. Synthetic fulls need a local or object-storage repository.",
+      "repositoryUnsupported": "The repository can't merge a backup chain. Synthetic fulls need a local, SMB or S3 repository.",
       "invalidChain": "The chain isn't in a state that can be merged: it has to start with a full backup and hold only incrementals after it.",
       "noIncrementals": "The chain holds only a full backup with no incrementals, so a synthetic full would copy it unchanged."
     }
@@ -704,6 +704,12 @@
       "tip": "It is being deleted, or waits for the storage's lock on it to end. It cannot be restored."
     },
     "purgeAfter": "Deleted for good after {{when}}"
+  },
+  "recycleBin": {
+    "moves_one": "The restore points go to the recycle bin, which deletes them for good after {{count}} day. Until then <1>{{name}}</1> can't be restored from them, but abr backup undelete brings them back.",
+    "moves_other": "The restore points go to the recycle bin, which deletes them for good after {{count}} days. Until then <1>{{name}}</1> can't be restored from them, but abr backup undelete brings them back.",
+    "binned_one": "{{count}} restore point that is in the recycle bin already is deleted for good now.",
+    "binned_other": "{{count}} restore points that are in the recycle bin already are deleted for good now."
   },
   "diskAway": {
     "title": "The repository's disk is not mounted",

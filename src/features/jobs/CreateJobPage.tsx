@@ -1073,7 +1073,7 @@ function JobWizard({
           },
         })
       : form.preset === "manual"
-        ? t("schedule.manual")
+        ? t(form.activeFull.on || form.syntheticFull.on ? "schedule.manualWithFulls" : "schedule.manual")
         : scheduleLabel(schedule);
   /* A replication job's settings as the form sends them. Host and datastore
    * go by id; the appliance resolves them and reports names back. */

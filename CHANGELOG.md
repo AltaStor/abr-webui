@@ -34,6 +34,16 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A backup of a VM that was not running is marked "VM not running", without a warning, for vSphere, Hyper-V and Proxmox
   VE. For vSphere it was shown as crash-consistent because "VMware Tools did not quiesce the guest"; nothing runs in such
   a VM, so its disks do not change during the backup.
+- Texts that were wrong or outdated: an incremental restore point no longer "restores on its own"; a rescan no longer says
+  that it verifies every chunk, as it only looks for the files; the empty Inventory names the button that is there, and
+  Proxmox VE; deleting a job removes the job and not "only the schedule"; a synthetic full works in an SMB
+  repository too; a Hyper-V replica can start from a shared local repository; Proxmox VE nodes are named beside the
+  Hyper-V hosts that use a share; and smaller ones on the Restore, Backup and Settings pages.
+- Before a backup is deleted, the console says that it goes to the recycle bin, and for how long, when the server has
+  the bin on. It said that this cannot be undone.
+- A job without a schedule whose full backups have one is shown as "By hand, and scheduled full backups", and the message
+  after a job is enabled says when it runs. It promised a next scheduled run for jobs that have none.
+- Refusals of the backup server no longer show the options and commands of the CLI that it adds in brackets.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

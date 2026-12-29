@@ -47,6 +47,11 @@ export function isRestorable(point: Pick<RestorePoint, "corruption" | "withheld"
   return !point.corruption && !point.withheld;
 }
 
+/** Deleted already, or being deleted: in the recycle bin or on its way out. */
+export function isLeaving(point: Pick<RestorePoint, "withheld">): boolean {
+  return point.withheld?.state === "inBin" || point.withheld?.state === "deleting";
+}
+
 /** One full backup and the incrementals chained onto it — the deletable unit.
  *  Mirrors the orchestrator's own grouping (`_segment_points` in abr_v41.py):
  *  within one chain, split chronologically at every "full" point. */

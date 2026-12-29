@@ -86,7 +86,7 @@
     "vmsFilteredTitle": "Aucune VM ne correspond à ces filtres",
     "vmsTitle": "Aucune machine virtuelle trouvée",
     "vmsFilteredDesc": "Essayez d’élargir votre recherche, de retirer un filtre ou de choisir une portée plus large.",
-    "vmsDesc": "Utilisez « Ajouter une source » pour connecter une plateforme vCenter, ESXi ou Hyper-V.",
+    "vmsDesc": "Utilisez « Ajouter un environnement » pour connecter un environnement vCenter, ESXi, Hyper-V ou Proxmox VE.",
     "serversFilteredTitle": "Aucun serveur ne correspond à ces filtres",
     "serversTitle": "Aucun serveur physique",
     "serversFilteredDesc": "Essayez d’élargir votre recherche ou de retirer un filtre.",
@@ -314,18 +314,18 @@
   },
   "deleteOne": {
     "deletedTitle": "Sauvegarde supprimée",
-    "deletedDesc_one": "La sauvegarde de {{name}} a été retirée. Son stockage est récupéré lors du prochain nettoyage.",
-    "deletedDesc_other": "La sauvegarde de {{name}} — {{count}} points de restauration — a été retirée. Son stockage est récupéré lors du prochain nettoyage.",
+    "deletedDesc_one": "La sauvegarde de {{name}} a été retirée, avec ses données.",
+    "deletedDesc_other": "La sauvegarde de {{name}} — {{count}} points de restauration — a été retirée, avec ses données.",
     "alreadyTitle": "Déjà retiré",
     "alreadyDesc": "Cette sauvegarde n’existe plus.",
     "errorTitle": "Impossible de supprimer la sauvegarde",
     "errorDesc": "La sauvegarde n’a pas pu être retirée. Réessayez dans un instant.",
     "title": "Supprimer cette sauvegarde ?",
-    "desc": "Cette action retire définitivement tous les points de restauration de cette sauvegarde — complets et incrémentiels confondus. Elle est irréversible. Il n’est pas possible de supprimer un seul point isolément.",
+    "desc": "Cette action retire tous les points de restauration de cette sauvegarde — complets et incrémentiels confondus. Il n’est pas possible de supprimer un seul point isolément.",
     "pointCount_one": "{{count}} point de restauration",
     "pointCount_other": "{{count}} points de restauration",
     "range": "{{from}} – {{to}}",
-    "recoverWarn": "Une fois retirée, vous ne pourrez plus restaurer <1>{{name}}</1> à aucun point de cette sauvegarde.",
+    "recoverWarn": "Cette action est irréversible. Une fois la sauvegarde supprimée, <1>{{name}}</1> ne peut plus être restaurée à aucun de ses points.",
     "confirm": "Supprimer la sauvegarde",
     "deleting": "Suppression…",
     "gfsTitle": "Cette sauvegarde est conservée par une stratégie GFS",
@@ -569,9 +569,9 @@
       "no-chain": "Cette tâche n'a pas encore produit de points de restauration pour cette VM : il n'y a donc pas de chaîne à fusionner.",
       "chain-not-anchored": "Le point de restauration le plus ancien de cette chaîne est une incrémentielle, sans sauvegarde complète en dessous. Une complète synthétique a besoin d'une sauvegarde complète comme base.",
       "no-incrementals": "La chaîne ne contient qu’une sauvegarde complète sans incrémentielle : une complète synthétique la copierait donc telle quelle.",
-      "source-repository-unsupported": "{{repository}} ne peut pas fusionner une chaîne de sauvegarde. Les complètes synthétiques exigent un référentiel local ou de stockage objet.",
+      "source-repository-unsupported": "{{repository}} ne peut pas fusionner une chaîne de sauvegarde. Les complètes synthétiques exigent un référentiel local, SMB ou S3.",
       "source-repository-offline": "{{repository}} est injoignable : la chaîne qui y est stockée ne peut pas être lue.",
-      "target-repository-unsupported": "{{repository}} ne peut pas héberger une sauvegarde fusionnée. Choisissez un référentiel local ou de stockage objet.",
+      "target-repository-unsupported": "{{repository}} ne peut pas héberger une sauvegarde fusionnée. Choisissez un référentiel local, SMB ou S3.",
       "target-repository-offline": "{{repository}} est injoignable : la complète fusionnée ne peut pas y être écrite.",
       "job-running": "{{job}} est en cours d'exécution. Attendez la fin — une fusion lancée maintenant lirait une chaîne encore en cours d'écriture."
     },
@@ -583,7 +583,7 @@
       "permissionDenied": "L'appliance n'a pas pu écrire dans le référentiel cible. Vérifiez les identifiants du référentiel et les permissions de son stockage.",
       "repositoryGone": "Un référentiel nécessaire à cette fusion n'est plus enregistré sur l'appliance.",
       "destinationCollision": "La complète fusionnée serait écrite exactement là où est stockée la chaîne qu'elle lit. Choisissez un autre référentiel cible.",
-      "repositoryUnsupported": "Le référentiel ne peut pas fusionner une chaîne de sauvegarde. Les complètes synthétiques exigent un référentiel local ou de stockage objet.",
+      "repositoryUnsupported": "Le référentiel ne peut pas fusionner une chaîne de sauvegarde. Les complètes synthétiques exigent un référentiel local, SMB ou S3.",
       "invalidChain": "La chaîne n'est pas dans un état fusionnable : elle doit commencer par une sauvegarde complète et ne contenir que des incrémentielles ensuite.",
       "noIncrementals": "La chaîne ne contient qu’une sauvegarde complète sans incrémentielle : une complète synthétique la copierait donc telle quelle."
     }
@@ -689,6 +689,12 @@
       "tip": "Il est en cours de suppression ou attend la fin du verrou du stockage. Il ne peut pas être restauré."
     },
     "purgeAfter": "Supprimé définitivement après le {{when}}"
+  },
+  "recycleBin": {
+    "moves_one": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jour. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais abr backup undelete les récupère.",
+    "moves_other": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jours. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais abr backup undelete les récupère.",
+    "binned_one": "{{count}} point de restauration déjà dans la corbeille est supprimé définitivement maintenant.",
+    "binned_other": "{{count}} points de restauration déjà dans la corbeille sont supprimés définitivement maintenant."
   },
   "diskAway": {
     "title": "Le disque du référentiel n’est pas monté",

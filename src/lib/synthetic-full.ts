@@ -30,7 +30,7 @@
  */
 
 import i18n from "@/i18n";
-import { segmentChainPoints } from "@/lib/restore-points";
+import { isLeaving, segmentChainPoints } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
 import type { BackupJob, FullBackupSchedule, Repository, RestorePoint, Session } from "@/types";
 
@@ -102,9 +102,6 @@ interface SyntheticFullWorld {
   sessions: Session[];
 }
 
-/** Deleted already, or being deleted: the appliance merges none of these. */
-const isLeaving = (p: RestorePoint) => p.withheld?.state === "inBin" || p.withheld?.state === "deleting";
-
 /**
  * The jobs that back up this VM and could, in principle, merge a chain for it —
  * i.e. the ones that have actually written restore points for it. A VM covered
@@ -116,6 +113,7 @@ const isLeaving = (p: RestorePoint) => p.withheld?.state === "inBin" || p.withhe
 export function syntheticFullJobsForVm(vmId: string, world: SyntheticFullWorld): BackupJob[] {
   const byJob = new Map<string, string>();
   for (const point of world.restorePoints) {
+    // The appliance merges no point that is deleted or being deleted.
     if (point.vmId !== vmId || isLeaving(point)) continue;
     const latest = byJob.get(point.jobId);
     if (!latest || point.createdAt > latest) byJob.set(point.jobId, point.createdAt);

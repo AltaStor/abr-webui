@@ -22,6 +22,7 @@
   "schedule": {
     "disabled": "Disabled",
     "manual": "When started by hand",
+    "manualWithFulls": "By hand, and scheduled full backups",
     "hourly_one": "Every hour",
     "hourly_other": "Every {{count}}h",
     "weekly": "Weekly · {{day}} {{time}}",
@@ -240,7 +241,7 @@
     "lastRunStarted": "Started: {{value}}",
     "lastRunStartedTook": "Started {{value}} · took {{duration}}",
     "lastRunStatus": "Last run status",
-    "lastRunStatusHint": "Outcome of the most recent run: Success, Warning, Failed, Running, Queued, or “Never run” for a job that has not run yet. Whether the job is enabled is shown in the Schedule column.",
+    "lastRunStatusHint": "Outcome of the most recent run: Success, Warning, Failed, Stopped, Running, Queued, or “Never run” for a job that has not run yet. Whether the job is enabled is shown in the Schedule column.",
     "nextRunHint": "Next scheduled start. Running the job manually does not change it.",
     "scheduleHint": "When the job starts on its own. Disabled jobs keep their schedule but skip it.",
     "repositoryHint": "Where this job’s backups are stored.",
@@ -318,7 +319,7 @@
     "letFinish": "Let the current run finish first.",
     "enabled": "{{name}} enabled",
     "disabled": "{{name}} disabled",
-    "enabledDesc": "It will run on its next scheduled window.",
+    "enabledDesc": "It runs: {{when}}",
     "disabledDesc": "It won't run until you re-enable it.",
     "deleted": "Deleted {{name}}",
     "pointsSafe": "Restore points are still safe in your repositories.",
@@ -349,7 +350,7 @@
     "titleMany": "Delete {{count}} jobs?",
     "leadOne": "<1>{{name}}</1> will be removed.",
     "leadMany": "You're about to delete {{count}} jobs.",
-    "body": "Existing restore points stay safe in your repositories — only the schedule is removed. This can't be undone.",
+    "body": "The job and its schedule are removed. Its restore points stay safe in your repositories. This can't be undone.",
     "confirmOne": "Delete job",
     "confirmMany": "Delete jobs",
     "runningOne": "This job has a run in progress. Stop the run or wait for it to finish, then delete the job.",
@@ -1449,7 +1450,7 @@
       "storage": "Pick the storage location for the replica's files.",
       "loading": "Loading the target's hosts and datastores…",
       "network": "{{target}} isn't reachable from this host: pick another network for {{source}}.",
-      "hypervRepository": "The source backups are in {{repository}}, a local folder the Hyper-V host can't read. A Hyper-V replica needs them in an S3 or SMB repository.",
+      "hypervRepository": "The source backups are in {{repository}}, a local folder the Hyper-V host can't read. A Hyper-V replica needs them in an S3 or SMB repository, or in a shared local one: share {{repository}} in its settings under Repositories.",
       "replicaName": "Name the replica VM."
     },
     "summary": {

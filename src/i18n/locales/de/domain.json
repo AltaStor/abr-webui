@@ -79,10 +79,10 @@
   },
   "restorePoint": {
     "tooltip": {
-      "full": "Vollständig — bei diesem Lauf wurde der gesamte Datenträger gelesen. Er lässt sich eigenständig wiederherstellen.",
-      "incremental": "Inkrementell — bei diesem Lauf wurden nur die seit dem letzten Lauf geänderten Blöcke gelesen. Er lässt sich dennoch eigenständig wiederherstellen und ist nicht vom vollständigen Backup abhängig."
+      "full": "Vollständig — bei diesem Lauf wurde der gesamte Datenträger gelesen. Er benötigt keinen anderen Wiederherstellungspunkt.",
+      "incremental": "Inkrementell — bei diesem Lauf wurden nur die seit dem letzten Lauf geänderten Blöcke gelesen. Eine Wiederherstellung liest auch das vollständige Backup davor und die inkrementellen dazwischen."
     },
-    "selfContainedNote": "Jeder Punkt ist eigenständig wiederherstellbar — „vollständig“ vs. „inkrementell“ bezieht sich auf die eingelesene Datenmenge, nicht auf eine Wiederherstellungsabhängigkeit."
+    "selfContainedNote": "Jeder Punkt ist die ganze VM im damaligen Zustand. Um einen inkrementellen wiederherzustellen, liest AltaStor auch das vollständige Backup davor und die inkrementellen dazwischen."
   },
   "worldMode": {
     "live": {

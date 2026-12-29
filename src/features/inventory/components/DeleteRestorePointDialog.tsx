@@ -20,6 +20,7 @@ import { useWorldStore } from "@/store/world";
 import type { RestorePoint } from "@/types";
 import { utcTitle } from "@/lib/time";
 import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
+import { DeleteConsequence } from "@/components/DeleteConsequence";
 import { DiskAwayNote, toastKeptData, useOnDiskAway } from "@/components/DiskAwayNote";
 
 interface DeleteRestorePointDialogProps {
@@ -178,16 +179,14 @@ export function DeleteRestorePointDialog({
 
         <ObjectLockDeleteNote points={segment} />
 
-        <div className="text-xs leading-relaxed text-muted-foreground">
-          <p>
-            <Trans
-              i18nKey="deleteOne.recoverWarn"
-              ns="inventory"
-              values={{ name: point.vmName }}
-              components={{ 1: <span className="font-medium text-foreground" /> }}
-            />
-          </p>
-        </div>
+        <DeleteConsequence name={point.vmName} points={segment}>
+          <Trans
+            i18nKey="deleteOne.recoverWarn"
+            ns="inventory"
+            values={{ name: point.vmName }}
+            components={{ 1: <span className="font-medium text-foreground" /> }}
+          />
+        </DeleteConsequence>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
