@@ -23,6 +23,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   bin says so, on the Backups tab, on the VM page and in the restore wizard, and is no longer offered for restore, which
   the appliance refuses. With the recycle bin on, a deleted backup came back in the lists after a few seconds as if
   nothing had happened to it.
+- A VM counts as protected only by restore points that can be restored. One whose latest backup is missing, corrupt or
+  deleted was shown as protected.
 - While the console still loads its data, the Dashboard and the Backup, Activity, Inventory and Restore pages no longer
   say that there are no jobs, runs, VMs or backups.
 - The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives

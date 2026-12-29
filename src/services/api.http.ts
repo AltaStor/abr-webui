@@ -32,6 +32,7 @@ import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { uniqueVms } from "@/lib/vmSize";
+import { isRestorable } from "@/lib/restore-points";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { CONFIG_BACKUP_KEEP, configBackupScopeSummary } from "@/lib/config-backup";
 import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
@@ -1540,7 +1541,8 @@ function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
   };
 }
 
-/** Overlay restore-point coverage onto VMs so protection status is real. */
+/** Overlay restore-point coverage onto VMs so protection status is real: only
+ *  a point that can be restored protects a VM. */
 function applyProtection(vms: VM[], points: RestorePoint[]): VM[] {
   const byVm = new Map<string, RestorePoint[]>();
   for (const p of points) {
@@ -1550,8 +1552,10 @@ function applyProtection(vms: VM[], points: RestorePoint[]): VM[] {
   }
   const DAY = 86_400_000;
   return vms.map((vm) => {
-    const pts = byVm.get(vm.id);
-    if (!pts || pts.length === 0) return vm;
+    const all = byVm.get(vm.id);
+    if (!all || all.length === 0) return vm;
+    const restorable = all.filter(isRestorable);
+    const pts = restorable.length > 0 ? restorable : all;
     const latest = pts.reduce((a, b) => (new Date(a.createdAt) > new Date(b.createdAt) ? a : b));
     const fresh = Date.now() - new Date(latest.createdAt).getTime() < DAY;
     // A full restore point captures the VM's real data footprint — use the most
@@ -1562,11 +1566,17 @@ function applyProtection(vms: VM[], points: RestorePoint[]): VM[] {
         (a, b) => (!a || new Date(b.createdAt) > new Date(a.createdAt) ? b : a),
         null,
       );
-    return {
+    const covered = {
       ...vm,
-      restorePointCount: pts.length,
+      restorePointCount: all.length,
       lastBackupAt: latest.createdAt,
       usedGB: (latestFull ?? latest).sizeGB,
+    };
+    if (restorable.length === 0) {
+      return { ...covered, protection: "unprotected", protectionNote: "None of its restore points can be restored" };
+    }
+    return {
+      ...covered,
       protection: fresh ? "protected" : "warning",
       protectionNote: fresh ? undefined : "Last backup is older than 24h",
     };

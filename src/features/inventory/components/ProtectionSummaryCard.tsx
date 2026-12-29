@@ -26,19 +26,24 @@ export function ProtectionSummaryCard({
   const meta = PROTECTION_META[vm.protection];
   const Icon = meta.icon;
 
+  const noneRestorable = vm.protection === "unprotected" && vm.restorePointCount > 0;
   const headline =
     vm.protection === "protected"
       ? t("summary.headlineProtected", { noun: t("summary.nounVm") })
       : vm.protection === "warning"
         ? t("summary.headlineWarning")
-        : t("summary.headlineUnprotected", { noun: t("summary.nounVm") });
+        : t(noneRestorable ? "summary.headlineNoneRestorable" : "summary.headlineUnprotected", {
+            noun: t("summary.nounVm"),
+          });
 
   const subline =
     unreachableCount > 0
       ? t("summary.sublineUnreachable", { count: unreachableCount })
       : vm.protection === "protected"
         ? t("summary.sublineHealthy")
-        : vm.protectionNote ?? t("summary.sublineProtect");
+        : noneRestorable
+          ? t("summary.sublineNoneRestorable")
+          : vm.protectionNote ?? t("summary.sublineProtect");
 
   return (
     <Card>
