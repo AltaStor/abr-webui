@@ -19,6 +19,7 @@ import {
   X,
 } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
+import { ListSkeleton } from "@/components/ListSkeleton";
 import { DataTable } from "@/components/DataTable";
 import { StatusPill } from "@/components/StatusPill";
 import { TimeStamp } from "@/components/TimeStamp";
@@ -113,6 +114,7 @@ export default function JobsPage() {
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const restorePoints = useWorldStore((s) => s.restorePoints);
+  const ready = useWorldStore((s) => s.ready);
   const vms = useWorldStore((s) => s.vms);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);
@@ -607,6 +609,8 @@ export default function JobsPage() {
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repoById, repositoriesReady, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+
+  if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
   return (
     <div className="space-y-4">

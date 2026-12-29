@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
+import { ListSkeleton } from "@/components/ListSkeleton";
 import { Button } from "@/components/ui/button";
 import { useWorldStore } from "@/store/world";
 import { ActivitySummary } from "./components/ActivitySummary";
@@ -22,6 +23,7 @@ export default function ActivityPage() {
   // fetches one page (see api.http SESSION_PAGE_SIZE) and `OlderRuns` below
   // reaches further back on request.
   const sessions = useWorldStore((s) => s.sessions);
+  const ready = useWorldStore((s) => s.ready);
   const jobs = useWorldStore((s) => s.jobs);
 
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -82,6 +84,8 @@ export default function ActivityPage() {
     setJob("all");
     setSearch("");
   };
+
+  if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
   return (
     <div className="space-y-6">

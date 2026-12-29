@@ -19,6 +19,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A verify that was stopped is no longer reported as "backup verified".
 - A verify that takes longer than a minute keeps its mark on the Backups tab and reports its result there. Before, the
   row went quiet after a minute, as if nothing ran.
+- While the console still loads its data, the Dashboard and the Backup, Activity, Inventory and Restore pages no longer
+  say that there are no jobs, runs, VMs or backups.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

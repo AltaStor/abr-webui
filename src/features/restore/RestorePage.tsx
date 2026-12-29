@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, FolderOpen, Loader2, RotateCcw, Rocket, Server } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
+import { ListSkeleton } from "@/components/ListSkeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -60,6 +61,7 @@ export default function RestorePage() {
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
+  const ready = useWorldStore((s) => s.ready);
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");
@@ -422,6 +424,8 @@ export default function RestorePage() {
       setOpening(false);
     }
   };
+
+  if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
   return (
     <div className="space-y-4">

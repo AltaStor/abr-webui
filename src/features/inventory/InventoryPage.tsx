@@ -14,6 +14,7 @@ import {
   X,
 } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
+import { ListSkeleton } from "@/components/ListSkeleton";
 import { DataTable } from "@/components/DataTable";
 import { StatusPill } from "@/components/StatusPill";
 import { EmptyState } from "@/components/EmptyState";
@@ -109,6 +110,7 @@ export default function InventoryPage() {
   const hosts = useWorldStore((s) => s.hosts);
   const jobs = useWorldStore((s) => s.jobs);
   const restorePoints = useWorldStore((s) => s.restorePoints);
+  const ready = useWorldStore((s) => s.ready);
   const rescanEnvironment = useWorldStore((s) => s.rescanEnvironment);
   const canAdd = useCan("inventory.create");
   const canRescan = useCan("inventory.rescan");
@@ -470,6 +472,8 @@ export default function InventoryPage() {
     () => totalVmSizeGB(vms.filter((v) => v.protection !== "protected")),
     [vms],
   );
+
+  if (!ready) return <ListSkeleton title={t("page.title")} />;
 
   return (
     <div className="space-y-4">

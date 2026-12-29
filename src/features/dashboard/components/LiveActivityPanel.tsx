@@ -20,6 +20,7 @@ export function LiveActivityPanel() {
   const { t } = useTranslation("dashboard");
   const sessions = useWorldStore((s) => s.sessions);
   const jobs = useWorldStore((s) => s.jobs);
+  const ready = useWorldStore((s) => s.ready);
 
   const running = sessions.filter((s) => s.status === "running");
   const recent = sessions.filter((s) => s.status !== "running" && s.status !== "queued").slice(0, 5);
@@ -30,7 +31,7 @@ export function LiveActivityPanel() {
 
   const liveStatus =
     running.length === 0
-      ? t("live.statusNone")
+      ? t(ready ? "live.statusNone" : "common:generic.loading")
       : running.length === 1
         ? t("live.statusOne", { name: running[0].jobName })
         : t("live.statusMany", { count: running.length });
@@ -73,7 +74,7 @@ export function LiveActivityPanel() {
             >
               <Radio className="h-5 w-5" />
               <span>
-                {t("live.emptyNoRuns")}
+                {t(ready ? "live.emptyNoRuns" : "common:generic.loading")}
                 {nextRun && (
                   <span className="ml-1" title={utcTitle(nextRun)}>
                     {t("live.emptyNextScheduled", {
@@ -141,7 +142,7 @@ export function LiveActivityPanel() {
           <p className="label-overline mb-1.5">{t("live.recentCompletions")}</p>
           <div className="space-y-0.5">
             {recent.length === 0 && (
-              <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("live.recentEmpty")}</p>
+              <p className="px-2 py-1.5 text-sm text-muted-foreground">{t(ready ? "live.recentEmpty" : "common:generic.loading")}</p>
             )}
             {recent.map((s) => {
               const meta = SESSION_META[s.status];
