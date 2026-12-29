@@ -449,7 +449,7 @@ export interface RestorePointCopySource {
 
 export type QuiesceFailureAction = "fail" | "crash_consistent";
 
-export type BackupConsistency = "quiesced" | "crash_consistent";
+export type BackupConsistency = "quiesced" | "crash_consistent" | "not_running";
 
 export interface JobOptions {
   appAware: boolean;

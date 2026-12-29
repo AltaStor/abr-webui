@@ -140,7 +140,8 @@
       "read": "Gelesen",
       "transferred": "Übertragen",
       "guestRead": "Gast-Leserate",
-      "throughput": "Durchsatz"
+      "throughput": "Durchsatz",
+      "consistency": "Konsistenz"
     },
     "table": {
       "result": "Ergebnis",

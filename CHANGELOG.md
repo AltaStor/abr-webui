@@ -31,6 +31,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The restore wizard no longer says that a restore point is encrypted when the appliance did not record it, nor gives
   "0 MB" as the size of one that was not measured.
 - The list of target environments in the restore wizard no longer names the platform twice ("vCenter · vSphere vSphere").
+- A backup of a VM that was not running is marked "VM not running", without a warning, for vSphere, Hyper-V and Proxmox
+  VE. For vSphere it was shown as crash-consistent because "VMware Tools did not quiesce the guest"; nothing runs in such
+  a VM, so its disks do not change during the backup.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

@@ -140,7 +140,8 @@
       "read": "Leído",
       "transferred": "Transferido",
       "guestRead": "Velocidad de lectura del invitado",
-      "throughput": "Rendimiento"
+      "throughput": "Rendimiento",
+      "consistency": "Coherencia"
     },
     "table": {
       "result": "Resultado",

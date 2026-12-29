@@ -140,7 +140,8 @@
       "read": "Lu",
       "transferred": "Transféré",
       "guestRead": "Débit de lecture invité",
-      "throughput": "Débit"
+      "throughput": "Débit",
+      "consistency": "Cohérence"
     },
     "table": {
       "result": "Résultat",

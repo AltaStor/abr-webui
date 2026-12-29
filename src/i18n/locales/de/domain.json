@@ -102,6 +102,19 @@
       "description": "Alles unten ist ein in sich abgeschlossenes Beispiel, nicht Ihre Systeme. Prüfen Sie, ob die Appliance eingeschaltet und erreichbar ist, und laden Sie neu. ⌘K → „Mit Live-Appliance verbinden“ versucht es erneut."
     }
   },
+  "consistency": {
+    "quiesced": "Stillgelegt",
+    "crash_consistent": "Absturzkonsistent",
+    "not_running": "VM nicht aktiv",
+    "quiescedTip": "VMware Tools hat das Gastsystem vor dem Snapshot stillgelegt, sodass Anwendungen und Datenbanken ihre Daten auf die Festplatte geschrieben hatten.",
+    "not_runningTip": "Die VM lief während des Backups nicht. Nichts hat ihre Festplatten verändert, und nichts musste stillgelegt werden.",
+    "reason": {
+      "tools_not_installed": "Absturzkonsistent: VMware Tools ist in der VM nicht installiert, daher wurde das Gastsystem nicht stillgelegt.",
+      "tools_not_running": "Absturzkonsistent: VMware Tools lief in der VM nicht, daher wurde das Gastsystem nicht stillgelegt.",
+      "quiesce_failed": "Absturzkonsistent: Das Stilllegen des Gastsystems ist fehlgeschlagen, und der Job ist so eingestellt, dass er dann ein absturzkonsistentes Backup erstellt, statt fehlzuschlagen.",
+      "not_quiesced": "Absturzkonsistent: VMware Tools hat das Gastsystem nicht stillgelegt."
+    }
+  },
   "vsphere": {
     "api": {
       "vddk": "VDDK",

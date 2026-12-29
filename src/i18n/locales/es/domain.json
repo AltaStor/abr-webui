@@ -102,6 +102,19 @@
       "description": "Todo lo de abajo es un ejemplo autónomo, no sus sistemas. Compruebe que la appliance está encendida y es accesible, y recargue. ⌘K → «Conectar con la appliance» para reintentar."
     }
   },
+  "consistency": {
+    "quiesced": "En reposo",
+    "crash_consistent": "Coherente ante fallos",
+    "not_running": "VM no en ejecución",
+    "quiescedTip": "VMware Tools puso en reposo el sistema invitado antes de la instantánea, así que las aplicaciones y bases de datos habían escrito sus datos en el disco.",
+    "not_runningTip": "La VM no estaba en ejecución durante la copia, así que nada cambió sus discos y no hubo nada que poner en reposo.",
+    "reason": {
+      "tools_not_installed": "Coherente ante fallos: VMware Tools no está instalado en la VM, así que el sistema invitado no se puso en reposo.",
+      "tools_not_running": "Coherente ante fallos: VMware Tools no estaba en ejecución en la VM, así que el sistema invitado no se puso en reposo.",
+      "quiesce_failed": "Coherente ante fallos: no se pudo poner en reposo el sistema invitado, y el trabajo está configurado para hacer entonces una copia coherente ante fallos en lugar de fallar.",
+      "not_quiesced": "Coherente ante fallos: VMware Tools no puso en reposo el sistema invitado."
+    }
+  },
   "vsphere": {
     "api": {
       "vddk": "VDDK",

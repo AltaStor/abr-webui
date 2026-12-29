@@ -102,6 +102,19 @@
       "description": "Tout ce qui suit est un exemple autonome, pas vos systèmes. Vérifiez que l’appliance est sous tension et joignable, puis rechargez. ⌘K → « Se connecter à l’appliance » pour réessayer."
     }
   },
+  "consistency": {
+    "quiesced": "Mis au repos",
+    "crash_consistent": "Cohérent après incident",
+    "not_running": "VM arrêtée",
+    "quiescedTip": "VMware Tools a mis le système invité au repos avant l’instantané : les applications et les bases de données avaient écrit leurs données sur le disque.",
+    "not_runningTip": "La VM n’était pas en cours d’exécution pendant la sauvegarde : rien n’a modifié ses disques et rien n’avait à être mis au repos.",
+    "reason": {
+      "tools_not_installed": "Cohérent après incident : VMware Tools n’est pas installé dans la VM, le système invité n’a donc pas été mis au repos.",
+      "tools_not_running": "Cohérent après incident : VMware Tools n’était pas en cours d’exécution dans la VM, le système invité n’a donc pas été mis au repos.",
+      "quiesce_failed": "Cohérent après incident : la mise au repos du système invité a échoué, et la tâche est réglée pour effectuer alors une sauvegarde cohérente après incident au lieu d’échouer.",
+      "not_quiesced": "Cohérent après incident : VMware Tools n’a pas mis le système invité au repos."
+    }
+  },
   "vsphere": {
     "api": {
       "vddk": "VDDK",

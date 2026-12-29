@@ -891,7 +891,7 @@ function mapSession(s: Dict): Session {
         ]
       : [],
     message,
-    consistency: consistencyOf(s.consistency),
+    consistency: consistencyOf(s.consistency, s.consistency_reason),
     consistencyReason: strOrNull(s.consistency_reason),
     stageMessage,
     outcome,
@@ -980,7 +980,10 @@ function mapFullSchedule(raw: unknown): FullBackupSchedule | null {
   }
 }
 
-function consistencyOf(value: unknown): BackupConsistency | null {
+/** A VM that was not running is crash-consistent on the wire, on every platform,
+ *  yet nothing changed its disks: no reason for a warning (ABR-1052). */
+function consistencyOf(value: unknown, reason: unknown): BackupConsistency | null {
+  if (reason === "vm_not_running") return "not_running";
   return value === "quiesced" || value === "crash_consistent" ? value : null;
 }
 
@@ -1395,7 +1398,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     compressionRatio: point.compression_ratio == null ? null : num(point.compression_ratio),
     compressionLevel: point.compression_level == null ? null : num(point.compression_level),
     encrypted: typeof point.encryption_enabled === "boolean" ? point.encryption_enabled : null,
-    consistency: consistencyOf(point.consistency),
+    consistency: consistencyOf(point.consistency, point.consistency_reason),
     consistencyReason: strOrNull(point.consistency_reason),
     gfsProtected: Boolean(point.gfs_protected),
     // "SyntheticFull" is a full point (the /inc/ test above already types it

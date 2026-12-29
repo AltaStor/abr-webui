@@ -16,6 +16,7 @@ export function useConsistencyExplanation(
   const { t } = useTranslation("domain");
   if (!consistency) return null;
   if (consistency === "quiesced") return t("consistency.quiescedTip");
+  if (consistency === "not_running") return t("consistency.not_runningTip");
   return t(`consistency.reason.${reason && REASONS.includes(reason) ? reason : "not_quiesced"}`);
 }
 
@@ -31,14 +32,14 @@ export function ConsistencyBadge({
   const { t } = useTranslation("domain");
   const explanation = useConsistencyExplanation(consistency, reason);
   if (!consistency) return null;
-  const quiesced = consistency === "quiesced";
-  const Icon = quiesced ? ShieldCheck : ShieldAlert;
+  const warn = consistency === "crash_consistent";
+  const Icon = warn ? ShieldAlert : ShieldCheck;
   return (
     <Badge
       variant="outline"
       className={cn(
         "shrink-0 gap-1 font-normal",
-        quiesced ? "text-muted-foreground" : "border-warning/40 text-warning-text",
+        warn ? "border-warning/40 text-warning-text" : "text-muted-foreground",
         className,
       )}
       title={explanation ?? undefined}

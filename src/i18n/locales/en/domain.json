@@ -105,7 +105,9 @@
   "consistency": {
     "quiesced": "Quiesced",
     "crash_consistent": "Crash-consistent",
+    "not_running": "VM not running",
     "quiescedTip": "VMware Tools quiesced the guest before the snapshot, so applications and databases had flushed their data to disk.",
+    "not_runningTip": "The VM was not running during the backup, so nothing changed its disks and nothing had to be quiesced.",
     "reason": {
       "tools_not_installed": "Crash-consistent: VMware Tools is not installed in the VM, so the guest was not quiesced.",
       "tools_not_running": "Crash-consistent: VMware Tools was not running in the VM, so the guest was not quiesced.",
