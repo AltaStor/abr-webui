@@ -1549,6 +1549,9 @@ export interface Repository {
    *  added without them. Undefined for other types and for a world that
    *  doesn't report it. */
   s3HasKeys?: boolean;
+  /** How the server reaches an S3 repository; absent for other types and for a
+   *  world that doesn't report it. */
+  s3?: RepositoryS3Settings;
   /** Why the appliance will refuse to delete this repository (`can_delete`
    *  false), so the console can say so before anyone confirms. Null when
    *  nothing stands in the way; absent for a world that doesn't report it. */
@@ -1661,6 +1664,28 @@ export interface RepositoryImmutability {
 
 /** The orchestrator's ceiling on a lock (MAX_IMMUTABILITY_RETENTION_DAYS). */
 export const MAX_IMMUTABILITY_RETENTION_DAYS = 36500;
+
+/** An S3 repository's connection as the server reports it: its keys never,
+ *  only a masked access key. */
+export interface RepositoryS3Settings {
+  bucket: string;
+  prefix: string;
+  region: string;
+  endpointUrl: string;
+  /** Empty without an access key. */
+  accessKeyMasked: string;
+  pathStyle: boolean;
+  verifyTls: boolean;
+}
+
+/** What an edit changes of it: what is left out stays as it is. */
+export interface RepositoryS3Edit {
+  /** Empty for AWS itself. */
+  endpointUrl?: string;
+  pathStyle?: boolean;
+  accessKey?: string;
+  secretKey?: string;
+}
 
 /** S3 connection settings for an object-storage repository. Required when a
  *  repository is created with type "object-lock-s3". */

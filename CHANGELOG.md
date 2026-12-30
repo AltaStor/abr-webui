@@ -15,6 +15,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   newest point that is not corrupt.
 - Settings → About names a server without a name of its own by how it was installed: AltaStor Appliance for the
   appliance image, AltaStor Backup Server for an installation from packages.
+- The keys and the endpoint of an S3 repository can be changed in its Edit dialog, and tested there before they are
+  saved. A repository that was added without keys got them on the command line only. The saved keys are not shown; one
+  left empty stays as it is.
 
 ### Fixed
 - A cluster that the first scan of a new environment finds opens by itself in the inventory tree.

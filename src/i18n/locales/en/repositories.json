@@ -463,11 +463,18 @@
       "name": "Change this repository's name.",
       "smb": "Change this repository's name, the share path the hosts reach it by, the account they open it with, and its host account.",
       "sharedLocal": "Change this repository's name, and whether its backup sessions are locked against the hosts.",
-      "s3": "Change this repository's name and its Object Lock setting."
+      "s3": "Change this repository's name, its endpoint and keys, and its Object Lock setting."
     },
     "saving": "Saving…",
     "saveSettings": "Save settings",
-    "savedStaysOpen": "Saved. The restore points already stored here ({{count}}) are not covered by it — put them under the lock below, or close."
+    "savedStaysOpen": "Saved. The restore points already stored here ({{count}}) are not covered by it — put them under the lock below, or close.",
+    "s3": {
+      "title": "Connection to {{bucket}}",
+      "missing": "This repository has no access key and secret key, so no job can use it. Enter both.",
+      "keep": "The saved keys are not shown. Leave a key empty to keep it.",
+      "secretForKey": "Enter the secret of the new access key.",
+      "testHint": "The test needs both keys typed here. Saving checks the connection as well."
+    }
   },
   "protect": {
     "label": "Lock backup sessions",

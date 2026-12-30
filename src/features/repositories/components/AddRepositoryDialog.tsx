@@ -38,6 +38,7 @@ import {
 } from "@/lib/resource-name";
 import { REPO_TYPE_META } from "./repoMeta";
 import { ImmutabilityFields } from "./ImmutabilityFields";
+import { isHttpUrl } from "./s3";
 import { ValidationResultPanel } from "./ValidationResultPanel";
 import { ShareFields } from "./ShareFields";
 import { draftToHostAccount, draftToShare, EMPTY_SHARE_DRAFT, shareDraftProblem, type ShareDraft } from "./share";
@@ -77,17 +78,6 @@ const LOCAL_DEFAULT_CAPACITY_GB = 500;
  *  deliberately absent: it is optional on the wire, so flagging it as missing
  *  would be the console inventing a requirement of its own. */
 type S3RequiredField = "bucket" | "region" | "accessKey" | "secretKey";
-
-/** Same test the orchestrator runs on `endpoint_url` — an http(s) scheme and a
- *  host — so a URL this accepts is one the appliance will take too. */
-function isHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.host !== "";
-  } catch {
-    return false;
-  }
-}
 
 /** "Add repository", for a role that may add one. */
 export function AddRepositoryDialog() {

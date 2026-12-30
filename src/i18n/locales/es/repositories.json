@@ -463,11 +463,18 @@
       "name": "Cambie el nombre de este repositorio.",
       "smb": "Cambie el nombre de este repositorio, la ruta del recurso compartido por la que lo alcanzan los hosts, la cuenta con la que lo abren y su cuenta de host.",
       "sharedLocal": "Cambie el nombre de este repositorio y si sus sesiones de copia se bloquean frente a los hosts.",
-      "s3": "Cambie el nombre de este repositorio y su configuración de Object Lock."
+      "s3": "Cambie el nombre de este repositorio, su endpoint y sus claves, y su configuración de Object Lock."
     },
     "saving": "Guardando…",
     "saveSettings": "Guardar ajustes",
-    "savedStaysOpen": "Guardado. Los puntos de restauración ya almacenados aquí ({{count}}) no quedan cubiertos: póngalos bajo el bloqueo más abajo o cierre."
+    "savedStaysOpen": "Guardado. Los puntos de restauración ya almacenados aquí ({{count}}) no quedan cubiertos: póngalos bajo el bloqueo más abajo o cierre.",
+    "s3": {
+      "title": "Conexión con {{bucket}}",
+      "missing": "Este repositorio no tiene clave de acceso ni clave secreta, así que ningún trabajo puede usarlo. Introduzca ambas.",
+      "keep": "Las claves guardadas no se muestran. Deje una vacía para conservarla.",
+      "secretForKey": "Introduzca el secreto de la nueva clave de acceso.",
+      "testHint": "La prueba necesita las dos claves escritas aquí. Al guardar también se comprueba la conexión."
+    }
   },
   "protect": {
     "label": "Bloquear sesiones de copia",

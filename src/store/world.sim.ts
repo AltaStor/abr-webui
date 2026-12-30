@@ -97,6 +97,7 @@ const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(_id++).toString(3
  *  share and account names. */
 const simToken = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 /** The hidden share and account the appliance makes for a shared local repository. */
+const simMaskedKey = (key: string) => (key ? `${key.slice(0, 2)}****${key.slice(-2)}` : "");
 const simShare = () => ({ server: "abr-server.local", share: `abr-${simToken()}$`, username: `abr-smb-${simToken()}` });
 const nowIso = () => new Date().toISOString();
 
@@ -1553,6 +1554,16 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         }),
         ...(patch.maintenanceMode !== undefined && { maintenanceMode: patch.maintenanceMode }),
         ...(patch.immutability !== undefined && { immutability: patch.immutability }),
+        ...(patch.s3 !== undefined &&
+          before.s3 && {
+            s3: {
+              ...before.s3,
+              endpointUrl: patch.s3.endpointUrl ?? before.s3.endpointUrl,
+              pathStyle: patch.s3.pathStyle ?? before.s3.pathStyle,
+              accessKeyMasked: patch.s3.accessKey ? simMaskedKey(patch.s3.accessKey) : before.s3.accessKeyMasked,
+            },
+            s3HasKeys: true,
+          }),
       };
       if (patch.hostAccount !== undefined) {
         // The appliance's own refusals of a host account (apply_host_account).
@@ -1936,6 +1947,18 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           input.type === "object-lock-s3"
             ? (input.s3?.immutability ?? { mode: "none", retentionDays: 0 })
             : null,
+        ...(input.s3 && {
+          s3: {
+            bucket: input.s3.bucket,
+            prefix: input.s3.prefix ?? "",
+            region: input.s3.region ?? "",
+            endpointUrl: input.s3.endpointUrl ?? "",
+            accessKeyMasked: simMaskedKey(input.s3.accessKey ?? ""),
+            pathStyle: Boolean(input.s3.endpointUrl),
+            verifyTls: input.s3.verifyTls ?? true,
+          },
+          s3HasKeys: true,
+        }),
         // A new local repository is shared right away, as on the appliance.
         share:
           input.type === "smb" && input.share

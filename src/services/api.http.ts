@@ -102,6 +102,8 @@ import type {
   ReplicationInput,
   Repository,
   RepositoryHostAccountInput,
+  RepositoryS3Edit,
+  RepositoryS3Settings,
   RepositoryImmutability,
   RepositorySessionLock,
   RepositoryShareInput,
@@ -1242,6 +1244,18 @@ function hasS3Keys(r: Dict): boolean {
   return Boolean(str(s3.access_key_masked)) && s3.has_secret_key === true;
 }
 
+function mapS3Settings(s3: Dict): RepositoryS3Settings {
+  return {
+    bucket: str(s3.bucket),
+    prefix: str(s3.prefix),
+    region: str(s3.region),
+    endpointUrl: str(s3.endpoint_url),
+    accessKeyMasked: str(s3.access_key_masked),
+    pathStyle: s3.path_style === true,
+    verifyTls: s3.verify_tls !== false,
+  };
+}
+
 /** The appliance's repository `status` as one of the four console states.
  *  It says `unavailable` both when it cannot reach the storage and when the
  *  storage answers but the last Verify failed. A file repository it reached
@@ -1302,7 +1316,7 @@ function mapRepository(r: Dict): Repository {
     shared: r.support_hyperv === true,
     sessionLock: mapRepositorySessionLock(r.session_lock),
     ...(str(r.type) === "s3"
-      ? { s3HasKeys: hasS3Keys(r) }
+      ? { s3HasKeys: hasS3Keys(r), s3: mapS3Settings(asDict(r.s3)) }
       : {}),
     deleteBlock:
       r.can_delete === false
@@ -3333,6 +3347,7 @@ export interface RepositoryPatch {
   share?: RepositoryShareInput;
   /** An SMB repository's host account; a null username removes it. */
   hostAccount?: RepositoryHostAccountInput;
+  s3?: RepositoryS3Edit;
 }
 
 /** An SMB repository's share as the appliance takes it: its server, share,
@@ -3371,6 +3386,15 @@ export async function patchRepository(
   }
   if (patch.share !== undefined) Object.assign(body, shareWireFields(patch.share));
   if (patch.hostAccount !== undefined) Object.assign(body, hostAccountWireFields(patch.hostAccount));
+  if (patch.s3 !== undefined) {
+    // Only what was changed: a key that is sent empty would be removed.
+    body.s3 = {
+      ...(patch.s3.endpointUrl !== undefined && { endpoint_url: patch.s3.endpointUrl }),
+      ...(patch.s3.pathStyle !== undefined && { path_style: patch.s3.pathStyle }),
+      ...(patch.s3.accessKey && { access_key: patch.s3.accessKey }),
+      ...(patch.s3.secretKey && { secret_key: patch.s3.secretKey }),
+    };
+  }
   const updated = asDict(
     await request<Dict>(`/repositories/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   );

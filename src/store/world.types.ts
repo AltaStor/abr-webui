@@ -48,6 +48,7 @@ import type {
   Repository,
   RepositoryImmutability,
   RepositoryHostAccountInput,
+  RepositoryS3Edit,
   RepositoryShareInput,
   RepositoryValidationResult,
   RestorePlacementOptions,
@@ -150,6 +151,9 @@ export interface RepositoryEdit {
   /** An SMB repository's host account. Omitted leaves it as it is; a null
    *  username removes it. */
   hostAccount?: RepositoryHostAccountInput;
+  /** An S3 repository's keys and endpoint. The server checks them against the
+   *  bucket before it saves them. */
+  s3?: RepositoryS3Edit;
 }
 
 /** Editable environment fields for the edit dialog / world action. */

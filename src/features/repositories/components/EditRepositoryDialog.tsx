@@ -31,6 +31,8 @@ import type {
 import { ImmutabilityFields } from "./ImmutabilityFields";
 import { ImmutabilityEffectPanel } from "./ImmutabilityEffectPanel";
 import { ValidationResultPanel } from "./ValidationResultPanel";
+import { S3ConnectionFields } from "./S3ConnectionFields";
+import { s3Changes, s3DraftProblem, s3ToDraft, type S3Draft } from "./s3";
 import { ShareFields } from "./ShareFields";
 import {
   draftToHostAccount,
@@ -70,8 +72,8 @@ interface EditRepositoryDialogProps {
 }
 
 /**
- * Edit an existing repository — its name, (for object storage) its Object
- * Lock configuration, (for an SMB repository) the share Hyper-V hosts reach it
+ * Edit an existing repository — its name, (for object storage) its endpoint,
+ * keys and Object Lock configuration, (for an SMB repository) the share Hyper-V hosts reach it
  * by and its host account, and (for a local repository this appliance shares)
  * whether its backup sessions are locked against the hosts.
  *
@@ -125,6 +127,7 @@ function EditRepositoryForm({
 
   const [name, setName] = useState(repo.name);
   const [lock, setLock] = useState<ImmutabilityDraft>(() => immutabilityToDraft(repo.immutability));
+  const [s3Draft, setS3Draft] = useState<S3Draft>(() => s3ToDraft(repo.s3));
   const [shareDraft, setShareDraft] = useState<ShareDraft>(() => shareToDraft(repo.share));
   // A local repository's share is protected while its sessions are locked.
   const isSharedLocal = repo.type === "local" && Boolean(repo.shared);
@@ -167,10 +170,12 @@ function EditRepositoryForm({
   const shareDirty = isSmb && shareDraftChanged(shareDraft, repo.share);
   const hostDirty = isSmb && hostAccountChanged(shareDraft, repo.share);
   const shareValid = !isSmb || shareDraftProblem(shareDraft, repo.share, repo.mountedByServer) === null;
+  const s3Change = repo.s3 ? s3Changes(s3Draft, repo.s3) : null;
+  const s3Problem = s3DraftProblem(s3Draft, repo);
   const protectDirty = isSharedLocal && protect !== savedProtected;
   const removesHost = hostDirty && Boolean(repo.share?.hostUsername) && !shareDraft.hostUsername.trim();
-  const dirty = nameDirty || lockDirty || shareDirty || hostDirty || protectDirty;
-  const canSave = dirty && lockValid && shareValid && nameProblem === null && !saving;
+  const dirty = nameDirty || lockDirty || shareDirty || hostDirty || protectDirty || s3Change !== null;
+  const canSave = dirty && lockValid && shareValid && s3Problem === null && nameProblem === null && !saving;
   /* Placing stored backups under the lock only makes sense once the lock is
    * saved: the appliance reads the repository's persisted setting, not the
    * draft in this form, and refuses outright when it is off. */
@@ -243,6 +248,7 @@ function EditRepositoryForm({
     if (lockDirty) patch.immutability = next;
     if (shareDirty) patch.share = draftToShare(shareDraft, repo.share) ?? undefined;
     if (hostDirty) patch.hostAccount = draftToHostAccount(shareDraft);
+    if (s3Change) patch.s3 = s3Change;
 
     setSaving(true);
     setSaveError(null);
@@ -305,6 +311,7 @@ function EditRepositoryForm({
       if (leavesStoredDataUncovered) {
         setEffect(effectReport);
         setValidation(null);
+        setS3Draft((draft) => ({ ...draft, accessKey: "", secretKey: "" })); // saved, and not told again
         setJustSaved(true);
         return;
       }
@@ -363,6 +370,20 @@ function EditRepositoryForm({
               }}
               saved={repo.share}
               accountRequired={repo.mountedByServer}
+              disabled={saving}
+            />
+          )}
+
+          {repo.s3 && (
+            <S3ConnectionFields
+              draft={s3Draft}
+              onChange={(draft) => {
+                setS3Draft(draft);
+                setSaveError(null);
+                setJustSaved(false);
+              }}
+              saved={repo.s3}
+              problem={s3Problem}
               disabled={saving}
             />
           )}

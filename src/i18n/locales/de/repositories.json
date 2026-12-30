@@ -463,11 +463,18 @@
       "name": "Ändern Sie den Namen dieses Repositorys.",
       "smb": "Ändern Sie den Namen dieses Repositorys, den Freigabepfad, über den die Hosts es erreichen, das Konto, mit dem sie die Freigabe öffnen, und sein Host-Konto.",
       "sharedLocal": "Ändern Sie den Namen dieses Repositorys und ob seine Sicherungssitzungen gegen die Hosts gesperrt werden.",
-      "s3": "Ändern Sie den Namen dieses Repositorys und seine Object-Lock-Einstellung."
+      "s3": "Name, Endpunkt, Schlüssel und Object-Lock-Einstellung dieses Repositorys ändern."
     },
     "saving": "Wird gespeichert…",
     "saveSettings": "Einstellungen speichern",
-    "savedStaysOpen": "Gespeichert. Die hier bereits gespeicherten Wiederherstellungspunkte ({{count}}) sind nicht erfasst — stellen Sie sie unten unter die Sperre oder schließen Sie."
+    "savedStaysOpen": "Gespeichert. Die hier bereits gespeicherten Wiederherstellungspunkte ({{count}}) sind nicht erfasst — stellen Sie sie unten unter die Sperre oder schließen Sie.",
+    "s3": {
+      "title": "Verbindung zu {{bucket}}",
+      "missing": "Dieses Repository hat keinen Zugriffsschlüssel und keinen geheimen Schlüssel, daher kann kein Job es nutzen. Geben Sie beide ein.",
+      "keep": "Die gespeicherten Schlüssel werden nicht angezeigt. Lassen Sie ein Feld leer, um den Schlüssel zu behalten.",
+      "secretForKey": "Geben Sie das Geheimnis des neuen Zugriffsschlüssels ein.",
+      "testHint": "Für den Test müssen beide Schlüssel hier eingegeben sein. Beim Speichern wird die Verbindung ebenfalls geprüft."
+    }
   },
   "protect": {
     "label": "Sicherungssitzungen sperren",
