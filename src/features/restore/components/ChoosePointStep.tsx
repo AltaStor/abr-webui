@@ -19,6 +19,7 @@ import { formatRelative, formatStorage } from "@/lib/format";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
 import { compressionRatioLabel, isRestorable, pointTypeTooltip } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
+import { isPointOf } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import i18n from "@/i18n";
 import type { RestorePoint, VM } from "@/types";
@@ -56,9 +57,9 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
   const points = useMemo(
     () =>
       allPoints
-        .filter((p) => p.vmId === vm.id)
+        .filter((p) => isPointOf(p, vm))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-    [allPoints, vm.id],
+    [allPoints, vm],
   );
 
   const groups = useMemo(() => {

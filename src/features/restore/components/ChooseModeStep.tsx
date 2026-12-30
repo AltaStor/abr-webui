@@ -33,6 +33,7 @@ import { formatDateTime, formatStorage } from "@/lib/format";
 import { qk } from "@/lib/query";
 import { PLATFORM_META } from "@/lib/platform";
 import { crossHypervisorRestoreBlocked } from "../refusals";
+import { findVm } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import { CrossHypervisorBlockCard } from "./ConversionPlanCard";
 import type { Hypervisor, RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
@@ -305,7 +306,7 @@ export function ChooseModeStep({
   }, [keepMac, placement, macAvailable]);
   /* Two VMs with one MAC address on a network break each other's connections:
    * warn while the source VM is still in the inventory and running. */
-  const sourceRunning = useWorldStore((s) => s.vms.some((v) => v.id === vm.id && v.powerState === "running"));
+  const sourceRunning = useWorldStore((s) => findVm(s.vms, vm.id, vm.environmentId)?.powerState === "running");
   const macReason = placementLoading
     ? t("mode.keepMacChecking")
     : (placement?.preserveMac?.reason ?? t("mode.keepMacUnavailable"));

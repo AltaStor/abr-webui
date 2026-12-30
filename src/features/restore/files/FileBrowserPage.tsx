@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatDuration } from "@/lib/format";
+import { useWorldStore } from "@/store/world";
 import { restoreLink } from "../link";
 import type { FileSession, FileSessionStage } from "@/types/flr";
 import { FileBrowser } from "./FileBrowser";
@@ -64,7 +65,8 @@ export default function FileBrowserPage() {
       const refusal = flrRefusal(err);
       // A key the server does not hold is typed in the restore wizard.
       if (refusal.code === "encryption_key_unavailable" && session.vmId) {
-        navigate(restoreLink(session.vmId, session.restorePointId));
+        const point = useWorldStore.getState().restorePoints.find((p) => p.id === session.restorePointId);
+        navigate(restoreLink({ id: session.vmId, environmentId: point?.environmentId }, session.restorePointId));
         return;
       }
       toast.error(t("flr.open.failed"), { description: refusal.message ?? undefined });

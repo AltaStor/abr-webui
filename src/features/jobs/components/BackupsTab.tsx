@@ -152,11 +152,11 @@ export function BackupsTab() {
     });
 
   // VM rows are scoped within a job, but ids are tracked with a composite key
-  // (jobId:vmId) since the same VM can appear under more than one job.
-  const vmKey = (jobId: string, vmId: string) => `${jobId}:${vmId}`;
-  const toggleVm = (jobId: string, vmId: string) =>
+  // (jobId:VM key) since the same VM can appear under more than one job.
+  const rowKey = (jobId: string, key: string) => `${jobId}:${key}`;
+  const toggleVm = (jobId: string, vm: string) =>
     setExpandedVms((prev) => {
-      const key = vmKey(jobId, vmId);
+      const key = rowKey(jobId, vm);
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -165,7 +165,7 @@ export function BackupsTab() {
 
   /* --------------------------- verification --------------------------- */
   const handleVerifyVm = async (jobId: string, vm: RestorePointJobVmGroup, quick: boolean) => {
-    const key = vmKey(jobId, vm.vmId);
+    const key = rowKey(jobId, vm.key);
     if (verifyRuns[key]) return;
     const result = await verifyBackups(vm.chainIds, { quick });
     const texts = quick ? "backupsTab.verify.quick.toast" : "backupsTab.verify.toast";
@@ -274,12 +274,13 @@ export function BackupsTab() {
   );
   const totalVms = groups.reduce((a, g) => a + g.vms.length, 0);
 
-  const handleRestoreVm = (vm: RestorePointJobVmGroup) => navigate(restoreLink(vm.vmId));
+  const restoreRef = (vm: RestorePointJobVmGroup) => ({ id: vm.vmId, environmentId: vm.environmentId });
+  const handleRestoreVm = (vm: RestorePointJobVmGroup) => navigate(restoreLink(restoreRef(vm)));
 
   /* Opens the wizard on the point the operator actually clicked instead of
    * substituting the newest one. */
   const handleRestorePoint = (vm: RestorePointJobVmGroup, point: RestorePoint) =>
-    navigate(restoreLink(vm.vmId, point.id));
+    navigate(restoreLink(restoreRef(vm), point.id));
 
   if (groups.length === 0) {
     return (
@@ -445,7 +446,7 @@ export function BackupsTab() {
                     .map((k) => k.slice(group.jobId.length + 1)),
                 )
               }
-              onToggleVm={(vmId) => toggleVm(group.jobId, vmId)}
+              onToggleVm={(key) => toggleVm(group.jobId, key)}
               sortDir={sortDir}
               offlineRepoIds={offlineRepoIds}
               verifyingVms={verifyingVmsFor(group.jobId)}

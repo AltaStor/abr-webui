@@ -29,6 +29,7 @@ import type {
 } from "@/store/world.types";
 import { retentionRefused } from "@/store/world.types";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
+import { isVm } from "@/lib/vm-ref";
 import { segmentChainPoints } from "@/lib/restore-points";
 import { restoreRunName } from "@/lib/format";
 import { can, usePermissionsStore } from "@/store/permissions";
@@ -147,11 +148,14 @@ function eventId(ev: ApplianceEventMessage, key: string): string | null {
  * target VM name ("testVM-restore") with the source VM's inventory name would
  * undo the correct naming mapSession already applied.
  */
-function withRestoreVmName(session: Session, vms: VM[]): Session {
+function withRestoreVmName(session: Session, vms: VM[], jobs: BackupJob[]): Session {
   if (session.type !== "restore") return session;
   const result = session.vmResults[0];
   if (result?.vmName && result.vmName !== result.vmId) return session;
-  const vmName = vms.find((v) => v.id === result?.vmId)?.name;
+  const environmentId = jobs.find((j) => j.id === session.jobId)?.environmentId;
+  const named = vms.filter((v) => result && isVm(v, result.vmId, environmentId));
+  // Two environments can hold a VM of this ID: better the ID than a wrong name.
+  const vmName = named.length === 1 ? named[0].name : undefined;
   if (!vmName) return session;
   return {
     ...session,
@@ -465,7 +469,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     /* The newest page only. Anything older that a screen has already asked for
      * (see `loadOlderSessions`) is kept by the merge below, so a poll can't
      * quietly undo a "load older" the operator just did. */
-    const namedSessions = sessionPage.items.map((s) => withThroughput(withJobKind(withRestoreVmName(s, vms), jobs)));
+    const namedSessions = sessionPage.items.map((s) => withThroughput(withJobKind(withRestoreVmName(s, vms, jobs), jobs)));
     // Job run strips are computed from the merged history inside `set` below,
     // where the previously-held sessions are in hand.
     // Logs only for sessions still running — finished ones lazy-load on demand.
@@ -539,7 +543,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       if (stopped) return;
       let prepended = false;
       handle.set((s) => {
-        const session = withThroughput(withJobKind(withRestoreVmName(rawSession, s.vms), s.jobs));
+        const session = withThroughput(withJobKind(withRestoreVmName(rawSession, s.vms, s.jobs), s.jobs));
         const idx = s.sessions.findIndex((x) => x.id === sessionId);
         if (idx === -1) {
           prepended = true; // a run started server-side — structural
@@ -1150,7 +1154,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         noteFetchOk();
         if (stopped) return;
         handle.set((s) => {
-          const named = page.items.map((x) => withThroughput(withJobKind(withRestoreVmName(x, s.vms), s.jobs)));
+          const named = page.items.map((x) => withThroughput(withJobKind(withRestoreVmName(x, s.vms, s.jobs), s.jobs)));
           const merged = mergeSessions(s.sessions, named);
           return {
             sessions: merged,

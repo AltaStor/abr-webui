@@ -62,6 +62,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   dropped without a word.
 - The VMs of a job come from one environment, and the form says so when more are ticked. It took the environment most of
   them were in and left the others out of the job.
+- Two VMs with the same ID in two environments are told apart: every Proxmox VE cluster numbers its VMs from 100. A
+  backup of one marked the other as protected too, and their restore points, jobs and sizes were mixed on the Inventory,
+  Backup and Restore pages.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

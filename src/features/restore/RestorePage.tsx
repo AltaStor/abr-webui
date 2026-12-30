@@ -34,7 +34,8 @@ import {
   refusalKey,
   type RestoreRefusal,
 } from "./refusals";
-import { RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
+import { RESTORE_ENVIRONMENT_PARAM, RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
+import { findVm, isPointOf, vmKey } from "@/lib/vm-ref";
 import { isRemovedSource, removedSourceVms } from "./removed-sources";
 import { useCan } from "@/store/permissions";
 import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
@@ -46,6 +47,7 @@ export default function RestorePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preselectVmId = searchParams.get(RESTORE_VM_PARAM);
+  const preselectEnvId = searchParams.get(RESTORE_ENVIRONMENT_PARAM);
   /* Optional companion to ?vm=, written by every "Restore" affordance that has
    * a point in hand (see restoreLink). It selects the restore point the
    * operator actually picked, so the wizard stops substituting the newest one
@@ -99,10 +101,10 @@ export default function RestorePage() {
    *  or one the appliance refuses to restore.
    *  None while the repositories are loading, when that is not known yet: the
    *  effect below selects it once they are. */
-  const latestRestorablePoint = (targetVmId: string): RestorePoint | null => {
+  const latestRestorablePoint = (target: VM): RestorePoint | null => {
     if (!repositoriesReady) return null;
     const forVm = restorePoints
-      .filter((p) => p.vmId === targetVmId)
+      .filter((p) => isPointOf(p, target))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
   };
@@ -155,7 +157,7 @@ export default function RestorePage() {
   useEffect(() => {
     if (handledPreselect.current || !preselectVmId || !repositoriesReady) return;
     const target =
-      vms.find((v) => v.id === preselectVmId) ?? removedSources.find((v) => v.id === preselectVmId);
+      findVm(vms, preselectVmId, preselectEnvId) ?? findVm(removedSources, preselectVmId, preselectEnvId);
     if (!target) return;
     handledPreselect.current = true;
     if (seesInventory && isRemovedSource(target, vms)) setDestination("new-location");
@@ -173,30 +175,27 @@ export default function RestorePage() {
       ? restorePoints.find(
           (p) =>
             p.id === preselectPointId &&
-            p.vmId === target.id &&
+            isPointOf(p, target) &&
             !offlineRepoIds.has(p.repositoryId) &&
             isRestorable(p),
         )
       : undefined;
-    const chosen = named ?? latestRestorablePoint(target.id);
+    const chosen = named ?? latestRestorablePoint(target);
     setVm(target);
     setPoint(chosen);
     // Preselect VM + a restorable point → jump straight to confirm. If every
     // point is on offline storage, stay on step 2 so the wizard shows why.
     setStep(chosen ? 3 : 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectVmId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [preselectVmId, preselectEnvId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
 
   // Default-select the most recent restore point whenever a VM is chosen.
-  const vmId = vm?.id;
+  const chosenKey = vm ? vmKey(vm) : "";
   useEffect(() => {
-    if (!vmId) return;
-    setPoint((prev) => {
-      if (prev && prev.vmId === vmId) return prev;
-      return latestRestorablePoint(vmId);
-    });
+    if (!vm) return;
+    setPoint((prev) => (prev && isPointOf(prev, vm) ? prev : latestRestorablePoint(vm)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vmId, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [chosenKey, restorePoints, offlineRepoIds, repositoriesReady]);
 
   const onSelectVm = (next: VM) => {
     // Picked by hand before the link's own VM could be: the link is done with.
@@ -207,7 +206,7 @@ export default function RestorePage() {
     // and Continue enabled — matching the "most recent is selected for you" copy.
     // (Done synchronously here rather than leaning on the post-render effect,
     // which didn't fire reliably against the live store.)
-    setPoint(latestRestorablePoint(next.id));
+    setPoint(latestRestorablePoint(next));
     setStep(2);
   };
 
@@ -261,7 +260,7 @@ export default function RestorePage() {
   // before it can be authorized. When the VM is no longer live, "original
   // location" just recreates it under its own name/host/datastore — a plain
   // new_vm restore, no confirmation needed.
-  const originalLocationOverwrite = destination === "original" && !!vm && vms.some((v) => v.id === vm.id);
+  const originalLocationOverwrite = destination === "original" && !!vm && !isRemovedSource(vm, vms);
 
   /* The VM is no longer in the inventory: there is nothing to restore over,
    * and the appliance refuses an in-place restore without it, so it goes to a
@@ -276,7 +275,7 @@ export default function RestorePage() {
   // destination switch.
   useEffect(() => {
     setOverwriteConfirmed(false);
-  }, [vm?.id, destination]);
+  }, [chosenKey, destination]);
 
   /* This appliance restores a VM only onto the platform it came from: it can
    * neither create the VM on another platform nor convert its disks for one.

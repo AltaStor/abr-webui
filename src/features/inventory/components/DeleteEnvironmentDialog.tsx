@@ -62,18 +62,21 @@ export function DeleteEnvironmentDialog({ environment, open, onOpenChange }: Del
     () =>
       jobs.filter(
         (j) =>
-          (j.type !== "backup-copy" && j.vmIds.some((vmId) => envVmIds.has(vmId))) ||
+          (j.type !== "backup-copy" &&
+            (j.environmentId ? j.environmentId === environment?.id : j.vmIds.some((vmId) => envVmIds.has(vmId)))) ||
           (environment !== null && j.inventoryBackup?.inventory.id === environment.id),
       ),
     [jobs, envVmIds, environment],
   );
-  const activeRuns = useMemo(
-    () =>
-      sessions.filter(
-        (s) => (s.status === "running" || s.status === "queued") && s.vmResults.some((r) => envVmIds.has(r.vmId)),
-      ).length,
-    [sessions, envVmIds],
-  );
+  // A session does not name its environment; the job it belongs to does.
+  const activeRuns = useMemo(() => {
+    const environmentOf = new Map(jobs.map((j) => [j.id, j.environmentId]));
+    return sessions.filter((s) => {
+      if (s.status !== "running" && s.status !== "queued") return false;
+      const environmentId = s.jobId ? environmentOf.get(s.jobId) : null;
+      return environmentId ? environmentId === environment?.id : s.vmResults.some((r) => envVmIds.has(r.vmId));
+    }).length;
+  }, [sessions, jobs, envVmIds, environment?.id]);
 
   if (!environment) return null;
 

@@ -45,7 +45,7 @@ export function BackupJobRow({
   isOpen: boolean;
   onToggle: () => void;
   openVmIds: Set<string>;
-  onToggleVm: (vmId: string) => void;
+  onToggleVm: (key: string) => void;
   sortDir: "asc" | "desc";
   offlineRepoIds: Set<string>;
   /** VM ids under THIS job whose chains are being verified right now. */
@@ -143,15 +143,15 @@ export function BackupJobRow({
           <ul className="divide-y divide-border/60 border-t border-border">
             {group.vms.map((vm) => (
               <BackupJobVmRow
-                key={vm.vmId}
+                key={vm.key}
                 jobName={group.jobName}
                 jobEncrypts={job?.options.encryption}
                 vm={vm}
-                isOpen={openVmIds.has(vm.vmId)}
-                onToggle={() => onToggleVm(vm.vmId)}
+                isOpen={openVmIds.has(vm.key)}
+                onToggle={() => onToggleVm(vm.key)}
                 sortDir={sortDir}
                 offlineRepoIds={offlineRepoIds}
-                verifying={verifyingVms.get(vm.vmId) ?? null}
+                verifying={verifyingVms.get(vm.key) ?? null}
                 onVerify={(kind) => onVerifyVm(vm, kind)}
                 onSyntheticFull={() => onSyntheticFullVm(vm)}
                 onRestore={() => onRestoreVm(vm)}

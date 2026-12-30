@@ -16,8 +16,9 @@ import { lockSummary } from "@/lib/objectLock";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
-import { copyJobVmIds } from "@/lib/backup-copy";
-import type { BackupJob, ProtectionStatus, RestorePoint, VM } from "@/types";
+import { copyJobVmIds, jobCoversVm } from "@/lib/backup-copy";
+import { pointsByVm, vmKey, vmPath } from "@/lib/vm-ref";
+import type { BackupJob, ProtectionStatus, VM } from "@/types";
 import type { VmDetailOrigin } from "@/features/inventory/VmDetailPage";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
 import { osFamilyLabel } from "@/features/inventory/components/vm-presentation";
@@ -27,9 +28,8 @@ interface Props {
 }
 
 /** Shared header line: resolved count + scope summary + dropped-id note. */
-function ScopeLine({ job, inScope, resolved }: { job: BackupJob; inScope: number; resolved: number }) {
+function ScopeLine({ job, missing, resolved }: { job: BackupJob; missing: number; resolved: number }) {
   const { t } = useTranslation("jobs");
-  const missing = inScope - resolved;
   return (
     <p className="text-xs text-muted-foreground">
       <span className="nums font-medium text-foreground">{resolved}</span>{" "}
@@ -60,32 +60,31 @@ export function JobObjectsTab({ job }: Props) {
 
   const envName = useMemo(() => new Map(environments.map((e) => [e.id, e.name])), [environments]);
 
-  // Map vmId -> total size of its restore points, for the Backup size column.
+  // The job's scope as real VMs, each in the environment the job covers it in;
+  // an ID without a matching VM (e.g. a machine removed from inventory) is
+  // reported above the table.
+  const scopeVms = useMemo(() => {
+    const world = { jobs, restorePoints, vms };
+    const ids = new Set(vmIds);
+    return vms.filter((vm) => ids.has(vm.id) && jobCoversVm(job, vm, world));
+  }, [job, jobs, restorePoints, vms, vmIds]);
+  const missing = useMemo(() => {
+    const found = new Set(scopeVms.map((vm) => vm.id));
+    return vmIds.filter((id) => !found.has(id)).length;
+  }, [scopeVms, vmIds]);
+
+  // Total size of each VM's restore points, for the Backup size column.
   const backupSizeByVm = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const rp of restorePoints) {
-      map.set(rp.vmId, (map.get(rp.vmId) ?? 0) + rp.sizeGB);
-    }
-    return map;
-  }, [restorePoints]);
+    const pointsOf = pointsByVm(restorePoints);
+    return new Map(scopeVms.map((vm) => [vmKey(vm), pointsOf(vm).reduce((sum, rp) => sum + rp.sizeGB, 0)]));
+  }, [restorePoints, scopeVms]);
 
   // Each VM's points of this job that their repository's Object Lock still
   // protects, and when the last of those locks ends (ABR-740).
   const lockByVm = useMemo(() => {
-    const byVm = new Map<string, RestorePoint[]>();
-    for (const rp of restorePoints) {
-      if (rp.jobId !== job.id) continue;
-      byVm.set(rp.vmId, [...(byVm.get(rp.vmId) ?? []), rp]);
-    }
-    return new Map([...byVm].map(([vmId, points]) => [vmId, lockSummary(points)]));
-  }, [restorePoints, job.id]);
-
-  // Resolve the job's scope to real VMs; ids without a matching VM (e.g. a
-  // machine removed from inventory) are dropped and reported below.
-  const scopeVms = useMemo(() => {
-    const byId = new Map(vms.map((v) => [v.id, v]));
-    return vmIds.map((id) => byId.get(id)).filter((v): v is VM => v !== undefined);
-  }, [vms, vmIds]);
+    const pointsOf = pointsByVm(restorePoints.filter((rp) => rp.jobId === job.id));
+    return new Map(scopeVms.map((vm) => [vmKey(vm), lockSummary(pointsOf(vm))]));
+  }, [restorePoints, job.id, scopeVms]);
 
   const columns = useMemo<ColumnDef<VM, unknown>[]>(
     () => [
@@ -132,9 +131,9 @@ export function JobObjectsTab({ job }: Props) {
       {
         id: "backupSize",
         header: t("objects.backupSize"),
-        accessorFn: (vm) => backupSizeByVm.get(vm.id) ?? 0,
+        accessorFn: (vm) => backupSizeByVm.get(vmKey(vm)) ?? 0,
         cell: ({ row }) => (
-          <span className="nums text-sm">{formatStorage(backupSizeByVm.get(row.original.id) ?? 0, 0)}</span>
+          <span className="nums text-sm">{formatStorage(backupSizeByVm.get(vmKey(row.original)) ?? 0, 0)}</span>
         ),
       },
       {
@@ -173,7 +172,7 @@ export function JobObjectsTab({ job }: Props) {
         header: t("objects.points"),
         meta: { tooltip: t("objects.pointsHint") },
         cell: ({ row }) => {
-          const locked = lockByVm.get(row.original.id);
+          const locked = lockByVm.get(vmKey(row.original));
           return (
             <div className="min-w-0">
               <span className="nums text-sm">{row.original.restorePointCount}</span>
@@ -197,17 +196,17 @@ export function JobObjectsTab({ job }: Props) {
 
   return (
     <div className="space-y-3">
-      <ScopeLine job={job} inScope={vmIds.length} resolved={scopeVms.length} />
+      <ScopeLine job={job} missing={missing} resolved={scopeVms.length} />
 
       <DataTable
         columns={columns}
         data={scopeVms}
-        getRowId={(v) => v.id}
+        getRowId={vmKey}
         // Clicking a row leaves the job for the VM's own page. The trip is
         // announced in that page's back link, which needs to know where it came
         // from — carried in navigation state, not in the URL, so the address of
         // a VM page is the same however it was reached.
-        onRowClick={(v) => navigate(`/inventory/${v.id}`, { state: { fromJobId: job.id } satisfies VmDetailOrigin })}
+        onRowClick={(v) => navigate(vmPath(v), { state: { fromJobId: job.id } satisfies VmDetailOrigin })}
         initialSorting={[{ id: "protection", desc: true }]}
         pageSize={10}
         emptyState={

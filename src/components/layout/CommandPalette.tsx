@@ -30,6 +30,7 @@ import { useWorldStore } from "@/store/world";
 import { useCan, useCanAny } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
 import { switchWorldMode } from "@/lib/worldMode";
+import { vmPath } from "@/lib/vm-ref";
 import { findVms, matchesSearch, vmSearchText } from "@/lib/vm-search";
 import { toast } from "@/components/ui/sonner";
 import { LANGUAGES } from "@/i18n/languages";
@@ -230,7 +231,7 @@ export function CommandPalette() {
                 ))}
             </Command.Group>
 
-            <VmGroup vms={vms} onPick={(vm) => go(`/inventory/${vm.id}`)} />
+            <VmGroup vms={vms} onPick={(vm) => go(vmPath(vm))} />
           </Command.List>
         </PaletteMenu>
       </DialogContent>
