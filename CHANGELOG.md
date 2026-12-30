@@ -136,6 +136,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   how the rebuild went and offers to ask again. Opened during a rebuild, for example after a reload of the page, it
   follows that rebuild. The report, and the result of keys that were given, no longer wait for the console to read
   everything anew.
+- An open row menu or tooltip in the tables of jobs, of a job's objects and of the inventory no longer closes by itself
+  after a few seconds, and the keyboard focus stays where it is, while the console reads new data.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

@@ -5,11 +5,11 @@ import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type ColumnDef,
+  type ColumnDefTemplate,
   type OnChangeFn,
   type PaginationState,
   type RowSelectionState,
   type SortingState,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
@@ -46,6 +46,23 @@ interface DataTableProps<TData> {
   stickyHeader?: boolean;
   className?: string;
   rowClassName?: (row: TData) => string | undefined;
+}
+
+/**
+ * What a column renders in a cell or in its header. The columns are defined
+ * anew whenever the data their cells show changes. TanStack's `flexRender`
+ * makes a component of each such function, so React would take every cell for
+ * another one then and build it again: an open menu would close, and the
+ * keyboard focus in the table would be lost.
+ */
+function CellContent<TContext extends object>({
+  render,
+  context,
+}: {
+  render: ColumnDefTemplate<TContext> | undefined;
+  context: TContext;
+}): React.ReactNode {
+  return typeof render === "function" ? render(context) : render;
 }
 
 export function DataTable<TData>({
@@ -138,9 +155,9 @@ export function DataTable<TData>({
                     : align === "center"
                       ? "justify-center text-center"
                       : "justify-start text-left";
-                const label = header.isPlaceholder
-                  ? null
-                  : flexRender(header.column.columnDef.header, header.getContext());
+                const label = header.isPlaceholder ? null : (
+                  <CellContent render={header.column.columnDef.header} context={header.getContext()} />
+                );
                 const sortControl = canSort ? (
                   <button
                     type="button"
@@ -239,7 +256,7 @@ export function DataTable<TData>({
                         cell.column.columnDef.meta?.align === "center" && "text-center",
                       )}
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      <CellContent render={cell.column.columnDef.cell} context={cell.getContext()} />
                     </TableCell>
                   ))}
                   {/* The row says "I open something" only while it is pointed
