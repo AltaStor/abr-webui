@@ -29,7 +29,7 @@
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
-import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
+import { deleteRunName, fileRestoreRunName, rebuildRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { isRestorable } from "@/lib/restore-points";
 import { pointsByVm } from "@/lib/vm-ref";
@@ -89,6 +89,7 @@ import type {
   EnvironmentType,
   FullBackupSchedule,
   Host,
+  HostStatus,
   Hypervisor,
   HyperVVmDetails,
   ImmutabilityEffect,
@@ -438,12 +439,29 @@ function osFamilyOf(guest: string): OsFamily {
   return "unknown";
 }
 
-function powerStateOf(v: string): PowerState {
-  const p = v.toLowerCase();
-  if (/on|running|poweredon/.test(p)) return "running";
-  if (/susp/.test(p)) return "suspended";
-  return "stopped";
-}
+/** Power states in the words of vSphere, of Hyper-V and of Proxmox VE, in lower case. */
+const POWER_STATES: Record<string, PowerState> = {
+  poweredon: "running",
+  running: "running",
+  poweredoff: "stopped",
+  off: "stopped",
+  stopped: "stopped",
+  suspended: "suspended",
+  saved: "suspended",
+  fastsaved: "suspended",
+  paused: "paused",
+};
+const powerStateOf = (v: string): PowerState => POWER_STATES[v.toLowerCase()] ?? "unknown";
+
+/** Host states: Proxmox VE and Hyper-V report the first two, vSphere has the others. */
+const HOST_STATES: Record<string, HostStatus> = {
+  connected: "online",
+  unavailable: "disconnected",
+  disconnected: "disconnected",
+  notresponding: "disconnected",
+  maintenance: "maintenance",
+};
+const hostStatusOf = (v: string): HostStatus => HOST_STATES[v.toLowerCase()] ?? "unknown";
 
 /** Orchestrator inventory `type` → console EnvironmentType / Hypervisor. */
 function envTypeOf(t: string): { type: EnvironmentType; hypervisor: Hypervisor } {
@@ -481,6 +499,8 @@ function sessionStatusOf(state: string, hasProblems: boolean): SessionStatus {
       return "running";
     case "completed":
       return hasProblems ? "warning" : "success";
+    case "completed_with_warnings":
+      return "warning";
     case "failed":
       return "failed";
     // Stopped before it finished: by an operator, or by a backup copy's window
@@ -489,8 +509,9 @@ function sessionStatusOf(state: string, hasProblems: boolean): SessionStatus {
     case "canceled":
     case "cancelled":
       return "stopped";
+    // Never "queued": that would wait, and keep the poll fast, for good.
     default:
-      return "queued";
+      return "unknown";
   }
 }
 
@@ -785,6 +806,9 @@ function mapSession(s: Dict): Session {
   // An inventory-backup job's run stores an inventory's configuration (a
   // cluster's settings and keys) in its repositories: no VM either (ABR-813).
   const isInventoryBackup = str(s.type) === "inventory-backup";
+  // The catalog rebuilt from a repository: neither a job nor a VM, so it is
+  // named after the repository.
+  const isRebuild = str(s.type) === "repository-rebuild";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -803,6 +827,8 @@ function mapSession(s: Dict): Session {
         ? deleteRunName(vmName)
         : isFileBrowse
           ? fileRestoreRunName(vmName || sourceVmName)
+          : isRebuild
+          ? rebuildRunName(str(asDict(s.repository).name))
           : // A deleted job's runs stay; the appliance names the job when it
           // kept the name, else they say what became of it, not "—".
           str(job.name) || (job.deleted ? "Deleted job" : "—");
@@ -829,9 +855,7 @@ function mapSession(s: Dict): Session {
   const stopping = state === "stopping";
   const progress = num(s.progress);
   const resultStatus =
-    status === "success" || status === "warning" || status === "failed" || status === "stopped" || status === "running"
-      ? status
-      : "pending";
+    status === "queued" ? "pending" : status;
   return {
     id: str(s.id),
     jobId: str(job.id),
@@ -850,7 +874,9 @@ function mapSession(s: Dict): Session {
                 ? "config-backup"
                 : isInventoryBackup
                   ? "inventory-backup"
-                  : "backup",
+                  : isRebuild
+                    ? "repository-rebuild"
+                    : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -870,7 +896,7 @@ function mapSession(s: Dict): Session {
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.
     throughputMBps: 0,
-    vmCount: isConfigBackup || isInventoryBackup ? 0 : 1,
+    vmCount: isConfigBackup || isInventoryBackup || isRebuild ? 0 : 1,
     vmResults: vmId
       ? [
           {
@@ -1472,13 +1498,12 @@ async function fetchInventoryTree(): Promise<{ vms: VM[]; hosts: Host[] }> {
   const vms: VM[] = [];
   walkTree(nodes, (n) => {
     if (n.kind === "host") {
-      const hs = str(n.host_status).toLowerCase();
       hosts.push({
         id: str(n.host_id) || str(n.id),
         environmentId: str(n.inventory_id),
         name: str(n.host_name) || str(n.label) || "host",
         cluster: str(n.cluster_name),
-        status: hs.includes("maint") ? "maintenance" : hs.includes("disconn") ? "disconnected" : "online",
+        status: hostStatusOf(str(n.host_status)),
         cpuCores: num(n.cpu_count),
         memoryGB: num(n.memory_mb) / 1024,
         vmCount: num(n.vm_count),

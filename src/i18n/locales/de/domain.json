@@ -10,7 +10,8 @@
     "failed": "Fehlgeschlagen",
     "stopped": "Gestoppt",
     "running": "Läuft",
-    "queued": "In Warteschlange"
+    "queued": "In Warteschlange",
+    "unknown": "Unbekannt"
   },
   "sourceType": {
     "vm": {

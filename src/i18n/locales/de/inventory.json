@@ -148,7 +148,8 @@
   "power": {
     "running": "Aktiv",
     "stopped": "Ausgeschaltet",
-    "suspended": "Angehalten"
+    "suspended": "Angehalten",
+    "paused": "Pausiert"
   },
   "os": {
     "windows": "Windows",

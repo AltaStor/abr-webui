@@ -29,6 +29,7 @@ const VM_TONE: Record<VmRunResult["status"], string> = {
   stopped: "warning",
   running: "info",
   pending: "muted",
+  unknown: "muted",
 };
 
 /** Per-VM run-status labels, resolved through i18next at access time so
@@ -40,6 +41,7 @@ const VM_LABEL: Record<VmRunResult["status"], () => string> = {
   stopped: () => i18n.t("jobs:vmStatus.stopped"),
   running: () => i18n.t("jobs:vmStatus.running"),
   pending: () => i18n.t("jobs:vmStatus.queued"),
+  unknown: () => i18n.t("domain:session.unknown"),
 };
 
 /** Static class strings per tone — Tailwind can't see dynamically built class

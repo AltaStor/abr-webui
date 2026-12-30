@@ -10,7 +10,8 @@
     "failed": "Échoué",
     "stopped": "Arrêté",
     "running": "En cours",
-    "queued": "En file d’attente"
+    "queued": "En file d’attente",
+    "unknown": "Inconnu"
   },
   "sourceType": {
     "vm": {

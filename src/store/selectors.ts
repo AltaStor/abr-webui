@@ -10,6 +10,7 @@ import type {
 } from "@/types";
 import type { World } from "@/mock/seed";
 import { instantAt, displayTimeZone, wallTime } from "@/lib/time";
+import { hasOutcome } from "@/lib/status";
 import { storageTotals } from "@/lib/storageTotals";
 
 const DAY = 86_400_000;
@@ -70,9 +71,7 @@ export function computeDashboardSummary(world: World): DashboardSummary {
   // it stays out of the rate (ABR-543).
   const last24h = sessions.filter(
     (s) =>
-      s.status !== "running" &&
-      s.status !== "queued" &&
-      s.status !== "stopped" &&
+      hasOutcome(s.status) &&
       Date.now() - new Date(s.finishedAt ?? s.startedAt).getTime() < DAY,
   );
   const success24h = last24h.filter((s) => s.status === "success").length;

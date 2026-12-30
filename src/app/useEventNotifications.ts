@@ -145,6 +145,8 @@ export function useEventNotifications(): void {
       // A file-level restore session only ends: closed by its user, after its
       // idle time or with the server. Nothing was restored or backed up.
       if (session.type === "file_browse") continue;
+      // A rebuild has no job, and is reported in the dialog that started it.
+      if (session.type === "repository-rebuild") continue;
 
       const key = eventKeyFor(session);
       if (!events[key]) continue;

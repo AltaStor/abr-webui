@@ -10,7 +10,8 @@
     "failed": "Failed",
     "stopped": "Stopped",
     "running": "Running",
-    "queued": "Queued"
+    "queued": "Queued",
+    "unknown": "Unknown"
   },
   "sourceType": {
     "vm": {

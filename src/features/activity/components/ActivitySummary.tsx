@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Activity, CheckCircle2, Database, Loader2, type LucideIcon } from "@/lib/icons";
 import { KpiCard } from "@/components/KpiCard";
 import { KpiBand } from "@/components/KpiBand";
-import { rateTone, type Tone } from "@/lib/status";
+import { hasOutcome, rateTone, type Tone } from "@/lib/status";
 import { formatStorage } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
 import { within24h } from "../lib";
@@ -33,7 +33,7 @@ export function ActivitySummary() {
   const running = sessions.filter((s) => s.status === "running");
   const last24 = within24h(sessions);
   // A stopped run did not finish, and says nothing about the jobs either way.
-  const finished24 = last24.filter((s) => s.status !== "running" && s.status !== "queued" && s.status !== "stopped");
+  const finished24 = last24.filter((s) => hasOutcome(s.status));
   const ok24 = finished24.filter((s) => s.status === "success").length;
   const warned24 = finished24.filter((s) => s.status === "warning").length;
   const failed24 = finished24.filter((s) => s.status === "failed").length;

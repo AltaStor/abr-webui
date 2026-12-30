@@ -66,6 +66,13 @@ export function deleteRunName(vmName: string | undefined | null): string {
   return name ? `Delete · ${name}` : "Delete";
 }
 
+/** Display name for a rebuild of the catalog from a repository, which has
+ *  neither a job nor a VM. */
+export function rebuildRunName(repository: string | undefined | null): string {
+  const name = (repository ?? "").trim();
+  return name ? `Rebuild · ${name}` : "Rebuild";
+}
+
 /** Throughput in MB/s with sensible scaling. */
 export function formatThroughput(mbps: number): string {
   if (mbps >= 1024) return `${(mbps / 1024).toFixed(1)}${NBSP}GB/s`;

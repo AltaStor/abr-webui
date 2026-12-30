@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   DatabaseLock,
+  HelpCircle,
   Loader2,
   MinusCircle,
   Power,
@@ -98,7 +99,13 @@ export const SESSION_META: Record<SessionStatus, StatusMeta> = {
   stopped: { get label() { return i18n.t("domain:session.stopped"); }, tone: "warning", icon: MinusCircle },
   running: { get label() { return i18n.t("domain:session.running"); }, tone: "info", icon: Loader2, spin: true },
   queued: { get label() { return i18n.t("domain:session.queued"); }, tone: "muted", icon: Clock },
+  unknown: { get label() { return i18n.t("domain:session.unknown"); }, tone: "muted", icon: HelpCircle },
 };
+
+/** Whether a run says how its job does: one that ended, and was not stopped. */
+export function hasOutcome(status: SessionStatus): boolean {
+  return status === "success" || status === "warning" || status === "failed";
+}
 
 /*
  * A job's enablement is NOT a run outcome. Switching a job off says nothing about

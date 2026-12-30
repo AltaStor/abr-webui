@@ -101,7 +101,13 @@ function RunningCard({ session: s }: { session: Session }) {
   const current = currentVmName(s);
   // A file-level restore session opens in its file browser (ABR-735).
   const target =
-    s.type === "file_browse" ? `/restore/files/${encodeURIComponent(s.id)}` : restore ? "/restore" : `/jobs/${s.jobId}`;
+    s.type === "file_browse"
+      ? `/restore/files/${encodeURIComponent(s.id)}`
+      : restore
+        ? "/restore"
+        : s.jobId
+          ? `/jobs/${s.jobId}`
+          : `/activity?session=${encodeURIComponent(s.id)}`;
   const doneVms = s.vmResults.filter((r) => r.status === "success").length;
   const KindIcon = runKindIcon(s);
 

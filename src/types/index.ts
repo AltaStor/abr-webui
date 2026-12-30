@@ -134,7 +134,8 @@ export interface CreateEnvironmentInput {
   insecure?: boolean;
 }
 
-export type HostStatus = "online" | "maintenance" | "disconnected";
+/** "unknown": the server does not say, as for every vSphere host. */
+export type HostStatus = "online" | "maintenance" | "disconnected" | "unknown";
 
 export interface Host {
   id: string;
@@ -147,7 +148,7 @@ export interface Host {
   vmCount: number;
 }
 
-export type PowerState = "running" | "stopped" | "suspended";
+export type PowerState = "running" | "stopped" | "suspended" | "paused" | "unknown";
 
 /** Protection status drives all of the green/amber/red coding across the app. */
 export type ProtectionStatus = "protected" | "warning" | "unprotected";
@@ -564,8 +565,9 @@ export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup">;
  *  segments). The appliance reports each as a session of its own
  *  (`task_type`), and a console that doesn't know one of them files it under
  *  "backup" — which is how a deletion came to be listed as a full backup. */
-/** "file_browse": a file-level restore session, which opens a restore point's file systems (ABR-735). */
-export type SessionType = JobType | "restore" | "verify" | "delete" | "file_browse";
+/** "file_browse": a file-level restore session, which opens a restore point's file systems (ABR-735).
+ *  "repository-rebuild": the catalog rebuilt from what a repository holds. */
+export type SessionType = JobType | "restore" | "verify" | "delete" | "file_browse" | "repository-rebuild";
 export type JobRunState = "idle" | "running" | "disabled";
 
 export type JobRunResult = "success" | "warning" | "failed" | "stopped" | "running";
@@ -1009,12 +1011,13 @@ export interface CatalogImportResult {
 
 export type AccentKey = "emerald" | "cyan" | "blue" | "violet" | "amber";
 
-export type SessionStatus = "success" | "warning" | "failed" | "stopped" | "running" | "queued";
+/** "unknown": ended in a state this console does not know, that of a newer server. */
+export type SessionStatus = "success" | "warning" | "failed" | "stopped" | "running" | "queued" | "unknown";
 
 export interface VmRunResult {
   vmId: string;
   vmName: string;
-  status: "success" | "warning" | "failed" | "stopped" | "running" | "pending";
+  status: "success" | "warning" | "failed" | "stopped" | "running" | "pending" | "unknown";
   processedGB: number;
   transferredGB: number;
   durationSec: number;

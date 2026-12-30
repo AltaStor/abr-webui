@@ -74,6 +74,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   typed for.
 - When the hosts, datastores and networks of a restore or a replica could not be read, the console says so, with the
   reason and Try again, and does not start the restore. It showed empty lists and let the restore start without them.
+- A host that did not answer is no longer shown as online. Proxmox VE nodes and Hyper-V hosts are shown as the server
+  reports them; a vSphere host has no mark, as the server says nothing about it.
+- A paused VM is shown as paused, and a saved one of Hyper-V as suspended. Both were shown as powered off.
+- A rebuild from a repository is listed in Activity by its name. One that ended with warnings was shown as a queued
+  backup without a job.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

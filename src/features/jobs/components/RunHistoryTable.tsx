@@ -38,6 +38,7 @@ const VM_RESULT_META: Record<VmRunResult["status"], { tone: string; label: strin
   stopped: { tone: "warning", get label() { return i18n.t("jobs:vmStatus.stopped"); } },
   running: { tone: "info", get label() { return i18n.t("jobs:vmStatus.running"); } },
   pending: { tone: "muted", get label() { return i18n.t("jobs:vmStatus.queued"); } },
+  unknown: { tone: "muted", get label() { return i18n.t("domain:session.unknown"); } },
 };
 
 /** Newest-first session list with expandable per-VM breakdown rows. */

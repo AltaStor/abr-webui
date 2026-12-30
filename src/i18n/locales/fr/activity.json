@@ -15,7 +15,8 @@
     "serverBackup": "Sauvegarde de serveur",
     "backup": "Sauvegarde",
     "fileRestore": "Récupération au niveau des fichiers",
-    "configBackup": "Sauvegarde de configuration"
+    "configBackup": "Sauvegarde de configuration",
+    "rebuild": "Reconstruction depuis le dépôt"
   },
   "objectNouns": {
     "disk": {

@@ -9,11 +9,16 @@ The server's own functions make the answers, on a catalog in memory. Run it agai
 
 import json
 import os
+import random
 import sys
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
 os.environ["MONGODB_URI"] = ""
+# The same IDs each time, so that the next world.json differs only where an answer does
+_IDS = random.Random(1)
+uuid.uuid4 = lambda: uuid.UUID(int=_IDS.getrandbits(128), version=4)
 sys.path.insert(0, os.environ.get("ABR_CORE_ROOT") or os.getcwd())
 
 from python.srv.core.mongo_db_wrapper import BACKUPS, HYPERVISORS, JOBS, REPOSITORIES, RESOURCES_BY_HV, TASKS  # noqa: E402
@@ -32,6 +37,7 @@ STAMP = "2026-12-28T09:00:00+00:00"
 VM = "4221aaaa-0000-4000-8000-00000000000"
 HYPERV_VM = "6e1b8f0e-0000-4000-8000-00000000000"
 PASSPHRASE = "Correct-Horse-Battery-9-Staple!x"
+WITHOUT_VM = ("config-backup", "inventory-backup", "repository-rebuild")
 
 
 def inventory(inventory_id, name, kind, hosts, vms):
@@ -67,7 +73,7 @@ def catalog():
     ])  # fmt: skip
     inventory("inv-vc", "vcenter", "vsphere", [("esx1", "connected"), ("esx2", "maintenance"), ("esx3", "notResponding"), ("esx4", None)], [
         (VM + "1", "sql", "esx1", "poweredOn"), (VM + "2", "app", "esx2", "poweredOff"),
-        (VM + "3", "legacy", "esx3", "suspended"), (VM + "4", "new", "esx4", "somethingNew"),
+        (VM + "3", "legacy", "esx3", "suspended"), (VM + "4", "retired", "esx1", "poweredOff"), (VM + "5", "new", "esx4", "somethingNew"),
     ])  # fmt: skip
     account = {"server": "nas.example", "share": "backups", "username": "NAS\\backup", "password": "secret", "host_username": "NAS\\hosts", "host_password": "secret"}
     for repository_id, name in (("repo-1", "Repo One"), ("repo-2", "Repo Two")):
@@ -142,8 +148,9 @@ def sessions():
     for number, (task_type, status) in enumerate(states):
         TASKS[f"task-{number}"] = {
             "id": f"task-{number}", "task_type": task_type, "status": status, "job_id": nightly["id"] if task_type == "backup" else None,
-            "resource_type": "virtual_machine", "resource_external_id": "100", "run_id": f"run-{number}", "created_at": f"2026-12-28T08:{number:02}:00+00:00",
-            "updated_at": f"2026-12-28T08:{number:02}:30+00:00", "parameters": {"repository_id": "repo-1", "vm_name": "web"}, "result": {}, "logs": [], "warnings": [],
+            "resource_type": "virtual_machine" if task_type not in WITHOUT_VM else None, "resource_external_id": "100", "run_id": f"run-{number}", "created_at": f"2026-12-28T08:{number:02}:00+00:00",
+            "updated_at": f"2026-12-28T08:{number:02}:30+00:00", "parameters": {"repository_id": "repo-1", "vm_name": "web"}, "logs": [], "warnings": [],
+            "result": {} if status in ("running", "queued") else {"finished_at": f"2026-12-28T08:{number:02}:30+00:00"},
         }  # fmt: skip
 
 
@@ -171,4 +178,6 @@ if __name__ == "__main__":
         + "".join(f", {json.dumps(name)}: {json.dumps(value)}" for name, value in answers[path].items() if name != key) + "}"
         for path, key in lists.items()
     ]  # fmt: skip
-    (Path(__file__).parent / "world.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    (Path(__file__).parent / "world.json").write_text(
+        ("{\n" + ",\n".join(lines) + "\n}\n").replace(str(Path.home()), "/opt"), encoding="utf-8"
+    )
