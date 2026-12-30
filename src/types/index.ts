@@ -1120,6 +1120,8 @@ export interface Session {
     | "after-job"
     | "copy-window"
     | "after-source";
+  /** Rebuild sessions: the repository whose part of the catalog is rebuilt. */
+  repositoryId?: string;
   /** Replication sessions: what the run did to the replica. */
   replication?: ReplicationSessionReport;
   /** Set on a finished quick verify, which read no data (ABR-1048). */
@@ -2274,5 +2276,8 @@ export interface KeyReport {
   unreadable: number;
 }
 
-export type RebuildResult = { ok: true; report: RebuildReport } | { ok: false; message: string };
+export type RebuildResult =
+  | { ok: true; report: RebuildReport }
+  /** `lostSessionId`: the server stopped answering while this rebuild ran, so how it went is not known. */
+  | { ok: false; message: string; sessionId?: string; lostSessionId?: string };
 export type KeyResult = { ok: true; report: KeyReport } | { ok: false; message: string };

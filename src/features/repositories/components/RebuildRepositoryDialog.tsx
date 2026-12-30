@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, History, Loader2 } from "@/lib/icons";
@@ -22,7 +22,7 @@ import { ConfigBackupPicker, useConfigBackupPick } from "@/features/config-backu
 import { configServerName } from "@/lib/config-backup";
 import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
-import type { KeyReport, RebuildRecord, RebuildReport, Repository } from "@/types";
+import type { KeyReport, RebuildRecord, RebuildReport, RebuildResult, Repository } from "@/types";
 
 interface RebuildRepositoryDialogProps {
   repo: Repository | null;
@@ -41,6 +41,7 @@ const LIST_LIMIT = 20;
 export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRepositoryDialogProps) {
   const { t } = useTranslation("repositories");
   const rebuildRepository = useWorldStore((s) => s.rebuildRepository);
+  const followRebuild = useWorldStore((s) => s.followRebuild);
   // The configuration backup holds keys and credentials, so taking them is an import of the catalog.
   const canImport = useCan("system.import");
   const [useConfigBackup, setUseConfigBackup] = useState(false);
@@ -50,9 +51,24 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
   const [report, setReport] = useState<RebuildReport | null>(null);
   const [busy, setBusy] = useState<"checking" | "rebuilding" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The rebuild whose end this dialog did not get to know. */
+  const [lost, setLost] = useState<string | null>(null);
+  /** The rebuild that runs on the server now, whoever started it. */
+  const running = useWorldStore(
+    (s) =>
+      s.sessions.find(
+        (x) => x.type === "repository-rebuild" && x.repositoryId === repo?.id && ["queued", "running"].includes(x.status),
+      )?.id,
+  );
+  /** Goes up when the dialog opens anew: an answer to an earlier turn is not shown. */
+  const turn = useRef(0);
+  /** The last rebuild followed here. The world can list it as running for a moment after its end. */
+  const followed = useRef<string | null>(null);
 
   // A password must not outlive the dialog it was typed into.
   useEffect(() => {
+    turn.current += 1;
+    followed.current = null;
     setUseConfigBackup(false);
     setPassword("");
     backup.pick(null);
@@ -60,26 +76,53 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
     setReport(null);
     setBusy(null);
     setError(null);
+    setLost(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, repo?.id]);
+
+  const wait = async (what: "checking" | "rebuilding", answer: Promise<RebuildResult>) => {
+    const asked = turn.current;
+    setBusy(what);
+    setError(null);
+    setLost(null);
+    const result = await answer;
+    if (asked !== turn.current) return;
+    setBusy(null);
+    if (result.ok) {
+      followed.current = result.report.sessionId ?? followed.current;
+      setReport(result.report);
+      return;
+    }
+    followed.current = result.sessionId ?? followed.current;
+    if (result.lostSessionId) setLost(result.lostSessionId);
+    else setError(result.message);
+  };
+
+  const follow = (sessionId: string) => {
+    followed.current = sessionId;
+    setReport(null);
+    void wait("rebuilding", followRebuild(sessionId));
+  };
+
+  useEffect(() => {
+    if (open && running && busy === null && running !== followed.current) follow(running);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, running, busy]);
 
   if (!repo) return null;
 
   const done = report !== null && !report.dryRun;
 
-  const run = async (dryRun: boolean, adopt = adoptServerId) => {
-    setBusy(dryRun ? "checking" : "rebuilding");
-    setError(null);
-    const result = await rebuildRepository(repo.id, {
-      dryRun,
-      configBackupPassword: useConfigBackup ? password : undefined,
-      configBackup: (useConfigBackup && backup.choice) || undefined,
-      adoptServerId: adopt || undefined,
-    });
-    setBusy(null);
-    if (result.ok) setReport(result.report);
-    else setError(result.message);
-  };
+  const run = (dryRun: boolean, adopt = adoptServerId) =>
+    wait(
+      dryRun ? "checking" : "rebuilding",
+      rebuildRepository(repo.id, {
+        dryRun,
+        configBackupPassword: useConfigBackup ? password : undefined,
+        configBackup: (useConfigBackup && backup.choice) || undefined,
+        adoptServerId: adopt || undefined,
+      }),
+    );
 
   // A changed option makes the last check say nothing about the next run.
   const change = (apply: () => void) => {
@@ -142,6 +185,15 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
           </Note>
         )}
 
+        {lost && (
+          <Note tone="warning">
+            <p>{t("rebuild.lost")}</p>
+            <Button variant="outline" size="sm" onClick={() => follow(lost)}>
+              {t("rebuild.followAgain")}
+            </Button>
+          </Note>
+        )}
+
         {busy && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -168,10 +220,10 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
           </Button>
           {!done && (
             <>
-              <Button variant="outline" disabled={!ready || busy !== null} onClick={() => void run(true)}>
+              <Button variant="outline" disabled={!ready || busy !== null || lost !== null} onClick={() => void run(true)}>
                 {t("rebuild.check")}
               </Button>
-              <Button disabled={!ready || busy !== null || !report || report.points === 0} onClick={() => void run(false)}>
+              <Button disabled={!ready || busy !== null || lost !== null || !report || report.points === 0} onClick={() => void run(false)}>
                 <History className="h-4 w-4" />
                 {t("rebuild.run")}
               </Button>

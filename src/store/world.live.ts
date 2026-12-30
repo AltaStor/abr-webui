@@ -13,6 +13,7 @@ import type {
   BackupJob,
   Environment,
   LogLine,
+  RebuildResult,
   Repository,
   RepositoryValidationResult,
   Session,
@@ -720,6 +721,19 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     void lists.again();
   };
 
+  /** How a rebuild on the server ended. It is answered at once, and what it
+   *  brought back, jobs, inventories and restore points, is read after that. */
+  const rebuildOutcome = async (sessionId: string): Promise<RebuildResult> => {
+    try {
+      return { ok: true, report: await api.followRebuild(sessionId) };
+    } catch (err) {
+      const lost = err instanceof api.ConnectionLostError;
+      return { ok: false, message: apiFailureMessage(err), sessionId, ...(lost ? { lostSessionId: sessionId } : {}) };
+    } finally {
+      if (!stopped) void readAllAgain();
+    }
+  };
+
   /** After an action that may have changed anything. */
   const readAllAgain = async (): Promise<void> => {
     await Promise.all([lists.again({}), catalog.again({}), repositories.again({})]);
@@ -1251,19 +1265,19 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     rebuildRepository: async (id, input) => {
       try {
-        const report = await api.rebuildRepository(id, input);
-        // Jobs, inventories and restore points may all have come back
-        if (!input.dryRun && !stopped) await readAllAgain();
-        return { ok: true, report };
+        if (input.dryRun) return { ok: true, report: await api.checkRebuild(id, input) };
+        return await rebuildOutcome(await api.startRebuild(id, input));
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
       }
     },
 
+    followRebuild: (sessionId) => rebuildOutcome(sessionId),
+
     addBackupKeys: async (backupId, keys) => {
       try {
         const report = await api.addBackupKeys(backupId, keys);
-        if (report.keyed > 0 && !stopped) await catalog.again();
+        if (report.keyed > 0 && !stopped) void catalog.again();
         return { ok: true, report };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };

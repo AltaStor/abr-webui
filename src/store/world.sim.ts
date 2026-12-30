@@ -2128,6 +2128,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       });
     },
 
+    followRebuild: () => Promise.resolve({ ok: false, message: "No rebuild is running" }),
+
     addBackupKeys: () =>
       Promise.resolve({ ok: true, report: { restorePoints: 0, alreadyKeyed: 0, keyed: 0, unmatched: 0, unreadable: 0 } }),
 

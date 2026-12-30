@@ -131,6 +131,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   itself after a minute without input.
 - A new job that is created with Create & run and does not start says so, with the reason. It was reported as running.
   Starting a selection of jobs names the ones that did not start and why, instead of "Started 0 jobs" as a success.
+- A rebuild from a repository is no longer reported as failed because the console could not ask the server about it for
+  a moment. The dialog goes on after a short break of the connection, and after a longer one says that it does not know
+  how the rebuild went and offers to ask again. Opened during a rebuild, for example after a reload of the page, it
+  follows that rebuild. The report, and the result of keys that were given, no longer wait for the console to read
+  everything anew.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

@@ -552,6 +552,8 @@
     "run": "Neu aufbauen",
     "checking": "Repository wird gelesen…",
     "rebuilding": "Katalog wird neu aufgebaut…",
+    "lost": "Die Verbindung zum Backup-Server ging verloren, daher ist nicht bekannt, wie der Neuaufbau verlief. Möglicherweise läuft er noch.",
+    "followAgain": "Erneut abfragen",
     "wouldRegister": "Registriert würden {{points}} {{chains}} {{sessions}}.",
     "registered": "Registriert: {{points}} {{chains}} {{sessions}}.",
     "known_one": "{{count}} Sitzungsordner ist bereits im Katalog.",

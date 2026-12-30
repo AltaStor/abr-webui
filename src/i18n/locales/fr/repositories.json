@@ -552,6 +552,8 @@
     "run": "Reconstruire",
     "checking": "Lecture du dépôt…",
     "rebuilding": "Reconstruction du catalogue…",
+    "lost": "La connexion au serveur de sauvegarde a été perdue ; on ne sait donc pas comment s’est passée la reconstruction. Elle est peut-être encore en cours.",
+    "followAgain": "Redemander",
     "wouldRegister": "Seraient enregistrés : {{points}} {{chains}} {{sessions}}.",
     "registered": "Enregistrés : {{points}} {{chains}} {{sessions}}.",
     "known_one": "{{count}} dossier de session est déjà au catalogue.",

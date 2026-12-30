@@ -552,6 +552,8 @@
     "run": "Rebuild",
     "checking": "Reading the repository…",
     "rebuilding": "Rebuilding the catalog…",
+    "lost": "The connection to the backup server was lost, so it is not known how the rebuild went. It may still be running.",
+    "followAgain": "Ask again",
     "wouldRegister": "Would register {{points}} {{chains}} {{sessions}}.",
     "registered": "Registered {{points}} {{chains}} {{sessions}}.",
     "known_one": "{{count}} session folder is already in the catalog.",

@@ -552,6 +552,8 @@
     "run": "Reconstruir",
     "checking": "Leyendo el repositorio…",
     "rebuilding": "Reconstruyendo el catálogo…",
+    "lost": "Se perdió la conexión con el servidor de copias, así que no se sabe cómo fue la reconstrucción. Puede que siga en curso.",
+    "followAgain": "Volver a consultar",
     "wouldRegister": "Se registrarían {{points}} {{chains}} {{sessions}}.",
     "registered": "Registrados: {{points}} {{chains}} {{sessions}}.",
     "known_one": "{{count}} carpeta de sesión ya está en el catálogo.",

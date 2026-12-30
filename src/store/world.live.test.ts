@@ -60,6 +60,7 @@ describe("the states the server reports", () => {
     assert.equal(rebuild?.status, "warning");
     assert.equal(rebuild?.jobName, "Rebuild · Repo One");
     assert.equal(rebuild?.jobId, "");
+    assert.equal(rebuild?.repositoryId, server.named("/repositories", "Repo One").id);
   });
 
   test("a state this console does not know is over, not queued", async () => {

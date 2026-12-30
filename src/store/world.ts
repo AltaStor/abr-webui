@@ -193,6 +193,8 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.inventoryBackupGuide(ref, password, ask) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   rebuildRepository: (id, input) =>
     driver?.actions.rebuildRepository(id, input) ?? Promise.resolve({ ok: false, message: "world not started" }),
+  followRebuild: (sessionId) =>
+    driver?.actions.followRebuild(sessionId) ?? Promise.resolve({ ok: false, message: "world not started" }),
   addBackupKeys: (backupId, keys) =>
     driver?.actions.addBackupKeys(backupId, keys) ?? Promise.resolve({ ok: false, message: "world not started" }),
   setRepositoryMaintenance: (id, maintenance) =>

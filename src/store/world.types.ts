@@ -540,6 +540,8 @@ export interface WorldState extends WorldData {
   /** Register the sessions of a repository the catalog does not hold, or with a dry run say what would be. Never
    *  rejects: a refusal comes back with the appliance's words. */
   rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildResult>;
+  /** Wait for a rebuild that runs already, by its session. Never rejects, like `rebuildRepository`. */
+  followRebuild(sessionId: string): Promise<RebuildResult>;
   /** Try encryption keys on the restore points of a chain that have none. */
   addBackupKeys(backupId: string, keys: string[]): Promise<KeyResult>;
   setRepositoryMaintenance(id: string, maintenance: boolean): Promise<void>;
@@ -616,6 +618,7 @@ export type WorldActions = Pick<
   | "diffInventoryBackup"
   | "inventoryBackupGuide"
   | "rebuildRepository"
+  | "followRebuild"
   | "addBackupKeys"
   | "setRepositoryMaintenance"
   | "testS3Connection"

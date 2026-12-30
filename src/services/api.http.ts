@@ -931,6 +931,7 @@ function mapSession(s: Dict): Session {
     stopping,
     triggeredBy: triggerOf(str(s.triggered_by)),
     ...(isReplication ? { replication: mapReplicationReport(s.replication) } : {}),
+    ...(isRebuild ? { repositoryId: str(asDict(s.repository).id) } : {}),
     ...(isVerify ? { quickVerify: mapQuickVerify(s.verify) } : {}),
     diskAccess: mapSessionDiskAccess(s),
   };
@@ -3513,32 +3514,59 @@ function mapRebuildReport(raw: Dict): RebuildReport {
 }
 
 const REBUILD_POLL_MS = 1500;
+/** Reads of a rebuild that may fail in a row; the pause grows with each, so a
+ *  break of some 20 s does not end the wait. */
+const REBUILD_READ_TRIES = 5;
 
-/**
- * `POST /repositories/{id}/rebuild`. A dry run answers its report at once. A
- * rebuild runs as a session, which is polled until it ends, so a large
- * repository does not hold one request open for its whole run.
- */
-export async function rebuildRepository(id: string, input: RebuildRequest): Promise<RebuildReport> {
+const rebuildBody = (input: RebuildRequest): Dict => {
   const body: Dict = { dry_run: input.dryRun, wait: input.dryRun };
   if (input.configBackupPassword) {
     body.config_backup_password = input.configBackupPassword;
     Object.assign(body, configBackupFields("config_backup", input.configBackup));
   }
   if (input.adoptServerId) body.adopt_server_id = input.adoptServerId;
-  const res = asDict(
-    await request<Dict>(`/repositories/${id}/rebuild`, { method: "POST", body: JSON.stringify(body) }),
-  );
-  if (input.dryRun) return mapRebuildReport(res);
-  const sessionId = str(res.session_id);
+  return body;
+};
+
+const postRebuild = async (id: string, input: RebuildRequest): Promise<Dict> =>
+  asDict(await request<Dict>(`/repositories/${id}/rebuild`, { method: "POST", body: JSON.stringify(rebuildBody(input)) }));
+
+/** `POST /repositories/{id}/rebuild`, dry: what a rebuild would register, answered at once. */
+export async function checkRebuild(id: string, input: RebuildRequest): Promise<RebuildReport> {
+  return mapRebuildReport(await postRebuild(id, { ...input, dryRun: true }));
+}
+
+/** Starts a rebuild and answers the ID of its session, so that a large
+ *  repository does not hold one request open for its whole run. */
+export async function startRebuild(id: string, input: RebuildRequest): Promise<string> {
+  return str((await postRebuild(id, { ...input, dryRun: false })).session_id);
+}
+
+/** The server stopped answering while an action was followed there. It says
+ *  nothing about the action itself. */
+export class ConnectionLostError extends Error {}
+
+/** Waits for the end of a rebuild and answers its report. A failed read says
+ *  nothing about the rebuild, so it is tried again before the wait is given up. */
+export async function followRebuild(sessionId: string, pollMs = REBUILD_POLL_MS): Promise<RebuildReport> {
+  let failed = 0;
   for (;;) {
-    await new Promise((resolve) => setTimeout(resolve, REBUILD_POLL_MS));
-    const session = asDict(await request<Dict>(`/sessions/${sessionId}`, { background: true }));
-    const state = str(session.state);
-    if (state === "failed" || state === "stopped") {
-      throw new ApiError(500, { error: { code: "rebuild_failed", message: str(session.message) } });
+    await new Promise((resolve) => setTimeout(resolve, pollMs * (failed + 1)));
+    let session: Dict;
+    try {
+      session = asDict(await request<Dict>(`/sessions/${sessionId}`, { background: true }));
+    } catch (err) {
+      if (err instanceof ApiError && err.status < 500) throw err;
+      failed += 1;
+      if (failed >= REBUILD_READ_TRIES) throw new ConnectionLostError("the server does not answer");
+      continue;
     }
-    if (session.rebuild && state !== "running" && state !== "queued") return mapRebuildReport(asDict(session.rebuild));
+    failed = 0;
+    const status = sessionStatusOf(str(session.state), false);
+    if (status === "queued" || status === "running") continue;
+    if (session.rebuild && status !== "failed" && status !== "stopped") return mapRebuildReport(asDict(session.rebuild));
+    const message = str(session.message) || "The rebuild ended without a result";
+    throw new ApiError(500, { error: { code: "rebuild_failed", message } });
   }
 }
 
