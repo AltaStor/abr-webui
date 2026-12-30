@@ -158,6 +158,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   is up to date at once when it is shown again.
 - The console draws again only what changed on the server. While nothing changes, a page with many jobs or VMs costs the
   browser nothing. Times such as "2 hours ago" move on each minute, and no longer count single seconds.
+- The console loads about a quarter less before the first page, 1.3 MB instead of 1.8 MB: the charts are loaded with the
+  first page that shows one.
 
 ## [v26.12] - 2026-12-25
 

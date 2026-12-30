@@ -153,6 +153,8 @@ export default defineConfig(({ command }) => {
         output: {
           manualChunks: {
             "react-vendor": ["react", "react-dom", "react-router-dom"],
+            // recharts needs clsx too, and its chunk would take it along: every page would load the charts then.
+            "ui-utils": ["clsx", "tailwind-merge", "class-variance-authority"],
             charts: ["recharts"],
             motion: ["framer-motion"],
             query: ["@tanstack/react-query", "@tanstack/react-table"],
