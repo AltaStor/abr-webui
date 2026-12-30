@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -52,7 +53,7 @@ import { useCan } from "@/store/permissions";
 import { hasRead } from "@/store/selectors";
 import { hasInventoryBackups } from "@/lib/inventory-backup";
 import { useWorldStore } from "@/store/world";
-import type { BackupJob, JobType, Repository, SessionStatus } from "@/types";
+import type { BackupJob, JobType, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
@@ -114,7 +115,9 @@ export default function JobsPage() {
   // Backup, backup copy and replication jobs, side by side: each is set up,
   // run and watched the same way.
   const jobs = useWorldStore((s) => s.jobs);
-  const repositories = useWorldStore((s) => s.repositories);
+  // Their names only: the room on a repository's disk is not shown here, and it
+  // changes with nearly every poll, which built the whole table anew.
+  const repoNames = useWorldStore(useShallow((s) => new Map(s.repositories.map((r) => [r.id, r.name]))));
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const restorePoints = useWorldStore((s) => s.restorePoints);
@@ -165,18 +168,12 @@ export default function JobsPage() {
   const [cancelTarget, setCancelTarget] = useState<JobRun | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
-  const repoById = useMemo(() => {
-    const map = new Map<string, Repository>();
-    for (const r of repositories) map.set(r.id, r);
-    return map;
-  }, [repositories]);
-
   // A backup job needs somewhere to read from and somewhere to write to —
   // gate the create action rather than let the wizard open onto a dead end
   // (no VMs to select, no repository to store into). While the repositories
   // are still loading none is missing yet, and the form waits for them.
   const noEnvironments = environments.length === 0;
-  const noRepositories = repositoriesReady && repositories.length === 0;
+  const noRepositories = repositoriesReady && repoNames.size === 0;
   const addJobBlockedReason =
     noEnvironments && noRepositories
       ? t("page.addJobNeedsBoth")
@@ -189,7 +186,7 @@ export default function JobsPage() {
   const addCopyJobBlockedReason =
     !jobs.some((j) => j.type === "backup") && restorePoints.length === 0
       ? t("page.addCopyJobNeedsBackups")
-      : repositoriesReady && repositories.length < 2
+      : repositoriesReady && repoNames.size < 2
         ? t("page.addCopyJobNeedsRepo")
         : null;
   // A replica is built from a backup job of one VM that has a restore point.
@@ -336,8 +333,8 @@ export default function JobsPage() {
   const repositoryNames = (job: BackupJob): string[] => {
     const settings = job.configBackup ?? job.inventoryBackup;
     return settings
-      ? settings.repositories.map((r) => repoById.get(r.id)?.name ?? r.name ?? r.id)
-      : [repoById.get(job.repositoryId)?.name ?? ""].filter(Boolean);
+      ? settings.repositories.map((r) => repoNames.get(r.id) ?? r.name ?? r.id)
+      : [repoNames.get(job.repositoryId) ?? ""].filter(Boolean);
   };
 
   /* ------------------------------- columns ------------------------------- */
@@ -587,7 +584,7 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, repositoriesReady, runsOf, vmCountByJob, startingJobIds, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+  }, [repoNames, repositoriesReady, runsOf, vmCountByJob, startingJobIds, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
 
   if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
