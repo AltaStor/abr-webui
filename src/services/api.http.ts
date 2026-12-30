@@ -372,7 +372,8 @@ async function send(path: string, { background, limitMs, ...init }: RequestOptio
   // A read the role does not allow is logged as denied even so.
   if (background) headers["x-abr-refresh"] = "1";
   const limit = limitMs ?? (background ? BACKGROUND_LIMIT_MS : init.method ? CHANGE_LIMIT_MS : READ_LIMIT_MS);
-  const signal = limitMs === null ? undefined : AbortSignal.timeout(limit);
+  const signals = [init.signal, limitMs === null ? null : AbortSignal.timeout(limit)].filter((s) => s != null);
+  const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
   const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers, signal });
   noteServerClock(res);
   checkApiVersion(res);
@@ -4980,11 +4981,12 @@ export const flrHttp: FlrClient = {
       entries: numOrNull(res.entries),
     };
   },
-  async find(sessionId, { volume, path, pattern, caseSensitive }) {
+  async find(sessionId, { volume, path, pattern, caseSensitive }, signal) {
     const res = asDict(
       await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/find`, {
         method: "POST",
         body: JSON.stringify({ volume, path, pattern, case_sensitive: caseSensitive }),
+        signal,
       }),
     );
     const truncated = str(res.truncated);
@@ -5000,11 +5002,12 @@ export const flrHttp: FlrClient = {
       unreadable: numOrNull(res.unreadable),
     };
   },
-  async size(sessionId, items, seconds) {
+  async size(sessionId, items, seconds, signal) {
     const res = asDict(
       await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/size`, {
         method: "POST",
         body: JSON.stringify({ items, seconds }),
+        signal,
       }),
     );
     return {

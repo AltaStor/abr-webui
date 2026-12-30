@@ -191,8 +191,9 @@ export interface FlrClient {
   find(
     sessionId: string,
     input: { volume: string; path: string; pattern: string; caseSensitive: boolean },
+    signal?: AbortSignal,
   ): Promise<FindResult>;
-  size(sessionId: string, items: FileItem[], seconds: number): Promise<SelectionSize>;
+  size(sessionId: string, items: FileItem[], seconds: number, signal?: AbortSignal): Promise<SelectionSize>;
   download(
     sessionId: string,
     input: { items: FileItem[]; format?: ArchiveFormat; compression?: ZipCompression },

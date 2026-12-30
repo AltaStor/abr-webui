@@ -10,7 +10,7 @@
  * The session is polled as a background refresh: reading it neither keeps the
  * sign-in alive nor counts as a request for the session's idle time.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -54,7 +54,12 @@ export default function FileBrowserPage() {
     },
     retry: false,
   });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: fileSessionKey(sessionId) });
+  // One function for the life of the page: the browser below asks the server
+  // again for what depends on it.
+  const refresh = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: fileSessionKey(sessionId) }),
+    [queryClient, sessionId],
+  );
 
   const reopen = async () => {
     if (!session?.restorePointId || reopening) return;

@@ -6,6 +6,7 @@
  * or the demo world's), and what the browser shows of volumes, paths, modes
  * and the appliance's refusals.
  */
+import { useEffect, useRef } from "react";
 import { apiErrorCode, apiErrorDetails, apiErrorMessage, flrHttp } from "@/services/api.http";
 import { demo } from "@/store/demo";
 import { useWorldStore } from "@/store/world";
@@ -16,6 +17,26 @@ import type { FileItem, FileSession, FileVolume, FlrClient } from "@/types/flr";
 export function useFlr(): FlrClient {
   const inDemo = useWorldStore((s) => s.mode) === "sim";
   return (inDemo && demo?.flr) || flrHttp;
+}
+
+const BUSY = "flr_session_busy";
+export const isBusy = (refusal: FlrRefusal | null) => refusal?.code === BUSY;
+
+/**
+ * Sends a request again that the session refused while it served another one,
+ * such as a download: once when that has ended. `waiting` is set by the
+ * refusal, which also has the session read again; the moment before the retry
+ * is for that answer, which says whether it is still busy.
+ */
+export function useWhenFree(waiting: boolean, session: FileSession, retry: () => void): void {
+  const latest = useRef(retry);
+  latest.current = retry;
+  const busy = session.busy != null;
+  useEffect(() => {
+    if (!waiting || busy) return;
+    const timer = window.setTimeout(() => latest.current(), 1_000);
+    return () => window.clearTimeout(timer);
+  }, [waiting, busy]);
 }
 
 /** Where the file browser of a session lives: a reload or a link returns to it while it is open. */

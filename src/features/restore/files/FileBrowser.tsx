@@ -46,6 +46,7 @@ import {
   flrRefusal,
   formatBytes,
   guestPath,
+  isBusy,
   isPosixVolume,
   itemKey,
   joinPath,
@@ -54,6 +55,7 @@ import {
   pathParts,
   sortedVolumes,
   useFlr,
+  useWhenFree,
   volumeGroup,
   volumeName,
   type FlrRefusal,
@@ -111,7 +113,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
     (err: unknown): FlrRefusal => {
       const refusal = flrRefusal(err);
       // A download holds the session, or it has ended: the session record says which.
-      if (refusal.code === "flr_session_busy" || refusal.code === "flr_session_ended") onSessionChanged();
+      if (isBusy(refusal) || refusal.code === "flr_session_ended") onSessionChanged();
       return refusal;
     },
     [onSessionChanged],
@@ -151,10 +153,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   // Refused while a download ran: pick up where the user was once it ends.
   const busy = session.busy;
   const downloadRunning = busy?.request === "download";
-  useEffect(() => {
-    if (!busy && listError?.code === "flr_session_busy") void load(entries.length && nextCursor ? nextCursor : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy]);
+  useWhenFree(isBusy(listError), session, () => void load(entries.length && nextCursor ? nextCursor : null));
 
   /* The appliance sorts by name; other sorts only once the whole folder is here. */
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "name", desc: false });
@@ -201,24 +200,30 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   /* A moment after the selection changes: how much it holds, with a short time limit. */
   const [size, setSize] = useState<SelectionSize | null>(null);
   const [sizing, setSizing] = useState(false);
-  const sizeRequest = useRef(0);
+  const [sizeWaits, setSizeWaits] = useState(false);
+  useWhenFree(sizeWaits, session, () => setSizeWaits(false));
   useEffect(() => {
     setSize(null);
-    if (selected.size === 0 || downloadRunning) return;
-    const request = ++sizeRequest.current;
+    setSizing(false);
+    if (selected.size === 0 || downloadRunning || sizeWaits) return;
+    const count = new AbortController();
     const timer = window.setTimeout(async () => {
       setSizing(true);
       try {
-        const counted = await flr.size(session.id, [...selected.values()].map((s) => s.item), 10);
-        if (request === sizeRequest.current) setSize(counted);
+        const items = [...selected.values()].map((s) => s.item);
+        const counted = await flr.size(session.id, items, 10, count.signal);
+        if (!count.signal.aborted) setSize(counted);
       } catch (err) {
-        if (request === sizeRequest.current) handleRefusal(err);
+        if (!count.signal.aborted && isBusy(handleRefusal(err))) setSizeWaits(true);
       } finally {
-        if (request === sizeRequest.current) setSizing(false);
+        if (!count.signal.aborted) setSizing(false);
       }
     }, 700);
-    return () => window.clearTimeout(timer);
-  }, [selected, downloadRunning, flr, session.id, handleRefusal]);
+    return () => {
+      window.clearTimeout(timer);
+      count.abort();
+    };
+  }, [selected, downloadRunning, sizeWaits, flr, session.id, handleRefusal]);
 
   /* -------------------------------- search -------------------------------- */
   const [pattern, setPattern] = useState("");
@@ -226,29 +231,39 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   const [searching, setSearching] = useState(false);
   const [result, setResult] = useState<FindResult | null>(null);
   const [searchError, setSearchError] = useState<FlrRefusal | null>(null);
+  const search = useRef<AbortController | null>(null);
+  const endSearch = () => {
+    search.current?.abort();
+    search.current = null;
+    setSearching(false);
+    setResult(null);
+    setSearchError(null);
+  };
   const runSearch = async () => {
     const value = pattern.trim();
     if (!value || !volumeId) return;
+    endSearch();
+    const { signal } = (search.current = new AbortController());
     setSearching(true);
-    setSearchError(null);
-    setResult(null);
     try {
-      setResult(await flr.find(session.id, { volume: volumeId, path, pattern: value, caseSensitive }));
+      const found = await flr.find(session.id, { volume: volumeId, path, pattern: value, caseSensitive }, signal);
+      if (!signal.aborted) setResult(found);
     } catch (err) {
-      setSearchError(handleRefusal(err));
+      if (!signal.aborted) setSearchError(handleRefusal(err));
     } finally {
-      setSearching(false);
+      if (!signal.aborted) setSearching(false);
     }
   };
+  useWhenFree(isBusy(searchError), session, () => void runSearch());
   const clearSearch = () => {
-    setResult(null);
-    setSearchError(null);
+    endSearch();
     setPattern("");
   };
-  // A search is of one folder: moving away ends it.
+  // A search is of one folder: moving away ends it, also one still running.
   useEffect(() => {
-    setResult(null);
-    setSearchError(null);
+    endSearch();
+    return () => search.current?.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folderKey]);
 
   /* ------------------------------ details, download ------------------------------ */
@@ -389,12 +404,12 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
                 searching={searching}
                 result={result}
                 error={searchError}
-                volume={volume}
+                volume={volumes.find((v) => v.id === (result?.volume ?? volumeId))}
                 selected={selected}
-                onToggle={(match) =>
-                  toggle({ item: { volume: volumeId, path: match.path }, name: match.name, folder: match.type === "folder" })
+                onToggle={(match, found) =>
+                  toggle({ item: { volume: found, path: match.path }, name: match.name, folder: match.type === "folder" })
                 }
-                onOpenFolder={(folder) => go(volumeId, folder)}
+                onOpenFolder={go}
               />
             ) : (
               <>
@@ -402,12 +417,12 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
                   <p
                     className={cn(
                       "flex items-start gap-1.5 text-xs",
-                      listError.code === "flr_session_busy" ? "text-muted-foreground" : "text-danger",
+                      isBusy(listError) ? "text-muted-foreground" : "text-danger",
                     )}
                     role="alert"
                   >
                     <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
-                    {listError.code === "flr_session_busy" ? t("flr.busy.listWaits") : listError.message}
+                    {isBusy(listError) ? t("flr.busy.listWaits") : listError.message}
                   </p>
                 )}
                 <div className="overflow-x-auto">
@@ -692,8 +707,9 @@ function SearchResults({
   error: FlrRefusal | null;
   volume: FileVolume | undefined;
   selected: Map<string, SelectedItem>;
-  onToggle: (match: FindResult["matches"][number]) => void;
-  onOpenFolder: (folder: string) => void;
+  /** With the volume that was searched, which its paths belong to. */
+  onToggle: (match: FindResult["matches"][number], volume: string) => void;
+  onOpenFolder: (volume: string, folder: string) => void;
 }) {
   const { t } = useTranslation("restore");
   if (searching) {
@@ -708,7 +724,7 @@ function SearchResults({
     return (
       <p className="flex items-start gap-1.5 text-xs text-danger" role="alert">
         <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
-        {error.code === "flr_session_busy" ? t("flr.busy.listWaits") : error.message}
+        {isBusy(error) ? t("flr.busy.listWaits") : error.message}
       </p>
     );
   }
@@ -744,13 +760,13 @@ function SearchResults({
                   <TableRow
                     key={key}
                     className="cursor-pointer"
-                    onClick={() => onOpenFolder(folder ? match.path : parentPath(match.path))}
+                    onClick={() => onOpenFolder(result.volume, folder ? match.path : parentPath(match.path))}
                     title={t("flr.search.openFolder")}
                   >
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         checked={selected.has(key)}
-                        onCheckedChange={() => onToggle(match)}
+                        onCheckedChange={() => onToggle(match, result.volume)}
                         disabled={match.unreadableName}
                         aria-label={t("flr.select", { name: match.name })}
                       />

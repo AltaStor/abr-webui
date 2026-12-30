@@ -7,8 +7,19 @@ import { useTranslation } from "react-i18next";
 import { Loader2 } from "@/lib/icons";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { FileDetails, FileItem, FileSession, FileVolume } from "@/types/flr";
-import { flrRefusal, formatBytes, guestPath, isPosixVolume, modeString, useFlr, type FlrRefusal } from "./lib";
+import {
+  flrRefusal,
+  formatBytes,
+  guestPath,
+  isBusy,
+  isPosixVolume,
+  modeString,
+  useFlr,
+  useWhenFree,
+  type FlrRefusal,
+} from "./lib";
 
 const iso = (ms: number | null) => (ms == null ? null : new Date(ms).toISOString());
 
@@ -40,6 +51,9 @@ export function FileDetailsSheet({
   const flr = useFlr();
   const [details, setDetails] = useState<FileDetails | null>(null);
   const [error, setError] = useState<FlrRefusal | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const waits = isBusy(error);
+  useWhenFree(waits && item !== null, session, () => setAttempt((n) => n + 1));
 
   useEffect(() => {
     setDetails(null);
@@ -53,7 +67,7 @@ export function FileDetailsSheet({
     return () => {
       current = false;
     };
-  }, [flr, session.id, item, onRefusal]);
+  }, [flr, session.id, item, onRefusal, attempt]);
 
   const posix = isPosixVolume(volume);
   const rows: [string, string | null][] = details
@@ -88,7 +102,11 @@ export function FileDetailsSheet({
               {t("flr.details.loading")}
             </p>
           )}
-          {error && <p className="text-sm text-danger">{error.message}</p>}
+          {error && (
+            <p className={cn("text-sm", waits ? "text-muted-foreground" : "text-danger")}>
+              {waits ? t("flr.busy.wait") : error.message}
+            </p>
+          )}
           {details && (
             <>
               <dl className="divide-y divide-border/60 text-sm">

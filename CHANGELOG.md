@@ -119,6 +119,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
   showed the old values as unsaved changes, and Save would have put them back.
 - Disks whose source datastore a restore point does not record are restored to the target picked for them. They went to
   the target of the VM's first datastore, whatever was chosen.
+- The file browser of a restore point counts a selection once instead of again with every folder opened, and stops the
+  count when the selection changes. What a running download refuses is asked for once more when it has ended.
+- A search in the file browser that ends after another folder or volume was opened no longer shows its results there,
+  where a selected file was taken from the wrong volume.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
