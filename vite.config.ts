@@ -116,8 +116,9 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
-      // Bind to 0.0.0.0 so the dev server is reachable from other devices on the LAN.
-      host: true,
+      // This machine only: a dev server hands out the source and forwards /api.
+      // `npm run dev -- --host` opens it to the network for one run.
+      host: "localhost",
       // Project convention: dev server on 3000, proxying the API to the
       // orchestrator on 443 (override the target with VITE_API_PROXY; a
       // core that fell back to a high port needs https://127.0.0.1:8443).
@@ -133,7 +134,7 @@ export default defineConfig(({ command }) => {
       },
     },
     preview: {
-      host: true,
+      host: "localhost",
       port: process.env.PORT ? Number(process.env.PORT) : 3000,
       strictPort: false,
       https,

@@ -99,6 +99,9 @@ orchestrator (point the `VITE_API_PROXY` env var at another one), so the app
 never has to deal with CORS. The dev/preview port defaults to 3000
 and can be overridden with `PORT`.
 
+Both servers listen on this machine only. To open one from another device, start
+it with `npm run dev -- --host` (or `npm run preview -- --host`).
+
 ## Scripts
 
 | Command | Description |
@@ -108,7 +111,7 @@ and can be overridden with `PORT`.
 | `npm run preview` | Serve the production build locally, same HTTPS/proxy setup as dev |
 | `npm run typecheck` | Type-check only, no emit |
 | `npm run lint` | Alias for `typecheck` |
-| `npm test` | Unit tests of the time formatting module (`src/**/*.test.ts`, Node's own test runner) |
+| `npm test` | Tests of the store, the API client, the job form and the time formats (`src/**/*.test.ts`, Node's own test runner) |
 
 ## Project structure
 
