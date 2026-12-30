@@ -45,7 +45,8 @@ export interface ImmutabilityDraft {
  *  anything else is a 422. */
 export function lockDaysValid(value: string): boolean {
   const days = Number(value.trim());
-  return Number.isInteger(days) && days >= 1 && days <= MAX_IMMUTABILITY_RETENTION_DAYS;
+  // Digits only: "1e2" and "0x10" are numbers for Number() as well.
+  return /^\d+$/.test(value.trim()) && days >= 1 && days <= MAX_IMMUTABILITY_RETENTION_DAYS;
 }
 
 export function draftValid(draft: ImmutabilityDraft): boolean {
@@ -115,4 +116,11 @@ export function immutabilityChange(
   // because the consequence is identical: it governs what comes next, and it
   // never reaches back into a lock that is already written.
   return "strengthened";
+}
+
+/** Whether saving makes the lock of later backups weaker or takes it away,
+ *  which the console asks about first. */
+export function weakensLock(previous: RepositoryImmutability, next: RepositoryImmutability): boolean {
+  const change = immutabilityChange(previous, next);
+  return change === "relaxed" || change === "disabled";
 }

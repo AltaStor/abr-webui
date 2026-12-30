@@ -54,6 +54,7 @@ import {
   immutabilityEnabled,
   immutabilityToDraft,
   sameImmutability,
+  weakensLock,
   type ImmutabilityDraft,
 } from "./immutability";
 import { useCan } from "@/store/permissions";
@@ -130,9 +131,10 @@ function EditRepositoryForm({
   const savedProtected = isSharedLocal && Boolean(repo.sessionLock?.enabled);
   const [protect, setProtect] = useState(savedProtected);
   const [saving, setSaving] = useState(false);
-  /* Removing the host account and switching the share's protection change
-   * what a compromised host can do to the backups, so Save asks first. */
-  const [confirm, setConfirm] = useState<"removeHost" | "protectOn" | "protectOff" | null>(null);
+  /* Removing the host account, switching the share's protection and a weaker
+   * Object Lock change what a compromised host or account can do to the
+   * backups, so Save asks first. */
+  const [confirm, setConfirm] = useState<"removeHost" | "protectOn" | "protectOff" | "weakenLock" | null>(null);
   const [validating, setValidating] = useState(false);
   const [applying, setApplying] = useState(false);
   const [applyArmed, setApplyArmed] = useState(false);
@@ -227,6 +229,7 @@ function EditRepositoryForm({
     if (!canSave) return;
     if (removesHost) setConfirm("removeHost");
     else if (protectDirty) setConfirm(protect ? "protectOn" : "protectOff");
+    else if (lockDirty && weakensLock(saved, next)) setConfirm("weakenLock");
     else void save();
   }
 
@@ -312,6 +315,7 @@ function EditRepositoryForm({
   }
 
   const currentLabel = immutabilityLabel(repo) ?? t("detail.immutabilityOff");
+  const nextLabel = immutabilityLabel({ ...repo, immutability: next }) ?? t("detail.immutabilityOff");
 
   return (
     <form onSubmit={handleSubmit}>
@@ -558,6 +562,8 @@ function EditRepositoryForm({
                 t(`lockConfirm.${confirm}.description`, {
                   account: confirm === "removeHost" ? repo.share?.hostUsername : repo.share?.username,
                   repoAccount: repo.share?.username,
+                  was: currentLabel,
+                  now: nextLabel,
                 })}
             </DialogDescription>
           </DialogHeader>

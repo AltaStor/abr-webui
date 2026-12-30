@@ -89,10 +89,10 @@ export function ImmutabilityFields({
             <Label htmlFor={`${idPrefix}-lock-days`}>{t("add.s3.immutability.retentionLabel")}</Label>
             <Input
               id={`${idPrefix}-lock-days`}
-              type="number"
+              // Not type="number": the mouse wheel would change the days
+              // while the dialog is scrolled over the field.
               inputMode="numeric"
-              min={1}
-              max={MAX_IMMUTABILITY_RETENTION_DAYS}
+              maxLength={String(MAX_IMMUTABILITY_RETENTION_DAYS).length}
               value={draft.days}
               disabled={disabled}
               onChange={(e) => onChange({ ...draft, days: e.target.value })}

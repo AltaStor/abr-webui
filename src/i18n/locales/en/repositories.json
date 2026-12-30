@@ -495,6 +495,11 @@
       "title": "Stop locking backup sessions?",
       "description": "{{account}} will be able to change and delete every backup in this repository again, and so will anyone who takes over a Hyper-V host or Proxmox VE node.",
       "action": "Stop locking"
+    },
+    "weakenLock": {
+      "title": "Weaken the lock of new backups?",
+      "description": "The lock changes from “{{was}}” to “{{now}}”. Backups written from now on can be deleted or overwritten earlier than before, also by anyone who takes over this backup server or its keys. The ones already stored keep the lock they have.",
+      "action": "Weaken the lock"
     }
   },
   "share": {

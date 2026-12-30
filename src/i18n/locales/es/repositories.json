@@ -495,6 +495,11 @@
       "title": "¿Dejar de bloquear las sesiones de copia?",
       "description": "{{account}} podrá de nuevo cambiar y borrar todas las copias de este repositorio, igual que cualquiera que se haga con un host Hyper-V o un nodo Proxmox VE.",
       "action": "Dejar de bloquear"
+    },
+    "weakenLock": {
+      "title": "¿Debilitar el bloqueo de las copias nuevas?",
+      "description": "El bloqueo cambia de «{{was}}» a «{{now}}». Las copias que se escriban a partir de ahora podrán eliminarse o sobrescribirse antes, también por quien se haga con este servidor de copias o con sus claves. Las ya almacenadas conservan su bloqueo.",
+      "action": "Debilitar el bloqueo"
     }
   },
   "share": {

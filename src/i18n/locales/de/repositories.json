@@ -495,6 +495,11 @@
       "title": "Sicherungssitzungen nicht mehr sperren?",
       "description": "{{account}} kann dann wieder jede Sicherung in diesem Repository ändern und löschen, ebenso jeder, der einen Hyper-V-Host oder Proxmox-VE-Knoten übernimmt.",
       "action": "Nicht mehr sperren"
+    },
+    "weakenLock": {
+      "title": "Sperre neuer Backups abschwächen?",
+      "description": "Die Sperre ändert sich von „{{was}}“ zu „{{now}}“. Ab jetzt geschriebene Backups lassen sich früher als bisher löschen oder überschreiben, auch von jedem, der diesen Backup-Server oder seine Schlüssel übernimmt. Die bereits gespeicherten behalten ihre Sperre.",
+      "action": "Sperre abschwächen"
     }
   },
   "share": {

@@ -495,6 +495,11 @@
       "title": "Ne plus verrouiller les sessions de sauvegarde ?",
       "description": "{{account}} pourra de nouveau modifier et supprimer toute sauvegarde de ce référentiel, tout comme quiconque prend le contrôle d’un hôte Hyper-V ou d’un nœud Proxmox VE.",
       "action": "Ne plus verrouiller"
+    },
+    "weakenLock": {
+      "title": "Affaiblir le verrou des nouvelles sauvegardes ?",
+      "description": "Le verrou passe de « {{was}} » à « {{now}} ». Les sauvegardes écrites à partir de maintenant pourront être supprimées ou écrasées plus tôt, y compris par quiconque prend le contrôle de ce serveur de sauvegarde ou de ses clés. Celles déjà stockées gardent leur verrou.",
+      "action": "Affaiblir le verrou"
     }
   },
   "share": {
