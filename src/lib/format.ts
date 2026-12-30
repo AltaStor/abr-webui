@@ -107,14 +107,18 @@ export function formatDuration(totalSec: number): string {
   return `${m}m${NBSP}${s.toString().padStart(2, "0")}s`;
 }
 
+/** "4 hours". No seconds: these texts are drawn again once a minute (see
+ *  `useMinute`). */
+function distanceToNow(date: Date): string {
+  return Math.abs(date.getTime() - Date.now()) < 60_000 ? "less than a minute" : formatDistanceToNowStrict(date);
+}
+
 /** "2 hours ago", "in 4 hours". Falls back gracefully for null. */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  const now = Date.now();
-  const diff = date.getTime() - now;
-  const abs = formatDistanceToNowStrict(date, { addSuffix: false });
-  return diff > 0 ? `in ${abs}` : `${abs} ago`;
+  const distance = distanceToNow(date);
+  return date.getTime() > Date.now() ? `in ${distance}` : `${distance} ago`;
 }
 
 /** Distance with no direction word — "4 hours", not "in 4 hours". For a
@@ -128,7 +132,7 @@ export function formatCountdown(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
   if (date.getTime() <= Date.now()) return formatRelative(iso);
-  return formatDistanceToNowStrict(date);
+  return distanceToNow(date);
 }
 
 /* Absolute times: the console's one format, on server time and in the user's

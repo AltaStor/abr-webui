@@ -34,6 +34,7 @@ import type {
 import { retentionRefused } from "@/store/world.types";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
 import { isVm } from "@/lib/vm-ref";
+import { keepSame, type ListEntry } from "@/lib/keepSame";
 import { segmentChainPoints } from "@/lib/restore-points";
 import { restoreRunName } from "@/lib/format";
 import { can, usePermissionsStore } from "@/store/permissions";
@@ -275,6 +276,17 @@ function reader(read: (opts: api.ReadOptions) => Promise<() => void>, stopped: (
   };
 }
 
+const LISTS = [
+  "environments",
+  "hosts",
+  "vms",
+  "jobs",
+  "sessions",
+  "restorePoints",
+  "repositories",
+  "alerts",
+] as const satisfies readonly (keyof WorldState)[];
+
 const isOpen = (session: Session): boolean => session.status === "running" || session.status === "queued";
 
 const NO_SESSIONS: api.SessionPage = { items: [], total: 0 };
@@ -282,6 +294,20 @@ const NO_SESSIONS: api.SessionPage = { items: [], total: 0 };
 /* -------------------------------- driver -------------------------------- */
 export function createLiveDriver(handle: WorldHandle): WorldDriver {
   let stopped = false;
+
+  /** Puts lists into the store. What did not change stays the same object (see
+   *  `keepSame`), and `revision` goes up only when something did. */
+  const show = (change: (s: WorldState) => Partial<WorldState>): void =>
+    handle.set((s) => {
+      const next = { ...change(s) };
+      for (const list of LISTS) {
+        if (!next[list]) continue;
+        const kept = keepSame<ListEntry>(s[list], next[list]);
+        if (kept !== s[list]) next.revision = s.revision + 1;
+        Object.assign(next, { [list]: kept });
+      }
+      return next;
+    });
 
   /**
    * The appliance only ever reports cumulative bytes transferred (see
@@ -412,7 +438,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       setAnswering(true);
       note(...reads);
       const before = handle.get();
-      handle.set((s) => {
+      show((s) => {
         // The newest page only: what a screen has loaded of older runs stays.
         const allJobs = jobs.value ?? s.jobs;
         const merged = sessions.value
@@ -431,7 +457,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           alerts: alerts.value
             ? applyReadState(alerts.value.map((alert) => ({ ...alert, createdAt: alertedAt.get(alert.id) ?? alert.createdAt })))
             : s.alerts,
-          revision: s.revision + 1,
         };
       });
       if (changesCatalog(before, handle.get())) catalogWanted = true;
@@ -443,7 +468,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     const wasOpen = new Map(before.sessions.map((session) => [session.id, isOpen(session)]));
     return (
       now.sessions.some((session) => !isOpen(session) && wasOpen.get(session.id) !== false) ||
-      JSON.stringify(now.environments) !== JSON.stringify(before.environments)
+      now.environments !== before.environments
     );
   };
 
@@ -464,13 +489,12 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       note(inventory, backups);
       if (inventory.value) inventoryVms = inventory.value.vms;
       const known = can("backup.view") && everRead.has("backups");
-      handle.set((s) => {
+      show((s) => {
         const restorePoints = backups.value ?? s.restorePoints;
         return {
           hosts: inventory.value?.hosts ?? s.hosts,
           vms: api.applyProtection(inventoryVms, known ? restorePoints : null),
           restorePoints,
-          revision: s.revision + 1,
         };
       });
     };
@@ -490,7 +514,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     const read = await readList("repositories", "repository.view", () => api.listRepositories(opts), []);
     return () => {
       note(read);
-      if (read.value) handle.set((s) => ({ repositories: read.value, repositoriesReady: true, revision: s.revision + 1 }));
+      if (read.value) show(() => ({ repositories: read.value, repositoriesReady: true }));
     };
   }, () => stopped);
 
@@ -511,7 +535,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     return () => {
       if (!lines) return;
       if (session && !isOpen(session)) logsComplete.add(id);
-      handle.set((s) => ({ liveLogs: { ...s.liveLogs, [id]: lines } }));
+      handle.set((s) => ({ liveLogs: { ...s.liveLogs, [id]: keepSame(s.liveLogs[id] ?? [], lines) } }));
     };
   }, () => stopped);
 
@@ -578,7 +602,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     const read = catalog.run(opts);
     if (handle.get().ready) return;
     await read;
-    if (!stopped) handle.set((s) => ({ ready: true, revision: s.revision + 1 }));
+    if (!stopped) handle.set({ ready: true });
   };
 
   /** One turn of the poll; the next one follows when it is over. */
@@ -603,7 +627,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
    * read in progress began before the change, and would undo it on the screen. */
   const showJobs = (change: (jobs: BackupJob[]) => BackupJob[]): void => {
     if (stopped) return;
-    handle.set((s) => ({ jobs: change(s.jobs), revision: s.revision + 1 }));
+    show((s) => ({ jobs: change(s.jobs) }));
     void lists.again();
   };
   const addJob = (job: BackupJob): void => showJobs((jobs) => [job, ...jobs.filter((j) => j.id !== job.id)]);
@@ -612,14 +636,14 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     showJobs((jobs) => jobs.map((j) => (j.id === jobId ? { ...j, state: "running", lastStatus: "running" } : j)));
   const showRepositories = (change: (repositories: Repository[]) => Repository[]): void => {
     if (stopped) return;
-    handle.set((s) => ({ repositories: change(s.repositories), revision: s.revision + 1 }));
+    show((s) => ({ repositories: change(s.repositories) }));
     void repositories.again();
   };
   const replaceRepository = (repository: Repository): void =>
     showRepositories((all) => all.map((r) => (r.id === repository.id ? repository : r)));
   const showEnvironments = (change: (environments: Environment[]) => Environment[]): void => {
     if (stopped) return;
-    handle.set((s) => ({ environments: change(s.environments), revision: s.revision + 1 }));
+    show((s) => ({ environments: change(s.environments) }));
     void lists.again();
   };
 
@@ -664,11 +688,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // checkpoint and a poll brings the real state along a beat later.
         // Marking it here is what keeps the button from springing back to
         // "Cancel run" for the second in between.
-        handle.set((s) => ({
+        show((s) => ({
           sessions: s.sessions.map((x) =>
             x.id === sessionId && x.status === "running" ? { ...x, stopping: true } : x,
           ),
-          revision: s.revision + 1,
         }));
         void lists.again();
         return true;
@@ -772,7 +795,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         const warnings = await api.deleteEnvironment(id);
         if (!stopped) {
           showEnvironments((all) => all.filter((e) => e.id !== id));
-          handle.set((s) => ({
+          show((s) => ({
             hosts: s.hosts.filter((h) => h.environmentId !== id),
             vms: s.vms.filter((v) => v.environmentId !== id),
           }));
@@ -825,7 +848,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const page = await api.listSessionsPage({ offset: sessions.length });
         if (stopped) return;
-        handle.set((s) => {
+        show((s) => {
           const merged = mergeSessions(s.sessions, page.items.map((x) => nameSession(x, s.vms, s.jobs)));
           return {
             sessions: merged,
@@ -834,7 +857,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             // A page that added nothing new (every row already held, or the
             // appliance ignoring `offset`) ends the walk rather than looping.
             sessionsHasMore: merged.length > s.sessions.length && merged.length < page.total,
-            revision: s.revision + 1,
           };
         });
       } catch (err) {
@@ -872,7 +894,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const session = await api.getSession(sessionId);
         if (!stopped) {
-          handle.set((s) => {
+          show((s) => {
             // The request knows the VM's name, also where the session does not.
             const named: Session =
               session.type === "restore" && !session.vmResults.some((r) => r.vmName)
@@ -884,7 +906,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
                 : session;
             return {
               sessions: [named, ...s.sessions.filter((x) => x.id !== sessionId)],
-              revision: s.revision + 1,
             };
           });
         }
@@ -920,11 +941,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           // Not gone either: the appliance lists them on, as deleted.
           await catalog.again();
         } else if (!stopped) {
-          handle.set((s) => {
+          show((s) => {
             if (segmentId === undefined) {
               return {
                 restorePoints: s.restorePoints.filter((p) => p.chainId !== chainId || held.has(p.id)),
-                revision: s.revision + 1,
               };
             }
             const chainPoints = s.restorePoints.filter((p) => p.chainId === chainId);
@@ -932,7 +952,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             const removeIds = new Set((segment?.points ?? []).map((p) => p.id).filter((id) => !held.has(id)));
             return {
               restorePoints: s.restorePoints.filter((p) => !removeIds.has(p.id)),
-              revision: s.revision + 1,
             };
           });
           void catalog.again();

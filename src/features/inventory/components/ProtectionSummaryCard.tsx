@@ -8,6 +8,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { Metric } from "@/components/Metric";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { PROTECTION_META, toneChip, toneFg } from "@/lib/status";
 import type { VM } from "@/types";
 import { utcTitle } from "@/lib/time";
@@ -23,6 +24,7 @@ export function ProtectionSummaryCard({
   unreachableCount?: number;
 }) {
   const { t } = useTranslation("inventory");
+  useMinute();
   const meta = PROTECTION_META[vm.protection];
   const Icon = meta.icon;
 

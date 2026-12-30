@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { AlertOctagon, AlertTriangle, Bell, CheckCircle2, Info, ShieldAlert } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { utcTitle } from "@/lib/time";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -25,6 +26,7 @@ const SEV: Record<AlertSeverity, { icon: typeof Info; cls: string }> = {
 export function NotificationsBell() {
   const navigate = useNavigate();
   const { t } = useTranslation("layout");
+  useMinute();
   const applianceAlerts = useWorldStore((s) => s.alerts);
   const threats = useWorldStore((s) => s.threats);
   const markAllAlertsRead = useWorldStore((s) => s.markAllAlertsRead);

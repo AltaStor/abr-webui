@@ -92,10 +92,9 @@ export function DataTable<TData>({
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     globalFilterFn: "includesString",
-    // The live driver re-hydrates the world every few seconds and hands us a
-    // brand-new `data` array even when not a single row changed, which under
-    // TanStack's default would reset the page index on every poll — that is
-    // what kept throwing a reader on Inventory page 3 back to page 1 mid-read.
+    // `data` is a new array each time a row in it changes, which under
+    // TanStack's default would reset the page index: a reader on Inventory
+    // page 3 would be thrown back to page 1 by a poll.
     // The page is managed explicitly below instead: reset it when the filters
     // change, clamp it when the list gets shorter, and otherwise leave it be.
     autoResetPageIndex: false,

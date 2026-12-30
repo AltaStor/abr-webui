@@ -42,6 +42,7 @@ import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatCountdown, formatDateTime, formatDuration, formatFullDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { JOB_DISABLED_META, JOB_NEVER_RUN_META, SESSION_META, lastRunMeta } from "@/lib/status";
 import { JobDisabledMark } from "./components/JobDisabledMark";
 import { ClockAheadMark } from "./components/ClockAheadMark";
@@ -107,6 +108,7 @@ function matchesSchedule(job: BackupJob, filter: ScheduleFilter): boolean {
 
 export default function JobsPage() {
   const { t } = useTranslation("jobs");
+  useMinute();
   const navigate = useNavigate();
   // Backup, backup copy and replication jobs, side by side: each is set up,
   // run and watched the same way.

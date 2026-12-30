@@ -70,7 +70,6 @@ export const useWorldStore = create<WorldState>(() => ({
   ...EMPTY_WORLD,
   liveLogs: {},
   revision: 0,
-  tickCount: 0,
   mode: "live",
   connected: false,
   ready: false,

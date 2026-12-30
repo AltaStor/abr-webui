@@ -54,7 +54,12 @@ export default function DashboardPage() {
    * morning, ". */
   const userName = useAuthStore((s) => s.user?.fullName || s.user?.name);
   const { t } = useTranslation("dashboard");
-  const { data, isLoading, isError, isFetching, refetch } = useQuery({ queryKey: qk.dashboard, queryFn: getDashboard });
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: qk.dashboard,
+    queryFn: getDashboard,
+    // Its figures cover the last 24 hours, which move on when no list changes.
+    refetchInterval: 60_000,
+  });
   const envCount = useWorldStore((s) => s.environments.length);
 
   // One source of truth for the drill URL: the KPI tiles render it as a real

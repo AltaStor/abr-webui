@@ -28,6 +28,7 @@ import {
   groupRestorePointsByJob,
   type RestorePointJobVmGroup,
 } from "@/lib/restore-points";
+import { useMinute } from "@/lib/useMinute";
 import { useWorldStore } from "@/store/world";
 import { restoreLink } from "@/features/restore/link";
 import { BackupJobRow } from "./BackupJobRow";
@@ -80,6 +81,7 @@ const VERIFY_FEED_GRACE_MS = 60_000;
  */
 export function BackupsTab() {
   const { t } = useTranslation("jobs");
+  const minute = useMinute();
   const navigate = useNavigate();
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const backupsRead = useWorldStore(hasRead("backups"));
@@ -255,7 +257,7 @@ export function BackupsTab() {
       for (const key of settled) delete next[key];
       return next;
     });
-  }, [sessions, verifyRuns, t]);
+  }, [sessions, verifyRuns, minute, t]);
 
   /** The VMs under a given job with a verification in flight, and its kind. */
   const verifyingVmsFor = (jobId: string) =>

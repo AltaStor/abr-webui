@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useListMaxHeight } from "../useListMaxHeight";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { vmKey } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
@@ -27,6 +28,7 @@ interface ChooseVmStepProps {
 /** Step 1 — searchable list of protected VMs. Picking one advances the wizard. */
 export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
   const { t } = useTranslation("restore");
+  useMinute();
   const vms = useWorldStore((s) => s.vms);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const environments = useWorldStore((s) => s.environments);

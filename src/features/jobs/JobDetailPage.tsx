@@ -38,6 +38,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatFullDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { lastRunMeta, rateTone } from "@/lib/status";
 import { apiErrorMessage } from "@/services/api.http";
 import { hasRead } from "@/store/selectors";
@@ -73,6 +74,7 @@ import { utcTitle } from "@/lib/time";
 
 export default function JobDetailPage() {
   const { t } = useTranslation("jobs");
+  useMinute();
   /* The back-link names the destination the way the sidebar does, so it
    * cannot drift from it — the section has been called "Backup" since the
    * jobs list and the restore points became one page. */

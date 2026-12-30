@@ -929,7 +929,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       repositories,
       alerts,
       replicas,
-      tickCount: state.tickCount + 1,
       revision: finishedAny ? state.revision + 1 : state.revision,
     });
   };

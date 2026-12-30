@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SESSION_META } from "@/lib/status";
 import { formatDateTime, formatDuration, formatRelative, formatStorage } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { TimeStamp } from "@/components/TimeStamp";
 import type { Session } from "@/types";
 import { backupTypeLabel } from "@/lib/run-type";
@@ -18,6 +19,7 @@ export const ROW_GRID =
 
 export function RunRow({ session: s, onOpen }: { session: Session; onOpen: (sessionId: string) => void }) {
   const { t } = useTranslation("activity");
+  useMinute();
   const meta = SESSION_META[s.status];
   const running = s.status === "running";
   const trigger = TRIGGER_META[s.triggeredBy];

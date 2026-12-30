@@ -33,7 +33,8 @@ function showTab(shown: boolean): void {
 /** No run is going, so the console polls at its slow pace. */
 function endRuns(): void {
   for (const session of server.list("/sessions")) {
-    if (session.state === "running" || session.state === "queued") session.state = "completed";
+    if (session.state !== "running" && session.state !== "queued") continue;
+    Object.assign(session, { state: "completed", finished_at: session.started_at });
   }
 }
 
@@ -115,6 +116,43 @@ describe("what a poll asks for", () => {
     assert.ok(world().vms.length > 0);
     assert.deepEqual([...new Set(world().vms.map((vm) => vm.protection))], ["unknown"]);
     assert.deepEqual(world().failedReads, []);
+  });
+});
+
+const LISTS = ["environments", "hosts", "vms", "jobs", "sessions", "restorePoints", "repositories", "alerts"] as const;
+
+describe("what a poll draws", () => {
+  test("nothing when nothing changed", async () => {
+    await startWorld();
+    await nextPoll();
+    const before = world();
+    for (let i = 0; i < 8; i++) await nextPoll(); // the inventory and the backups too
+    for (const list of LISTS) {
+      assert.ok(before[list].length > 0, list);
+      assert.equal(world()[list], before[list], list);
+    }
+    assert.equal(world().revision, before.revision);
+  });
+
+  test("only the entry that changed", async () => {
+    await startWorld();
+    await nextPoll();
+    const { jobs, repositories, revision } = world();
+    server.list("/jobs").find((job) => job.id === jobs[1].id)!.name = "renamed with the CLI";
+    await nextPoll();
+    assert.equal(world().jobs[1].name, "renamed with the CLI");
+    assert.deepEqual(world().jobs.map((job, i) => job === jobs[i]), jobs.map((_, i) => i !== 1));
+    assert.equal(world().repositories, repositories);
+    assert.equal(world().revision, revision + 1);
+  });
+
+  test("entries that moved are the same ones", async () => {
+    await startWorld();
+    const [first] = world().sessions;
+    server.list("/sessions").unshift({ ...server.list("/sessions")[0], id: "a-new-run", started_at: new Date().toISOString() });
+    await nextPoll();
+    assert.equal(world().sessions[0].id, "a-new-run");
+    assert.equal(world().sessions[1], first);
   });
 });
 

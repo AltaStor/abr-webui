@@ -370,10 +370,8 @@ export interface RestoreInput {
 
 export interface WorldState extends WorldData {
   liveLogs: Record<string, LogLine[]>;
-  /** Bumped on structural changes — Providers turns it into query invalidation. */
+  /** Counts the changes of the lists: the dashboard is computed again after each. */
   revision: number;
-  /** Bumped on high-frequency progress updates (no invalidation). */
-  tickCount: number;
 
   mode: WorldMode;
   /** The server answered the last time it was asked. The demo world: always. */

@@ -112,6 +112,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The console asks the server for much less: every list once per refresh, the inventory and the backups when something
   changed them and otherwise once a minute, and a log only while it is on the screen. A hidden tab asks for nothing, and
   is up to date at once when it is shown again.
+- The console draws again only what changed on the server. While nothing changes, a page with many jobs or VMs costs the
+  browser nothing. Times such as "2 hours ago" move on each minute, and no longer count single seconds.
 
 ## [v26.12] - 2026-12-25
 

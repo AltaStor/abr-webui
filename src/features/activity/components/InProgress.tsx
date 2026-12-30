@@ -13,6 +13,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { CancelRunButton } from "@/components/CancelRunButton";
 import { SESSION_META } from "@/lib/status";
 import { formatDuration, formatFullDateTime, formatRelative, formatStorage, formatThroughput } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { Session } from "@/types";
@@ -26,6 +27,7 @@ import { utcTitle } from "@/lib/time";
  */
 export function InProgress() {
   const { t } = useTranslation("activity");
+  useMinute();
   const sessions = useWorldStore((s) => s.sessions);
   const jobs = useWorldStore((s) => s.jobs);
 
