@@ -137,14 +137,14 @@ export function replicatesOn(platform: Hypervisor | undefined): boolean {
   return platform !== "proxmox";
 }
 
-/** The platform of each VM, by id, as `sourceJobProblem` asks for it. */
-export function vmPlatformLookup(
+/** The platform of a backup job's VMs, as `sourceJobProblem` asks for it. */
+export function jobPlatformLookup(
   vms: Pick<VM, "id" | "environmentId">[],
   environments: Pick<Environment, "id" | "hypervisor">[],
-): (vmId: string) => Hypervisor | undefined {
+): (job: Pick<BackupJob, "vmIds" | "environmentId">) => Hypervisor | undefined {
   const platform = new Map(environments.map((e) => [e.id, e.hypervisor]));
   const vmEnv = new Map(vms.map((v) => [v.id, v.environmentId]));
-  return (vmId) => platform.get(vmEnv.get(vmId) ?? "");
+  return (job) => platform.get(job.environmentId ?? vmEnv.get(job.vmIds[0]) ?? "");
 }
 
 /**
@@ -156,12 +156,12 @@ export function vmPlatformLookup(
 export function sourceJobProblem(
   job: BackupJob,
   points: RestorePoint[],
-  platformOf?: (vmId: string) => Hypervisor | undefined,
+  platformOf?: (job: BackupJob) => Hypervisor | undefined,
 ): SourceJobProblem | null {
   if (job.type !== "backup") return "notBackup";
   if (job.vmIds.length === 0) return "noVm";
   if (job.vmIds.length > 1) return "severalVms";
-  if (platformOf && !replicatesOn(platformOf(job.vmIds[0]))) return "platform";
+  if (platformOf && !replicatesOn(platformOf(job))) return "platform";
   return sourcePoints(job, points).length ? null : "noPoints";
 }
 

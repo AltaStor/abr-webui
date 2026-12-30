@@ -1059,6 +1059,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         type: input.type,
         description: input.description,
         vmIds: input.vmIds,
+        environmentId: input.environmentId,
         scopeSummary: input.scopeSummary,
         repositoryId: input.repositoryId,
         schedule: input.schedule,

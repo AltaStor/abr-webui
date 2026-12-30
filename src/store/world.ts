@@ -79,8 +79,8 @@ export const useWorldStore = create<WorldState>(() => ({
     driver
       ? driver.actions.createJob(input)
       : Promise.reject(new Error("world not started")),
-  updateJob: (jobId, patch) =>
-    driver?.actions.updateJob(jobId, patch) ?? Promise.resolve(),
+  updateJob: (jobId, patch, opened) =>
+    driver?.actions.updateJob(jobId, patch, opened) ?? Promise.resolve(),
   createConfigBackupJob: (input) =>
     driver?.actions.createConfigBackupJob(input) ?? Promise.reject(new Error("world not started")),
   updateConfigBackupJob: (jobId, patch) =>

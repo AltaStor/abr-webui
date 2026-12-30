@@ -819,7 +819,10 @@
     "selectDisk": "{{owner}} {{disk}} auswählen",
     "showingFirstMachines": "Es werden die ersten {{count}} Maschinen angezeigt – suchen Sie, um die Liste einzugrenzen.",
     "disksSelected_one": "Datenträger ausgewählt",
-    "disksSelected_other": "Datenträger ausgewählt"
+    "disksSelected_other": "Datenträger ausgewählt",
+    "goneHint_one": "Diese VM des Jobs ist nicht mehr im Inventar, ihre Backups schlagen fehl. Entfernen Sie das Häkchen, um sie herauszunehmen.",
+    "goneHint_other": "Diese VMs des Jobs sind nicht mehr im Inventar, ihre Backups schlagen fehl. Entfernen Sie die Häkchen, um sie herauszunehmen.",
+    "notInInventory": "Nicht im Inventar"
   },
   "filescope": {
     "noServers": "Noch keine physischen Server – registrieren Sie zuerst einen im Bestand.",
@@ -893,7 +896,9 @@
       "title": "Neuer Backup-Job",
       "editTitle": "Backup-Job bearbeiten",
       "description": "Wählen Sie, was gesichert werden soll und wo die Backups gespeichert werden, und richten Sie den Zeitplan ein. Passen Sie die vorkonfigurierten Einstellungen bei Bedarf an.",
-      "scopeError": "Wählen Sie mindestens eine VM zum Sichern aus."
+      "scopeError": "Wählen Sie mindestens eine VM zum Sichern aus.",
+      "severalEnvironments": "Ein Job sichert VMs einer Umgebung. Die ausgewählten sind in {{environments}}.",
+      "goneSelected": "Nicht mehr im Inventar: {{names}}. Nehmen Sie sie aus dem Job, um eine andere Auswahl zu speichern."
     },
     "disk": {
       "title": "Neuer Datenträger-Backup-Job",
@@ -920,7 +925,8 @@
       "hourly": "innerhalb der Stunde",
       "every4h": "innerhalb von 4 Stunden",
       "weeklyNoDay": "sobald Sie einen Tag wählen",
-      "manual": "wenn Sie ihn starten"
+      "manual": "wenn Sie ihn starten",
+      "stored": "laut Zeitplan"
     },
     "errors": {
       "name": "Geben Sie dem Job einen Namen.",
@@ -999,7 +1005,8 @@
       "weeklySub_one": "Einmal pro Woche",
       "weeklySub_other": "{{count}} Tage pro Woche",
       "manual": "Nur manuell",
-      "manualSub": "Wenn Sie ihn starten"
+      "manualSub": "Wenn Sie ihn starten",
+      "stored": "Wie jetzt eingestellt"
     },
     "atTime": "Um Uhrzeit",
     "onDays": "An Tagen",

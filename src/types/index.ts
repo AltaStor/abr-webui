@@ -242,16 +242,21 @@ export interface HyperVNetworkAdapter {
   mac: string | null;
 }
 
-export type ScheduleFrequency = "hourly" | "daily" | "weekly" | "custom";
+export type ScheduleFrequency = "hourly" | "periodic" | "daily" | "weekly" | "monthly" | "custom";
 
 export interface Schedule {
   frequency: ScheduleFrequency;
   /** For hourly: run every N hours. */
   everyHours?: number;
-  /** "HH:mm" 24h on the clock of `timezone`, for daily/weekly. */
+  /** For periodic: an interval that is not a whole number of hours. */
+  everyMinutes?: number;
+  /** "HH:mm" 24h on the clock of `timezone`, for daily/weekly/monthly. */
   atTime?: string;
   /** 0 (Sun) – 6 (Sat) for weekly. */
   daysOfWeek?: number[];
+  /** 1–31 for monthly. A month without that day runs on its last day. */
+  dayOfMonth?: number;
+  /** For custom: a cron expression. */
   cron?: string;
   /** The IANA zone `atTime` (or a cron expression) is read in, as the
    *  appliance reports it: never empty from a current appliance, which reports
@@ -593,6 +598,13 @@ export interface BackupJob {
   description?: string;
   /** Resolved VM ids in scope (after selection rules applied). */
   vmIds: string[];
+  /** The environment the VMs of a backup job are in. A VM ID alone does not
+   *  name a VM: two Proxmox VE clusters both have a VM 100. Null for the other
+   *  kinds of jobs. */
+  environmentId?: string | null;
+  /** The names of `vmIds`, in their order, also of VMs that are no longer in
+   *  the inventory. */
+  vmNames?: string[];
   /** Human label of how the scope was defined, e.g. "Tag: production". */
   scopeSummary: string;
   repositoryId: string;

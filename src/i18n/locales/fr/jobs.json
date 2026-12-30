@@ -819,7 +819,10 @@
     "selectDisk": "Sélectionner {{owner}} {{disk}}",
     "showingFirstMachines": "Affichage des {{count}} premières machines — effectuez une recherche pour affiner la liste.",
     "disksSelected_one": "disque sélectionné",
-    "disksSelected_other": "disques sélectionnés"
+    "disksSelected_other": "disques sélectionnés",
+    "goneHint_one": "Cette VM de la tâche n’est plus dans l’inventaire : ses sauvegardes échouent. Décochez-la pour la retirer.",
+    "goneHint_other": "Ces VM de la tâche ne sont plus dans l’inventaire : leurs sauvegardes échouent. Décochez-les pour les retirer.",
+    "notInInventory": "Pas dans l’inventaire"
   },
   "filescope": {
     "noServers": "Aucun serveur physique pour le moment — enregistrez-en un dans l’Inventaire d’abord.",
@@ -893,7 +896,9 @@
       "title": "Nouvelle tâche de sauvegarde",
       "editTitle": "Modifier la tâche de sauvegarde",
       "description": "Choisissez ce qu’il faut sauvegarder et où le stocker, puis configurez la planification. Ajustez les paramètres préconfigurés selon vos besoins.",
-      "scopeError": "Sélectionnez au moins une VM à sauvegarder."
+      "scopeError": "Sélectionnez au moins une VM à sauvegarder.",
+      "severalEnvironments": "Une tâche sauvegarde les VM d’un seul environnement. Celles sélectionnées sont dans {{environments}}.",
+      "goneSelected": "Plus dans l’inventaire : {{names}}. Retirez-les de la tâche pour enregistrer une autre sélection."
     },
     "disk": {
       "title": "Nouvelle tâche de sauvegarde de disque",
@@ -920,7 +925,8 @@
       "hourly": "dans l’heure",
       "every4h": "dans les 4 heures",
       "weeklyNoDay": "dès que vous choisissez un jour",
-      "manual": "quand vous la lancez"
+      "manual": "quand vous la lancez",
+      "stored": "selon la planification"
     },
     "errors": {
       "name": "Donnez un nom à la tâche.",
@@ -999,7 +1005,8 @@
       "weeklySub_one": "Une fois par semaine",
       "weeklySub_other": "{{count}} jours par semaine",
       "manual": "Manuelle seulement",
-      "manualSub": "Quand vous la lancez"
+      "manualSub": "Quand vous la lancez",
+      "stored": "Tel que défini"
     },
     "atTime": "À l’heure",
     "onDays": "Les jours",

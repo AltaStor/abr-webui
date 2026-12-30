@@ -263,6 +263,8 @@ export interface CreateJobInput {
   type: VmJobType;
   description?: string;
   vmIds: string[];
+  /** Backup jobs: the environment the VMs are in. */
+  environmentId?: string | null;
   scopeSummary: string;
   repositoryId: string;
   schedule: Schedule;
@@ -365,7 +367,9 @@ export interface WorldState extends WorldData {
    *  request didn't reach it — the run keeps going and the caller says so. */
   stopSession(sessionId: string): Promise<boolean>;
   createJob(input: CreateJobInput): Promise<BackupJob>;
-  updateJob(jobId: string, patch: JobPatch): Promise<void>;
+  /** Saves what of `patch` differs from `opened`, the job as the form showed
+   *  it (by default, as it is now). */
+  updateJob(jobId: string, patch: JobPatch, opened?: BackupJob): Promise<void>;
   /** A job that stores the appliance's configuration in repositories
    *  (ABR-786). Both reject as the appliance does. */
   createConfigBackupJob(input: ConfigBackupJobInput): Promise<BackupJob>;

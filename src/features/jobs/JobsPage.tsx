@@ -53,7 +53,7 @@ import { useWorldStore } from "@/store/world";
 import type { BackupJob, JobType, Repository, Session, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
-import { sourceJobProblem, vmPlatformLookup } from "@/lib/replication";
+import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
 import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
 import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta } from "./lib";
 import { JobActionsMenu } from "./components/JobActionsMenu";
@@ -188,7 +188,7 @@ export default function JobsPage() {
         ? t("page.addCopyJobNeedsRepo")
         : null;
   // A replica is built from a backup job of one VM that has a restore point.
-  const platformOf = vmPlatformLookup(vms, environments);
+  const platformOf = jobPlatformLookup(vms, environments);
   const addReplicationJobBlockedReason = jobs.some((j) => sourceJobProblem(j, restorePoints, platformOf) === null)
     ? null
     : t("page.addReplicationJobNeedsSource");

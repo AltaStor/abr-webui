@@ -205,6 +205,7 @@ function toJobPatchPayload(patch: JobPatch): Partial<api.CreateJobPayload> {
   if (patch.type !== undefined) out.type = patch.type;
   if (patch.description !== undefined) out.description = patch.description;
   if (patch.vmIds !== undefined) out.vmIds = patch.vmIds;
+  if (patch.environmentId !== undefined) out.environmentId = patch.environmentId;
   if (patch.scopeSummary !== undefined) out.scopeSummary = patch.scopeSummary;
   if (patch.repositoryId !== undefined) out.repositoryId = patch.repositoryId;
   // `manual: true` takes the regular schedule away (schedule: null); a job
@@ -939,8 +940,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       return job;
     },
 
-    updateJob: async (jobId, patch) => {
-      const job = await api.updateJob(jobId, toJobPatchPayload(patch));
+    updateJob: async (jobId, patch, opened) => {
+      const job = await api.updateJob(jobId, toJobPatchPayload(patch), opened);
       if (stopped) return;
       handle.set((s) => ({
         jobs: s.jobs.map((j) => (j.id === jobId ? job : j)),

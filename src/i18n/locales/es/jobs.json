@@ -819,7 +819,10 @@
     "selectDisk": "Seleccionar {{owner}} {{disk}}",
     "showingFirstMachines": "Mostrando las primeras {{count}} máquinas; busca para acotar la lista.",
     "disksSelected_one": "disco seleccionado",
-    "disksSelected_other": "discos seleccionados"
+    "disksSelected_other": "discos seleccionados",
+    "goneHint_one": "Esta VM del trabajo ya no está en el inventario y sus copias fallan. Desmárquela para quitarla.",
+    "goneHint_other": "Estas VM del trabajo ya no están en el inventario y sus copias fallan. Desmárquelas para quitarlas.",
+    "notInInventory": "No está en el inventario"
   },
   "filescope": {
     "noServers": "Aún no hay servidores físicos; registra uno en Inventario primero.",
@@ -893,7 +896,9 @@
       "title": "Nuevo trabajo de copia de seguridad",
       "editTitle": "Editar trabajo de copia de seguridad",
       "description": "Selecciona qué respaldar y dónde almacenar las copias de seguridad, y configura la programación. Ajusta los valores preconfigurados según sea necesario.",
-      "scopeError": "Selecciona al menos una VM que respaldar."
+      "scopeError": "Selecciona al menos una VM que respaldar.",
+      "severalEnvironments": "Un trabajo protege VM de un solo entorno. Las seleccionadas están en {{environments}}.",
+      "goneSelected": "Ya no están en el inventario: {{names}}. Quítelas del trabajo para guardar otra selección."
     },
     "disk": {
       "title": "Nuevo trabajo de copia de seguridad de disco",
@@ -920,7 +925,8 @@
       "hourly": "dentro de la hora",
       "every4h": "dentro de 4 horas",
       "weeklyNoDay": "en cuanto elija un día",
-      "manual": "cuando lo inicie"
+      "manual": "cuando lo inicie",
+      "stored": "según la programación"
     },
     "errors": {
       "name": "Ponle un nombre al trabajo.",
@@ -999,7 +1005,8 @@
       "weeklySub_one": "Una vez por semana",
       "weeklySub_other": "{{count}} días por semana",
       "manual": "Solo manual",
-      "manualSub": "Cuando lo inicie"
+      "manualSub": "Cuando lo inicie",
+      "stored": "Como está ahora"
     },
     "atTime": "A la hora",
     "onDays": "En los días",

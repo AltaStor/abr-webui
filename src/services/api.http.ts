@@ -31,7 +31,6 @@ import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
-import { uniqueVms } from "@/lib/vmSize";
 import { isRestorable } from "@/lib/restore-points";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { CONFIG_BACKUP_KEEP, configBackupScopeSummary } from "@/lib/config-backup";
@@ -937,10 +936,12 @@ function mapSchedule(sched: Dict): Schedule {
       return { frequency: "weekly", atTime: time, daysOfWeek: daysOfWeekOf(sched), ...zone };
     case "periodic": {
       const mins = num(sched.interval_minutes, 60);
-      return { frequency: "hourly", everyHours: Math.max(1, Math.round(mins / 60)), ...zone };
+      return mins % 60 === 0
+        ? { frequency: "hourly", everyHours: mins / 60, ...zone }
+        : { frequency: "periodic", everyMinutes: mins, ...zone };
     }
     case "monthly":
-      return { frequency: "custom", atTime: time, ...zone };
+      return { frequency: "monthly", atTime: time, dayOfMonth: num(sched.day_of_month, 1), ...zone };
     case "cron":
       return { frequency: "custom", cron: str(sched.expression), ...zone };
     default:
@@ -987,8 +988,13 @@ function consistencyOf(value: unknown, reason: unknown): BackupConsistency | nul
   return value === "quiesced" || value === "crash_consistent" ? value : null;
 }
 
-function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Dict): JobOptions {
-  const level = Math.round(num(compressionLevel, DEFAULT_COMPRESSION_LEVEL));
+function mapJobOptions(job: Dict): JobOptions {
+  const params = asDict(job.task_parameters ?? job.backup_options);
+  const encryption = asDict(job.encryption);
+  const level = Math.round(num(job.compression_level, DEFAULT_COMPRESSION_LEVEL));
+  // The job's own value is the one that holds: the server's default differs by
+  // platform, and `task_parameters` names the policy only once somebody set it.
+  const onQuiesceFailure = job.on_quiesce_failure ?? params.on_quiesce_failure;
   return {
     appAware: Boolean(params.app_aware ?? params.application_aware ?? params.quiesce),
     // The job DTO's own `encryption` block is what the appliance actually acts
@@ -996,14 +1002,14 @@ function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Di
     // the key is `encryption_enabled` there — reading a bare `encryption` off
     // task_parameters is what let a job report itself encrypted while its
     // restore points were written in the clear.
-    encryption: Boolean(encryption?.enabled ?? params.encryption_enabled),
+    encryption: Boolean(encryption.enabled ?? params.encryption_enabled),
     compression: Math.min(9, Math.max(0, level)),
     dedup: params.dedup === undefined ? true : Boolean(params.dedup),
     guestConsistency:
       params.hyperv_consistency === "crash" || params.hyperv_consistency === "application"
         ? params.hyperv_consistency
         : undefined,
-    onQuiesceFailure: params.on_quiesce_failure === "crash_consistent" ? "crash_consistent" : "fail",
+    onQuiesceFailure: onQuiesceFailure === "crash_consistent" ? "crash_consistent" : "fail",
     pveUnchangedStoppedVm:
       params.pve_unchanged_stopped_vm === "skip" || params.pve_unchanged_stopped_vm === "full"
         ? params.pve_unchanged_stopped_vm
@@ -1147,6 +1153,8 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     type,
     description: str(job.description) || undefined,
     vmIds,
+    vmNames: strList(job.vm_names),
+    environmentId: strOrNull(inventory.id),
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
@@ -1158,7 +1166,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     activeFullNextRunAt: enabled ? strOrNull(job.active_full_next_run_at) : null,
     syntheticFullNextRunAt: enabled ? strOrNull(job.synthetic_full_next_run_at) : null,
     retention: mapRetention(job),
-    options: mapJobOptions(asDict(job.task_parameters ?? job.backup_options), job.compression_level, asDict(job.encryption)),
+    options: mapJobOptions(job),
     // Switched off wins over a run in flight: the Enable/Disable toggle reads
     // this, and a copy queued behind a closed copy window can keep a disabled
     // job "running" for hours. The run itself still shows as running, and
@@ -2270,6 +2278,8 @@ export interface CreateJobPayload {
   type?: VmJobType;
   description?: string;
   vmIds: string[];
+  /** Backup jobs: the environment the VMs are in. */
+  environmentId?: string | null;
   scopeSummary: string;
   repositoryId: string;
   /** A backup job's regular schedule. On edit, omitted leaves it as it is and
@@ -2303,11 +2313,15 @@ function scheduleToWire(s: Schedule): Dict {
       return {
         schedule_type: "weekly",
         start_time: s.atTime ?? "00:00",
-        weekdays: (s.daysOfWeek ?? [1]).map((d) => DAY_NAMES[d]).filter(Boolean),
+        weekdays: [...(s.daysOfWeek ?? [1])].sort((a, b) => a - b).map((d) => DAY_NAMES[d]).filter(Boolean),
         timezone,
       };
+    case "monthly":
+      return { schedule_type: "monthly", start_time: s.atTime ?? "00:00", day_of_month: s.dayOfMonth ?? 1, timezone };
     case "hourly":
       return { schedule_type: "periodic", interval_minutes: (s.everyHours ?? 1) * 60, timezone };
+    case "periodic":
+      return { schedule_type: "periodic", interval_minutes: s.everyMinutes ?? 60, timezone };
     case "custom":
       return s.cron
         ? { schedule_type: "cron", expression: s.cron, timezone }
@@ -2363,8 +2377,9 @@ function optionsToTaskParams(o: JobOptions): Dict {
     encryption_enabled: o.encryption,
     compression_level: o.compression,
     dedup: o.dedup,
-    on_quiesce_failure: o.onQuiesceFailure ?? "fail",
   };
+  // Left out until somebody chose it: the server's default follows the platform.
+  if (o.onQuiesceFailure) params.on_quiesce_failure = o.onQuiesceFailure;
   // null clears any stored key on the way back off (see
   // _merge_task_parameters), so no stale key outlives the setting.
   if (!o.encryption) params.encryption_key = null;
@@ -2382,36 +2397,11 @@ function optionsToTaskParams(o: JobOptions): Dict {
   return params;
 }
 
-/**
- * The create wizard collects VMs but not an inventory (a VM knows its
- * environment). The orchestrator needs the inventory, so resolve it from the
- * selected VMs via the world store and pass VM names alongside ids.
- */
-function resolveJobScope(vmIds: string[]): { inventoryId: string; vmNames: string[] } {
-  const ids = new Set(vmIds);
-  const selected = useWorldStore.getState().vms.filter((v) => ids.has(v.id));
-  // A VM can be in two environments, an ESXi host and the vCenter that manages
-  // it (ABR-785). The job takes the one that has most of its VMs, the first of
-  // equals, and each VM's name once.
-  const perInventory = new Map<string, number>();
-  for (const vm of selected) perInventory.set(vm.environmentId, (perInventory.get(vm.environmentId) ?? 0) + 1);
-  let inventoryId = "";
-  for (const [id, count] of perInventory)
-    if (count > (perInventory.get(inventoryId) ?? 0)) inventoryId = id;
-  return { inventoryId, vmNames: uniqueVms(selected).map((v) => v.name) };
-}
-
 function createJobBody(payload: Partial<CreateJobPayload>): Dict {
-  const vmIds = payload.vmIds ?? [];
-  const { inventoryId, vmNames } = resolveJobScope(vmIds);
   const body: Dict = {};
   if (payload.name !== undefined) body.name = payload.name;
-  if (vmIds.length) {
-    body.vms = vmIds;
-    body.vm_ids = vmIds;
-    body.vm_names = vmNames;
-  }
-  if (inventoryId) body.inventory_id = inventoryId;
+  if (payload.vmIds?.length) body.vms = payload.vmIds;
+  if (payload.environmentId) body.inventory_id = payload.environmentId;
   if (payload.repositoryId) body.repo_id = payload.repositoryId;
   if (payload.schedule) body.schedule = scheduleToWire(payload.schedule);
   else if (payload.schedule === null) body.schedule = null;
@@ -2531,9 +2521,72 @@ export async function createJob(payload: CreateJobPayload): Promise<BackupJob> {
   return mapJob(created, useWorldStore.getState().sessions);
 }
 
-export async function updateJob(id: string, patch: Partial<CreateJobPayload>): Promise<BackupJob> {
+/** A job's settings as the form would send them if nobody touched it. */
+function payloadOf(job: BackupJob): Partial<CreateJobPayload> {
+  const scheduled = !job.manual && (job.copy?.scheduled ?? job.replication?.scheduled ?? true);
+  const r = job.replication;
+  return {
+    name: job.name,
+    description: job.description,
+    vmIds: job.vmIds,
+    environmentId: job.environmentId,
+    repositoryId: job.repositoryId,
+    schedule: job.manual ? null : scheduled ? job.schedule : undefined,
+    activeFullSchedule: job.activeFullSchedule,
+    syntheticFullSchedule: job.syntheticFullSchedule,
+    retention: job.retention,
+    options: job.options,
+    copy: job.copy,
+    ...(r
+      ? {
+          replication: {
+            sourceJobId: r.sourceJob?.id ?? "",
+            sourceVmId: r.sourceVm?.id,
+            targetEnvironmentId: r.targetEnvironment?.id ?? "",
+            targetHost: r.targetHost ?? "",
+            targetDatastore: r.targetDatastore ?? "",
+            networkMap: r.networkMap,
+            replicaName: r.replicaName,
+            runAfterSource: r.runAfterSource,
+            startPointId: r.startPointId,
+            scheduled: r.scheduled,
+            placementLocked: Boolean(r.replica.vmId),
+          },
+        }
+      : {}),
+  };
+}
+
+/** What of `after` is not in `before`. */
+function changedOnly(before: Dict, after: Dict): Dict {
+  return Object.fromEntries(
+    Object.entries(after).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key])),
+  );
+}
+
+/**
+ * Saves the changes of `patch`, and only those: the server does not take a
+ * setting it already has as "no change". It counts the next run of a schedule
+ * again, looks up every VM it is given in the inventory, and keeps a default
+ * it is sent as the user's choice.
+ *
+ * `opened` is the job as the form showed it. Compared with that, a setting
+ * somebody else changed since is left as they made it.
+ */
+export async function updateJob(id: string, patch: Partial<CreateJobPayload>, opened?: BackupJob): Promise<BackupJob> {
   const current = useWorldStore.getState().jobs.find((j) => j.id === id);
-  const body = jobBodyFor(current?.type ?? patch.type, patch);
+  const shown = opened ?? current;
+  const type = shown?.type ?? patch.type;
+  const before = shown ? jobBodyFor(type, payloadOf(shown)) : {};
+  const after = jobBodyFor(type, patch);
+  const body = changedOnly(before, after);
+  if (body.task_parameters) {
+    body.task_parameters = changedOnly(asDict(before.task_parameters), asDict(after.task_parameters));
+  }
+  // VM 100 of one cluster is not VM 100 of another: with a new environment the
+  // server is always told which VMs are meant.
+  if (body.inventory_id && after.vms) body.vms = after.vms;
+  if (shown && Object.keys(body).length === 0) return current ?? shown;
   // A schedule sent without `enabled` is an enabled one, and the appliance
   // switches the job on with it — so saving any change to a disabled job used
   // to turn it back on. Its schedule goes out as off, the way it is.

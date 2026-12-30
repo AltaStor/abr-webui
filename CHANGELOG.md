@@ -51,6 +51,17 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Smaller texts that came out wrong: the palette shortcut is named as on your keyboard, a VM without an IP address no
   longer ends in a dot, a Debian guest is named in Browse files, and a synthetic full that is refused no longer says
   that it merges restore points.
+- Saving a job sends the server only what was changed. Renaming a job could move it to another environment, bring back a
+  changed quiescing fallback, or fail because one of its VMs is gone.
+- The job form keeps a schedule it cannot edit (every 15 minutes, every 6 hours, monthly, cron) as it is, and shows it as
+  the choice "As set now". It opened as daily or hourly, and saving any change to the job replaced it. The jobs list
+  names such schedules by their real interval or day.
+- The job form shows the job's own setting for a VM that cannot be quiesced. For a Hyper-V job it showed "fail" while the
+  server used "crash-consistent", and saved that.
+- A VM of a job that is no longer in the inventory is listed in the job form, marked, and can be taken out. It was
+  dropped without a word.
+- The VMs of a job come from one environment, and the form says so when more are ticked. It took the environment most of
+  them were in and left the others out of the job.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

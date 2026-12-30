@@ -83,6 +83,12 @@ export function scheduleLabel(schedule: Schedule, disabled = false): string {
       const n = schedule.everyHours ?? 1;
       return i18n.t("jobs:schedule.hourly", { count: n });
     }
+    case "periodic":
+      return i18n.t("jobs:schedule.everyMinutes", { count: schedule.everyMinutes ?? 60 });
+    case "monthly":
+      return zonedLabel("jobs:schedule.monthly", schedule.atTime ?? "00:00", schedule.timezone, {
+        dayOfMonth: schedule.dayOfMonth ?? 1,
+      });
     case "weekly": {
       const days = [...(schedule.daysOfWeek ?? [])].sort((a, b) => a - b);
       const time = schedule.atTime ?? "01:00";
