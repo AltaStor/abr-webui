@@ -102,6 +102,10 @@ and can be overridden with `PORT`.
 Both servers listen on this machine only. To open one from another device, start
 it with `npm run dev -- --host` (or `npm run preview -- --host`).
 
+The demo world, with invented data and no backup server, opens at
+`https://localhost:3000/?world=sim`. A production build leaves it out;
+`ABR_DEMO_WORLD=1 npm run build` makes one that has it.
+
 ## Scripts
 
 | Command | Description |

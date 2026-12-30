@@ -16,8 +16,6 @@
     "createJob": "Crear trabajo de copia",
     "switchToLight": "Cambiar al modo claro",
     "switchToDark": "Cambiar al modo oscuro",
-    "connectLive": "Conectar con el servidor de copias en vivo",
-    "switchDemo": "Cambiar a la simulación de demostración",
     "currentLanguage": "En uso",
     "runJobLabel": "Ejecutar · {{name}}",
     "started": "«{{name}}» iniciado",
@@ -33,13 +31,10 @@
     "signOutToast": "Este es un prototipo de front-end: no hay ninguna sesión real que cerrar.",
     "navigation": "Navegación",
     "navigationMenu": "Menú de navegación principal",
-    "demoData": "Datos de demostración",
-    "demoDataTip": "Mostrando el entorno de demostración integrado. {{shortcut}} → «Conectar con el servidor de copias en vivo» para cambiar.",
     "reconnecting": "Reconectando…",
     "reconnectingTip": "Se perdió el flujo de eventos del servidor de copias: reconectando.",
-    "demoSimulation": "Simulación de demostración",
-    "liveAppliance": "Servidor de copias en vivo",
-    "role": "Rol: {{role}}"
+    "role": "Rol: {{role}}",
+    "demoAccount": "Usuario de demostración"
   },
   "notifications": {
     "aria": "Notificaciones",
@@ -98,5 +93,14 @@
       "keepWorking": "Seguir trabajando",
       "signInAgain": "Volver a iniciar sesión ahora"
     }
+  },
+  "demoBanner": {
+    "title": "Datos de demostración.",
+    "body": "Todo lo que aparece en estas páginas es inventado. No hay ningún servidor de copias conectado y nada de esto está protegido."
+  },
+  "unreachable": {
+    "title": "El servidor de copias no responde",
+    "body": "La consola no recibió respuesta de {{address}}. Compruebe que el servidor está encendido, que su servicio de copias funciona y que su red llega hasta él.",
+    "retrying": "Reintentando. Esta página se abrirá en cuanto el servidor responda."
   }
 }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 
 import { apiErrorMessage, getSession, isCertificateRefusal } from "@/services/api.http";
-import { setWorldMode, stopWorld, useWorldStore } from "@/store/world";
+import { startWorld, stopWorld, useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
 import { FakeServer, refusal } from "../../test/server.ts";
 
@@ -15,7 +15,7 @@ let server: FakeServer;
 
 before(async () => {
   server = new FakeServer();
-  await setWorldMode("live");
+  await startWorld();
 });
 beforeEach(() => {
   server.answers.clear();

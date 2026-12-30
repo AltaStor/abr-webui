@@ -20,7 +20,7 @@ import { savedIdleTimeout } from "@/lib/idle-timeout";
 import { useWorldStore } from "@/store/world";
 import { AuthFailureNotice, AuthLayout, SignedOutNotice } from "./components/AuthLayout";
 import { sessionDurationLabel } from "@/lib/session";
-import { DEMO_PASSWORD } from "@/mock/auth";
+import { demo } from "@/store/demo";
 import { authFailureKey, classifyLoginError } from "./authFailure";
 
 export default function LoginPage() {
@@ -190,14 +190,11 @@ export default function LoginPage() {
   return (
     <AuthLayout title={t("login.title")} subtitle={t("login.subtitle")}>
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        {/* The demo simulation answers this form itself and accepts any
-            username, so the one thing a visitor cannot guess is the password.
-            Never rendered against a live appliance. */}
-        {mode !== "live" && (
+        {/* The demo world answers this form itself and takes any username, so
+            the password is all a visitor cannot guess. */}
+        {mode === "sim" && demo && (
           <p className="border border-border bg-muted/25 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-            Demo environment — any username works (e.g.{" "}
-            <span className="font-mono">henry.morgan@altastor.com</span>) with the password{" "}
-            <span className="font-mono">{DEMO_PASSWORD}</span>.
+            {t("login.demoHint", { password: demo.password })}
           </p>
         )}
 

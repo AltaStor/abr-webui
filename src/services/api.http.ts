@@ -393,7 +393,13 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
     authToken = null;
     unauthorizedHandler?.();
   }
-  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null));
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => null);
+    // The server says what went wrong with every error status. A 5xx without
+    // that is from a proxy in front of a server that did not answer.
+    if (res.status >= 500 && body === null) throw new Error(`no answer from the server (HTTP ${res.status})`);
+    throw new ApiError(res.status, body);
+  }
   return res;
 }
 
@@ -4534,9 +4540,7 @@ export async function refreshEnvironment(
  * its API version compatible with this console".
  *
  * Used on the sign-in screen, where there is no session and so no data the
- * console is allowed to fetch — but where reachability still has to be settled,
- * because an unreachable appliance is what sends the console to the demo world
- * (and a demo world is the only place the sign-in form can be answered at all).
+ * console is allowed to fetch: a form that no server would answer is not shown.
  *
  * A 401 is a SUCCESSFUL probe: the appliance answered, it just doesn't know
  * this caller. `checkApiVersion` reads the version header off that same 401

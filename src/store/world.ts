@@ -2,25 +2,15 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 /**
- * The world store — one zustand store, two swappable drivers:
+ * The world store — one zustand store, filled by a driver:
  *
- *  - "live" (default): the console is a client of the AltaStor appliance
- *    control plane (server/ on :4980) — REST hydration + SSE freshness.
- *  - "sim": the original in-browser demo world (seeded data + 1.2 s tick),
- *    kept for demos and as the automatic fallback when no appliance answers.
- *
- * Mode selection: `?world=sim|live` in the URL (persisted), else
- * localStorage, else "live". A failed first hydrate in live mode falls back
- * to sim for the session without persisting the preference — the next load
- * tries the appliance again.
+ *  - "live": the console of a backup server, read over its REST API.
+ *  - "sim": the demo world, with invented data. Only a build that has it (see
+ *    `__DEMO_WORLD__` in vite.config.ts) opens it, for a visit that asks for it
+ *    with `?world=sim`. Nothing else leads there, and it is not remembered.
  */
 import { create } from "zustand";
-import { toast } from "sonner";
-import i18n from "@/i18n";
-import { apiErrorMessage, isVersionMismatchError } from "@/services/api.http";
-import { paletteShortcut } from "@/lib/utils";
 import { createLiveDriver } from "./world.live";
-import { createSimDriver } from "./world.sim";
 import { roleRef, usePermissionsStore } from "./permissions";
 import {
   EMPTY_WORLD,
@@ -35,7 +25,8 @@ import {
 
 export type { CreateJobInput, JobDeleteOutcome, JobPatch, RestoreInput, RunOutcome, WorldMode } from "./world.types";
 
-const STORAGE_KEY = "basalt.world-mode";
+/** Where earlier versions remembered the demo world. */
+const OLD_MODE_KEY = "basalt.world-mode";
 
 /** The harmless no-op every repository write resolves with before a driver is
  *  running — same shape as a real rejection, so callers need no special case. */
@@ -47,16 +38,13 @@ const NO_WORLD_WRITE: RepositoryWriteResult = {
 
 const NO_WORLD_CONFIG_BACKUP = { ok: false as const, message: "world not started", code: null };
 
-function resolveInitialMode(): WorldMode {
-  const fromUrl = new URLSearchParams(window.location.search).get("world");
-  if (fromUrl === "sim" || fromUrl === "live") {
-    localStorage.setItem(STORAGE_KEY, fromUrl);
-    return fromUrl;
-  }
-  return localStorage.getItem(STORAGE_KEY) === "sim" ? "sim" : "live";
+function askedMode(): WorldMode {
+  localStorage.removeItem(OLD_MODE_KEY);
+  return __DEMO_WORLD__ && new URLSearchParams(window.location.search).get("world") === "sim" ? "sim" : "live";
 }
 
 let driver: WorldDriver | null = null;
+let started: Promise<void> | null = null;
 /** The starts of jobs the server has not answered yet, by job. */
 const starting = new Map<string, Promise<RunOutcome>>();
 
@@ -86,6 +74,7 @@ export const useWorldStore = create<WorldState>(() => ({
   mode: "live",
   connected: false,
   ready: false,
+  unanswered: false,
   repositoriesReady: false,
   apiVersionError: null,
   startingJobIds: [],
@@ -235,84 +224,45 @@ const handle: WorldHandle = {
   get: () => useWorldStore.getState(),
 };
 
-async function activate(mode: WorldMode, allowFallback: boolean): Promise<void> {
+async function activate(mode: WorldMode): Promise<void> {
   const gen = ++generation;
   driver?.stop();
   driver = null;
+  let createDriver = createLiveDriver;
+  if (__DEMO_WORLD__ && mode === "sim") {
+    createDriver = (await import("./world.sim")).createSimDriver;
+    if (gen !== generation) return;
+  }
   useWorldStore.setState({
     ...EMPTY_WORLD,
     liveLogs: {},
     mode,
     connected: false,
     ready: false,
+    unanswered: false,
     repositoriesReady: false,
     apiVersionError: null,
   });
   // The demo world has nothing to protect: every action is offered there. The
-  // live driver asks the appliance what the signed-in role allows.
+  // live driver asks the server what the signed-in role allows.
   if (mode === "sim") usePermissionsStore.getState().setGrants(null, roleRef("administrator"));
-  const next = mode === "live" ? createLiveDriver(handle) : createSimDriver(handle);
+  const next = createDriver(handle);
   driver = next;
-  try {
-    await next.start();
-  } catch (err) {
-    // A hung live hydrate can reject long after the user already switched
-    // worlds — a stale continuation must not reset the world they're using.
-    if (gen !== generation) return;
-    if (isVersionMismatchError(err)) {
-      // Not a reachability problem — retrying or falling back to the demo
-      // world would hide a real console/appliance mismatch behind fake data
-      // that looks like it's working. Surface it as a standing condition
-      // instead (see the banner in Providers.tsx) and leave the world empty.
-      useWorldStore.setState({
-        apiVersionError:
-          apiErrorMessage(err) ?? "The console and server API versions are incompatible.",
-      });
-      if (allowFallback) return; // boot: best-effort, the banner already reports it
-      throw err; // explicit switch: let the caller know it didn't take
-    }
-    if (mode === "live" && allowFallback) {
-      console.warn("[world] backup server unreachable — falling back to demo simulation:", err);
-      toast.info(i18n.t("domain:worldMode.unreachable.title"), {
-        description: i18n.t("domain:worldMode.unreachable.description", { shortcut: paletteShortcut() }),
-        duration: 8000,
-      });
-      await activate("sim", false);
-      return;
-    }
-    throw err;
-  }
+  await next.start();
 }
 
-/** Boot the world (Providers calls this once). Safe to call repeatedly. */
-export function startWorld(): void {
-  if (driver) return;
-  void activate(resolveInitialMode(), true);
-}
-
-/**
- * Explicit mode switch (command palette). Persists the preference. Unlike
- * boot, an explicit switch to live REJECTS when the appliance is unreachable
- * (no silent fallback) so the caller can tell the user the truth — a silent
- * fallback here produced a false "Connected" toast over the demo world.
- */
-export async function setWorldMode(mode: WorldMode): Promise<void> {
-  const s = useWorldStore.getState();
-  if (s.mode === mode && s.ready) return;
-  localStorage.setItem(STORAGE_KEY, mode);
-  try {
-    await activate(mode, false);
-  } catch (err) {
-    // Leave a working world behind — but only if a newer activation hasn't
-    // already produced one (ready implies someone else succeeded meanwhile).
-    if (!useWorldStore.getState().ready) await activate("sim", false);
-    throw err;
-  }
+/** Starts the world (Providers calls this once), and resolves when its first
+ *  data is there or could not be read. Safe to call repeatedly. */
+export function startWorld(): Promise<void> {
+  started ??= activate(askedMode());
+  return started;
 }
 
 export function stopWorld(): void {
+  generation += 1;
   driver?.stop();
   driver = null;
+  started = null;
 }
 
 /**
@@ -324,14 +274,8 @@ export function stopWorld(): void {
  */
 export function refreshWorld(): void {
   if (useWorldStore.getState().mode !== "live") return;
-  void activate("live", false).catch(() => {
-    /* a real outage here surfaces via `connected`/toasts as usual */
-  });
+  void activate("live");
 }
-
-/* Back-compat aliases for the pre-driver API. */
-export const startSimulation = startWorld;
-export const stopSimulation = stopWorld;
 
 /* Dev-only escape hatch for debugging the world from the browser console. */
 if (import.meta.env.DEV) {

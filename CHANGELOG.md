@@ -79,6 +79,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A paused VM is shown as paused, and a saved one of Hyper-V as suspended. Both were shown as powered off.
 - A rebuild from a repository is listed in Activity by its name. One that ended with warnings was shown as a queued
   backup without a job.
+- A server that does not answer no longer opens the demo world with invented VMs and backups. The console says that the
+  server does not answer, keeps trying, and opens the page when it does.
+- The menus no longer switch to the demo world, and the address `?world=sim` opens it only in a build made for it. A
+  browser that once opened it kept coming back to it. The demo world says on every page that its data is invented.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

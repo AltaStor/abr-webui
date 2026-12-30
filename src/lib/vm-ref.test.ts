@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
-import { setWorldMode, stopWorld, useWorldStore } from "@/store/world";
+import { startWorld, stopWorld, useWorldStore } from "@/store/world";
 import type { VM } from "@/types";
 import { FakeServer } from "../../test/server.ts";
 import { jobCoversVm } from "./backup-copy";
@@ -13,7 +13,7 @@ import { findVm, isPointOf } from "./vm-ref";
 
 before(async () => {
   new FakeServer();
-  await setWorldMode("live");
+  await startWorld();
 });
 after(stopWorld);
 

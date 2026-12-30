@@ -30,7 +30,6 @@ import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
 import { useCan, useCanAny } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
-import { switchWorldMode } from "@/lib/worldMode";
 import { vmPath } from "@/lib/vm-ref";
 import { findVms, matchesSearch, vmSearchText } from "@/lib/vm-search";
 import { toast } from "@/components/ui/sonner";
@@ -47,7 +46,6 @@ export function CommandPalette() {
   const jobs = useWorldStore((s) => s.jobs);
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
-  const mode = useWorldStore((s) => s.mode);
   const canCreateJob = useCan("job.create");
   const canStartJob = useCan("job.start");
   const canSeeJobs = useCanAny("job.view", "backup.view");
@@ -120,11 +118,6 @@ export function CommandPalette() {
     setLanguage({ language: code });
   };
 
-  const onSwitchWorld = async () => {
-    setCommandOpen(false);
-    await switchWorldMode();
-  };
-
   return (
     <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
       <DialogContent className="max-w-xl gap-0 overflow-hidden p-0" hideClose lightDismiss>
@@ -175,12 +168,6 @@ export function CommandPalette() {
                 }}
                 icon={theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 label={theme === "dark" ? t("cmdPalette.switchToLight") : t("cmdPalette.switchToDark")}
-              />
-              <Item
-                value={`${mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")} world mode demo simulation live server appliance`}
-                onSelect={() => void onSwitchWorld()}
-                icon={mode === "sim" ? <Server className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                label={mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")}
               />
             </Command.Group>
 

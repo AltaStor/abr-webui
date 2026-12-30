@@ -9,6 +9,7 @@
  */
 
 import { ApiError } from "@/services/api.http";
+import { HISTORY_RANGES } from "@/lib/history-ranges";
 import type {
   HistoryLimits,
   HistoryLimitsPatch,
@@ -17,18 +18,12 @@ import type {
   Session,
 } from "@/types";
 
-/** The appliance's defaults and ranges (`history_retention.DEFAULTS`/`RANGES`). */
+/** The server's defaults (`history_retention.DEFAULTS`). */
 export const HISTORY_DEFAULTS: HistoryLimits = {
   sessionDays: 90,
   sessionCount: 10_000,
   auditDays: 365,
   auditCount: 500_000,
-};
-export const HISTORY_RANGES: Record<keyof HistoryLimits, readonly [number, number]> = {
-  sessionDays: [7, 3650],
-  sessionCount: [1_000, 100_000],
-  auditDays: [30, 3650],
-  auditCount: [10_000, 10_000_000],
 };
 const WIRE: Record<keyof HistoryLimits, string> = {
   sessionDays: "session_days",

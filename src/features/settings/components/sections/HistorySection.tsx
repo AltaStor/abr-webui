@@ -25,7 +25,7 @@ import { apiErrorMessage, historyErrorFields } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { HistoryCollection, HistoryLimits, HistoryLimitsPatch, HistorySettings } from "@/types";
-import { HISTORY_RANGES } from "@/mock/history";
+import { HISTORY_RANGES } from "@/lib/history-ranges";
 import { historyQueryKey, useHistorySettings } from "../../history";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";

@@ -354,8 +354,10 @@ export interface WorldState extends WorldData {
   tickCount: number;
 
   mode: WorldMode;
-  /** Live: appliance reachable (SSE open). Sim: always true. */
+  /** The server answered the last time it was asked. The demo world: always. */
   connected: boolean;
+  /** The server was asked and did not answer; false until it was asked. */
+  unanswered: boolean;
   /** First data load finished (sim: immediately on start), but for the
    *  repositories: see `repositoriesReady`. */
   ready: boolean;

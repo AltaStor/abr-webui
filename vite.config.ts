@@ -109,6 +109,7 @@ export default defineConfig(({ command }) => {
       __ABR_API_MAJOR__: JSON.stringify(Number(apiverValues.ABR_API_MAJOR)),
       __ABR_API_MINOR__: JSON.stringify(Number(apiverValues.ABR_API_MINOR)),
       __ABR_WEBUI_BUILD__: JSON.stringify(webuiBuild()),
+      __DEMO_WORLD__: JSON.stringify(command === "serve" || process.env.ABR_DEMO_WORLD === "1"),
     },
     resolve: {
       alias: {

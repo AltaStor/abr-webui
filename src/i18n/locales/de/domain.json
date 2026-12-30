@@ -85,24 +85,6 @@
     },
     "selfContainedNote": "Jeder Punkt ist die ganze VM im damaligen Zustand. Um einen inkrementellen wiederherzustellen, liest AltaStor auch das vollständige Backup davor und die inkrementellen dazwischen."
   },
-  "worldMode": {
-    "live": {
-      "title": "Mit der Live-Server verbunden",
-      "description": "Sie sehen jetzt das echte Backend."
-    },
-    "sim": {
-      "title": "Zur Demo-Simulation gewechselt",
-      "description": "In sich abgeschlossene Demodaten — der Backup-Server bleibt unberührt."
-    },
-    "error": {
-      "title": "Backup-Server konnte nicht erreicht werden",
-      "description": "Prüfen Sie, ob der Backup-Server eingeschaltet und im Netzwerk erreichbar ist, und versuchen Sie es erneut."
-    },
-    "unreachable": {
-      "title": "Backup-Server nicht erreichbar — Demodaten werden angezeigt",
-      "description": "Alles unten ist ein in sich abgeschlossenes Beispiel, nicht Ihre Systeme. Prüfen Sie, ob der Backup-Server eingeschaltet und erreichbar ist, und laden Sie neu. {{shortcut}} → „Mit Live-Server verbinden“ versucht es erneut."
-    }
-  },
   "consistency": {
     "quiesced": "Stillgelegt",
     "crash_consistent": "Absturzkonsistent",

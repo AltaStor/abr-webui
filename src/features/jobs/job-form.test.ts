@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 
-import { setWorldMode, stopWorld, useWorldStore } from "@/store/world";
+import { startWorld, stopWorld, useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
 import { FakeServer, type Dict } from "../../../test/server.ts";
 import { copySettingsOf, formOf, jobPatch, jobScope, type FormExtras, type FormState, type JobTypeChoice } from "./job-form";
@@ -15,7 +15,7 @@ let server: FakeServer;
 
 before(async () => {
   server = new FakeServer();
-  await setWorldMode("live");
+  await startWorld();
 });
 after(stopWorld);
 

@@ -7,14 +7,15 @@
  * and the appliance's refusals.
  */
 import { apiErrorCode, apiErrorDetails, apiErrorMessage, flrHttp } from "@/services/api.http";
-import { flrSim } from "@/store/flr.sim";
+import { demo } from "@/store/demo";
 import { useWorldStore } from "@/store/world";
 import { formatStorage } from "@/lib/format";
 import type { FileItem, FileSession, FileVolume, FlrClient } from "@/types/flr";
 
 /** The appliance's file-level restore, or the demo world's. */
 export function useFlr(): FlrClient {
-  return useWorldStore((s) => s.mode) === "sim" ? flrSim : flrHttp;
+  const inDemo = useWorldStore((s) => s.mode) === "sim";
+  return (inDemo && demo?.flr) || flrHttp;
 }
 
 /** Where the file browser of a session lives: a reload or a link returns to it while it is open. */

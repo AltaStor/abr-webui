@@ -519,6 +519,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         liveLogs,
         mode: "live" as const,
         connected: !repositoriesFailed,
+        unanswered: false,
         ready: true,
         revision: s.revision + 1,
       };
@@ -810,78 +811,43 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     }
   };
 
+  /** One turn of the poll, and the first load. Signed out there is nothing to
+   *  read, as every endpoint but /auth/* wants a session: then it only asks
+   *  whether the server is there, until it has been. Signing in starts the
+   *  driver anew (see store/auth.ts). It never rejects. */
+  const load = async (background: boolean): Promise<void> => {
+    try {
+      if (api.hasAuthSession()) {
+        await runHydrate(background);
+      } else if (!handle.get().ready) {
+        await api.probeAppliance();
+        if (!stopped) handle.set({ ready: true, connected: true, unanswered: false });
+      }
+    } catch (err) {
+      if (stopped) return;
+      // Any status can carry this one, so it is tested before the 401.
+      if (api.isVersionMismatchError(err)) {
+        // Nothing can be read until one side is updated: a standing condition,
+        // shown by the banner in providers.tsx.
+        stop();
+        handle.set({
+          apiVersionError: api.apiErrorMessage(err) ?? "The console and server API versions are incompatible.",
+        });
+      } else if (err instanceof api.ApiError && err.status === 401) {
+        // The server answered, it only does not know this session (any more):
+        // AppShell leads to /login.
+        handle.set({ ready: true, connected: true, unanswered: false });
+      } else {
+        handle.set({ connected: false, unanswered: !(err instanceof api.ApiError) });
+      }
+    }
+  };
+
   const start = async (): Promise<void> => {
     stopped = false;
-
-    /* Signed out there is nothing this driver is allowed to fetch: every
-     * endpoint but /auth/* is behind `require_session`, so a hydrate is twelve
-     * parallel requests that all come back 401. Running that on the poll's
-     * cadence is what filled the network log with GET /sessions while the
-     * operator sat on the sign-in form doing nothing.
-     *
-     * The poll keeps ticking — it is how the driver notices a session appearing
-     * — it just does not fetch until there is one. (Sign-in also forces an
-     * immediate re-activation, see store/auth.ts, so it is never the poll the
-     * operator waits on.) */
-    const hydrateIfAuthenticated = (): void => {
-      if (!api.hasAuthSession()) return;
-      runHydrate(true).catch(() => {
-        if (!stopped) handle.set({ connected: false });
-      });
-    };
-
-    unsubscribe ??= api.subscribeEvents(
-      onEvent,
-      () => {
-        // Every (re)connect rehydrates in full: the stream is stateless, so
-        // this is how missed events are recovered and `connected` flips back.
-        hydrateIfAuthenticated();
-      },
-      () => {
-        // Stream dropped (appliance down / network). EventSource retries on
-        // its own; surface the outage now — a silent stream means no fetches,
-        // so nothing else would ever flip `connected` off.
-        if (!stopped && handle.get().connected) handle.set({ connected: false });
-      },
-    );
-    try {
-      if (!api.hasAuthSession()) {
-        // No session, so no world to load — but reachability still has to be
-        // settled, because an unreachable appliance is what makes the facade
-        // fall back to the demo simulation, and the demo world is the only one
-        // whose sign-in form can be answered without an appliance. One request,
-        // not a hydrate, and not repeated: the poll above stays quiet until a
-        // session exists.
-        await api.probeAppliance();
-        if (!stopped) handle.set({ ready: true, connected: true });
-        return;
-      }
-      // Don't wait for onOpen — if the appliance is down, EventSource retries
-      // silently forever; this direct hydrate is the reject-fast path.
-      await runHydrate();
-    } catch (err) {
-      if (api.isVersionMismatchError(err)) {
-        // Incompatible major API version — this can surface with any HTTP
-        // status (whichever response happened to win the one-shot check),
-        // so it must be tested before the 401 branch below or it risks being
-        // mistaken for an ordinary "please sign in" case and shown no error.
-        stop();
-        throw err;
-      }
-      if (err instanceof api.ApiError && err.status === 401) {
-        // The appliance answered — it just doesn't recognize this session
-        // (no/expired token). That's not "unreachable": don't fall back to
-        // the demo simulation and mask a real console behind fake data.
-        // AppShell's auth gate sends the visitor to /login; the poller above
-        // keeps retrying on its own cadence and will populate real data the
-        // moment a session exists (login() also forces an immediate refresh
-        // — see store/auth.ts — so this doesn't have to be fast).
-        if (!stopped) handle.set({ ready: true, connected: true });
-        return;
-      }
-      stop(); // facade falls back to sim
-      throw err;
-    }
+    const loading = load(false);
+    unsubscribe ??= api.subscribeEvents(onEvent, () => void load(true));
+    await loading;
   };
 
   /* ------------------------------- actions ------------------------------ */

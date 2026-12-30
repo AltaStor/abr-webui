@@ -9,6 +9,7 @@ import { AlertTriangle } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { ServerUnreachableGate } from "@/components/layout/ServerUnreachable";
 import { queryClient } from "@/lib/query";
 import { startWorld, useWorldStore } from "@/store/world";
 
@@ -69,7 +70,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         queryClient.invalidateQueries();
       }
     });
-    startWorld();
+    void startWorld();
     return unsub;
   }, []);
 
@@ -79,7 +80,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <TooltipProvider delayDuration={200} skipDelayDuration={300}>
           <ApiVersionBanner />
-          {children}
+          <ServerUnreachableGate>{children}</ServerUnreachableGate>
           <Toaster />
         </TooltipProvider>
       </MotionConfig>

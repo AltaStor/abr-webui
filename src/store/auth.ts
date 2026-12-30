@@ -41,7 +41,7 @@ import {
 } from "@/services/api.http";
 import { refreshWorld, useWorldStore } from "@/store/world";
 import { roleRef, usePermissionsStore } from "@/store/permissions";
-import { DemoCredentialsError, simLogin } from "@/mock/auth";
+import { demo } from "@/store/demo";
 import { idleTimeoutFromExpiry } from "@/lib/idle-timeout";
 
 const STORAGE_KEY = "basalt.session";
@@ -199,27 +199,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (name, password, durationSeconds, secondFactor) => {
     set({ pending: true, error: null });
     try {
-      /* The demo simulation has no backend to authenticate against, so it
-       * answers the form itself — see @/mock/auth. Branching here rather than
-       * inside `loginHttp` keeps the HTTP layer a pure client of the appliance,
-       * and means the sim exercises the same store, the same session shape and
-       * the same failure copy the live path does. */
-      const result =
-        useWorldStore.getState().mode === "live"
-          ? await loginHttp(name.trim(), password, durationSeconds, secondFactor)
-          : simLogin(name, password, durationSeconds);
+      // The demo world has no server to ask, so it answers the form itself.
+      const inDemo = useWorldStore.getState().mode === "sim" && demo;
+      const result = inDemo
+        ? inDemo.signIn(name, password, durationSeconds)
+        : await loginHttp(name.trim(), password, durationSeconds, secondFactor);
       setAuthToken(result.token);
       usePermissionsStore.getState().setGrants(result.permissions, roleRef(result.user.role));
       // Asked for, or the appliance's default, which only the expiry tells.
       const idleTimeoutSec = durationSeconds ?? idleTimeoutFromExpiry(result, serverNow());
-      writeStoredSession({
-        token: result.token,
-        expiresAt: result.expiresAt,
-        absoluteExpiresAt: result.absoluteExpiresAt,
-        idleTimeoutSec,
-        user: result.user,
-        permissions: result.permissions,
-      });
+      // A demo session is over with the visit, as the demo world is: a server
+      // would refuse its token.
+      if (!inDemo)
+        writeStoredSession({
+          token: result.token,
+          expiresAt: result.expiresAt,
+          absoluteExpiresAt: result.absoluteExpiresAt,
+          idleTimeoutSec,
+          user: result.user,
+          permissions: result.permissions,
+        });
       writeSignOutNotice(null);
       set({
         status: "signed-in",
@@ -245,14 +244,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ pending: false, error: null, totpRequired: true });
         return false;
       }
-      /* `apiErrorMessage` only speaks ApiError, so the sim's refusal would
-       * otherwise fall through to the unreachable literal and blame the network
-       * for a mistyped password. Its message is the sentence the appliance
-       * sends, so `classifyLoginError` lands on the same "credentials" copy. */
-      const demoRefusal = err instanceof DemoCredentialsError ? err.message : null;
       set({
         pending: false,
-        error: apiErrorMessage(err) ?? demoRefusal ?? "Couldn't reach the backup server. Try again.",
+        error: apiErrorMessage(err) ?? "Couldn't reach the backup server. Try again.",
       });
       return false;
     }

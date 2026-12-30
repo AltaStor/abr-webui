@@ -65,6 +65,7 @@ const version = Object.fromEntries(
 globalThis.__ABR_API_MAJOR__ = Number(version.ABR_API_MAJOR);
 globalThis.__ABR_API_MINOR__ = Number(version.ABR_API_MINOR);
 globalThis.__ABR_WEBUI_BUILD__ = "test";
+globalThis.__DEMO_WORLD__ = false;
 globalThis.__VITE_ENV__ = { DEV: false, PROD: true, MODE: "test" };
 globalThis.__VITE_GLOB__ = (from, pattern) => {
   const directory = path.resolve(path.dirname(fileURLToPath(from)), path.dirname(pattern));

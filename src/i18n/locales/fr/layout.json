@@ -16,8 +16,6 @@
     "createJob": "Créer une tâche de sauvegarde",
     "switchToLight": "Passer au mode clair",
     "switchToDark": "Passer au mode sombre",
-    "connectLive": "Se connecter au serveur de sauvegarde en direct",
-    "switchDemo": "Passer à la simulation de démonstration",
     "currentLanguage": "Utilisée",
     "runJobLabel": "Exécuter · {{name}}",
     "started": "« {{name}} » démarré",
@@ -33,13 +31,10 @@
     "signOutToast": "Ceci est un prototype front-end — aucune session réelle dont se déconnecter.",
     "navigation": "Navigation",
     "navigationMenu": "Menu de navigation principal",
-    "demoData": "Données de démonstration",
-    "demoDataTip": "Affichage de l’environnement de démonstration intégré. {{shortcut}} → « Se connecter au serveur de sauvegarde en direct » pour changer.",
     "reconnecting": "Reconnexion…",
     "reconnectingTip": "Le flux d’événements du serveur de sauvegarde est interrompu — reconnexion en cours.",
-    "demoSimulation": "Simulation de démonstration",
-    "liveAppliance": "Serveur de sauvegarde en direct",
-    "role": "Rôle : {{role}}"
+    "role": "Rôle : {{role}}",
+    "demoAccount": "Utilisateur de démonstration"
   },
   "notifications": {
     "aria": "Notifications",
@@ -98,5 +93,14 @@
       "keepWorking": "Continuer",
       "signInAgain": "Se reconnecter maintenant"
     }
+  },
+  "demoBanner": {
+    "title": "Données de démonstration.",
+    "body": "Tout ce qui figure sur ces pages est inventé. Aucun serveur de sauvegarde n’est connecté et rien n’est protégé ici."
+  },
+  "unreachable": {
+    "title": "Le serveur de sauvegarde ne répond pas",
+    "body": "La console n’a reçu aucune réponse de {{address}}. Vérifiez que le serveur est sous tension, que son service de sauvegarde fonctionne et que votre réseau y accède.",
+    "retrying": "Nouvelle tentative en cours. Cette page s’ouvrira dès que le serveur répondra."
   }
 }

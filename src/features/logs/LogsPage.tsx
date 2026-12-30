@@ -18,7 +18,8 @@ import { qk } from "@/lib/query";
 import { apiErrorMessage, getSupportBundle, inBackground, listSystemLog, type SystemLogRow } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
-import { buildLiveSystemLog, buildLogsWorld } from "./mock";
+import { demo } from "@/store/demo";
+import { derivedSystemLog } from "./derived";
 import type { SystemLogEntry } from "./types";
 import { SystemLogTab } from "./components/SystemLogTab";
 import { AuditLogTab } from "./components/AuditLogTab";
@@ -37,6 +38,8 @@ const SYSTEM_LOG_LIMIT = 1000;
  *  the operator reloading it. */
 const SYSTEM_LOG_REFRESH_MS = 15_000;
 
+const NO_LINES: SystemLogEntry[] = [];
+
 /** Server log line → the entry shape the log view and the exports speak. */
 function toSystemEntry(row: SystemLogRow): SystemLogEntry {
   return { id: row.id, ts: row.ts, level: row.level, source: row.source, message: row.message };
@@ -48,7 +51,6 @@ export default function LogsPage() {
   const threats = useWorldStore((s) => s.threats);
   const alerts = useWorldStore((s) => s.alerts);
   const vms = useWorldStore((s) => s.vms);
-  const revision = useWorldStore((s) => s.revision);
   const mode = useWorldStore((s) => s.mode);
   const liveLogs = useWorldStore((s) => s.liveLogs);
   const live = mode === "live";
@@ -66,14 +68,6 @@ export default function LogsPage() {
     else next.set("tab", value);
     setSearchParams(next, { replace: true });
   };
-
-  // One deterministic build; refresh only when the world revision changes so
-  // derived-from-store lines stay in sync without re-seeding on every render.
-  const logs = useMemo(
-    () => buildLogsWorld({ sessions, threats, alerts, vms }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [revision, sessions, threats, alerts, vms],
-  );
 
   /* The appliance's OWN log (GET /system/logs) — the scheduler, TLS, database
    * and API chatter that no other view carries. Polled rather than streamed:
@@ -97,9 +91,9 @@ export default function LogsPage() {
    * repeat what the API already returned elsewhere — so it is the FALLBACK for
    * an appliance too old to answer /system/logs, not the primary source. */
   const derived = useMemo(
-    () => (live ? buildLiveSystemLog({ alerts, liveLogs, sessions }) : logs.system),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [live, revision, alerts, liveLogs, sessions, logs],
+    () =>
+      live ? derivedSystemLog({ alerts, liveLogs }) : (demo?.systemLog({ sessions, threats, alerts, vms }) ?? NO_LINES),
+    [live, alerts, liveLogs, sessions, threats, vms],
   );
 
   /* Mapped once per answer from the appliance, not per world refresh: the
@@ -109,10 +103,7 @@ export default function LogsPage() {
    * log view took each rebuild for new lines and jumped to the bottom. */
   const serverEntries = useMemo(() => serverLog.data?.entries.map(toSystemEntry), [serverLog.data]);
 
-  const system = useMemo(() => {
-    if (!live) return logs.system;
-    return serverEntries ?? derived;
-  }, [live, logs.system, derived, serverEntries]);
+  const system = serverEntries ?? derived;
 
   /* Two honest counts off whatever `system` holds. The page used to tile "agent
    * events", which only meant anything while the log was assembled from session

@@ -15,19 +15,10 @@
  * fixed cast. `henry.morgan@altastor.com` and `admin` both work; both get a
  * session that looks exactly like the appliance's.
  */
-import type { AuthUser, LoginResult } from "@/services/api.http";
+import { ApiError, type AuthUser, type LoginResult } from "@/services/api.http";
 
 /** The password every demo account answers to. Shown on the sim login form. */
 export const DEMO_PASSWORD = "demo";
-
-/** Mirrors the appliance's error body closely enough that `classifyLoginError`
- *  reaches the same "those credentials were refused" copy. */
-export class DemoCredentialsError extends Error {
-  constructor() {
-    super("Invalid username or password.");
-    this.name = "DemoCredentialsError";
-  }
-}
 
 /** "henry.morgan@altastor.com" → "Henry Morgan"; "admin" → "Admin". Good enough
  *  to put a human-looking name in the topbar without inventing a roster. */
@@ -42,7 +33,9 @@ function displayName(raw: string): string {
 
 export function simLogin(name: string, password: string, durationSeconds?: number): LoginResult {
   const trimmed = name.trim();
-  if (trimmed === "" || password !== DEMO_PASSWORD) throw new DemoCredentialsError();
+  if (trimmed === "" || password !== DEMO_PASSWORD) {
+    throw new ApiError(401, { error: { code: "invalid_credentials", message: "Invalid username or password." } });
+  }
 
   const user: AuthUser = {
     id: `demo-${trimmed.toLowerCase()}`,

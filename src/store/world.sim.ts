@@ -12,6 +12,10 @@
  */
 import { clamp, pick, seededRandom } from "@/lib/utils";
 import { createSeedWorld, simVsphereAccess, type World } from "@/mock/seed";
+import { DEMO_PASSWORD, simLogin } from "@/mock/auth";
+import { buildLogsWorld } from "@/features/logs/mock";
+import { setDemo } from "@/store/demo";
+import { flrSim } from "@/store/flr.sim";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
 import { segmentChainPoints, simChainId, simCompressionRatio } from "@/lib/restore-points";
 import {
@@ -487,6 +491,13 @@ function simReplicationSettings(
 
 /** A refusal in the appliance's own shape, so a form shows it as it would a real one. */
 const simRefusal = (status: number, code: string, message: string) => new ApiError(status, { error: { code, message } });
+
+setDemo({
+  flr: flrSim,
+  signIn: simLogin,
+  password: DEMO_PASSWORD,
+  systemLog: (world) => buildLogsWorld(world).system,
+});
 
 export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
