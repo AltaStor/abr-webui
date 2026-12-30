@@ -102,5 +102,19 @@
     "title": "Le serveur de sauvegarde ne répond pas",
     "body": "La console n’a reçu aucune réponse de {{address}}. Vérifiez que le serveur est sous tension, que son service de sauvegarde fonctionne et que votre réseau y accède.",
     "retrying": "Nouvelle tentative en cours. Cette page s’ouvrira dès que le serveur répondra."
+  },
+  "readFailed": {
+    "title": "Une partie des données n’a pas pu être lue.",
+    "body": "Ce que les pages en montrent peut être périmé. La console continue d’essayer.",
+    "noAnswer": "le serveur n’a pas répondu à temps",
+    "list": {
+      "environments": "Environnements",
+      "inventory": "Hôtes et VM",
+      "backups": "Points de restauration",
+      "jobs": "Tâches",
+      "sessions": "Exécutions",
+      "alerts": "Alertes",
+      "repositories": "Dépôts"
+    }
   }
 }

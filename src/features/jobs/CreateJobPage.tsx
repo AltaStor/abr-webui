@@ -53,6 +53,7 @@ import { encryptionKeyProblem } from "@/lib/encryption-key";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { NotPermitted } from "@/components/FeatureUnavailable";
 import { useCan } from "@/store/permissions";
+import { hasRead } from "@/store/selectors";
 import { useServerClockStore } from "@/store/serverClock";
 import { useWorldStore } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
@@ -198,7 +199,7 @@ function firstRunLabel(form: FormState, job: BackupJob | undefined): string {
 export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice } = {}) {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "environments", "inventory"));
   const existingJob = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const permitted = useCan(jobId ? "job.edit" : "job.create");
   // Another form altogether: it has no VMs, retention or options (ABR-786).

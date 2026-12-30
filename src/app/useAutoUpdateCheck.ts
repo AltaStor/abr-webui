@@ -14,6 +14,7 @@
  * would only produce a 401 on the sign-in screen.
  */
 import { useEffect } from "react";
+import { laterWhenShown } from "@/lib/laterWhenShown";
 import { checkForUpdates } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useCan } from "@/store/permissions";
@@ -43,6 +44,7 @@ export function useAutoUpdateCheck(): void {
 
     let cancelled = false;
     let inFlight = false;
+    let cancelNext = () => {};
     const setResult = useUpdatesStore.getState().setResult;
 
     const poll = async () => {
@@ -55,14 +57,14 @@ export function useAutoUpdateCheck(): void {
         /* appliance unreachable — keep the last result; the manual check surfaces errors */
       } finally {
         inFlight = false;
+        if (!cancelled) cancelNext = laterWhenShown(POLL_INTERVAL_MS, () => void poll());
       }
     };
 
     void poll(); // check once immediately on mount / when toggled on
-    const id = window.setInterval(poll, POLL_INTERVAL_MS);
     return () => {
       cancelled = true;
-      window.clearInterval(id);
+      cancelNext();
     };
   }, [autoCheck, mode, authStatus, ready, canRead]);
 }

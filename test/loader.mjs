@@ -88,7 +88,12 @@ function storage() {
     clear: () => items.clear(),
   };
 }
-const events = { addEventListener() {}, removeEventListener() {}, dispatchEvent: () => true };
+const eventsOf = (target) => ({
+  addEventListener: target.addEventListener.bind(target),
+  removeEventListener: target.removeEventListener.bind(target),
+  dispatchEvent: target.dispatchEvent.bind(target),
+});
+const events = eventsOf(new EventTarget());
 const element = () => ({
   ...events,
   style: {},
@@ -103,7 +108,7 @@ const browser = {
   location: { search: "", pathname: "/", origin: "https://backup.example", href: "https://backup.example/" },
   matchMedia: () => ({ matches: false, ...events }),
   document: {
-    ...events,
+    ...eventsOf(new EventTarget()),
     visibilityState: "visible",
     hidden: false,
     documentElement: element(),

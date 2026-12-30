@@ -17,7 +17,7 @@ import { SESSION_META } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
-import type { Session, VmRunResult } from "@/types";
+import type { LogLine, Session, VmRunResult } from "@/types";
 import { PipelineStages } from "@/components/PipelineStages";
 import { isConfigBackup, isInventoryBackup, movesNoVmData, TRIGGER_META } from "@/features/activity/lib";
 import i18n from "@/i18n";
@@ -56,13 +56,17 @@ const TONE_CLASS: Record<
   danger: { border: "border-danger/30", borderSoft: "border-danger/20", bgSoft: "bg-danger/[0.04]", text: "text-danger", dot: "bg-danger", rail: "bg-danger" },
 };
 
+const NO_LINES: LogLine[] = [];
+
 /** Prominent panel for a job's latest run: live progress while running, and a
  * clear terminal Success/Warning/Failed state once it finishes (shown for a
  * grace window by the parent) so the run visibly *completes* rather than the
  * panel just vanishing. */
 export function ActiveRunPanel({ session }: { session: Session }) {
   const { t } = useTranslation("jobs");
-  const liveLogs = useWorldStore((s) => s.liveLogs[session.id] ?? []);
+  const liveLogs = useWorldStore((s) => s.liveLogs[session.id]) ?? NO_LINES;
+  const watchLog = useWorldStore((s) => s.watchLog);
+  useEffect(() => watchLog(session.id), [watchLog, session.id]);
   const current = session.vmResults.find((r) => r.status === "running")?.vmName ?? session.vmResults[0]?.vmName;
 
   const doneCount = session.vmResults.filter((r) => r.status === "success").length;

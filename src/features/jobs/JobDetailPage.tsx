@@ -40,6 +40,7 @@ import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatFullDateTime, formatRelative } from "@/lib/format";
 import { lastRunMeta, rateTone } from "@/lib/status";
 import { apiErrorMessage } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
@@ -82,7 +83,7 @@ export default function JobDetailPage() {
   const job = useWorldStore((s) => s.jobs.find((j) => j.id === jobId));
   const jobs = useWorldStore((s) => s.jobs);
   const sessions = useWorldStore((s) => s.sessions);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "sessions"));
   const repositories = useWorldStore((s) => s.repositories);
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const restorePoints = useWorldStore((s) => s.restorePoints);

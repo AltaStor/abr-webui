@@ -10,6 +10,7 @@ import { useCan } from "@/store/permissions";
 import { useServerClockStore, useServerNow } from "@/store/serverClock";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
+import { laterWhenShown } from "@/lib/laterWhenShown";
 import { useDateTimeFormat } from "@/lib/useDateTimeFormat";
 import {
   UTC,
@@ -55,7 +56,7 @@ function useServerClockReading() {
     }
     if (!live) return;
     let stopped = false;
-    let timer = 0;
+    let cancel = () => {};
     let failures = 0;
     const read = () =>
       getSystemClock({ background: true })
@@ -63,18 +64,18 @@ function useServerClockReading() {
           if (stopped) return;
           failures = 0;
           setReading(clock.timezone, clock.serverTime);
-          timer = window.setTimeout(read, READ_EVERY_MS);
+          cancel = laterWhenShown(READ_EVERY_MS, read);
         })
         .catch(() => {
           if (stopped) return;
           const wait = RETRY_AFTER_MS[Math.min(failures, RETRY_AFTER_MS.length - 1)];
           failures++;
-          timer = window.setTimeout(read, wait);
+          cancel = laterWhenShown(wait, read);
         });
     void read();
     return () => {
       stopped = true;
-      window.clearTimeout(timer);
+      cancel();
     };
   }, [mode, live, setReading]);
 }

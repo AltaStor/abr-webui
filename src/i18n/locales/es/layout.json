@@ -102,5 +102,19 @@
     "title": "El servidor de copias no responde",
     "body": "La consola no recibió respuesta de {{address}}. Compruebe que el servidor está encendido, que su servicio de copias funciona y que su red llega hasta él.",
     "retrying": "Reintentando. Esta página se abrirá en cuanto el servidor responda."
+  },
+  "readFailed": {
+    "title": "No se pudo leer una parte de los datos.",
+    "body": "Lo que muestran las páginas puede estar desactualizado. La consola sigue intentándolo.",
+    "noAnswer": "el servidor no respondió a tiempo",
+    "list": {
+      "environments": "Entornos",
+      "inventory": "Hosts y VM",
+      "backups": "Puntos de restauración",
+      "jobs": "Trabajos",
+      "sessions": "Ejecuciones",
+      "alerts": "Alertas",
+      "repositories": "Repositorios"
+    }
   }
 }

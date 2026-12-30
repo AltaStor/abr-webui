@@ -35,7 +35,7 @@ import { formatStorage } from "@/lib/format";
 import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
-import { countByProtection } from "@/store/selectors";
+import { countByProtection, hasRead } from "@/store/selectors";
 import { useWorldStore } from "@/store/world";
 import { useUiStore } from "@/store/ui";
 import type { Environment, ProtectionStatus, VM } from "@/types";
@@ -111,7 +111,7 @@ export default function InventoryPage() {
   const hosts = useWorldStore((s) => s.hosts);
   const jobs = useWorldStore((s) => s.jobs);
   const restorePoints = useWorldStore((s) => s.restorePoints);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("environments", "inventory"));
   const rescanEnvironment = useWorldStore((s) => s.rescanEnvironment);
   const canAdd = useCan("inventory.create");
   const canRescan = useCan("inventory.rescan");
@@ -346,7 +346,7 @@ export default function InventoryPage() {
         accessorFn: backupSizeOf,
         cell: ({ row }) => (
           <span className="nums text-sm">
-            {formatStorage(backupSizeOf(row.original), 0)}
+            {row.original.protection === "unknown" ? "—" : formatStorage(backupSizeOf(row.original), 0)}
           </span>
         ),
       },
@@ -358,8 +358,9 @@ export default function InventoryPage() {
         sortingFn: (a, b) => {
           const rank: Record<ProtectionStatus, number> = {
             protected: 0,
-            warning: 1,
-            unprotected: 2,
+            unknown: 1,
+            warning: 2,
+            unprotected: 3,
           };
           return rank[a.original.protection] - rank[b.original.protection];
         },
@@ -383,7 +384,12 @@ export default function InventoryPage() {
           const bv = b.original.lastBackupAt ? new Date(b.original.lastBackupAt).getTime() : 0;
           return av - bv;
         },
-        cell: ({ row }) => <TimeStamp value={row.original.lastBackupAt} />,
+        cell: ({ row }) => (
+          <TimeStamp
+            value={row.original.lastBackupAt}
+            fallback={row.original.protection === "unknown" ? "—" : undefined}
+          />
+        ),
       },
       {
         accessorKey: "restorePointCount",
@@ -510,12 +516,14 @@ export default function InventoryPage() {
       />
 
       {/* One compact coverage line — proportion + %, not a KPI grid restating the dashboard. */}
-      <ProtectionCoverageStrip
-        counts={counts}
-        total={vms.length}
-        running={runningCount}
-        exposedGB={exposedGB}
-      />
+      {counts.unknown === 0 && (
+        <ProtectionCoverageStrip
+          counts={counts}
+          total={vms.length}
+          running={runningCount}
+          exposedGB={exposedGB}
+        />
+      )}
 
       {/* Toolbar. The filters used to hide behind a "Filters" popover while
           Backup jobs put its filter inline beside a wide search — same job, two
@@ -527,12 +535,14 @@ export default function InventoryPage() {
           it. Below `lg` the search takes its own line and the selects wrap in
           pairs — full width below `sm`. */}
       <div className="space-y-3">
-        <ProtectionFilterChips
-          value={protection}
-          counts={counts}
-          total={vms.length}
-          onChange={setProtectionFilter}
-        />
+        {counts.unknown === 0 && (
+          <ProtectionFilterChips
+            value={protection}
+            counts={counts}
+            total={vms.length}
+            onChange={setProtectionFilter}
+          />
+        )}
 
         <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           {/* The 16rem floor is what makes the row wrap instead of collapse: a

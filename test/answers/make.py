@@ -21,7 +21,9 @@ _IDS = random.Random(1)
 uuid.uuid4 = lambda: uuid.UUID(int=_IDS.getrandbits(128), version=4)
 sys.path.insert(0, os.environ.get("ABR_CORE_ROOT") or os.getcwd())
 
+from python.srv.api.dashboard import get_dashboard_summary  # noqa: E402
 from python.srv.core.mongo_db_wrapper import BACKUPS, HYPERVISORS, JOBS, REPOSITORIES, RESOURCES_BY_HV, TASKS  # noqa: E402
+from python.srv.services import auth_service  # noqa: E402
 from python.srv.services.engine import (  # noqa: E402
     backup_tree,
     inventory_records,
@@ -170,6 +172,11 @@ if __name__ == "__main__":
         "/inventories/vms/tree": {"nodes": inventory_tree.list_inventory_vm_tree()},
         "/backups": {"items": backup_tree.list_backup_chains()},
         "/sessions": session_records.list_sessions_page(limit=100),
+        # Its recent jobs say how long ago they ran, which is another time in each recording; the console has no use for them
+        "/dashboard/summary": get_dashboard_summary().model_dump(mode="json", exclude={"recent_jobs"}),
+        "/auth/me": auth_service.whoami(
+            auth_service.create_user({"name": "admin", "password": PASSPHRASE, "role": "administrator"})["id"]
+        ),
     }
     lists = {path: next(key for key, value in answer.items() if isinstance(value, list)) for path, answer in answers.items()}
     # An item to a line, so that a change of the answers can be read as a diff

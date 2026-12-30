@@ -7,7 +7,7 @@
  *
  * This is the single adapter seam between the console's domain model (@/types)
  * and the orchestrator's JSON. Every page reads from the zustand world store,
- * which the live driver (world.live.ts) hydrates purely through the functions
+ * which the live driver (world.live.ts) fills purely through the functions
  * below — so wiring the whole console to VMware backup/restore is done here,
  * with no page changes.
  *
@@ -17,15 +17,12 @@
  * restore points, and full-VM out-of-place restore.
  *
  * What is a graceful STUB (no orchestrator support yet — surfaced in the UI as
- * "Work in progress"): replica failover/failback, threats/ransomware, the world store's audit
- * event feed (the Logs page reads the real audit log with `listAuditRecords`),
- * metrics history, appliance settings, first-boot provisioning, and the
- * Hyper-V agent lifecycle. These keep their export signatures so the
- * WIP-gated pages still compile and render empty.
+ * "Work in progress"): replica failover/failback, appliance settings,
+ * first-boot provisioning, and the Hyper-V agent lifecycle. These keep their
+ * export signatures so the WIP-gated pages still compile and render empty.
  *
  * Transport: same-origin `/api/v1/*` (the Vite dev server proxies to :443).
- * There is NO server-sent-event stream on this backend, so `subscribeEvents`
- * is a polling loop (see the bottom of the file).
+ * This backend pushes nothing: the live driver polls.
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
@@ -47,7 +44,6 @@ import type {
   Alert,
   ApplianceSettings,
   ApplyImmutabilityResult,
-  AuditEvent,
   BackupConsistency,
   BackupCopySettings,
   CatalogImportResult,
@@ -83,7 +79,6 @@ import type {
   BackupJob,
   CreateEnvironmentInput,
   CreateRepositoryInput,
-  DashboardSummary,
   Environment,
   EnvironmentVsphereAccess,
   EnvironmentType,
@@ -100,12 +95,10 @@ import type {
   JobType,
   LogLevel,
   LogLine,
-  MetricSnapshot,
   OsFamily,
   PowerState,
   ProxmoxVmDetails,
   QuickVerifyReport,
-  Replica,
   ReplicationInput,
   Repository,
   RepositoryHostAccountInput,
@@ -130,7 +123,6 @@ import type {
   Schedule,
   Session,
   SessionStatus,
-  Threat,
   SessionDiskAccess,
   VM,
   VsphereApi,
@@ -1123,7 +1115,7 @@ function jobRunStats(
 /**
  * Attach run history to already-mapped jobs.
  *
- * `listJobs` deliberately does NOT fetch sessions: hydrate pulls the session
+ * `listJobs` deliberately does NOT fetch sessions: the poll reads the session
  * list once for the store, and having `listJobs` pull it again meant every
  * poll fetched the whole session history twice. The live driver calls this
  * with the list it already has.
@@ -1492,9 +1484,10 @@ function walkTree(nodes: TreeNode[], visit: (n: TreeNode) => void): void {
   }
 }
 
-/** Fetch the VM tree once and derive both hosts and VMs from it. */
-async function fetchInventoryTree(read?: ReadOptions): Promise<{ vms: VM[]; hosts: Host[] }> {
-  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes", read).catch(() => [] as TreeNode[]);
+/** The hosts and VMs of every environment, without the protection of the VMs
+ *  (see `applyProtection`). */
+export async function readInventory(read?: ReadOptions): Promise<{ vms: VM[]; hosts: Host[] }> {
+  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes", read);
   const hosts: Host[] = [];
   const vms: VM[] = [];
   walkTree(nodes, (n) => {
@@ -1581,8 +1574,9 @@ function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
 }
 
 /** Overlay restore-point coverage onto VMs so protection status is real: only
- *  a point that can be restored protects a VM. */
-function applyProtection(vms: VM[], points: RestorePoint[]): VM[] {
+ *  a point that can be restored protects a VM. Null: nobody knows the points. */
+export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] {
+  if (points === null) return vms.map((vm) => ({ ...vm, protection: "unknown" }));
   const pointsOf = pointsByVm(points);
   const DAY = 86_400_000;
   return vms.map((vm) => {
@@ -2001,14 +1995,14 @@ export async function regenerateRecoveryCodes(password: string, secondFactor: Se
 /* ====================================================================== */
 
 /** All restore points, flattened from the backup chains catalog. */
-export async function listRestorePoints(vmId?: string, read?: ReadOptions): Promise<RestorePoint[]> {
+export async function listRestorePoints(read?: ReadOptions): Promise<RestorePoint[]> {
   const chains = await collection<Dict>("/backups", "items", read);
   const points: RestorePoint[] = [];
   for (const chain of chains) {
     const rps = Array.isArray(chain.restore_points) ? (chain.restore_points as Dict[]) : [];
     for (const p of rps) points.push(mapRestorePointFromChainPoint(chain, p));
   }
-  return vmId ? points.filter((p) => p.vmId === vmId) : points;
+  return points;
 }
 
 export async function listEnvironments(read?: ReadOptions): Promise<Environment[]> {
@@ -2085,25 +2079,6 @@ export async function deleteEnvironment(id: string): Promise<string[]> {
   return (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean);
 }
 
-export async function listHosts(read?: ReadOptions): Promise<Host[]> {
-  return (await fetchInventoryTree(read)).hosts;
-}
-
-export async function listVms(read?: ReadOptions): Promise<VM[]> {
-  const [{ vms }, points] = await Promise.all([
-    fetchInventoryTree(read),
-    listRestorePoints(undefined, read).catch(() => []),
-  ]);
-  return applyProtection(vms, points);
-}
-
-export async function getVM(id: string): Promise<VM> {
-  const vms = await listVms();
-  const vm = vms.find((v) => v.id === id);
-  if (!vm) throw new ApiError(404, { error: "vm not found" });
-  return vm;
-}
-
 /**
  * Sessions per request. The appliance keeps one session per VM per run, so an
  * appliance a few months old has thousands: at 1000 they came back as a single
@@ -2125,11 +2100,6 @@ export interface SessionPage {
   items: Session[];
   /** Match count *before* limit/offset — how many exist, not how many arrived. */
   total: number;
-  /** Whether a further (older) page follows this one. */
-  hasNext: boolean;
-  /** 1-based position of this page, and how many there are in total. */
-  page: number;
-  pages: number;
 }
 
 export async function listSessionsPage(
@@ -2142,43 +2112,17 @@ export async function listSessionsPage(
   // An appliance predating the envelope ignores the params and sends everything
   // with no `total`: falling back to the page length makes that look like a
   // single complete page, which is exactly what it is.
-  const total = num(res.total, items.length);
-  return {
-    items,
-    total,
-    hasNext:
-      typeof res.has_next === "boolean" ? res.has_next : offset + items.length < total,
-    page: num(res.page, Math.floor(offset / limit) + 1),
-    pages: num(res.pages, Math.max(1, Math.ceil(total / Math.max(1, limit)))),
-  };
+  return { items, total: num(res.total, items.length) };
 }
 
 export async function getSession(id: string, read?: ReadOptions): Promise<Session> {
   return mapSession(asDict(await request<Dict>(`/sessions/${id}`, read)));
 }
 
-/** This job's runs out of the history the console already holds — the same
- *  source `getJob` reads, so asking for one job's runs never re-fetches the
- *  session list. */
-export async function getJobSessions(jobId: string): Promise<Session[]> {
-  return useWorldStore.getState().sessions.filter((s) => s.jobId === jobId);
-}
-
 /** Jobs without run history — the caller attaches it via `withJobRunStats`
- *  from the session list it already holds (see hydrate in world.live.ts). */
+ *  from the session list it already holds. */
 export async function listJobs(read?: ReadOptions): Promise<BackupJob[]> {
   return (await collection<Dict>("/jobs", "items", read)).map((j) => mapJob(j, []));
-}
-
-/**
- * Run history here comes from the world the live driver already hydrated, not
- * from a fresh list: this runs on every job-changed event, and refetching the
- * entire session history to compute one job's 12-run strip is what made the
- * session list the console's heaviest traffic.
- */
-export async function getJob(id: string): Promise<BackupJob> {
-  const job = asDict(await request<Dict>(`/jobs/${id}`));
-  return mapJob(job, useWorldStore.getState().sessions);
 }
 
 /** The server looks at the storage of each one first, so it may take as long as
@@ -2249,34 +2193,9 @@ export const getSessionLog = async (sessionId: string, read?: ReadOptions) => {
   return { lines: mapLogLines(res.logs) };
 };
 
-/**
- * Dashboard summary. The console computes the rich summary client-side from the
- * hydrated world (see services/api.ts), so this thin mapping of the backend's
- * summary endpoint exists only to satisfy the export contract.
- */
-export async function getDashboard(): Promise<DashboardSummary> {
-  const s = asDict(await request<Dict>("/dashboard/summary").catch(() => ({})));
-  return {
-    totalVms: num(s.protected_vms),
-    protectedVms: num(s.protected_vms),
-    warningVms: 0,
-    unprotectedVms: 0,
-    protectionCoverage: 0,
-    successRate24h: null,
-    sessions24h: 0,
-    failed24h: 0,
-    totalRestorePoints: 0,
-    capacityGB: 0,
-    usedGB: 0,
-    activeThreats: 0,
-    dataProtectedGB: num(s.recent_backups_size_tb) * 1000,
-    activityTimeline: [],
-  };
-}
-
 /** System-health "alerts" derived from the dashboard's problem-areas list. */
 export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
-  const s = asDict(await request<Dict>("/dashboard/summary", read).catch(() => ({})));
+  const s = asDict(await request<Dict>("/dashboard/summary", read));
   const problems = Array.isArray(s.problem_areas) ? (s.problem_areas as Dict[]) : [];
   const now = new Date().toISOString();
   return problems.map((p) => ({
@@ -2289,12 +2208,6 @@ export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
     read: false,
   }));
 }
-
-/* ---- Reads with no orchestrator backing yet (WIP features) ---- */
-export const listReplicas = async (): Promise<Replica[]> => [];
-export const listThreats = async (): Promise<Threat[]> => [];
-export const getMetricsHistory = async (_days = 90): Promise<MetricSnapshot[]> => [];
-export const listAuditEvents = async (_q: AuditQuery = {}): Promise<AuditEvent[]> => [];
 
 /* ====================================================================== */
 /* Mutations — jobs                                                        */
@@ -2863,11 +2776,10 @@ export async function runJobRetention(id: string, dryRun: boolean): Promise<Rete
   return mapRetentionRun(res);
 }
 
-export const setJobEnabled = (id: string, enabled: boolean) =>
-  request<void>(`/jobs/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ enabled }),
-  });
+export async function setJobEnabled(id: string, enabled: boolean): Promise<BackupJob> {
+  const body = JSON.stringify({ enabled });
+  return mapJob(asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body })), useWorldStore.getState().sessions);
+}
 
 export interface StopSessionResult {
   /** The session's state as the appliance reports it back: "stopping" for a
@@ -3725,11 +3637,6 @@ export async function setRepositoryMaintenance(_id: string, _maintenance: boolea
 /* Mutations — alerts / threats / replication (WIP stubs)                  */
 /* ====================================================================== */
 
-export const markAlertRead = async (_id: string): Promise<void> => undefined;
-export const markAllAlertsRead = async (): Promise<void> => undefined;
-export const setThreatStatus = async (_id: string, _status: Threat["status"]): Promise<Threat> => {
-  throw new ApiError(501, { error: "Threat management is not available yet" });
-};
 export const failoverReplica = async (_id: string, _planned: boolean, _pointId?: string): Promise<{ ok: true }> => {
   throw new ApiError(501, { error: "Replication is not available yet" });
 };
@@ -4561,8 +4468,6 @@ export async function probeAppliance(): Promise<void> {
 }
 
 /* ====================================================================== */
-/* Live events → polling (no SSE on this backend)                          */
-/* ====================================================================== */
 /* E-mail notifications (Settings -> Notifications)                        */
 /* ====================================================================== */
 
@@ -4909,51 +4814,6 @@ export function isCertificateRefusal(err: unknown): boolean {
 export function apiErrorDeliveredTo(err: unknown): string[] {
   if (!(err instanceof ApiError)) return [];
   return strList(asDict(asDict(asDict(err.body).error).details).delivered_to);
-}
-
-/* ====================================================================== */
-
-export interface ApplianceEventMessage {
-  type: string;
-  [key: string]: unknown;
-}
-
-/**
- * Poll-based stand-in for the appliance event stream. The Python orchestrator
- * exposes no SSE, so instead of relaying push events we re-hydrate the whole
- * world on a cadence: `onOpen` (which the live driver wires to a full
- * re-hydrate) fires immediately, then repeats — fast while any session is
- * active, slow when idle. `onEvent` is unused (there is nothing to push).
- */
-export function subscribeEvents(
-  onEvent: (ev: ApplianceEventMessage) => void,
-  onOpen?: () => void,
-  onError?: () => void,
-): () => void {
-  void onEvent;
-  const ACTIVE_MS = 2500;
-  const IDLE_MS = 8000;
-  let stopped = false;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-
-  const tick = (): void => {
-    if (stopped) return;
-    try {
-      onOpen?.();
-    } catch {
-      onError?.();
-    }
-    const sessions = useWorldStore.getState().sessions;
-    const active = sessions.some((s) => s.status === "running" || s.status === "queued");
-    timer = setTimeout(tick, active ? ACTIVE_MS : IDLE_MS);
-  };
-
-  // Kick off on the next macrotask so the driver finishes wiring first.
-  timer = setTimeout(tick, 0);
-  return () => {
-    stopped = true;
-    if (timer) clearTimeout(timer);
-  };
 }
 
 /* ====================================================================== */

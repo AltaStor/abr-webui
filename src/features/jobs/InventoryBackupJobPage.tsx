@@ -22,6 +22,7 @@ import { nextFullBackupRun } from "@/lib/schedule";
 import { displayTimeZone, formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, InventoryBackupJobInput } from "@/types";
@@ -47,7 +48,7 @@ type KeyChoice = "keep" | "new" | "stop";
 export default function InventoryBackupJobPage() {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "environments"));
   const existing = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const canOpen = useCan("inventory_backup.open");
   const canCreate = useCan("job.create");

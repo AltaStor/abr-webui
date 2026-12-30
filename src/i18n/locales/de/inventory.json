@@ -172,7 +172,9 @@
     "sublineProtect": "Fügen Sie sie zu einem Backup-Job hinzu, um mit dem Schutz zu beginnen.",
     "sublineNoneRestorable": "Bei jedem Wiederherstellungspunkt unten steht der Grund.",
     "lastBackup": "Letztes Backup",
-    "restorePoints": "Wiederherstellungspunkte"
+    "restorePoints": "Wiederherstellungspunkte",
+    "headlineUnknown": "Es ist nicht bekannt, ob diese VM geschützt ist.",
+    "sublineUnknown": "Die Konsole konnte die Backups nicht lesen, oder Ihre Rolle darf sie nicht sehen."
   },
   "detail": {
     "backToInventory": "Zurück zum Bestand",

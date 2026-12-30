@@ -102,5 +102,19 @@
     "title": "Der Backup-Server antwortet nicht",
     "body": "Die Konsole hat keine Antwort von {{address}} erhalten. Prüfen Sie, ob der Server eingeschaltet ist, sein Backup-Dienst läuft und Ihr Netzwerk ihn erreicht.",
     "retrying": "Neuer Versuch läuft. Diese Seite öffnet sich, sobald der Server antwortet."
+  },
+  "readFailed": {
+    "title": "Ein Teil der Daten konnte nicht gelesen werden.",
+    "body": "Was die Seiten davon zeigen, kann veraltet sein. Die Konsole versucht es weiter.",
+    "noAnswer": "der Server hat nicht rechtzeitig geantwortet",
+    "list": {
+      "environments": "Umgebungen",
+      "inventory": "Hosts und VMs",
+      "backups": "Wiederherstellungspunkte",
+      "jobs": "Jobs",
+      "sessions": "Läufe",
+      "alerts": "Warnungen",
+      "repositories": "Repositorys"
+    }
   }
 }

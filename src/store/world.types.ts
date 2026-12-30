@@ -3,8 +3,8 @@
 
 /**
  * Shared contract between the two world drivers:
- *  - "live": the console is a client of the AltaStor appliance (server/ on :4980)
- *    — hydrated over REST, kept fresh over SSE, mutations are API calls.
+ *  - "live": the console is a client of a backup server — filled by a poll over
+ *    REST, mutations are API calls.
  *  - "sim": the original in-browser demo world — seeded data + a 1.2 s tick.
  *
  * Components only ever see `WorldState`; they cannot tell the drivers apart.
@@ -73,6 +73,27 @@ import type {
 } from "@/types";
 
 export type WorldMode = "live" | "sim";
+
+/** What the live driver reads from the server: "inventory" is the hosts and
+ *  VMs, "backups" their restore points. */
+export type WorldList =
+  | "environments"
+  | "inventory"
+  | "backups"
+  | "jobs"
+  | "sessions"
+  | "alerts"
+  | "repositories";
+
+/** A list the server could not give the last time it was asked. The console
+ *  goes on asking, and shows what it had before. */
+export interface FailedRead {
+  list: WorldList;
+  /** The server's reason; null: it gave no answer. */
+  message: string | null;
+  /** There is nothing from before: the list was never read. */
+  neverRead: boolean;
+}
 
 export interface WorldData {
   environments: Environment[];
@@ -367,10 +388,12 @@ export interface WorldState extends WorldData {
    *  respond holds their list for many seconds. Until then an empty
    *  `repositories` says nothing about what the appliance has. */
   repositoriesReady: boolean;
+  /** What could not be read, for the banner over the pages. A page whose list
+   *  was never read goes on loading (see `hasRead`). */
+  failedReads: readonly FailedRead[];
   /** Set when the appliance speaks an incompatible major API version — the
    *  console can't safely talk to it at all (not a reachability problem, a
-   *  reload/upgrade problem), so this is surfaced as a standing banner
-   *  instead of the demo-world fallback. Cleared by the next activation. */
+   *  reload/upgrade problem), so this is surfaced as a standing banner. */
   apiVersionError: string | null;
 
   /** Jobs whose start the server has not answered yet: they cannot be started
@@ -381,6 +404,9 @@ export interface WorldState extends WorldData {
   /** Ask the appliance to stop one in-flight run. Resolves false when the
    *  request didn't reach it — the run keeps going and the caller says so. */
   stopSession(sessionId: string): Promise<boolean>;
+  /** Keeps `liveLogs` of a run up to date while its log is on the screen;
+   *  the answer ends that. */
+  watchLog(sessionId: string): () => void;
   createJob(input: CreateJobInput): Promise<BackupJob>;
   /** Saves what of `patch` differs from `opened`, the job as the form showed
    *  it (by default, as it is now). */
@@ -539,6 +565,7 @@ export type WorldActions = Pick<
   WorldState,
   | "runJob"
   | "stopSession"
+  | "watchLog"
   | "createJob"
   | "updateJob"
   | "createConfigBackupJob"
@@ -604,7 +631,8 @@ export interface WorldHandle {
 export interface WorldDriver {
   readonly mode: WorldMode;
   readonly actions: WorldActions;
-  /** Begin feeding the store. Live rejects when the appliance is unreachable. */
+  /** Begin feeding the store. Resolves when the first data is there, or could
+   *  not be read; never rejects. */
   start(): Promise<void>;
   stop(): void;
 }

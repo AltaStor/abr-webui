@@ -172,7 +172,9 @@
     "sublineProtect": "Ajoutez-la à une tâche de sauvegarde pour commencer à la protéger.",
     "sublineNoneRestorable": "Chaque point de restauration ci-dessous en indique la raison.",
     "lastBackup": "Dernière sauvegarde",
-    "restorePoints": "Points de restauration"
+    "restorePoints": "Points de restauration",
+    "headlineUnknown": "On ne sait pas si cette VM est protégée.",
+    "sublineUnknown": "La console n’a pas pu lire les sauvegardes, ou votre rôle ne permet pas de les voir."
   },
   "detail": {
     "backToInventory": "Retour à l’inventaire",

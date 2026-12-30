@@ -18,6 +18,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
+import { hasRead } from "@/store/selectors";
 import { formatStorage } from "@/lib/format";
 import { repositoryIsDown } from "@/lib/status";
 import type { QuickVerifyReport, RestorePoint, Session } from "@/types";
@@ -80,6 +82,7 @@ export function BackupsTab() {
   const { t } = useTranslation("jobs");
   const navigate = useNavigate();
   const restorePoints = useWorldStore((s) => s.restorePoints);
+  const backupsRead = useWorldStore(hasRead("backups"));
   const repositories = useWorldStore((s) => s.repositories);
   const jobs = useWorldStore((s) => s.jobs);
   const vms = useWorldStore((s) => s.vms);
@@ -282,6 +285,7 @@ export function BackupsTab() {
   const handleRestorePoint = (vm: RestorePointJobVmGroup, point: RestorePoint) =>
     navigate(restoreLink(restoreRef(vm), point.id));
 
+  if (!backupsRead) return <Skeleton className="h-64" />;
   if (groups.length === 0) {
     return (
       <Card>

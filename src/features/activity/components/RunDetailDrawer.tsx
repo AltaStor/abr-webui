@@ -93,7 +93,7 @@ export function RunDetailDrawer({ sessionId, onClose }: RunDetailDrawerProps) {
     <Sheet open={sessionId !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent>
         {session ? (
-          <RunDetail session={session} jobExists={jobExists} onClose={onClose} />
+          <RunDetail key={session.id} session={session} jobExists={jobExists} onClose={onClose} />
         ) : (
           <>
             <SheetHeader>
@@ -171,13 +171,13 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   const mode = useWorldStore((st) => st.mode);
   const buffered = useWorldStore((st) => st.liveLogs[s.id]);
 
-  // Finished runs don't keep logs in the store (only running ones stream) — pull
-  // this run's log on demand in live mode. Sim has no backend, so it shows only
-  // whatever streamed into the buffer.
+  const watchLog = useWorldStore((st) => st.watchLog);
+  // While a run goes on, its log is read along with the poll. One that is over
+  // is read once, whole. The demo world has only what is in the store.
+  const open = s.status === "running" || s.status === "queued";
   const [fetched, setFetched] = useState<LogLine[] | null>(null);
   useEffect(() => {
-    setFetched(null);
-    if (buffered && buffered.length) return;
+    if (open) return watchLog(s.id);
     if (mode !== "live") return;
     let cancelled = false;
     getSessionLog(s.id)
@@ -185,13 +185,13 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
         r.lines.map((l) => ({ id: l.id, ts: l.ts, level: toLevel(l.level), message: l.message, vmName: l.vmName })),
       )
       .then((lines) => !cancelled && setFetched(lines))
-      .catch(() => !cancelled && setFetched([]));
+      .catch(() => !cancelled && setFetched((lines) => lines ?? []));
     return () => {
       cancelled = true;
     };
-  }, [s.id, mode, buffered]);
+  }, [s.id, open, mode, watchLog]);
 
-  const logLines = buffered && buffered.length ? buffered : fetched ?? [];
+  const logLines = (open ? buffered : (fetched ?? buffered)) ?? [];
   const running = s.status === "running";
   // A queued run can be stopped too: a backup copy waits in the queue for its
   // copy window, which can be hours away (ABR-589).

@@ -2,7 +2,8 @@
   "protection": {
     "protected": "Protégé",
     "warning": "Hors RPO",
-    "unprotected": "Non protégé"
+    "unprotected": "Non protégé",
+    "unknown": "Inconnu"
   },
   "session": {
     "success": "Réussi",

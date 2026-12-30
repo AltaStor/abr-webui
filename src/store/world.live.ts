@@ -2,20 +2,22 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 /**
- * The "live" world driver — the console as a client of the AltaStor appliance.
+ * The "live" world driver — the console as a client of a backup server.
  *
- * Hydrates the full world over REST on every SSE (re)connect — the stream is
- * stateless, so a reconnect refetches whatever was missed — then keeps it
- * fresh from the event stream: per-entity fetches are coalesced per
- * (event type + id) so a burst collapses into one request per entity,
- * revision bumps are throttled to once per second so query invalidation
- * doesn't storm, and `session.log` lines stream straight into `liveLogs`
- * with no fetch at all. Mutations go through the HTTP API with optimistic
- * local patches wherever the sim driver was instant; SSE reconciles.
+ * It reads the server's lists over REST on a timer and puts them into the store
+ * (see "reading" below), and sends what the user does. An action shows its
+ * result at once and has the lists it changed read again.
  */
 import * as api from "@/services/api.http";
-import type { ApplianceEventMessage } from "@/services/api.http";
-import type { BackupJob, LogLine, Repository, RepositoryValidationResult, Session, VM } from "@/types";
+import type {
+  BackupJob,
+  Environment,
+  LogLine,
+  Repository,
+  RepositoryValidationResult,
+  Session,
+  VM,
+} from "@/types";
 import type {
   BlockingJobRef,
   ConfigBackupOutcome,
@@ -26,6 +28,8 @@ import type {
   WorldActions,
   WorldDriver,
   WorldHandle,
+  WorldList,
+  WorldState,
 } from "@/store/world.types";
 import { retentionRefused } from "@/store/world.types";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
@@ -34,10 +38,14 @@ import { segmentChainPoints } from "@/lib/restore-points";
 import { restoreRunName } from "@/lib/format";
 import { can, usePermissionsStore } from "@/store/permissions";
 
-/** Debounce window for per-(event, id) fetch coalescing. */
-const COALESCE_MS = 300;
-/** Minimum spacing between SSE-driven revision bumps (query invalidation). */
-const REVISION_THROTTLE_MS = 1000;
+/** How often the lists are read while a run is going, and otherwise. */
+const ACTIVE_POLL_MS = 2_500;
+const IDLE_POLL_MS = 8_000;
+/** The inventory and the backups are the largest answers, so they are read when
+ *  something changed them (a run ended, an environment was scanned) and else
+ *  this often. While runs go on ending, at most every `CATALOG_BUSY_MS`. */
+const CATALOG_IDLE_MS = 60_000;
+const CATALOG_BUSY_MS = 15_000;
 /** Per-session live-log cap — matches the sim driver and the appliance. */
 const LOG_CAP = 400;
 
@@ -96,7 +104,7 @@ function repositoryValidationFailure(err: unknown): RepositoryValidationResult {
 }
 
 /* ------------------------------ log lines ------------------------------- */
-/** Wire shape of a log line (`getSessionLog` and `session.log` events). */
+/** Wire shape of a log line. */
 interface RawLogLine {
   id: string;
   ts: string;
@@ -115,24 +123,6 @@ function toLogLine(raw: RawLogLine): LogLine {
     message: raw.message,
     vmName: raw.vmName,
   };
-}
-
-function isRawLogLine(v: unknown): v is RawLogLine {
-  if (typeof v !== "object" || v === null) return false;
-  const l = v as Record<string, unknown>;
-  return (
-    typeof l.id === "string" &&
-    typeof l.ts === "string" &&
-    typeof l.level === "string" &&
-    typeof l.message === "string" &&
-    (l.vmName === undefined || typeof l.vmName === "string")
-  );
-}
-
-/** Read a string id field off an event payload without trusting the wire. */
-function eventId(ev: ApplianceEventMessage, key: string): string | null {
-  const v = ev[key];
-  return typeof v === "string" ? v : null;
 }
 
 /**
@@ -226,48 +216,78 @@ function toJobPatchPayload(patch: JobPatch): Partial<api.CreateJobPayload> {
   return out;
 }
 
-/** `fetch()` when the signed-in user's role allows `functionId`, `empty`
- *  otherwise — a read the role does not allow is never sent, so it can neither
- *  fail the hydrate nor fill the appliance's audit log with denials. */
-function ifAllowed<T>(functionId: string, fetch: () => Promise<T>, empty: T): Promise<T> {
-  return can(functionId) ? fetch() : Promise.resolve(empty);
+/* -------------------------------- reading ------------------------------- */
+/** Nobody asked for the poll's reads (see `ReadOptions`). */
+const BACKGROUND: api.ReadOptions = { background: true };
+
+/** One read of a list. Without a `value` it failed: `message` is the server's
+ *  reason, or null when it gave no answer at all. */
+interface ListRead<T> {
+  list: WorldList;
+  value?: T;
+  message: string | null;
+  answered: boolean;
 }
 
-const NO_SESSIONS: api.SessionPage = { items: [], total: 0, hasNext: false, page: 1, pages: 0 };
-
-/** Refresh what the signed-in user's role allows from the appliance, so a
- *  role an Administrator just changed shows on the next poll. Keeps the last
- *  answer when this one fails: the hydrate's own requests report that. */
-async function refreshGrants(read: api.ReadOptions): Promise<void> {
+/** Reads a list when the role allows `functionId`; otherwise it is `empty` and
+ *  not asked for, as every refusal goes into the audit log. Never rejects. */
+async function readList<T>(list: WorldList, functionId: string, read: () => Promise<T>, empty: T): Promise<ListRead<T>> {
   try {
-    const me = await api.whoami(read);
-    usePermissionsStore
-      .getState()
-      .setGrants(me ? me.permissions : null, me ? (me.role ?? null) : null);
-  } catch {
-    /* unreachable or signed out — the hydrate below says which */
+    return { list, value: can(functionId) ? await read() : empty, message: null, answered: true };
+  } catch (err) {
+    const answered = err instanceof api.ApiError;
+    return { list, message: answered ? apiFailureMessage(err) : null, answered };
   }
 }
+
+interface Reader {
+  /** Reads the lists, or joins the read in progress. */
+  run(opts?: api.ReadOptions): Promise<void>;
+  /** After a change on the server: a read in progress may hold what was there
+   *  before it, so that one is dropped and the lists are read anew. */
+  again(opts?: api.ReadOptions): Promise<void>;
+}
+
+/** Lists that are read together, one read at a time. `read` never rejects and
+ *  answers how to show what it got. */
+function reader(read: (opts: api.ReadOptions) => Promise<() => void>, stopped: () => boolean): Reader {
+  let changes = 0;
+  let running: Promise<void> | null = null;
+  const untilCurrent = async (opts: api.ReadOptions): Promise<void> => {
+    try {
+      for (;;) {
+        const begunAt = changes;
+        const show = await read(opts);
+        if (stopped()) return;
+        if (begunAt === changes) return show();
+      }
+    } finally {
+      running = null;
+    }
+  };
+  const run = (opts: api.ReadOptions = BACKGROUND): Promise<void> => (running ??= untilCurrent(opts));
+  return {
+    run,
+    again: (opts) => {
+      changes += 1;
+      return run(opts);
+    },
+  };
+}
+
+const isOpen = (session: Session): boolean => session.status === "running" || session.status === "queued";
+
+const NO_SESSIONS: api.SessionPage = { items: [], total: 0 };
 
 /* -------------------------------- driver -------------------------------- */
 export function createLiveDriver(handle: WorldHandle): WorldDriver {
   let stopped = false;
-  let unsubscribe: (() => void) | null = null;
-  const coalesceTimers = new Map<string, ReturnType<typeof setTimeout>>();
-  let revisionTimer: ReturnType<typeof setTimeout> | null = null;
-  let lastRevisionAt = 0;
-  let failureStreak = 0;
-  let hydrateInFlight: Promise<void> | null = null;
-  let repositoriesInFlight: Promise<void> | null = null;
-  /** The last read of the repositories failed, whatever the other lists did. */
-  let repositoriesFailed = false;
 
   /**
    * The appliance only ever reports cumulative bytes transferred (see
    * mapSession's processed_bytes/transferred_bytes comment) — never a rate —
    * so live MB/s is derived here from consecutive samples as each session is
-   * refetched (subscribeEvents is a poll, see api.http.ts, so this fires on
-   * that cadence). First sample for a session has no prior point to diff
+   * read again. First sample for a session has no prior point to diff
    * against and stays at mapSession's 0, matching the "no rate yet" state
    * ActiveRunPanel already renders as "preparing". Once a session finishes,
    * the instantaneous rate is replaced by the whole run's average — the same
@@ -341,491 +361,191 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     };
   };
 
-  /* --------------------------- bump plumbing ---------------------------- */
-  const bumpTick = (): void => {
-    handle.set((s) => ({ tickCount: s.tickCount + 1 }));
-  };
+  /* ------------------------- what could be read ------------------------- */
+  const failed = new Map<WorldList, string | null>();
+  const everRead = new Set<WorldList>();
 
-  /** Throttled structural bump: at most one per REVISION_THROTTLE_MS. */
-  const bumpRevision = (): void => {
-    if (revisionTimer !== null) return; // a bump is already pending
-    const wait = Math.max(0, lastRevisionAt + REVISION_THROTTLE_MS - Date.now());
-    if (wait === 0) {
-      lastRevisionAt = Date.now();
-      handle.set((s) => ({ revision: s.revision + 1 }));
-      return;
+  /** Keeps account of what could not be read, for the pages to say so. What was
+   *  read before stays on the screen. */
+  const note = (...reads: ListRead<unknown>[]): void => {
+    for (const { list, value, message } of reads) {
+      if (value === undefined) failed.set(list, message);
+      else {
+        failed.delete(list);
+        everRead.add(list);
+      }
     }
-    revisionTimer = setTimeout(() => {
-      revisionTimer = null;
-      lastRevisionAt = Date.now();
-      handle.set((s) => ({ revision: s.revision + 1 }));
-    }, wait);
+    showFailed();
+  };
+  const showFailed = (): void => {
+    const failedReads = [...failed].map(([list, message]) => ({ list, message, neverRead: !everRead.has(list) }));
+    if (JSON.stringify(failedReads) !== JSON.stringify(handle.get().failedReads)) handle.set({ failedReads });
   };
 
-  /* ------------------------ connectivity tracking ----------------------- */
-  const noteFetchOk = (): void => {
-    failureStreak = 0;
+  /** The server answers, or it does not. Only that is a lost connection: an
+   *  error of one list is `note`d. */
+  const setAnswering = (answering: boolean): void => {
+    const { connected, unanswered } = handle.get();
+    if (connected === answering && unanswered === !answering) return;
+    handle.set({ connected: answering, unanswered: !answering });
+    if (!answering) return;
+    // What got no answer during the outage is asked for again right away.
+    for (const [list, message] of failed) if (message === null && everRead.has(list)) failed.delete(list);
+    showFailed();
+    catalogWanted = true;
   };
 
-  /**
-   * Network-level refresh failure. A single miss is retried on the next
-   * event; two in a row mean the appliance is genuinely unreachable —
-   * `onOpen`'s rehydrate flips `connected` back once SSE reconnects.
-   */
-  const noteFetchFailure = (): void => {
-    failureStreak += 1;
-    if (failureStreak >= 2 && !stopped) handle.set({ connected: false });
-  };
+  /* -------------------- jobs, runs, environments, alerts ------------------ */
+  const nameSession = (session: Session, vms: VM[], jobs: BackupJob[]): Session =>
+    withThroughput(withJobKind(withRestoreVmName(session, vms, jobs), jobs));
 
-  /** An ApiError means the appliance answered — connectivity is fine. */
-  const fetchFailed = (err: unknown): void => {
-    if (err instanceof api.ApiError) {
-      noteFetchOk();
-      return;
-    }
-    noteFetchFailure();
-  };
-
-  /* ----------------------------- coalescing ----------------------------- */
-  const coalesce = (key: string, run: () => void): void => {
-    const pending = coalesceTimers.get(key);
-    if (pending !== undefined) clearTimeout(pending);
-    coalesceTimers.set(
-      key,
-      setTimeout(() => {
-        coalesceTimers.delete(key);
-        run();
-      }, COALESCE_MS),
-    );
-  };
-
-  /* ------------------------------ hydrate ------------------------------- */
-  const setRepositories = (repositories: Repository[]): void => {
-    const recovered = repositoriesFailed;
-    repositoriesFailed = false;
-    // Usage ticks are high-frequency and the list is 4 rows — no invalidation,
-    // but for the first time: what was computed without them is computed again.
-    handle.set((s) => ({
-      repositories,
-      repositoriesReady: true,
-      connected: recovered || s.connected,
-      tickCount: s.tickCount + 1,
-      revision: s.repositoriesReady ? s.revision : s.revision + 1,
-    }));
-  };
-
-  const readRepositories = async (read: api.ReadOptions): Promise<void> => {
-    try {
-      const repositories = await ifAllowed("repository.view", () => api.listRepositories(read), []);
-      if (!stopped) setRepositories(repositories);
-    } catch {
-      if (stopped) return;
-      repositoriesFailed = true;
-      handle.set({ connected: false });
-    }
-  };
-
-  /**
-   * The repositories load beside the hydrate, not in it. The appliance looks at
-   * each one's storage before it answers, so one SMB share that does not
-   * respond held this list for 20 s, and with it every job, run and restore
-   * point on the console (ABR-1018). One read at a time; it never rejects.
-   */
-  const loadRepositories = (read: api.ReadOptions): Promise<void> => {
-    repositoriesInFlight ??= readRepositories(read).finally(() => {
-      repositoriesInFlight = null;
-    });
-    return repositoriesInFlight;
-  };
-
-  const hydrate = async (read: api.ReadOptions): Promise<void> => {
-    await refreshGrants(read);
-    void loadRepositories(read);
-    const [
-      environments,
-      hosts,
-      vms,
-      jobs,
-      sessionPage,
-      restorePoints,
-      alerts,
-      threats,
-      auditEvents,
-      metricsHistory,
-      replicas,
-    ] = await Promise.all([
-      ifAllowed("inventory.view", () => api.listEnvironments(read), []),
-      ifAllowed("inventory.view", () => api.listHosts(read), []),
-      ifAllowed("inventory.view", () => api.listVms(read), []),
-      ifAllowed("job.view", () => api.listJobs(read), []),
-      ifAllowed("session.view", () => api.listSessionsPage(read), NO_SESSIONS),
-      ifAllowed("backup.view", () => api.listRestorePoints(undefined, read), []),
-      ifAllowed("dashboard.view", () => api.listAlerts(read), []),
-      api.listThreats(),
-      api.listAuditEvents({ limit: 500 }).catch(() => []),
-      api.getMetricsHistory(90).catch(() => []),
-      api.listReplicas().catch(() => []),
+  const lists = reader(async (opts) => {
+    const [environments, jobs, sessions, alerts] = await Promise.all([
+      readList("environments", "inventory.view", () => api.listEnvironments(opts), []),
+      readList("jobs", "job.view", () => api.listJobs(opts), []),
+      readList("sessions", "session.view", () => api.listSessionsPage(opts), NO_SESSIONS),
+      readList("alerts", "dashboard.view", () => api.listAlerts(opts), []),
     ]);
-    /* The newest page only. Anything older that a screen has already asked for
-     * (see `loadOlderSessions`) is kept by the merge below, so a poll can't
-     * quietly undo a "load older" the operator just did. */
-    const namedSessions = sessionPage.items.map((s) => withThroughput(withJobKind(withRestoreVmName(s, vms, jobs), jobs)));
-    // Job run strips are computed from the merged history inside `set` below,
-    // where the previously-held sessions are in hand.
-    // Logs only for sessions still running — finished ones lazy-load on demand.
-    const running = namedSessions.filter((s) => s.status === "running");
-    const logs = await Promise.all(
-      running.map(async (s) => {
-        const lines = await api
-          .getSessionLog(s.id, read)
-          .then((r) => r.lines.map(toLogLine))
-          .catch(() => [] as LogLine[]); // one missing log must not fail hydrate
-        return [s.id, lines] as const;
-      }),
+    return () => {
+      const reads = [environments, jobs, sessions, alerts];
+      if (!reads.some((read) => read.answered)) return setAnswering(false);
+      setAnswering(true);
+      note(...reads);
+      const before = handle.get();
+      handle.set((s) => {
+        // The newest page only: what a screen has loaded of older runs stays.
+        const allJobs = jobs.value ?? s.jobs;
+        const merged = sessions.value
+          ? mergeSessions(s.sessions, sessions.value.items.map((x) => nameSession(x, s.vms, allJobs)))
+          : s.sessions;
+        const total = sessions.value?.total ?? s.sessionsTotal;
+        const alertedAt = new Map(s.alerts.map((alert) => [alert.id, alert.createdAt]));
+        return {
+          environments: environments.value ?? s.environments,
+          jobs: api.withJobRunStats(allJobs, merged),
+          sessions: merged,
+          sessionsTotal: total,
+          sessionsHasMore: merged.length < total,
+          // The server keeps no time for them: they are as old as when the
+          // console first saw them.
+          alerts: alerts.value
+            ? applyReadState(alerts.value.map((alert) => ({ ...alert, createdAt: alertedAt.get(alert.id) ?? alert.createdAt })))
+            : s.alerts,
+          revision: s.revision + 1,
+        };
+      });
+      if (changesCatalog(before, handle.get())) catalogWanted = true;
+    };
+  }, () => stopped);
+
+  /** Whether a run ended or an environment changed since the lists before. */
+  const changesCatalog = (before: WorldState, now: WorldState): boolean => {
+    const wasOpen = new Map(before.sessions.map((session) => [session.id, isOpen(session)]));
+    return (
+      now.sessions.some((session) => !isOpen(session) && wasOpen.get(session.id) !== false) ||
+      JSON.stringify(now.environments) !== JSON.stringify(before.environments)
     );
-    if (stopped) return;
-    failureStreak = 0;
-    handle.set((s) => {
-      // Merge, don't replace: session.log events stream on the same connection
-      // while hydrate is in flight — lines that landed after each snapshot was
-      // fetched must survive, and finished sessions keep their buffered logs.
-      const liveLogs: Record<string, LogLine[]> = { ...s.liveLogs };
-      for (const [sessionId, lines] of logs) {
-        const fetched = new Set(lines.map((l) => l.id));
-        const streamed = (s.liveLogs[sessionId] ?? []).filter((l) => !fetched.has(l.id));
-        liveLogs[sessionId] = [...lines, ...streamed].slice(-LOG_CAP);
-      }
-      const sessions = mergeSessions(s.sessions, namedSessions);
-      return {
-      environments,
-      hosts,
-      vms,
-      // api.listJobs no longer fetches the session list itself (it used to,
-      // which meant every poll pulled the whole history twice) — attach each
-      // job's run history from the history this store already holds.
-      jobs: api.withJobRunStats(jobs, sessions),
-      sessions,
-      sessionsTotal: sessionPage.total,
-      // What the store still lacks — not whether the fetched page had a
-      // successor. After a few "load older" rounds the store can hold every
-      // session while page 1 quite correctly still reports `hasNext`.
-      sessionsHasMore: sessions.length < sessionPage.total,
-      restorePoints,
-      alerts: applyReadState(alerts),
-      threats,
-        auditEvents,
-        metricsHistory,
-        replicas,
-        liveLogs,
-        mode: "live" as const,
-        connected: !repositoriesFailed,
-        unanswered: false,
-        ready: true,
-        revision: s.revision + 1,
-      };
-    });
   };
 
-  /** Concurrent hydrate requests (start + first onOpen) share one flight.
-   *  The poll's are `background`: they must not keep an idle session alive. */
-  const runHydrate = (background = false): Promise<void> => {
-    hydrateInFlight ??= hydrate({ background }).finally(() => {
-      hydrateInFlight = null;
-    });
-    return hydrateInFlight;
-  };
+  /* -------------- hosts, VMs, their backups and their protection ---------- */
+  let catalogWanted = true;
+  let catalogReadAt = 0;
+  /** The VMs as the inventory lists them, without their protection. */
+  let inventoryVms: VM[] = [];
 
-  /* ----------------------------- refreshers ----------------------------- */
-  const refreshSession = async (sessionId: string): Promise<void> => {
-    try {
-      if (!can("session.view")) return;
-      const rawSession = await api.getSession(sessionId);
-      noteFetchOk();
-      if (stopped) return;
-      let prepended = false;
+  const catalog = reader(async (opts) => {
+    catalogWanted = false;
+    catalogReadAt = Date.now();
+    const [inventory, backups] = await Promise.all([
+      readList("inventory", "inventory.view", () => api.readInventory(opts), { hosts: [], vms: [] }),
+      readList("backups", "backup.view", () => api.listRestorePoints(opts), []),
+    ]);
+    return () => {
+      note(inventory, backups);
+      if (inventory.value) inventoryVms = inventory.value.vms;
+      const known = can("backup.view") && everRead.has("backups");
       handle.set((s) => {
-        const session = withThroughput(withJobKind(withRestoreVmName(rawSession, s.vms, s.jobs), s.jobs));
-        const idx = s.sessions.findIndex((x) => x.id === sessionId);
-        if (idx === -1) {
-          prepended = true; // a run started server-side — structural
-          return { sessions: [session, ...s.sessions] };
-        }
-        const sessions = [...s.sessions];
-        sessions[idx] = session;
-        return { sessions };
+        const restorePoints = backups.value ?? s.restorePoints;
+        return {
+          hosts: inventory.value?.hosts ?? s.hosts,
+          vms: api.applyProtection(inventoryVms, known ? restorePoints : null),
+          restorePoints,
+          revision: s.revision + 1,
+        };
       });
-      if (prepended) bumpRevision();
-      else bumpTick(); // progress on a known session is high-frequency
-    } catch (err) {
-      fetchFailed(err);
-    }
+    };
+  }, () => stopped);
+
+  const catalogDue = (): boolean => {
+    const age = Date.now() - catalogReadAt;
+    if (failed.has("inventory") || failed.has("backups")) return true;
+    if (!catalogWanted) return age >= CATALOG_IDLE_MS;
+    return age >= CATALOG_BUSY_MS || !handle.get().sessions.some(isOpen);
   };
 
-  const refreshJob = async (jobId: string): Promise<void> => {
+  /* ----------------------------- repositories ----------------------------- */
+  /** Read on their own: the server looks at the storage of each one before it
+   *  answers, so a share that does not respond would hold up everything else. */
+  const repositories = reader(async (opts) => {
+    const read = await readList("repositories", "repository.view", () => api.listRepositories(opts), []);
+    return () => {
+      note(read);
+      if (read.value) handle.set((s) => ({ repositories: read.value, repositoriesReady: true, revision: s.revision + 1 }));
+    };
+  }, () => stopped);
+
+  /* ----------------------------- the log shown ---------------------------- */
+  /** The runs whose log is on the screen. Only the last one opened is read. */
+  const logsShown: string[] = [];
+  /** Those read since they ended: nothing more comes. */
+  const logsComplete = new Set<string>();
+
+  const log = reader(async (opts) => {
+    const id = logsShown.at(-1);
+    if (!id || logsComplete.has(id) || !can("session.view")) return () => undefined;
+    const session = handle.get().sessions.find((x) => x.id === id);
+    const lines = await api.getSessionLog(id, opts).then(
+      (answer) => answer.lines.map(toLogLine).slice(-LOG_CAP),
+      () => null, // the next poll asks again
+    );
+    return () => {
+      if (!lines) return;
+      if (session && !isOpen(session)) logsComplete.add(id);
+      handle.set((s) => ({ liveLogs: { ...s.liveLogs, [id]: lines } }));
+    };
+  }, () => stopped);
+
+  const watchLog = (sessionId: string): (() => void) => {
+    logsShown.push(sessionId);
+    void log.again({});
+    return () => {
+      const at = logsShown.lastIndexOf(sessionId);
+      if (at !== -1) logsShown.splice(at, 1);
+    };
+  };
+
+  /* -------------------------------- the poll ------------------------------ */
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let polling: Promise<void> | null = null;
+
+  /** Asks who is signed in and what the role allows now: an Administrator may
+   *  have changed it. False when there is nothing more to ask for. */
+  const askWho = async (opts: api.ReadOptions): Promise<boolean> => {
     try {
-      if (!can("job.view")) return;
-      const job = await api.getJob(jobId);
-      noteFetchOk();
-      if (stopped) return;
-      handle.set((s) => {
-        const idx = s.jobs.findIndex((j) => j.id === jobId);
-        if (idx === -1) return { jobs: [job, ...s.jobs] };
-        const jobs = [...s.jobs];
-        jobs[idx] = job;
-        return { jobs };
-      });
-      bumpRevision();
-    } catch (err) {
-      if (err instanceof api.ApiError && err.status === 404) {
-        // Deleted server-side — the 404 is the deletion signal.
-        noteFetchOk();
-        if (stopped) return;
-        handle.set((s) => ({ jobs: s.jobs.filter((j) => j.id !== jobId) }));
-        bumpRevision();
-        return;
-      }
-      fetchFailed(err);
-    }
-  };
-
-  const refreshVm = async (vmId: string): Promise<void> => {
-    try {
-      if (!can("inventory.view")) return;
-      const vm = await api.getVM(vmId);
-      noteFetchOk();
-      if (stopped) return;
-      handle.set((s) => {
-        const idx = s.vms.findIndex((v) => v.id === vmId);
-        if (idx === -1) return { vms: [...s.vms, vm] }; // e.g. a restore clone
-        const vms = [...s.vms];
-        vms[idx] = vm;
-        return { vms };
-      });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  /** Replace one VM's restore points; every other VM's stay untouched. */
-  const refreshVmRestorePoints = async (vmId: string): Promise<void> => {
-    try {
-      if (!can("backup.view")) return;
-      const points = await api.listRestorePoints(vmId);
-      noteFetchOk();
-      if (stopped) return;
-      handle.set((s) => ({
-        restorePoints: [...points, ...s.restorePoints.filter((p) => p.vmId !== vmId)],
-      }));
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshRepositories = async (): Promise<void> => {
-    try {
-      if (!can("repository.view")) return;
-      const repositories = await api.listRepositories();
-      noteFetchOk();
-      if (stopped) return;
-      setRepositories(repositories);
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshAlerts = async (): Promise<void> => {
-    try {
-      if (!can("dashboard.view")) return;
-      const alerts = await api.listAlerts();
-      noteFetchOk();
-      if (stopped) return;
-      handle.set({ alerts: applyReadState(alerts) });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshThreats = async (): Promise<void> => {
-    try {
-      const threats = await api.listThreats();
-      noteFetchOk();
-      if (stopped) return;
-      handle.set({ threats });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshAudit = async (): Promise<void> => {
-    try {
-      const auditEvents = await api.listAuditEvents({ limit: 500 });
-      noteFetchOk();
-      if (stopped) return;
-      handle.set({ auditEvents });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshReplicas = async (): Promise<void> => {
-    try {
-      const replicas = await api.listReplicas();
-      noteFetchOk();
-      if (stopped) return;
-      // Replica sync state polls are high-frequency — no query invalidation, just a tick.
-      handle.set((s) => ({ replicas, tickCount: s.tickCount + 1 }));
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  const refreshEnvironments = async (): Promise<void> => {
-    try {
-      if (!can("inventory.view")) return;
-      const [environments, hosts] = await Promise.all([api.listEnvironments(), api.listHosts()]);
-      noteFetchOk();
-      if (stopped) return;
-      handle.set({ environments, hosts });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  /** Refresh everything derived from inventory: environments, hosts, and VMs. */
-  const refreshInventory = async (): Promise<void> => {
-    try {
-      if (!can("inventory.view")) return;
-      const [environments, hosts, vms] = await Promise.all([
-        api.listEnvironments(),
-        api.listHosts(),
-        api.listVms(),
-      ]);
-      noteFetchOk();
-      if (stopped) return;
-      handle.set({ environments, hosts, vms });
-      bumpRevision();
-    } catch (err) {
-      fetchFailed(err);
-    }
-  };
-
-  /* --------------------------- event dispatch --------------------------- */
-  const onEvent = (ev: ApplianceEventMessage): void => {
-    if (stopped) return;
-    switch (ev.type) {
-      case "session.log": {
-        const sessionId = eventId(ev, "sessionId");
-        const line: unknown = ev.line;
-        if (sessionId === null || !isRawLogLine(line)) return;
-        const logLine = toLogLine(line);
-        handle.set((s) => ({
-          liveLogs: {
-            ...s.liveLogs,
-            [sessionId]: [...(s.liveLogs[sessionId] ?? []), logLine].slice(-LOG_CAP),
-          },
-          tickCount: s.tickCount + 1,
-        }));
-        return;
-      }
-      case "session.updated": {
-        const id = eventId(ev, "sessionId");
-        if (id !== null) coalesce(`session:${id}`, () => void refreshSession(id));
-        return;
-      }
-      case "job.updated": {
-        const id = eventId(ev, "jobId");
-        if (id !== null) coalesce(`job:${id}`, () => void refreshJob(id));
-        return;
-      }
-      case "vm.updated": {
-        const id = eventId(ev, "vmId");
-        if (id !== null) coalesce(`vm:${id}`, () => void refreshVm(id));
-        return;
-      }
-      case "restore-point.created":
-      case "restore-point.updated": {
-        const vmId = eventId(ev, "vmId");
-        if (vmId !== null) coalesce(`rp:${vmId}`, () => void refreshVmRestorePoints(vmId));
-        return;
-      }
-      case "restore-point.deleted": {
-        const id = eventId(ev, "restorePointId");
-        if (id === null) return;
-        handle.set((s) => ({ restorePoints: s.restorePoints.filter((p) => p.id !== id) }));
-        bumpRevision();
-        return;
-      }
-      case "repository.updated": {
-        coalesce("repositories", () => void refreshRepositories());
-        return;
-      }
-      case "repository.deleted": {
-        const id = eventId(ev, "repositoryId");
-        if (id === null) return;
-        handle.set((s) => ({ repositories: s.repositories.filter((r) => r.id !== id) }));
-        bumpRevision();
-        return;
-      }
-      case "audit.created": {
-        coalesce("audit", () => void refreshAudit());
-        return;
-      }
-      case "replica.updated": {
-        coalesce("replicas", () => void refreshReplicas());
-        return;
-      }
-      case "alert.created": {
-        coalesce("alerts", () => void refreshAlerts());
-        return;
-      }
-      case "threat.updated": {
-        coalesce("threats", () => void refreshThreats());
-        return;
-      }
-      case "environment.updated": {
-        coalesce("environments", () => void refreshEnvironments());
-        return;
-      }
-      default:
-        // restore.updated / storage.* / tiering.move / provisioning.updated — no UI yet.
-        return;
-    }
-  };
-
-  /* ------------------------------ lifecycle ----------------------------- */
-  const stop = (): void => {
-    stopped = true;
-    unsubscribe?.();
-    unsubscribe = null;
-    for (const t of coalesceTimers.values()) clearTimeout(t);
-    coalesceTimers.clear();
-    if (revisionTimer !== null) {
-      clearTimeout(revisionTimer);
-      revisionTimer = null;
-    }
-  };
-
-  /** One turn of the poll, and the first load. Signed out there is nothing to
-   *  read, as every endpoint but /auth/* wants a session: then it only asks
-   *  whether the server is there, until it has been. Signing in starts the
-   *  driver anew (see store/auth.ts). It never rejects. */
-  const load = async (background: boolean): Promise<void> => {
-    try {
-      if (api.hasAuthSession()) {
-        await runHydrate(background);
-      } else if (!handle.get().ready) {
-        await api.probeAppliance();
+      if (!api.hasAuthSession()) {
+        // Every endpoint but /auth/* wants a session. Until the server has been
+        // there once, only that is asked; signing in starts the driver anew.
+        if (!handle.get().ready) await api.probeAppliance();
         if (!stopped) handle.set({ ready: true, connected: true, unanswered: false });
+        return false;
       }
+      const me = await api.whoami(opts);
+      if (stopped) return false;
+      usePermissionsStore.getState().setGrants(me ? me.permissions : null, me ? (me.role ?? null) : null);
+      setAnswering(true);
+      return true;
     } catch (err) {
-      if (stopped) return;
-      // Any status can carry this one, so it is tested before the 401.
+      if (stopped) return false;
       if (api.isVersionMismatchError(err)) {
         // Nothing can be read until one side is updated: a standing condition,
         // shown by the banner in providers.tsx.
@@ -833,38 +553,102 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         handle.set({
           apiVersionError: api.apiErrorMessage(err) ?? "The console and server API versions are incompatible.",
         });
-      } else if (err instanceof api.ApiError && err.status === 401) {
-        // The server answered, it only does not know this session (any more):
-        // AppShell leads to /login.
-        handle.set({ ready: true, connected: true, unanswered: false });
-      } else {
-        handle.set({ connected: false, unanswered: !(err instanceof api.ApiError) });
+        return false;
       }
+      if (!(err instanceof api.ApiError)) {
+        setAnswering(false);
+        return false;
+      }
+      if (err.status === 401) {
+        // The session is over; AppShell leads to /login.
+        handle.set({ ready: true, connected: true, unanswered: false });
+        return false;
+      }
+      return true; // with what the role allowed last time
     }
   };
 
-  const start = async (): Promise<void> => {
-    stopped = false;
-    const loading = load(false);
-    unsubscribe ??= api.subscribeEvents(onEvent, () => void load(true));
-    await loading;
+  const readAll = async (opts: api.ReadOptions): Promise<void> => {
+    if (!(await askWho(opts))) return;
+    void repositories.run(opts);
+    await lists.run(opts);
+    if (stopped || !handle.get().connected) return;
+    void log.run(opts);
+    if (!catalogDue()) return;
+    const read = catalog.run(opts);
+    if (handle.get().ready) return;
+    await read;
+    if (!stopped) handle.set((s) => ({ ready: true, revision: s.revision + 1 }));
+  };
+
+  /** One turn of the poll; the next one follows when it is over. */
+  const poll = (opts = BACKGROUND): Promise<void> => {
+    clearTimeout(timer);
+    polling ??= readAll(opts).finally(() => {
+      polling = null;
+      // Nobody looks at a hidden tab: `onVisibility` polls when it is shown.
+      if (stopped || document.hidden) return;
+      const { sessions, unanswered } = handle.get();
+      timer = setTimeout(() => void poll(), unanswered || sessions.some(isOpen) ? ACTIVE_POLL_MS : IDLE_POLL_MS);
+    });
+    return polling;
+  };
+
+  const onVisibility = (): void => {
+    if (document.hidden) clearTimeout(timer);
+    else void poll();
+  };
+
+  /* What an action changed shows at once, and is read back from the server. A
+   * read in progress began before the change, and would undo it on the screen. */
+  const showJobs = (change: (jobs: BackupJob[]) => BackupJob[]): void => {
+    if (stopped) return;
+    handle.set((s) => ({ jobs: change(s.jobs), revision: s.revision + 1 }));
+    void lists.again();
+  };
+  const addJob = (job: BackupJob): void => showJobs((jobs) => [job, ...jobs.filter((j) => j.id !== job.id)]);
+  const replaceJob = (job: BackupJob): void => showJobs((jobs) => jobs.map((j) => (j.id === job.id ? job : j)));
+  const markJobRunning = (jobId: string): void =>
+    showJobs((jobs) => jobs.map((j) => (j.id === jobId ? { ...j, state: "running", lastStatus: "running" } : j)));
+  const showRepositories = (change: (repositories: Repository[]) => Repository[]): void => {
+    if (stopped) return;
+    handle.set((s) => ({ repositories: change(s.repositories), revision: s.revision + 1 }));
+    void repositories.again();
+  };
+  const replaceRepository = (repository: Repository): void =>
+    showRepositories((all) => all.map((r) => (r.id === repository.id ? repository : r)));
+  const showEnvironments = (change: (environments: Environment[]) => Environment[]): void => {
+    if (stopped) return;
+    handle.set((s) => ({ environments: change(s.environments), revision: s.revision + 1 }));
+    void lists.again();
+  };
+
+  /** After an action that may have changed anything. */
+  const readAllAgain = async (): Promise<void> => {
+    await Promise.all([lists.again({}), catalog.again({}), repositories.again({})]);
+  };
+
+  const stop = (): void => {
+    stopped = true;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+
+  /** Resolves when the first data is there, or could not be read. */
+  const start = (): Promise<void> => {
+    document.addEventListener("visibilitychange", onVisibility);
+    return poll({});
   };
 
   /* ------------------------------- actions ------------------------------ */
-  const actions: WorldActions = {
+  const actions: Omit<WorldActions, "watchLog"> = {
     runJob: async (jobId, _triggeredBy, forceFull) => {
       try {
         const { sessionId } = await api.runJob(jobId, { forceFull });
-        // The sim and server worlds share entity ids — a continuation landing
-        // after a mode switch would corrupt the successor world. A start that
-        // created no session (a copy job with nothing to copy yet) ran nothing.
-        if (stopped || !sessionId) return { sessionId: sessionId || null, message: null };
-        handle.set((s) => ({
-          jobs: s.jobs.map((j) =>
-            j.id === jobId ? { ...j, state: "running" as const, lastStatus: "running" as const } : j,
-          ),
-          revision: s.revision + 1,
-        }));
+        // A start that created no session (a copy job with nothing to copy yet)
+        // ran nothing.
+        if (!sessionId) return { sessionId: null, message: null };
+        markJobRunning(jobId);
         return { sessionId, message: null };
       } catch (err) {
         console.warn("[world.live] runJob failed:", err);
@@ -877,7 +661,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         await api.stopSession(sessionId);
         if (stopped) return true;
         // The appliance only *flags* the run; the engine unwinds at its next
-        // checkpoint and the poll/SSE brings the real state along a beat later.
+        // checkpoint and a poll brings the real state along a beat later.
         // Marking it here is what keeps the button from springing back to
         // "Cancel run" for the second in between.
         handle.set((s) => ({
@@ -886,6 +670,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           ),
           revision: s.revision + 1,
         }));
+        void lists.again();
         return true;
       } catch (err) {
         // A 404 (session aged out) or a dead network both mean the same thing
@@ -898,126 +683,60 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     createJob: async (input) => {
       // payload = input verbatim (incl. runNow); a manual job sends no schedule.
       const job = await api.createJob(input.manual ? { ...input, schedule: undefined } : input);
-      if (stopped) return job;
-      handle.set((s) => ({
-        jobs: [job, ...s.jobs.filter((j) => j.id !== job.id)],
-        revision: s.revision + 1,
-      }));
+      addJob(job);
       return job;
     },
 
     updateJob: async (jobId, patch, opened) => {
-      const job = await api.updateJob(jobId, toJobPatchPayload(patch), opened);
-      if (stopped) return;
-      handle.set((s) => ({
-        jobs: s.jobs.map((j) => (j.id === jobId ? job : j)),
-        revision: s.revision + 1,
-      }));
+      replaceJob(await api.updateJob(jobId, toJobPatchPayload(patch), opened));
     },
 
     createConfigBackupJob: async (input) => {
       const job = await api.createConfigBackupJob(input);
-      if (stopped) return job;
-      handle.set((s) => ({
-        jobs: [job, ...s.jobs.filter((j) => j.id !== job.id)],
-        revision: s.revision + 1,
-      }));
+      addJob(job);
       return job;
     },
 
     updateConfigBackupJob: async (jobId, patch) => {
-      const job = await api.updateConfigBackupJob(jobId, patch);
-      if (stopped) return;
-      handle.set((s) => ({
-        jobs: s.jobs.map((j) => (j.id === jobId ? job : j)),
-        revision: s.revision + 1,
-      }));
+      replaceJob(await api.updateConfigBackupJob(jobId, patch));
     },
 
     createInventoryBackupJob: async (input) => {
       const saved = await api.createInventoryBackupJob(input);
-      if (stopped) return saved;
-      handle.set((s) => ({
-        jobs: [saved.job, ...s.jobs.filter((j) => j.id !== saved.job.id)],
-        revision: s.revision + 1,
-      }));
+      addJob(saved.job);
       return saved;
     },
 
     updateInventoryBackupJob: async (jobId, patch) => {
       const saved = await api.updateInventoryBackupJob(jobId, patch);
-      if (stopped) return saved;
-      handle.set((s) => ({
-        jobs: s.jobs.map((j) => (j.id === jobId ? saved.job : j)),
-        revision: s.revision + 1,
-      }));
+      replaceJob(saved.job);
       return saved;
     },
 
     setJobEnabled: async (jobId, enabled) => {
-      const current = handle.get().jobs.find((j) => j.id === jobId);
-      if (!current) return;
-      // Optimistic flip; the server recomputes nextRunAt and job.updated
-      // delivers it — until then a re-enabled job keeps its stale value.
-      handle.set((s) => ({
-        jobs: s.jobs.map((j) =>
-          j.id === jobId
-            ? {
-                ...j,
-                state: enabled ? ("idle" as const) : ("disabled" as const),
-                nextRunAt: enabled ? j.nextRunAt : null,
-              }
-            : j,
-        ),
-        revision: s.revision + 1,
-      }));
-      try {
-        await api.setJobEnabled(jobId, enabled);
-      } catch (err) {
-        if (!stopped) await refreshJob(jobId); // revert to server truth
-        throw err;
-      }
+      replaceJob(await api.setJobEnabled(jobId, enabled));
     },
 
     deleteJob: async (jobId, opts) => {
       const outcome = await api.deleteJob(jobId, opts);
-      if (stopped) return outcome;
       // Job only — sessions and restore points stay (console promise).
-      handle.set((s) => ({ jobs: s.jobs.filter((j) => j.id !== jobId), revision: s.revision + 1 }));
+      showJobs((jobs) => jobs.filter((j) => j.id !== jobId));
       return outcome;
     },
 
+    // The server keeps no read marks: they are this browser's.
     markAllAlertsRead: async () => {
       persistAllAlertsRead(handle.get().alerts);
       handle.set((s) => ({ alerts: s.alerts.map((a) => ({ ...a, read: true })) }));
-      try {
-        await api.markAllAlertsRead();
-      } catch {
-        /* cosmetic — next alert refresh reconciles */
-      }
     },
 
     markAlertRead: async (id) => {
       persistAlertRead(id);
       handle.set((s) => ({ alerts: s.alerts.map((a) => (a.id === id ? { ...a, read: true } : a)) }));
-      try {
-        await api.markAlertRead(id);
-      } catch {
-        /* cosmetic — next alert refresh reconciles */
-      }
     },
 
-    dismissThreat: async (id) => {
-      handle.set((s) => ({
-        threats: s.threats.map((t) => (t.id === id ? { ...t, status: "dismissed" as const } : t)),
-        revision: s.revision + 1,
-      }));
-      try {
-        await api.setThreatStatus(id, "dismissed");
-      } catch {
-        void refreshThreats(); // revert to server truth
-      }
-    },
+    // The server reports no threats.
+    dismissThreat: async () => undefined,
 
     /* --------------- hypervisor environment lifecycle --------------- */
     createEnvironment: async (input) => {
@@ -1032,26 +751,18 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       // persists the reason on the record (rescan_inventory's last_scan_error →
       // `statusError`), so it stays visible on the environment afterwards.
       const env = await api.createEnvironment(input);
-      if (stopped) return env;
-      handle.set((s) => ({
-        environments: [...s.environments.filter((e) => e.id !== env.id), env],
-        revision: s.revision + 1,
-      }));
+      showEnvironments((all) => [...all.filter((e) => e.id !== env.id), env]);
       return env;
     },
 
-    reloadEnvironments: () => refreshEnvironments(),
+    reloadEnvironments: () => lists.again(),
 
     editEnvironment: async (id, patch) => {
       try {
         const env = await api.patchEnvironment(id, patch);
-        if (stopped) return;
-        handle.set((s) => ({
-          environments: s.environments.map((e) => (e.id === id ? env : e)),
-          revision: s.revision + 1,
-        }));
+        showEnvironments((all) => all.map((e) => (e.id === id ? env : e)));
       } catch (err) {
-        if (!stopped) await refreshInventory(); // revert to server truth
+        if (!stopped) await lists.again(); // it may have been saved in part
         throw err;
       }
     },
@@ -1060,12 +771,12 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const warnings = await api.deleteEnvironment(id);
         if (!stopped) {
+          showEnvironments((all) => all.filter((e) => e.id !== id));
           handle.set((s) => ({
-            environments: s.environments.filter((e) => e.id !== id),
             hosts: s.hosts.filter((h) => h.environmentId !== id),
             vms: s.vms.filter((v) => v.environmentId !== id),
-            revision: s.revision + 1,
           }));
+          void catalog.again();
         }
         return { ok: true, warnings } as EnvDeleteResult;
       } catch (err) {
@@ -1089,10 +800,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     rescanEnvironment: async (id) => {
       try {
         const res = await api.refreshEnvironment(id);
-        if (!stopped) await refreshInventory();
+        if (!stopped) await Promise.all([lists.again(), catalog.again()]);
         return { ok: true, vmCount: res.total };
       } catch (err) {
-        if (!stopped) await refreshInventory();
+        if (!stopped) await Promise.all([lists.again(), catalog.again()]);
         console.warn("[world.live] rescanEnvironment failed:", err);
         return { ok: false, reason: api.rescanFailureReason(err) };
       }
@@ -1113,11 +824,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       handle.set(() => ({ sessionsLoadingMore: true }));
       try {
         const page = await api.listSessionsPage({ offset: sessions.length });
-        noteFetchOk();
         if (stopped) return;
         handle.set((s) => {
-          const named = page.items.map((x) => withThroughput(withJobKind(withRestoreVmName(x, s.vms, s.jobs), s.jobs)));
-          const merged = mergeSessions(s.sessions, named);
+          const merged = mergeSessions(s.sessions, page.items.map((x) => nameSession(x, s.vms, s.jobs)));
           return {
             sessions: merged,
             jobs: api.withJobRunStats(s.jobs, merged),
@@ -1125,11 +834,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
             // A page that added nothing new (every row already held, or the
             // appliance ignoring `offset`) ends the walk rather than looping.
             sessionsHasMore: merged.length > s.sessions.length && merged.length < page.total,
+            revision: s.revision + 1,
           };
         });
-        bumpRevision();
       } catch (err) {
-        fetchFailed(err);
+        console.warn("[world.live] loadOlderSessions failed:", err);
       } finally {
         if (!stopped) handle.set(() => ({ sessionsLoadingMore: false }));
       }
@@ -1159,21 +868,12 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         force: input.destination === "original" ? input.force : undefined,
         encryptionKey: input.encryptionKey,
       });
-      // Pull the session + its opening log lines right away so Activity
-      // shows the restore immediately; SSE keeps it moving from there.
+      // Read the run right away, so that Activity has it.
       try {
-        const [session, log] = await Promise.all([
-          api.getSession(sessionId),
-          api.getSessionLog(sessionId),
-        ]);
+        const session = await api.getSession(sessionId);
         if (!stopped) {
           handle.set((s) => {
-            const fetched = log.lines.map(toLogLine);
-            const seen = new Set(fetched.map((l) => l.id));
-            // Keep any lines a racing session.log event already appended.
-            const extra = (s.liveLogs[sessionId] ?? []).filter((l) => !seen.has(l.id));
-            // We already know the source VM name from the request itself —
-            // no need to wait on a vms lookup for the session we just started.
+            // The request knows the VM's name, also where the session does not.
             const named: Session =
               session.type === "restore" && !session.vmResults.some((r) => r.vmName)
                 ? {
@@ -1184,14 +884,14 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
                 : session;
             return {
               sessions: [named, ...s.sessions.filter((x) => x.id !== sessionId)],
-              liveLogs: { ...s.liveLogs, [sessionId]: [...fetched, ...extra].slice(-LOG_CAP) },
               revision: s.revision + 1,
             };
           });
         }
       } catch {
-        /* session.updated / session.log events will fill it in */
+        /* the poll brings it */
       }
+      void lists.again();
       return sessionId;
     },
 
@@ -1201,15 +901,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     editRepository: async (id, patch) => {
       try {
         const { repository, immutabilityEffect } = await api.patchRepository(id, patch);
-        if (!stopped) {
-          handle.set((s) => ({
-            repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
-            revision: s.revision + 1,
-          }));
-        }
+        replaceRepository(repository);
         return { ok: true, repository, immutabilityEffect };
       } catch (err) {
-        if (!stopped) await refreshRepositories(); // revert to server truth
+        if (!stopped) await repositories.again(); // it may have been saved in part
         return repositoryWriteFailure(err);
       }
     },
@@ -1223,7 +918,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         const vmId = handle.get().restorePoints.find((p) => p.chainId === chainId)?.vmId;
         if (report.recycleBin && vmId) {
           // Not gone either: the appliance lists them on, as deleted.
-          await refreshVmRestorePoints(vmId);
+          await catalog.again();
         } else if (!stopped) {
           handle.set((s) => {
             if (segmentId === undefined) {
@@ -1240,6 +935,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
               revision: s.revision + 1,
             };
           });
+          void catalog.again();
         }
         if (!report.deleted && held.size > 0) {
           return { ok: true, held: { pointIds: report.heldPointIds, until: report.heldUntil } };
@@ -1278,9 +974,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           const { sessionId } = await api.verifyBackupChain(chainId, opts?.quick);
           if (sessionId) sessionIds.push(sessionId);
         }
-        // The runs are already in flight; pull them into the feed now rather
-        // than waiting for the next poll so the row can reflect them at once.
-        if (!stopped) await Promise.all(sessionIds.map((id) => refreshSession(id)));
+        // The runs are already in flight; the row that started them follows them.
+        if (!stopped) await lists.again();
         return { ok: true, sessionIds };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
@@ -1291,11 +986,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const result = await api.runJobRetention(jobId, dryRun);
         // A real pass removes restore points, which the session feed never
-        // carries: re-read the affected VMs' points so the Backups views stop
+        // carries: read them again so the Backups views stop
         // offering what is gone.
         if (!dryRun && !stopped && result.summary.removed > 0) {
-          const vmIds = [...new Set(result.chains.filter((c) => c.removed.length > 0).map((c) => c.vmId))];
-          await Promise.all(vmIds.map((vmId) => refreshVmRestorePoints(vmId)));
+          await catalog.again();
         }
         return result;
       } catch (err) {
@@ -1315,24 +1009,15 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           targetRepositoryId,
         });
         if (stopped) return { ok: true, sessionId: sessionIds[0] ?? null, sessionIds };
-        // Pull the new runs into the feed now: the merge is already underway,
-        // and waiting for the next poll would leave the dialog watching for a
-        // session the store hasn't heard of yet.
-        await Promise.all(sessionIds.map((id) => refreshSession(id)));
+        // The dialog follows the run: the store has to have it by now. The new
+        // restore point comes when it ends.
+        markJobRunning(jobId);
+        await lists.again();
         const sessionId =
           handle.get().sessions.find((x) => sessionIds.includes(x.id) && x.vmResults.some((r) => r.vmId === vmId))
             ?.id ??
           sessionIds[0] ??
           null;
-        // A synthetic full ends in a new restore point, and the point catalog
-        // is not part of the session feed — mark the job running the same way
-        // runJob does so the Jobs list agrees with the dialog immediately.
-        handle.set((s) => ({
-          jobs: s.jobs.map((j) =>
-            j.id === jobId ? { ...j, state: "running" as const, lastStatus: "running" as const } : j,
-          ),
-          revision: s.revision + 1,
-        }));
         return { ok: true, sessionId, sessionIds };
       } catch (err) {
         // 422s carry the real reason ("Repository 'X' cannot merge a backup
@@ -1345,15 +1030,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     createRepository: async (input) => {
       try {
         const { repository, immutabilityEffect, shareError, foundSessions, foundServer } = await api.createRepository(input);
-        if (!stopped) {
-          // A repository.updated event during the create (an S3 bucket's
-          // checks take a while) may have listed it already: replace it, never
-          // add it twice (ABR-839).
-          handle.set((s) => ({
-            repositories: [...s.repositories.filter((r) => r.id !== repository.id), repository],
-            revision: s.revision + 1,
-          }));
-        }
+        showRepositories((all) => [...all.filter((r) => r.id !== repository.id), repository]);
         return { ok: true, repository, immutabilityEffect, shareError, foundSessions, foundServer };
       } catch (err) {
         return repositoryWriteFailure(err);
@@ -1364,7 +1041,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         await api.setDefaultRepository(id);
         // The appliance moved the mark off the previous default too.
-        if (!stopped) await refreshRepositories();
+        if (!stopped) await repositories.again();
         return { ok: true };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
@@ -1374,9 +1051,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     takeRepositoryDisk: async (id) => {
       const taken = await configBackupOutcome(() => api.takeRepositoryDisk(id));
       if (!stopped) {
-        await refreshRepositories();
+        await repositories.again();
         // The restore points that are not on the disk are marked missing now.
-        if (taken.ok) void runHydrate(true).catch(() => undefined);
+        if (taken.ok) void catalog.again();
       }
       return taken.ok ? { ok: true, warnings: taken.value } : { ok: false, message: taken.message };
     },
@@ -1384,15 +1061,10 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     setRepositoryShared: async (id, shared) => {
       try {
         const repository = await api.setRepositoryShared(id, shared);
-        if (!stopped) {
-          handle.set((s) => ({
-            repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
-            revision: s.revision + 1,
-          }));
-        }
+        replaceRepository(repository);
         return { ok: true, repository, immutabilityEffect: null };
       } catch (err) {
-        if (!stopped) await refreshRepositories();
+        if (!stopped) await repositories.again();
         return repositoryWriteFailure(err);
       }
     },
@@ -1400,16 +1072,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     setRepositoryShareProtected: async (id, protectedShare) => {
       try {
         const { repository, message, warnings } = await api.setRepositoryShareProtected(id, protectedShare);
-        if (!stopped) {
-          handle.set((s) => ({
-            repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
-            revision: s.revision + 1,
-          }));
-        }
+        replaceRepository(repository);
         return { ok: true, repository, message, warnings };
       } catch (err) {
         // A failed protect puts the share back as it was; read that back.
-        if (!stopped) await refreshRepositories();
+        if (!stopped) await repositories.again();
         return { ok: false, message: apiFailureMessage(err), checks: api.apiErrorChecks(err) };
       }
     },
@@ -1417,12 +1084,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     deleteRepository: async (id) => {
       try {
         await api.deleteRepository(id);
-        if (!stopped) {
-          handle.set((s) => ({
-            repositories: s.repositories.filter((r) => r.id !== id),
-            revision: s.revision + 1,
-          }));
-        }
+        showRepositories((all) => all.filter((r) => r.id !== id));
         return { ok: true } as RepoDeleteResult;
       } catch (err) {
         if (err instanceof api.ApiError) {
@@ -1446,17 +1108,8 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       // its restore points'.
       const scan = await configBackupOutcome(() => api.rescanRepository(id));
       if (!stopped) {
-        try {
-          const repo = await api.getRepository(id);
-          if (!stopped)
-            handle.set((s) => ({
-              repositories: s.repositories.map((r) => (r.id === id ? repo : r)),
-              revision: s.revision + 1,
-            }));
-        } catch {
-          if (!stopped) await refreshRepositories();
-        }
-        if (scan.ok && scan.value.manifests?.saved && !stopped) void runHydrate(true).catch(() => undefined);
+        await repositories.again();
+        if (scan.ok && scan.value.manifests?.saved) void catalog.again();
       }
       return scan.ok ? { ok: true, report: scan.value } : { ok: false, message: scan.message };
     },
@@ -1478,12 +1131,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       const outcome = await configBackupOutcome(() => api.restoreConfigBackup(id, password, choice));
       // Every record the archive holds may have changed, the repository it was
       // read from included: its restored record can take the place of this one.
-      // A read already under way may have got them before they did.
-      if (outcome.ok && !stopped) {
-        await Promise.allSettled([hydrateInFlight, repositoriesInFlight]);
-        await runHydrate().catch(() => undefined);
-        await repositoriesInFlight;
-      }
+      if (outcome.ok && !stopped) await readAllAgain();
       return outcome;
     },
 
@@ -1491,10 +1139,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         const report = await api.rebuildRepository(id, input);
         // Jobs, inventories and restore points may all have come back
-        if (!input.dryRun && !stopped) {
-          await runHydrate();
-          await repositoriesInFlight;
-        }
+        if (!input.dryRun && !stopped) await readAllAgain();
         return { ok: true, report };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
@@ -1504,7 +1149,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     addBackupKeys: async (backupId, keys) => {
       try {
         const report = await api.addBackupKeys(backupId, keys);
-        if (report.keyed > 0 && !stopped) await runHydrate();
+        if (report.keyed > 0 && !stopped) await catalog.again();
         return { ok: true, report };
       } catch (err) {
         return { ok: false, message: apiFailureMessage(err) };
@@ -1513,14 +1158,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     setRepositoryMaintenance: async (id, maintenance) => {
       try {
-        const repo = await api.setRepositoryMaintenance(id, maintenance);
-        if (stopped) return;
-        handle.set((s) => ({
-          repositories: s.repositories.map((r) => (r.id === id ? repo : r)),
-          revision: s.revision + 1,
-        }));
+        replaceRepository(await api.setRepositoryMaintenance(id, maintenance));
       } catch (err) {
-        if (!stopped) await refreshRepositories();
+        if (!stopped) await repositories.again();
         throw err;
       }
     },
@@ -1570,9 +1210,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // Verification is also a scan: it re-reads the repository and the
         // appliance updates the record's status from what it found, so pull the
         // list back before the panel renders a verdict next to a stale badge.
-        if (!stopped) await refreshRepositories();
+        if (!stopped) await repositories.again();
         // Manifests it stored are no longer pending on their restore points.
-        if (result.manifests?.saved && !stopped) void runHydrate(true).catch(() => undefined);
+        if (result.manifests?.saved && !stopped) void catalog.again();
         return result;
       } catch (err) {
         return repositoryValidationFailure(err);
@@ -1605,27 +1245,15 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     /* --------------------------- replication --------------------------- */
     failoverReplica: async (id, input) => {
-      try {
-        await api.failoverReplica(id, input.planned, input.pointId);
-      } finally {
-        if (!stopped) await refreshReplicas();
-      }
+      await api.failoverReplica(id, input.planned, input.pointId);
     },
     failbackReplica: async (id) => {
-      try {
-        await api.failbackReplica(id);
-      } finally {
-        if (!stopped) await refreshReplicas();
-      }
+      await api.failbackReplica(id);
     },
     undoFailover: async (id) => {
-      try {
-        await api.undoFailover(id);
-      } finally {
-        if (!stopped) await refreshReplicas();
-      }
+      await api.undoFailover(id);
     },
   };
 
-  return { mode: "live", actions, start, stop };
+  return { mode: "live", actions: { ...actions, watchLog }, start, stop };
 }

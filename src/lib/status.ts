@@ -88,6 +88,7 @@ export const PROTECTION_META: Record<ProtectionStatus, StatusMeta> = {
   protected: { get label() { return i18n.t("domain:protection.protected"); }, tone: "success", icon: ShieldCheck },
   warning: { get label() { return i18n.t("domain:protection.warning"); }, tone: "warning", icon: ShieldAlert },
   unprotected: { get label() { return i18n.t("domain:protection.unprotected"); }, tone: "danger", icon: ShieldX },
+  unknown: { get label() { return i18n.t("domain:protection.unknown"); }, tone: "muted", icon: HelpCircle },
 };
 
 export const SESSION_META: Record<SessionStatus, StatusMeta> = {

@@ -48,6 +48,7 @@ import { formatStorage, formatDuration } from "@/lib/format";
 import { TimeStamp } from "@/components/TimeStamp";
 import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
+import { hasRead } from "@/store/selectors";
 import { repositoryIsDown, SESSION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import { accentColor, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "@/features/jobs/lib";
@@ -90,7 +91,7 @@ export default function VmDetailPage() {
 
   const environmentId = useSearchParams()[0].get(ENVIRONMENT_PARAM);
   const vm = useWorldStore((s) => (vmId ? findVm(s.vms, vmId, environmentId) : undefined));
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("inventory"));
   const vms = useWorldStore((s) => s.vms);
   const environments = useWorldStore((s) => s.environments);
   const hosts = useWorldStore((s) => s.hosts);
@@ -169,6 +170,7 @@ export default function VmDetailPage() {
     );
   }
 
+  const hasRestorablePoint = vm.protection === "protected" || vm.protection === "warning";
   const env = environments.find((e) => e.id === vm.environmentId);
   const host = hosts.find((h) => h.id === vm.hostId);
   const location = vmLocation(vm, hosts, environments);
@@ -233,7 +235,7 @@ export default function VmDetailPage() {
         }
         actions={
           <>
-            {vm.protection !== "unprotected" && canRestore && (
+            {hasRestorablePoint && canRestore && (
               <Button variant="outline" asChild>
                 <Link to={restoreLink(vm)}>
                   <RotateCcw className="h-4 w-4" />
@@ -410,8 +412,8 @@ export default function VmDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Restore points */}
-          <Card>
+          {/* Restore points; nothing to say of them when they are not known */}
+          <Card hidden={vm.protection === "unknown"}>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <History className="h-4 w-4 text-muted-foreground" />
@@ -437,7 +439,7 @@ export default function VmDetailPage() {
                     {t("syntheticFull.action")}
                   </Button>
                 )}
-                {vm.protection !== "unprotected" && canRestore && (
+                {hasRestorablePoint && canRestore && (
                   <Button variant="ghost" size="sm" asChild>
                     <Link to={restoreLink(vm)}>
                       {t("actions.restore")}

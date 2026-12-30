@@ -129,5 +129,19 @@
     "title": "The backup server does not answer",
     "body": "The console got no answer from {{address}}. Check that the server is powered on, that its backup service runs, and that your network reaches it.",
     "retrying": "Trying again. This page opens as soon as the server answers."
+  },
+  "readFailed": {
+    "title": "Some of the data could not be read.",
+    "body": "What the pages show of it may be out of date. The console keeps trying.",
+    "noAnswer": "the server did not answer in time",
+    "list": {
+      "environments": "Environments",
+      "inventory": "Hosts and VMs",
+      "backups": "Restore points",
+      "jobs": "Jobs",
+      "sessions": "Runs",
+      "alerts": "Alerts",
+      "repositories": "Repositories"
+    }
   }
 }

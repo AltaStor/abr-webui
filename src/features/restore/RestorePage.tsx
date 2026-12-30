@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
+import { hasRead } from "@/store/selectors";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import { repositoryIsDown } from "@/lib/status";
@@ -64,7 +65,7 @@ export default function RestorePage() {
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("environments", "inventory", "backups"));
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");

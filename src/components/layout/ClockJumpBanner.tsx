@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, utcTitle } from "@/lib/time";
+import { laterWhenShown } from "@/lib/laterWhenShown";
 import { confirmSystemClock, getSystemClock } from "@/services/api.http";
 import { readableApplianceText } from "@/lib/applianceText";
 import { useCan } from "@/store/permissions";
@@ -56,9 +57,13 @@ export function ClockJumpBanner() {
       setStatus(null);
       return;
     }
-    refresh();
-    const id = window.setInterval(refresh, POLL_MS);
-    return () => window.clearInterval(id);
+    let cancel = () => {};
+    const poll = () => {
+      refresh();
+      cancel = laterWhenShown(POLL_MS, poll);
+    };
+    poll();
+    return () => cancel();
   }, [live, refresh]);
 
   if (!live || !status?.blocked) return null;

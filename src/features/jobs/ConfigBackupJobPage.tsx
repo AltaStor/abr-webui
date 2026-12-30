@@ -23,6 +23,7 @@ import { displayTimeZone, formatDateTime, isDisplayZone } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, ConfigBackupJobInput, FullBackupSchedule, Repository } from "@/types";
@@ -48,7 +49,7 @@ type Frequency = FullBackupSchedule["frequency"];
 export default function ConfigBackupJobPage() {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs"));
   const existing = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const canExport = useCan("system.export");
   const canEdit = useCan("job.edit");

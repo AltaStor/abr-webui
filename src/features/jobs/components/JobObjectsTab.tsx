@@ -142,7 +142,7 @@ export function JobObjectsTab({ job }: Props) {
         meta: { tooltip: t("objects.protectionHint") },
         // Severity order so descending surfaces the most exposed VMs first.
         sortingFn: (a, b) => {
-          const rank: Record<ProtectionStatus, number> = { protected: 0, warning: 1, unprotected: 2 };
+          const rank: Record<ProtectionStatus, number> = { protected: 0, unknown: 1, warning: 2, unprotected: 3 };
           return rank[a.original.protection] - rank[b.original.protection];
         },
         cell: ({ row }) => {

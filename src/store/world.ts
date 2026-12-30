@@ -76,6 +76,7 @@ export const useWorldStore = create<WorldState>(() => ({
   ready: false,
   unanswered: false,
   repositoriesReady: false,
+  failedReads: [],
   apiVersionError: null,
   startingJobIds: [],
 
@@ -86,6 +87,7 @@ export const useWorldStore = create<WorldState>(() => ({
       jobId,
       async () => (await driver?.actions.runJob(jobId, triggeredBy, forceFull)) ?? { sessionId: null, message: null },
     ),
+  watchLog: (sessionId) => driver?.actions.watchLog(sessionId) ?? (() => undefined),
   stopSession: (sessionId) => driver?.actions.stopSession(sessionId) ?? Promise.resolve(false),
   createJob: (input) =>
     driver
@@ -242,6 +244,7 @@ async function activate(mode: WorldMode): Promise<void> {
     ready: false,
     unanswered: false,
     repositoriesReady: false,
+    failedReads: [],
     apiVersionError: null,
   });
   // The demo world has nothing to protect: every action is offered there. The
@@ -267,7 +270,7 @@ export function stopWorld(): void {
 }
 
 /**
- * Force an immediate re-hydrate of a live world — called right after a
+ * Starts a live world anew — called right after a
  * console sign-in/sign-out (see store/auth.ts) so the app isn't left showing
  * the empty/unauthenticated placeholder world (or, on sign-out, the previous
  * user's data) until the live driver's next poll tick. No-op outside live

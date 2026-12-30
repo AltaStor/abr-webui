@@ -88,6 +88,14 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Settings, users, logs and the restore wizard are no longer read again every few seconds while nobody does anything. The
   lists of configuration and inventory backups are, when a run that adds to them ends.
 - A request to the server has a time limit. One that never ended stopped all later updates of the console.
+- An error in one of the server's answers no longer empties the console or shows it as disconnected. The other data loads,
+  what was read before stays on the screen, and a banner names what could not be read and why, until it can be.
+- A failed read of the inventory or of the backups no longer shows an inventory without VMs, or every VM as unprotected.
+- For a role that may not see the backups, the protection of a VM is shown as unknown. It was shown as unprotected, and
+  every refresh of the console left a refused read in the audit log.
+- A refresh that was under way no longer undoes what was just done: a new job could say "Job not found", and a job that
+  was edited, disabled or started went back to how it was for up to 8 seconds.
+- An alert of the server keeps the time when it was first seen. Every alert was always "just now".
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
@@ -101,6 +109,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The TLS certificate of a new vSphere or Hyper-V environment is checked, unless "Skip TLS verification" is turned on; it
   was on from the start. When the certificate is not trusted, the environment is not added, and the console says why and
   offers to skip the check for it. Environments that are already added keep their setting.
+- The console asks the server for much less: every list once per refresh, the inventory and the backups when something
+  changed them and otherwise once a minute, and a log only while it is on the screen. A hidden tab asks for nothing, and
+  is up to date at once when it is shown again.
 
 ## [v26.12] - 2026-12-25
 

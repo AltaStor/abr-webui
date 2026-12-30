@@ -9,7 +9,8 @@
     "loading": "Chargement de l'état de protection…",
     "unavailable": "État de protection indisponible",
     "descriptionVmOnly": "Protection de {{protected}} VM sur {{total}} dans {{envs}} · {{points}}",
-    "descriptionWithPhysical": "Protection de {{protected}} VM sur {{total}} et de {{physicalProtected}} serveurs physiques sur {{physicalTotal}} dans {{env}} environnements · {{points}} points de restauration"
+    "descriptionWithPhysical": "Protection de {{protected}} VM sur {{total}} et de {{physicalProtected}} serveurs physiques sur {{physicalTotal}} dans {{env}} environnements · {{points}} points de restauration",
+    "descriptionUnknown": "{{vms}} dans {{envs}}"
   },
   "error": {
     "title": "Impossible de charger le résumé du tableau de bord",
@@ -41,7 +42,8 @@
   "donut": {
     "title": "État de protection",
     "center": "{{protected}} sur {{total}} protégées",
-    "ariaLabel": "Protection : {{coverage}} % des {{total}} VM protégées, {{warning}} hors RPO, {{unprotected}} non protégées."
+    "ariaLabel": "Protection : {{coverage}} % des {{total}} VM protégées, {{warning}} hors RPO, {{unprotected}} non protégées.",
+    "unknown": "Votre rôle ne permet pas de voir les sauvegardes : la console ne sait donc pas quelles VM sont protégées."
   },
   "live": {
     "title": "Activité en direct",

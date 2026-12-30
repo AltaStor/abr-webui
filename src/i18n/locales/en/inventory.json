@@ -172,7 +172,9 @@
     "sublineProtect": "Add it to a backup job to start protecting it.",
     "sublineNoneRestorable": "Each restore point below says why.",
     "lastBackup": "Last backup",
-    "restorePoints": "Restore points"
+    "restorePoints": "Restore points",
+    "headlineUnknown": "It is not known whether this VM is protected.",
+    "sublineUnknown": "The console could not read the backups, or your role may not see them."
   },
   "detail": {
     "backToInventory": "Back to Inventory",

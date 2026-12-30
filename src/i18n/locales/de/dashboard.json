@@ -9,7 +9,8 @@
     "loading": "Schutzstatus wird geladen…",
     "unavailable": "Schutzstatus nicht verfügbar",
     "descriptionVmOnly": "{{protected}} von {{vms}} in {{envs}} geschützt · {{points}}",
-    "descriptionWithPhysical": "{{protected}} von {{total}} VMs und {{physicalProtected}} von {{physicalTotal}} physischen Servern in {{env}} Umgebungen geschützt · {{points}} Wiederherstellungspunkte"
+    "descriptionWithPhysical": "{{protected}} von {{total}} VMs und {{physicalProtected}} von {{physicalTotal}} physischen Servern in {{env}} Umgebungen geschützt · {{points}} Wiederherstellungspunkte",
+    "descriptionUnknown": "{{vms}} in {{envs}}"
   },
   "error": {
     "title": "Dashboard-Übersicht konnte nicht geladen werden",
@@ -41,7 +42,8 @@
   "donut": {
     "title": "Schutzstatus",
     "center": "{{protected}} von {{total}} geschützt",
-    "ariaLabel": "Schutz: {{coverage}} % von {{vms}} geschützt, {{warning}} außerhalb des RPO, {{unprotected}} ungeschützt."
+    "ariaLabel": "Schutz: {{coverage}} % von {{vms}} geschützt, {{warning}} außerhalb des RPO, {{unprotected}} ungeschützt.",
+    "unknown": "Ihre Rolle darf die Backups nicht sehen, daher weiß die Konsole nicht, welche VMs geschützt sind."
   },
   "live": {
     "title": "Live-Aktivität",

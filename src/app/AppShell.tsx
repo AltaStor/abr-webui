@@ -12,6 +12,7 @@ import { ClockJumpBanner } from "@/components/layout/ClockJumpBanner";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
 import { ConnectionLostBanner } from "@/components/layout/ConnectionLostBanner";
 import { DemoBanner } from "@/components/layout/DemoBanner";
+import { ReadFailedBanner } from "@/components/layout/ReadFailedBanner";
 import { IntroOverlay } from "@/components/brand/IntroOverlay";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isSetupSkipped } from "@/features/setup/skip";
@@ -144,6 +145,7 @@ export function AppShell() {
         <Topbar />
         <DemoBanner />
         <ConnectionLostBanner />
+        <ReadFailedBanner />
         <ClockJumpBanner />
         <main className="flex-1 overflow-y-auto scroll-smooth">
           {/* The content rail: flush with the viewport below the max width, a

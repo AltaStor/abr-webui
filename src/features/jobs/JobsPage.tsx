@@ -48,6 +48,7 @@ import { ClockAheadMark } from "./components/ClockAheadMark";
 import { LastRunCounts } from "./components/RunOutcome";
 import { apiErrorMessage } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
+import { hasRead } from "@/store/selectors";
 import { hasInventoryBackups } from "@/lib/inventory-backup";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, JobType, Repository, Session, SessionStatus } from "@/types";
@@ -114,7 +115,7 @@ export default function JobsPage() {
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const restorePoints = useWorldStore((s) => s.restorePoints);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "sessions"));
   const vms = useWorldStore((s) => s.vms);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);

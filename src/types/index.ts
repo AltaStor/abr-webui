@@ -151,7 +151,8 @@ export interface Host {
 export type PowerState = "running" | "stopped" | "suspended" | "paused" | "unknown";
 
 /** Protection status drives all of the green/amber/red coding across the app. */
-export type ProtectionStatus = "protected" | "warning" | "unprotected";
+/** "unknown": the restore points could not be read, or the role may not see them. */
+export type ProtectionStatus = "protected" | "warning" | "unprotected" | "unknown";
 
 /**
  * Guest-OS family, driving the VM glyph. "unknown" is a real state, not a
@@ -1919,7 +1920,8 @@ export interface DashboardSummary {
   warningVms: number;
   unprotectedVms: number;
   /** % of VMs protected. */
-  protectionCoverage: number;
+  /** Null: not known, as the role may not see the backups. */
+  protectionCoverage: number | null;
   /** Success rate across last-24h sessions. Null when no sessions ran in the window — not vacuously 100%. */
   successRate24h: number | null;
   sessions24h: number;

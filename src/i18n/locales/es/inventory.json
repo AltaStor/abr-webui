@@ -172,7 +172,9 @@
     "sublineProtect": "Añádela a un trabajo de copia de seguridad para empezar a protegerla.",
     "sublineNoneRestorable": "Cada punto de restauración de abajo indica el motivo.",
     "lastBackup": "Última copia de seguridad",
-    "restorePoints": "Puntos de restauración"
+    "restorePoints": "Puntos de restauración",
+    "headlineUnknown": "No se sabe si esta VM está protegida.",
+    "sublineUnknown": "La consola no pudo leer las copias de seguridad, o su rol no puede verlas."
   },
   "detail": {
     "backToInventory": "Volver al inventario",

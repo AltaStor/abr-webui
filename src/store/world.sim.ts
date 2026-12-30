@@ -1252,6 +1252,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve();
     },
 
+    watchLog: () => () => undefined, // every run's log is in the store
     markAlertRead: (id) => {
       persistAlertRead(id);
       handle.set((state) => ({ alerts: state.alerts.map((a) => (a.id === id ? { ...a, read: true } : a)) }));

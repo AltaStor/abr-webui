@@ -71,7 +71,7 @@ export default function DashboardPage() {
         title={userName ? t(greetingKey(), { name: displayFirstName(userName) }) : t("greeting.plain")}
         description={
           data
-            ? t("header.descriptionVmOnly", {
+            ? t(data.protectionCoverage === null ? "header.descriptionUnknown" : "header.descriptionVmOnly", {
                 protected: data.protectedVms,
                 total: data.totalVms,
                 vms: countOf("vm", data.totalVms),
@@ -105,12 +105,12 @@ export default function DashboardPage() {
           {...pctKpi(data?.protectionCoverage, rateTone(data?.protectionCoverage))}
           icon={IconProtected}
           loading={isLoading}
-          hint={data ? t("kpi.coverage.hint", {
+          hint={data && data.protectionCoverage !== null ? t("kpi.coverage.hint", {
                   protected: data.protectedVms,
                   total: data.totalVms,
                   vms: countOf("vm", data.totalVms),
                 }) : undefined}
-          drillLabel={data ? t("kpi.coverage.drill", { count: data.unprotectedVms }) : undefined}
+          drillLabel={data && data.protectionCoverage !== null ? t("kpi.coverage.drill", { count: data.unprotectedVms }) : undefined}
           to={protectionHref("unprotected")}
         />
         <KpiCard
