@@ -21,6 +21,7 @@ import {
 } from "@/lib/idle-timeout";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
+import { authFailureKey, classifyChangePasswordError } from "@/features/auth/authFailure";
 import { SettingsSection } from "../SettingsSection";
 import { TlsCertificateCard } from "./TlsCertificateCard";
 import { KeyEscrowCard } from "./KeyEscrowCard";
@@ -130,7 +131,7 @@ function SessionCard() {
 const MIN_PASSWORD_LENGTH = 8;
 
 function AccessPolicyCard() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "auth"]);
   const mode = useWorldStore((s) => s.mode);
   const pending = useAuthStore((s) => s.pending);
   const error = useAuthStore((s) => s.error);
@@ -142,6 +143,7 @@ function AccessPolicyCard() {
   const [confirm, setConfirm] = useState("");
   const [touched, setTouched] = useState(false);
 
+  const failure = classifyChangePasswordError(error);
   const currentError = touched && current === "" ? t("security.changePassword.currentRequired") : null;
   const nextError =
     touched && next.length < MIN_PASSWORD_LENGTH
@@ -182,7 +184,12 @@ function AccessPolicyCard() {
         {error && (
           <div className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span className="min-w-0">{error}</span>
+            <span className="min-w-0">
+              {failure ? t(`auth:${authFailureKey("changePassword", failure.failure, "title")}`) : error}
+              {failure && failure.failure !== "currentWrong" && failure.detail && (
+                <span className="block text-xs">{failure.detail}</span>
+              )}
+            </span>
           </div>
         )}
 

@@ -7,7 +7,7 @@
  * bounces itself straight back to the Dashboard if the demo simulation is
  * active (nothing to authenticate against) or a session already exists.
  */
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock } from "@/lib/icons";
@@ -22,6 +22,9 @@ import { AuthFailureNotice, AuthLayout, SignedOutNotice } from "./components/Aut
 import { sessionDurationLabel } from "@/lib/session";
 import { demo } from "@/store/demo";
 import { authFailureKey, classifyLoginError } from "./authFailure";
+
+/** How long the page waits for the code of the second step without input. */
+const CODE_STEP_IDLE_MS = 60_000;
 
 export default function LoginPage() {
   const { t } = useTranslation("auth");
@@ -69,6 +72,24 @@ export default function LoginPage() {
   useEffect(() => {
     if (status === "signed-in") navigate(mustChangePassword ? "/change-password" : (from ?? "/"), { replace: true });
   }, [status, mustChangePassword, navigate, from]);
+
+  /** Back to the first step, without the password typed there. */
+  const backToPassword = useCallback(() => {
+    setPassword("");
+    setShowPassword(false);
+    setCode("");
+    setTouched(false);
+    setUseRecoveryCode(false);
+    cancelTotp();
+  }, [cancelTotp]);
+
+  // The password waits here for the code. Nobody typing for a minute may mean
+  // that nobody is there.
+  useEffect(() => {
+    if (!totpRequired || pending) return;
+    const timer = window.setTimeout(backToPassword, CODE_STEP_IDLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [totpRequired, pending, code, useRecoveryCode, backToPassword]);
 
   /* The store hands back one English string. Turn it into copy this console
    * owns and this operator's language carries, keeping the appliance's own
@@ -172,12 +193,7 @@ export default function LoginPage() {
             variant="ghost"
             className="w-full"
             disabled={pending}
-            onClick={() => {
-              setCode("");
-              setTouched(false);
-              setUseRecoveryCode(false);
-              cancelTotp();
-            }}
+            onClick={backToPassword}
           >
             <ArrowLeft className="h-4 w-4" />
             {t("login.twoFactor.back")}
