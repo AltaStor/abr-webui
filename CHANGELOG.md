@@ -84,6 +84,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   connection test too, and again after a restart. The folder is asked for only with "The share is already mounted on
   this server" on. The account of such a repository can be changed but not removed.
 - The console says "backup server" instead of "appliance", which an installation from packages on a Debian host is not.
+- The TLS certificate of a new vSphere or Hyper-V environment is checked, unless "Skip TLS verification" is turned on; it
+  was on from the start. When the certificate is not trusted, the environment is not added, and the console says why and
+  offers to skip the check for it. Environments that are already added keep their setting.
 
 ## [v26.12] - 2026-12-25
 

@@ -404,7 +404,7 @@
     "usernameLabel": "Benutzername",
     "passwordLabel": "Passwort",
     "skipTlsLabel": "TLS-Überprüfung überspringen",
-    "skipTlsHint": "Selbstsignierte Zertifikate akzeptieren (in Laborumgebungen üblich).",
+    "skipTlsHint": "Aus ist sicherer. Nur für einen Host mit selbstsigniertem Zertifikat in einem vertrauenswürdigen Netzwerk einschalten.",
     "submit": "Registrieren & erkennen",
     "connecting": "Verbindung zu {{endpoint}} wird hergestellt. Eine Adresse, die nicht antwortet, meldet sich erst nach bis zu einer halben Minute.",
     "blocker": {
@@ -432,7 +432,12 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs erkannt",
       "discoveryFailed": "{{platform}} registriert, aber die Erkennung ist fehlgeschlagen"
     },
-    "description": "Registrieren Sie einen VMware vCenter Server, einen eigenständigen ESXi-Host, einen Hyper-V-Host bzw. -Cluster oder einen Proxmox-VE-Cluster, damit AltaStor dessen VMs erkennen und schützen kann."
+    "description": "Registrieren Sie einen VMware vCenter Server, einen eigenständigen ESXi-Host, einen Hyper-V-Host bzw. -Cluster oder einen Proxmox-VE-Cluster, damit AltaStor dessen VMs erkennen und schützen kann.",
+    "untrusted": {
+      "title": "Dem TLS-Zertifikat von {{endpoint}} wird nicht vertraut",
+      "description": "Die Umgebung wurde nicht hinzugefügt. Bei einem selbstsignierten Zertifikat ist das üblich, es kann aber auch bedeuten, dass unter dieser Adresse ein anderer Rechner antwortet und das obige Konto erhalten würde. Installieren Sie ein Zertifikat, dem dieser Backup-Server vertraut, oder überspringen Sie die Prüfung nur für diese Umgebung.",
+      "addAnyway": "Prüfung überspringen und hinzufügen"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Geben Sie einen gültigen FQDN oder eine IP-Adresse ein — ohne Protokoll, Pfad oder Leerzeichen.",
@@ -441,7 +446,7 @@
     "passwordLabel": "Passwort",
     "portLabel": "Port",
     "usernameLabel": "Benutzername",
-    "skipTlsHint": "Selbstsignierte Zertifikate akzeptieren (in Laborumgebungen üblich).",
+    "skipTlsHint": "Aus ist sicherer. Nur für einen Host mit selbstsigniertem Zertifikat in einem vertrauenswürdigen Netzwerk einschalten.",
     "proxmox": {
       "passwordLabel": "Root-Passwort (root@pam)",
       "passwordPlaceholder": "Leer lassen, um AltaStors Zugang zu behalten",
@@ -479,7 +484,8 @@
       "libraryUnsupported": "Das abr-vmdk-tool dieses Backup-Servers kann keine benannte Bibliotheksdatei laden.",
       "reset": "Auf Standard zurücksetzen",
       "inEffect": "Wirksam"
-    }
+    },
+    "untrusted": "Dieser Backup-Server vertraut dem TLS-Zertifikat von {{endpoint}} nicht. Die Überprüfung wurde daher nicht eingeschaltet und nichts geändert. Installieren Sie ein vertrauenswürdiges Zertifikat, oder lassen Sie „TLS-Überprüfung überspringen“ eingeschaltet."
   },
   "winrm": {
     "protocolLabel": "Protokoll",

@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 
-import { apiErrorMessage } from "@/services/api.http";
+import { apiErrorMessage, isCertificateRefusal } from "@/services/api.http";
 import { setWorldMode, stopWorld, useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
 import { FakeServer, refusal } from "../../test/server.ts";
@@ -63,5 +63,25 @@ describe("restoring to a new location", () => {
       useWorldStore.getState().getRestorePlacementOptions("point-1"),
       (err) => apiErrorMessage(err) === "vcenter-01 did not answer",
     );
+  });
+});
+
+describe("adding an environment", () => {
+  const input = {
+    name: "lab",
+    type: "vcenter" as const,
+    endpoint: "vcenter.lab.example",
+    username: "administrator@vsphere.local",
+    password: "secret",
+    insecure: false,
+  };
+
+  test("a certificate the server does not trust is told from a host that does not answer", async () => {
+    const { createEnvironment } = useWorldStore.getState();
+    for (const [reason, expected] of [["certificate", true], ["unreachable", false]] as const) {
+      server.on("POST /inventories", () => refusal(422, "inventory_unreachable", "no", { reason }));
+      await assert.rejects(createEnvironment(input), (err) => isCertificateRefusal(err) === expected);
+    }
+    assert.deepEqual(server.sent("POST", "/inventories").map((call) => call.body?.insecure), [false, false]);
   });
 });

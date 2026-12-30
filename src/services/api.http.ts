@@ -4868,6 +4868,12 @@ export function apiErrorStage(err: unknown): string | null {
   return strOrNull(asDict(asDict(asDict(err.body).error).details).stage);
 }
 
+/** The host answered, and its TLS certificate is not one the server trusts
+ *  (422 `inventory_unreachable`, `error.details.reason`). */
+export function isCertificateRefusal(err: unknown): boolean {
+  return apiErrorCode(err) === "inventory_unreachable" && apiErrorDetails(err)?.reason === "certificate";
+}
+
 /** The targets a failed messaging-platform test did reach (`error.details.delivered_to`). */
 export function apiErrorDeliveredTo(err: unknown): string[] {
   if (!(err instanceof ApiError)) return [];

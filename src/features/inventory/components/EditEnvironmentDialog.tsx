@@ -26,7 +26,7 @@ import {
   resourceNameProblem,
 } from "@/lib/resource-name";
 import { qk } from "@/lib/query";
-import { apiErrorFields, apiErrorMessage, getVsphereSettings } from "@/services/api.http";
+import { apiErrorFields, apiErrorMessage, getVsphereSettings, isCertificateRefusal } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentEdit } from "@/store/world.types";
@@ -185,7 +185,11 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
     } catch (err) {
       // A library the appliance refuses is named next to the field as well.
       setLibraryError(apiErrorFields(err)?.vddk_library ?? null);
-      setError(apiErrorMessage(err) ?? t("editEnvironment.toast.failed.description"));
+      setError(
+        patch.insecure === false && isCertificateRefusal(err)
+          ? t("editEnvironment.untrusted", { endpoint: patch.endpoint ?? environment.endpoint })
+          : (apiErrorMessage(err) ?? t("editEnvironment.toast.failed.description")),
+      );
       setSaving(false);
     }
   };

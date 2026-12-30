@@ -20,8 +20,8 @@ type Answer = (call: Call) => unknown;
 export type Dict = Record<string, unknown>;
 
 /** An answer that is an error, as the server words one. */
-export function refusal(status: number, code: string, message = code): Response {
-  return new Response(JSON.stringify({ error: { code, message } }), { status });
+export function refusal(status: number, code: string, message = code, details?: Dict): Response {
+  return new Response(JSON.stringify({ error: { code, message, details } }), { status });
 }
 
 export class FakeServer {

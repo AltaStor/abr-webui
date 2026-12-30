@@ -404,7 +404,7 @@
     "usernameLabel": "Nombre de usuario",
     "passwordLabel": "Contraseña",
     "skipTlsLabel": "Omitir la verificación TLS",
-    "skipTlsHint": "Acepta certificados autofirmados (habitual en laboratorios).",
+    "skipTlsHint": "Es más seguro dejarlo desactivado. Actívelo solo para un host con certificado autofirmado en una red de confianza.",
     "submit": "Registrar y detectar",
     "connecting": "Conectando con {{endpoint}}. Una dirección que no responde tarda hasta medio minuto en indicarlo.",
     "blocker": {
@@ -432,7 +432,12 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs detectadas",
       "discoveryFailed": "{{platform}} registrado, pero la detección falló"
     },
-    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que AltaStor pueda detectar y proteger sus VMs."
+    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que AltaStor pueda detectar y proteger sus VMs.",
+    "untrusted": {
+      "title": "El certificado TLS de {{endpoint}} no es de confianza",
+      "description": "El entorno no se ha añadido. Es habitual con un certificado autofirmado, pero también puede significar que otra máquina responde en esta dirección y recibiría la cuenta indicada arriba. Instale un certificado en el que confíe este servidor de copias de seguridad u omita la comprobación solo para este entorno.",
+      "addAnyway": "Omitir la comprobación y añadir"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Introduzca un FQDN o una dirección IP válidos — sin protocolo, ruta ni espacios.",
@@ -441,7 +446,7 @@
     "passwordLabel": "Contraseña",
     "portLabel": "Puerto",
     "usernameLabel": "Nombre de usuario",
-    "skipTlsHint": "Acepta certificados autofirmados (habitual en laboratorios).",
+    "skipTlsHint": "Es más seguro dejarlo desactivado. Actívelo solo para un host con certificado autofirmado en una red de confianza.",
     "proxmox": {
       "passwordLabel": "Contraseña de root (root@pam)",
       "passwordPlaceholder": "Déjelo en blanco para conservar el acceso de AltaStor",
@@ -479,7 +484,8 @@
       "libraryUnsupported": "El abr-vmdk-tool de este servidor de copias no puede cargar un archivo de biblioteca con nombre.",
       "reset": "Restablecer valor predeterminado",
       "inEffect": "En vigor"
-    }
+    },
+    "untrusted": "Este servidor de copias de seguridad no confía en el certificado TLS de {{endpoint}}, así que la verificación no se ha activado y no se ha cambiado nada. Instale un certificado de confianza o deje activada la opción «Omitir la verificación TLS»."
   },
   "winrm": {
     "protocolLabel": "Protocolo",
