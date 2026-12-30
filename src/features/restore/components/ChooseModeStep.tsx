@@ -42,7 +42,12 @@ import { useWorldStore } from "@/store/world";
 import { CrossHypervisorBlockCard } from "./ConversionPlanCard";
 import type { Hypervisor, RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
 import { DatastoreMappingFields } from "./DatastoreMappingFields";
-import { resolveDatastoreMappings, sourceDatastoreGroups, datastoreMappingProblems } from "../datastore-mapping";
+import {
+  datastoreMappingProblems,
+  defaultTargetGroup,
+  resolveDatastoreMappings,
+  sourceDatastoreGroups,
+} from "../datastore-mapping";
 import { restoreTermsOf } from "../terms";
 import { sourcePlatformOf } from "../removed-sources";
 
@@ -428,10 +433,10 @@ export function ChooseModeStep({
   }, [placement, point.id, targetEnvId, effectiveHostId]);
 
   /* `target_datastore` on the wire is the default every disk falls back to, so
-   * it follows the first source datastore's target: with one source datastore
-   * that IS the placement, and with several the rest ride in the mapping. */
+   * it follows the target of the one source datastore, or of the disks whose
+   * datastore is not recorded; the others ride in the mapping. */
   const primaryTargetName = useMemo(() => {
-    const primary = sourceGroups[0];
+    const primary = defaultTargetGroup(sourceGroups);
     if (!primary) return "";
     const targetId = datastoreMappings.find((m) => m.sourceDatastore === primary.name)?.targetDatastoreId;
     return targetDatastoreOptions.find((d) => d.id === targetId)?.name ?? "";

@@ -117,6 +117,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   field for the days no longer changes with the mouse wheel.
 - Settings → History and VMware show what the server has when they are opened again. After a change with the CLI they
   showed the old values as unsaved changes, and Save would have put them back.
+- Disks whose source datastore a restore point does not record are restored to the target picked for them. They went to
+  the target of the VM's first datastore, whatever was chosen.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

@@ -220,3 +220,14 @@ export function resolveDatastoreMappings(
   }
   return resolved;
 }
+
+/**
+ * The group whose target is sent as the restore's default datastore, which
+ * takes every disk no mapping names. Disks without a recorded datastore can be
+ * placed by it alone, so theirs is the default when there are any; the named
+ * ones all go in the mapping. Without this their own choice was dropped, and
+ * they followed the first datastore's.
+ */
+export function defaultTargetGroup(groups: SourceDatastoreGroup[]): SourceDatastoreGroup | undefined {
+  return groups.find((group) => group.name === UNKNOWN_SOURCE_DATASTORE) ?? groups[0];
+}
