@@ -42,6 +42,9 @@ function askedMode(): WorldMode {
   localStorage.removeItem(OLD_MODE_KEY);
   return __DEMO_WORLD__ && new URLSearchParams(window.location.search).get("world") === "sim" ? "sim" : "live";
 }
+/** Read as the console opens: when the world starts, the sign-in page has already
+ *  taken the place of the address. */
+const asked = askedMode();
 
 let driver: WorldDriver | null = null;
 let started: Promise<void> | null = null;
@@ -258,7 +261,7 @@ async function activate(mode: WorldMode): Promise<void> {
 /** Starts the world (Providers calls this once), and resolves when its first
  *  data is there or could not be read. Safe to call repeatedly. */
 export function startWorld(): Promise<void> {
-  started ??= activate(askedMode());
+  started ??= activate(asked);
   return started;
 }
 

@@ -5,17 +5,22 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 
-import { startWorld, stopWorld, useWorldStore } from "@/store/world";
-import { FakeServer } from "../../test/server.ts";
+import type { FakeServer as Server } from "../../test/server.ts";
 
-let server: FakeServer;
+// What a visit to a console once left in the demo world opens with. It is read as
+// the console loads.
+window.location.search = "?world=sim";
+localStorage.setItem("basalt.world-mode", "sim");
+const { startWorld, stopWorld, useWorldStore } = await import("@/store/world");
+const { FakeServer } = await import("../../test/server.ts");
+
+let server: Server;
 
 beforeEach(() => {
   server = new FakeServer();
 });
 afterEach(() => {
   stopWorld();
-  window.location.search = "";
 });
 
 const noServer = async (): Promise<Response> => {
@@ -52,8 +57,6 @@ describe("the start of the console", () => {
   });
 
   test("a production build has no demo world to open", async () => {
-    window.location.search = "?world=sim";
-    localStorage.setItem("basalt.world-mode", "sim");
     await startWorld();
     assert.equal(useWorldStore.getState().mode, "live");
     assert.ok(server.sent("GET", "/jobs").length > 0);
