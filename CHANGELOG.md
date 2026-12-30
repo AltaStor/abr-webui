@@ -115,6 +115,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   rescan of the environment. Only commands in brackets were left out before.
 - Saving a repository with a shorter, softer or removed Object Lock asks first and names the old and the new lock. The
   field for the days no longer changes with the mouse wheel.
+- Settings → History and VMware show what the server has when they are opened again. After a change with the CLI they
+  showed the old values as unsaved changes, and Save would have put them back.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

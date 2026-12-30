@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Loader2, ServerCog } from "@/lib/icons";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/vsphereLibrary";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";
+import { useSettingsDraft } from "./notificationParts";
 
 export function VmwareSection() {
   return (
@@ -87,16 +88,18 @@ function VmwareAccessCard() {
   const reloadEnvironments = useWorldStore((s) => s.reloadEnvironments);
   const canEdit = useCan("inventory.edit");
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: qk.vsphereSettings, queryFn: getVsphereSettings, enabled: live });
+  // The CLI or another console may change these: look again each time this opens.
+  const query = useQuery({
+    queryKey: qk.vsphereSettings,
+    queryFn: getVsphereSettings,
+    enabled: live,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
   const settings = query.data;
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useSettingsDraft(settings, draftOf);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState(false);
-
-  // Seed the draft from the first answer, and again after each save.
-  useEffect(() => {
-    if (settings && draft === null) setDraft(draftOf(settings));
-  }, [settings, draft]);
 
   const save = useMutation({
     mutationFn: (d: Draft) => updateVsphereSettings(patchOf(d, settings!)),
@@ -127,7 +130,7 @@ function VmwareAccessCard() {
   );
 
   if (!live) return section(<p className="py-4 text-sm text-muted-foreground">{t("vmware.liveOnly")}</p>);
-  if (query.isError) {
+  if (query.isError && !settings) {
     return section(
       <div className="flex items-center gap-2 py-4 text-sm text-danger-text" role="alert">
         <AlertTriangle className="h-4 w-4 shrink-0" />

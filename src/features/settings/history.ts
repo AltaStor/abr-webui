@@ -10,8 +10,9 @@ import type { WorldMode } from "@/store/world.types";
 export const historyQueryKey = (mode: WorldMode) => ["history-settings", mode] as const;
 
 /** The session and audit history limits (Settings → History, ABR-702), for
- *  roles that may read them (`system.view`); disabled for the others. */
-export function useHistorySettings() {
+ *  roles that may read them (`system.view`); disabled for the others. `edited`:
+ *  the form that changes them, which looks again each time it opens. */
+export function useHistorySettings({ edited = false } = {}) {
   const mode = useWorldStore((s) => s.mode);
   const ready = useWorldStore((s) => s.ready);
   const getHistorySettings = useWorldStore((s) => s.getHistorySettings);
@@ -20,6 +21,7 @@ export function useHistorySettings() {
     queryKey: historyQueryKey(mode),
     queryFn: () => getHistorySettings(),
     enabled: ready && canView,
-    staleTime: 60_000,
+    staleTime: edited ? 0 : 60_000,
+    refetchOnWindowFocus: edited,
   });
 }

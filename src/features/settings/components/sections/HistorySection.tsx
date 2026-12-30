@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { AlertTriangle, FileText, History, Loader2, RotateCcw } from "@/lib/icons";
@@ -29,6 +29,7 @@ import { HISTORY_RANGES } from "@/lib/history-ranges";
 import { historyQueryKey, useHistorySettings } from "../../history";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";
+import { useSettingsDraft } from "./notificationParts";
 
 type LimitKey = keyof HistoryLimits;
 const LIMIT_KEYS: LimitKey[] = ["sessionDays", "sessionCount", "auditDays", "auditCount"];
@@ -70,19 +71,14 @@ export function HistorySection() {
   const canEdit = useCan("system.history");
   const queryClient = useQueryClient();
   const updateHistorySettings = useWorldStore((s) => s.updateHistorySettings);
-  const query = useHistorySettings();
+  const query = useHistorySettings({ edited: true });
   const settings = query.data;
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useSettingsDraft(settings, (s) => draftOf(s, s.defaults));
   const [serverErrors, setServerErrors] = useState<Partial<Record<LimitKey, string>>>({});
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<{ patch: HistoryLimitsPatch; sessions: number; audit: number } | null>(null);
 
-  // Seed the draft from the first answer, and again after each save.
-  useEffect(() => {
-    if (settings && draft === null) setDraft(draftOf(settings, settings.defaults));
-  }, [settings, draft]);
-
-  if (query.isError) {
+  if (query.isError && !settings) {
     return (
       <SettingsSection title={t("history.title")} description={t("history.description")} icon={History}>
         <div className="flex items-center gap-2 py-4 text-sm text-danger-text" role="alert">
