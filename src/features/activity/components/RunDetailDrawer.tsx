@@ -34,8 +34,8 @@ import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { DateTime } from "@/components/DateTime";
 import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
-import { ApiError, getSession, getSessionLog } from "@/services/api.http";
-import type { LogLevel, LogLine, QuickVerifyReport, Session, VmRunResult } from "@/types";
+import { ApiError, getSession } from "@/services/api.http";
+import type { LogLine, QuickVerifyReport, Session, VmRunResult } from "@/types";
 import { isConfigBackup, isInventoryBackup, isDelete, isRebuild, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
@@ -48,8 +48,7 @@ const VM_TONE: Record<VmRunResult["status"], string> = {
   unknown: "muted",
 };
 
-const LOG_LEVELS = new Set<LogLevel>(["debug", "info", "warn", "error", "success"]);
-const toLevel = (l: string): LogLevel => (LOG_LEVELS.has(l as LogLevel) ? (l as LogLevel) : "info");
+const NO_LINES: LogLine[] = [];
 
 interface RunDetailDrawerProps {
   sessionId: string | null;
@@ -168,30 +167,9 @@ function QuickVerifyNotes({ report }: { report: QuickVerifyReport }) {
 function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobExists: boolean; onClose: () => void }) {
   const { t } = useTranslation("activity");
   const navigate = useNavigate();
-  const mode = useWorldStore((st) => st.mode);
-  const buffered = useWorldStore((st) => st.liveLogs[s.id]);
-
+  const logLines = useWorldStore((st) => st.liveLogs[s.id]) ?? NO_LINES;
   const watchLog = useWorldStore((st) => st.watchLog);
-  // While a run goes on, its log is read along with the poll. One that is over
-  // is read once, whole. The demo world has only what is in the store.
-  const open = s.status === "running" || s.status === "queued";
-  const [fetched, setFetched] = useState<LogLine[] | null>(null);
-  useEffect(() => {
-    if (open) return watchLog(s.id);
-    if (mode !== "live") return;
-    let cancelled = false;
-    getSessionLog(s.id)
-      .then((r) =>
-        r.lines.map((l) => ({ id: l.id, ts: l.ts, level: toLevel(l.level), message: l.message, vmName: l.vmName })),
-      )
-      .then((lines) => !cancelled && setFetched(lines))
-      .catch(() => !cancelled && setFetched((lines) => lines ?? []));
-    return () => {
-      cancelled = true;
-    };
-  }, [s.id, open, mode, watchLog]);
-
-  const logLines = (open ? buffered : (fetched ?? buffered)) ?? [];
+  useEffect(() => watchLog(s.id), [watchLog, s.id]);
   const running = s.status === "running";
   // A queued run can be stopped too: a backup copy waits in the queue for its
   // copy window, which can be hours away (ABR-589).

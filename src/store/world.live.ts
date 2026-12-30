@@ -600,16 +600,22 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
   const log = reader(async (opts) => {
     const id = logsShown.at(-1);
-    if (!id || logsComplete.has(id) || !can("session.view")) return () => undefined;
-    const session = handle.get().sessions.find((x) => x.id === id);
+    if (!id || !can("session.view")) return () => undefined;
+    // One the lists do not hold is an older run, and over.
+    const over = !handle.get().sessions.some((x) => x.id === id && isOpen(x));
+    if (over && logsComplete.has(id)) return () => undefined;
     const lines = await api.getSessionLog(id, opts).then(
-      (answer) => answer.lines.map(toLogLine).slice(-LOG_CAP),
+      (answer) => answer.lines.map(toLogLine),
       () => null, // the next poll asks again
     );
     return () => {
-      if (!lines) return;
-      if (session && !isOpen(session)) logsComplete.add(id);
-      handle.set((s) => ({ liveLogs: { ...s.liveLogs, [id]: keepSame(s.liveLogs[id] ?? [], lines) } }));
+      if (!lines || !logsShown.includes(id)) return;
+      // The server ends a run together with its last lines, so a log read
+      // after the end is whole, and is shown from its first line.
+      if (over) logsComplete.add(id);
+      else logsComplete.delete(id);
+      const shown = over ? lines : lines.slice(-LOG_CAP);
+      handle.set((s) => ({ liveLogs: { ...s.liveLogs, [id]: keepSame(s.liveLogs[id] ?? [], shown) } }));
     };
   }, () => stopped);
 
@@ -619,6 +625,12 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     return () => {
       const at = logsShown.lastIndexOf(sessionId);
       if (at !== -1) logsShown.splice(at, 1);
+      if (stopped || logsShown.includes(sessionId)) return;
+      logsComplete.delete(sessionId);
+      handle.set((s) => {
+        const { [sessionId]: _closed, ...liveLogs } = s.liveLogs;
+        return { liveLogs };
+      });
     };
   };
 

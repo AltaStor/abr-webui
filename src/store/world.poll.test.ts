@@ -92,9 +92,37 @@ describe("what a poll asks for", () => {
     assert.deepEqual(logs(), [`/sessions/${one.id}/log`, `/sessions/${one.id}/log`]);
 
     close();
+    assert.deepEqual(world().liveLogs, {});
     server.calls = [];
     await nextPoll();
     assert.deepEqual(logs(), []);
+  });
+
+  test("the whole log of a watched run once it is over, and then no more", async () => {
+    const session = server.list("/sessions")[0];
+    const id = String(session.id);
+    session.state = "running";
+    let written = 900;
+    server.on(`GET /sessions/${id}/log`, () => ({
+      logs: Array.from({ length: written }, (_, i) => ({ timestamp: "2026-12-30T10:00:00Z", level: "info", message: `line ${i}` })),
+    }));
+    await startWorld();
+    const close = world().watchLog(id);
+    await settle();
+    assert.equal(world().liveLogs[id].length, 400);
+
+    // The server writes the last lines in the step in which it ends the run.
+    session.state = "failed";
+    written = 901;
+    await nextPoll();
+    assert.equal(world().liveLogs[id].length, 901);
+    assert.equal(world().liveLogs[id].at(-1)?.message, "line 900");
+
+    server.calls = [];
+    await nextPoll();
+    assert.deepEqual(asked().filter((path) => path.endsWith("/log")), []);
+    close();
+    assert.deepEqual(world().liveLogs, {});
   });
 
   test("nothing from a hidden tab, and everything at once when it is shown again", async () => {

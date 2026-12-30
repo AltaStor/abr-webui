@@ -373,6 +373,8 @@ export interface RestoreInput {
 }
 
 export interface WorldState extends WorldData {
+  /** The lines of the logs on the screen (see `watchLog`): the last ones of a
+   *  run still going, all of one that is over. The demo world: of every run. */
   liveLogs: Record<string, LogLine[]>;
   /** Counts the changes of the lists: the dashboard is computed again after each. */
   revision: number;
@@ -407,7 +409,7 @@ export interface WorldState extends WorldData {
    *  request didn't reach it — the run keeps going and the caller says so. */
   stopSession(sessionId: string): Promise<boolean>;
   /** Keeps `liveLogs` of a run up to date while its log is on the screen;
-   *  the answer ends that. */
+   *  the answer ends that and drops the lines. */
   watchLog(sessionId: string): () => void;
   createJob(input: CreateJobInput): Promise<BackupJob>;
   /** Saves what of `patch` differs from `opened`, the job as the form showed
