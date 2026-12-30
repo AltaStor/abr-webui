@@ -160,6 +160,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   browser nothing. Times such as "2 hours ago" move on each minute, and no longer count single seconds.
 - The console loads about a quarter less before the first page, 1.3 MB instead of 1.8 MB: the charts are loaded with the
   first page that shows one.
+- The page holds no script of its own any more, so a server can allow only the scripts it serves itself.
 
 ## [v26.12] - 2026-12-25
 

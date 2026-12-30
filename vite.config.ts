@@ -2,10 +2,11 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import type { ServerOptions as HttpsServerOptions } from "node:https";
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // The AltaStor console is a pure client of the Python
@@ -52,6 +53,28 @@ const CORE_ROOT_CANDIDATES = [
 
 function resolveCoreRoot(): string | undefined {
   return CORE_ROOT_CANDIDATES.find((root) => existsSync(path.join(root, CORE_MODULE)));
+}
+
+// The script that sets the theme before the first paint. It must not wait for
+// the bundle, and the server's Content-Security-Policy allows no script inside
+// the page, so it is a file of its own. Like the bundle's, its name goes with
+// its content, and browsers keep it. It takes the place of the comment
+// `first-theme` in index.html.
+function firstTheme(): Plugin {
+  const source = readFileSync(path.resolve(__dirname, "src/first-theme.js"), "utf-8");
+  const fileName = `assets/first-theme-${createHash("sha256").update(source).digest("hex").slice(0, 8)}.js`;
+  let building = false;
+  return {
+    name: "first-theme",
+    configResolved: (config) => {
+      building = config.command === "build";
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName, source });
+    },
+    transformIndexHtml: (html) =>
+      html.replace("<!-- first-theme -->", `<script src="/${building ? fileName : "src/first-theme.js"}"></script>`),
+  };
 }
 
 // Reuse the backend's self-signed certificate (python/srv/core/tls_bootstrap.py)
@@ -104,7 +127,7 @@ export default defineConfig(({ command }) => {
   const https = command === "serve" ? resolveDevTls() : undefined;
 
   return {
-    plugins: [react()],
+    plugins: [react(), firstTheme()],
     define: {
       __ABR_API_MAJOR__: JSON.stringify(Number(apiverValues.ABR_API_MAJOR)),
       __ABR_API_MINOR__: JSON.stringify(Number(apiverValues.ABR_API_MINOR)),
