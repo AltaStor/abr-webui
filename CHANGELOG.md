@@ -67,6 +67,13 @@ All notable changes to the AltaStor WebUI are documented in this file.
   Backup and Restore pages.
 - Run now starts a job once, however often it is clicked, and when the job does not start the message gives the server's
   reason. It said "already running" for every refusal: a repository that is offline, a missing key, a VM that is gone.
+- A restore that is being started cannot be started again. A second click while the server was still checking the
+  first one started a second restore of the same VM.
+- Choosing another VM in the restore wizard clears what was entered for the one before: the target, the name, the
+  datastores and networks, and the typed confirmation. An encryption key is cleared with the restore point it was
+  typed for.
+- When the hosts, datastores and networks of a restore or a replica could not be read, the console says so, with the
+  reason and Try again, and does not start the restore. It showed empty lists and let the restore start without them.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

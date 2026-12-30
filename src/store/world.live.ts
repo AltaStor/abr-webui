@@ -1229,27 +1229,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       return sessionId;
     },
 
-    getRestorePlacementOptions: async (restorePointId) => {
-      try {
-        return await api.getRestorePlacementOptions(restorePointId);
-      } catch (err) {
-        console.warn("[world.live] getRestorePlacementOptions failed:", err);
-        return {
-          sourceNics: [],
-          sourceDisks: [],
-          datastores: [],
-          networks: [],
-          existingVms: [],
-          hosts: [],
-          originalDatastore: null,
-          originalHost: null,
-          defaultHostId: null,
-          defaultDatastoreId: null,
-          defaultEnvironmentId: null,
-          defaultDatastoreMappings: [],
-        };
-      }
-    },
+    getRestorePlacementOptions: (restorePointId) => api.getRestorePlacementOptions(restorePointId),
 
     /* --------------------- repository lifecycle --------------------- */
     editRepository: async (id, patch) => {

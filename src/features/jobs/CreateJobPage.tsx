@@ -128,7 +128,7 @@ import {
   sourcePoints,
   jobPlatformLookup,
 } from "@/lib/replication";
-import { validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
+import { PlacementError, validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
 import { LockedSetting, NetworkMapFields, ReplicationSourcePicker, StartPointSelect } from "./components/ReplicationFields";
 
 const RETENTION_PRESETS = [7, 14, 30, 90];
@@ -534,11 +534,13 @@ function JobWizard({
    * point the replica starts from: the first run IS a restore of it, so these
    * are exactly the choices that restore accepts, scoped per host. */
   const placementPointId = isReplication && !placementLocked ? replStartPoint?.id : undefined;
-  const { data: placement, isLoading: placementLoading } = useQuery({
+  const placementQuery = useQuery({
     queryKey: qk.restorePlacement(placementPointId ?? ""),
     queryFn: () => getRestorePlacementOptions(placementPointId as string),
     enabled: !!placementPointId,
   });
+  const { data: placement, isLoading: placementLoading } = placementQuery;
+  const placementFailed = !placement && placementQuery.isError;
 
   /* The target is the same platform as the source: VMware to VMware,
    * Hyper-V to Hyper-V. Proxmox VE keeps no replicas. */
@@ -684,6 +686,7 @@ function JobWizard({
     if (!form.targetEnvironmentId) errors.push(t("create.errors.targetEnv"));
     else if (sourcePlatform && targetEnv && targetEnv.hypervisor !== sourcePlatform)
       errors.push(t("repl.errors.platform"));
+    else if (placementFailed) errors.push(t("restore:mode.placementFailed.title"));
     else if (!targetHost) errors.push(t("repl.errors.host"));
     else if (!targetDatastore)
       errors.push(
@@ -1291,6 +1294,15 @@ function JobWizard({
                             : t("repl.form.pickSourceFirst")}
                         </p>
                       </div>
+                      {placementFailed && (
+                        <div className="sm:col-span-2">
+                          <PlacementError
+                            error={placementQuery.error}
+                            retrying={placementQuery.isFetching}
+                            onRetry={() => void placementQuery.refetch()}
+                          />
+                        </div>
+                      )}
                       <div className="space-y-1.5">
                         <Label htmlFor="target-host">{t("create.targetHost")}</Label>
                         <Select
@@ -1340,7 +1352,7 @@ function JobWizard({
                             ))}
                           </SelectContent>
                         </Select>
-                        {targetHost && !placementLoading && targetDatastoreOptions.length === 0 && (
+                        {targetHost && placement && targetDatastoreOptions.length === 0 && (
                           <p className="text-[11px] text-warning-text">{t("repl.form.noDatastores", { host: targetHost.name })}</p>
                         )}
                       </div>

@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 
+import { apiErrorMessage } from "@/services/api.http";
 import { setWorldMode, stopWorld, useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
 import { FakeServer, refusal } from "../../test/server.ts";
@@ -52,5 +53,15 @@ describe("starting a job", () => {
     assert.deepEqual(useWorldStore.getState().startingJobIds, []);
     server.on(path, () => ({ items: [{ id: "session-2" }] }));
     assert.equal((await runJob(job.id)).sessionId, "session-2");
+  });
+});
+
+describe("restoring to a new location", () => {
+  test("a failed read of the hosts and datastores is an error, not an empty list", async () => {
+    server.on("GET /restore/context", () => refusal(502, "inventory_unavailable", "vcenter-01 did not answer"));
+    await assert.rejects(
+      useWorldStore.getState().getRestorePlacementOptions("point-1"),
+      (err) => apiErrorMessage(err) === "vcenter-01 did not answer",
+    );
   });
 });

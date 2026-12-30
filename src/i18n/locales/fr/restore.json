@@ -40,7 +40,8 @@
     "recoverServer": "Récupérer le serveur",
     "exportDisk": "Exporter le disque",
     "restoreDisk": "Restaurer le disque",
-    "startRestore": "Démarrer la restauration"
+    "startRestore": "Démarrer la restauration",
+    "starting": "Démarrage…"
   },
   "toast": {
     "downloading_one": "Téléchargement de {{count}} fichier",
@@ -364,7 +365,11 @@
     "keepMacUnavailable": "Ce point de restauration ne peut pas conserver ses adresses MAC.",
     "keepMacRunning": "{{vm}} est toujours en marche. Si elle est sur le même réseau, les deux VM couperont mutuellement leurs connexions.",
     "macFromInventory": "Adresse actuelle de la VM, non enregistrée dans la sauvegarde",
-    "macFromPoint": "Enregistrée dans la sauvegarde"
+    "macFromPoint": "Enregistrée dans la sauvegarde",
+    "placementFailed": {
+      "title": "Impossible de lire les hôtes, banques de données et réseaux de destination de la restauration",
+      "noAnswer": "Le serveur de sauvegarde n’a pas répondu."
+    }
   },
   "bareMetal": {
     "subtitle": "Il s'agit d'une image complète du serveur — elle revient d'un seul bloc. Vous confirmerez avant toute exécution.",

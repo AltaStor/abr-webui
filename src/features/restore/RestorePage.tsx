@@ -131,7 +131,7 @@ export default function RestorePage() {
    * through the restore. Reported up by ChooseModeStep, which is where the
    * target inventory is loaded. */
   const [datastoreMappings, setDatastoreMappings] = useState<RestoreDatastoreMapping[]>([]);
-  const [placementBlocked, setPlacementBlocked] = useState(false);
+  const [placementBlocked, setPlacementBlocked] = useState(true);
   const [powerOn, setPowerOn] = useState(false);
   /* Keep the MAC addresses the point records (ABR-738). ChooseModeStep sets it
    * from the restore context, and back off where the point cannot keep them. */
@@ -145,6 +145,15 @@ export default function RestorePage() {
   /* Set once the appliance has refused the restore for want of a key, which is
    * what turns the field from an option into the only way forward. */
   const [keyRequired, setKeyRequired] = useState(false);
+  // A key typed for one restore point says nothing about another, nor does a
+  // refusal of it.
+  useEffect(() => {
+    setEncryptionKey("");
+    setKeyRequired(false);
+  }, [point?.id]);
+  /* From the click until the server has answered: a second click started a
+   * second restore of the same VM. */
+  const [starting, setStarting] = useState(false);
 
   // Changing the target environment invalidates any host chosen in the old one.
   const onTargetEnvChange = (id: string) => {
@@ -197,9 +206,30 @@ export default function RestorePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenKey, restorePoints, offlineRepoIds, repositoriesReady]);
 
+  /** What was entered for one VM: none of it holds for another. */
+  const clearChoices = () => {
+    setDestination("original");
+    setTargetEnvId("");
+    setNewName("");
+    setNameTouched(false);
+    setNameConflict(false);
+    setNameSubmitError(undefined);
+    setTargetHostId("");
+    setDatastore("");
+    setDatastoreMappings([]);
+    setNetworkMappings([]);
+    setPlacementBlocked(true);
+    setPowerOn(false);
+    setKeepMac(false);
+    setDisconnectNics(false);
+    setRecovery("vm");
+    setOverwriteConfirmed(false);
+  };
+
   const onSelectVm = (next: VM) => {
     // Picked by hand before the link's own VM could be: the link is done with.
     handledPreselect.current = true;
+    if (!vm || vmKey(vm) !== vmKey(next)) clearChoices();
     setVm(next);
     if (seesInventory && isRemovedSource(next, vms)) setDestination("new-location");
     // Select the most recent point up front so step 2 lands with a choice made
@@ -226,22 +256,7 @@ export default function RestorePage() {
     setStep(1);
     setVm(null);
     setPoint(null);
-    setDestination("original");
-    setTargetEnvId("");
-    setNewName("");
-    setNameTouched(false);
-    setNameConflict(false);
-    setNameSubmitError(undefined);
-    setTargetHostId("");
-    setDatastore("");
-    setNetworkMappings([]);
-    setPowerOn(false);
-    setKeepMac(false);
-    setDisconnectNics(false);
-    setRecovery("vm");
-    setOverwriteConfirmed(false);
-    setEncryptionKey("");
-    setKeyRequired(false);
+    clearChoices();
   };
 
   /* ----------------------------- step gating ----------------------------- */
@@ -319,8 +334,9 @@ export default function RestorePage() {
 
   // Runs the actual mutation + toast + navigate.
   const performRestore = async () => {
-    if (!vm || !point || !canStart) return;
+    if (!vm || !point || !canStart || starting) return;
     setNameSubmitError(undefined);
+    setStarting(true);
     try {
       const sessionId = await startRestore({
         vmId: vm.id,
@@ -385,12 +401,9 @@ export default function RestorePage() {
       // an escrowed key to fetch, not a different restore to configure.
       if (refusal === "encryptionKeyUnavailable") setKeyRequired(true);
       showRefusal(refusal, detail);
+    } finally {
+      setStarting(false);
     }
-  };
-
-  const handleStart = () => {
-    if (!vm || !point || !canStart) return;
-    performRestore();
   };
 
   /* File-level recovery: open the point's file systems and go to the browser.
@@ -445,7 +458,7 @@ export default function RestorePage() {
               </Button>
             )}
             {step > 1 && (
-              <Button variant="ghost" onClick={resetWizard} className="text-muted-foreground">
+              <Button variant="ghost" onClick={resetWizard} disabled={starting} className="text-muted-foreground">
                 <RotateCcw className="h-4 w-4" />
                 {t("actions.startOver")}
               </Button>
@@ -464,7 +477,7 @@ export default function RestorePage() {
         </DialogContent>
       </Dialog>
 
-      <RestoreStepper steps={STEPS} current={step} onStepClick={(id) => setStep(id)} />
+      <RestoreStepper steps={STEPS} current={step} onStepClick={starting ? undefined : setStep} />
 
       <div className="relative">
         <AnimatePresence mode="wait" initial={false}>
@@ -569,7 +582,7 @@ export default function RestorePage() {
       {/* Action bar */}
       {step > 1 && (
         <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-          <Button variant="outline" onClick={() => setStep((s) => Math.max(1, s - 1))}>
+          <Button variant="outline" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={starting}>
             <ArrowLeft className="h-4 w-4" />
             {t("common:actions.back")}
           </Button>
@@ -585,12 +598,12 @@ export default function RestorePage() {
             </Button>
           ) : (
             <Button
-              onClick={handleStart}
-              disabled={!canStart || !mayRestore}
+              onClick={() => void performRestore()}
+              disabled={!canStart || !mayRestore || starting}
               title={mayRestore ? undefined : t("common:permission.notAllowed")}
             >
-              <Rocket className="h-4 w-4" />
-              {t("cta.startRestore")}
+              {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+              {t(starting ? "cta.starting" : "cta.startRestore")}
             </Button>
           )}
         </div>

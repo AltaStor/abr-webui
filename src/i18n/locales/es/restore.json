@@ -40,7 +40,8 @@
     "recoverServer": "Recuperar servidor",
     "exportDisk": "Exportar disco",
     "restoreDisk": "Restaurar disco",
-    "startRestore": "Iniciar restauración"
+    "startRestore": "Iniciar restauración",
+    "starting": "Iniciando…"
   },
   "toast": {
     "downloading_one": "Descargando {{count}} archivo",
@@ -364,7 +365,11 @@
     "keepMacUnavailable": "Este punto de restauración no puede conservar sus direcciones MAC.",
     "keepMacRunning": "{{vm}} sigue en marcha. Si está en la misma red, las dos VM cortarán sus conexiones entre sí.",
     "macFromInventory": "Dirección actual de la VM, no registrada en la copia",
-    "macFromPoint": "Registrada en la copia"
+    "macFromPoint": "Registrada en la copia",
+    "placementFailed": {
+      "title": "No se han podido leer los hosts, almacenes de datos y redes de destino de la restauración",
+      "noAnswer": "El servidor de copias de seguridad no ha respondido."
+    }
   },
   "bareMetal": {
     "subtitle": "Esta es una imagen completa del servidor — vuelve como una sola pieza. Confirmará antes de que se ejecute nada.",

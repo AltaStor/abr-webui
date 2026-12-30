@@ -9,13 +9,16 @@ import {
   ArrowRight,
   Check,
   KeyRound,
+  Loader2,
   MapPin,
   Network,
   Power,
+  RotateCcw,
   Server,
   ServerCog,
   ShieldCheck,
 } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { apiErrorMessage } from "@/services/api.http";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatStorage } from "@/lib/format";
 import { qk } from "@/lib/query";
@@ -248,7 +252,7 @@ export function ChooseModeStep({
   const [overwriteTyped, setOverwriteTyped] = useState("");
   useEffect(() => {
     setOverwriteTyped("");
-  }, [vm.id]);
+  }, [vm.id, vm.environmentId]);
   const overwriteTypedConfirmed = overwriteTyped.trim() === vm.name;
   useEffect(() => {
     onOverwriteConfirmedChange(overwriteTypedConfirmed);
@@ -264,11 +268,15 @@ export function ChooseModeStep({
   // VM's actual NICs and the candidate targets' live inventory, never typed
   // in free text. Only fetched for a new-location restore, where placement
   // actually matters.
-  const { data: placement, isLoading: placementLoading } = useQuery({
+  const placementQuery = useQuery({
     queryKey: qk.restorePlacement(point.id),
     queryFn: () => getRestorePlacementOptions(point.id),
     enabled: destination === "new-location",
   });
+  const { data: placement, isLoading: placementLoading } = placementQuery;
+  /* Without them there is nothing to place the VM by, and the restore would
+   * go out with no hosts, datastores or networks named. */
+  const placementFailed = !placement && placementQuery.isError;
   const sourceNics = placement?.sourceNics ?? [];
 
   /* A VM gone from the inventory can go only where the appliance offers its
@@ -309,7 +317,9 @@ export function ChooseModeStep({
   const sourceRunning = useWorldStore((s) => findVm(s.vms, vm.id, vm.environmentId)?.powerState === "running");
   const macReason = placementLoading
     ? t("mode.keepMacChecking")
-    : (placement?.preserveMac?.reason ?? t("mode.keepMacUnavailable"));
+    : placement
+      ? (placement.preserveMac?.reason ?? t("mode.keepMacUnavailable"))
+      : null;
 
   // The target environment's hosts as the appliance lists them for a restore.
   // The inventory tree (the store's `hosts`) is built from VMs, so a host that
@@ -450,14 +460,15 @@ export function ChooseModeStep({
 
   /* What the appliance would refuse, refused here instead: a source datastore
    * with nowhere to go, a target that certainly cannot hold what the mapping
-   * sends it, or an adapter left without a network. Only for a new-location
+   * sends it, or an adapter left without a network; and a restore whose
+   * hosts, datastores and networks are not known yet. Only for a new-location
    * restore — in place, every disk stays on its own datastore and there is
    * nothing to map. */
   const placementBlocked =
     destination === "new-location" &&
-    !!targetEnvId &&
-    !placementLoading &&
-    (unmappedNics.length > 0 ||
+    (!placement ||
+      !targetEnvId ||
+      unmappedNics.length > 0 ||
       datastoreMappingProblems(
         sourceGroups,
         new Map(datastoreMappings.map((m) => [m.sourceDatastore, m.targetDatastoreId])),
@@ -708,149 +719,161 @@ export function ChooseModeStep({
                 )}
               </div>
 
+              {placementFailed && (
+                <PlacementError
+                  error={placementQuery.error}
+                  retrying={placementQuery.isFetching}
+                  onRetry={() => void placementQuery.refetch()}
+                />
+              )}
+
               {/* Advanced placement — target host, datastore mapping, network
                   mapping, power-on. The host comes first because it decides
                   which datastores and port groups the two mappings below can
                   even offer. */}
-              <div className="pt-1">
-                <div className="max-w-[320px] space-y-1.5">
-                  <label htmlFor="restore-target-host" className="text-xs font-medium text-muted-foreground">
-                    {t("mode.targetHost", { context: terms })}
-                  </label>
-                  <Select
-                    value={targetHostId}
-                    onValueChange={onTargetHostIdChange}
-                    disabled={!targetEnvId}
-                  >
-                    <SelectTrigger id="restore-target-host">
-                      <SelectValue placeholder={hostAutoLabel} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">{hostAutoLabel}</SelectItem>
-                      {targetHostOptions.map((h) => (
-                        <SelectItem key={h.id} value={h.id}>
-                          {h.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Datastore mapping — one row per datastore the VM's disks live
-                  on, because they do not all live on one. */}
-              <DatastoreMappingFields
-                groups={sourceGroups}
-                targets={targetDatastoreOptions}
-                mappings={datastoreMappings}
-                onChange={onDatastoreMappingsChange}
-                loading={placementLoading}
-                disabled={!targetEnvId}
-                noHostDatastores={
-                  !!targetEnvId && !placementLoading && targetDatastoreOptions.length === 0
-                }
-                terms={terms}
-              />
-
-              <div className="space-y-1.5 pt-1">
-                <span className="text-xs font-medium text-muted-foreground">{t("mode.networkMap", { context: terms })}</span>
-                {destination === "new-location" && placementLoading ? (
-                  <Skeleton className="h-9 w-full max-w-md" />
-                ) : sourceNics.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">{t("mode.networkMapNone")}</p>
-                ) : (
-                  <div className="space-y-2">
-                    {networkMappings.map((mapping) => {
-                      const nic = sourceNics.find((n) => n.id === mapping.nicId);
-                      // Adapter label kept alongside the network name so two
-                      // NICs on the same source network still read as the
-                      // distinct, independently-mappable rows they are. The
-                      // MAC address, which tells "Network adapter 1/2/3 · VM
-                      // Network" apart, follows the row as the datastore rows'
-                      // "needs" figure does: the box is too narrow to hold it
-                      // (ABR-691).
-                      const sourceLabel = nic
-                        ? [nic.label, mapping.source].filter(Boolean).join(" · ")
-                        : mapping.source;
-                      return (
-                        <div key={mapping.nicId} className="flex items-center gap-2">
-                          <Select value={mapping.nicId} disabled>
-                            <SelectTrigger
-                              className="max-w-[240px]"
-                              aria-label={t("mode.networkMapSource", { context: terms })}
-                              title={[sourceLabel, nic?.model && adapterModelLabel(nic.model), nic?.macAddress]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value={mapping.nicId}>{sourceLabel}</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          <Select
-                            value={mapping.target}
-                            onValueChange={(value) => updateNetworkTarget(mapping.nicId, value)}
-                            disabled={!targetEnvId || targetNetworkOptions.length === 0}
-                          >
-                            <SelectTrigger className="max-w-[200px]" aria-label={t("mode.networkMapTarget", { context: terms })}>
-                              <SelectValue placeholder={t("mode.networkMapTargetPlaceholder", { context: terms })} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {targetNetworkOptions.map((n) => (
-                                <SelectItem key={n.id} value={n.id}>
-                                  {n.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {nic?.model && (
-                            <span className="text-[11px] text-muted-foreground" data-testid="restore-nic-model">
-                              {adapterModelLabel(nic.model)}
-                            </span>
-                          )}
-                          {nic?.macAddress && (
-                            <span
-                              className="font-mono text-[11px] text-muted-foreground"
-                              data-testid="restore-nic-mac"
-                              data-source={nic.macAddressSource ?? undefined}
-                              title={
-                                nic.macAddressSource === "inventory"
-                                  ? t("mode.macFromInventory")
-                                  : nic.macAddressSource === "restore_point"
-                                    ? t("mode.macFromPoint")
-                                    : undefined
-                              }
-                            >
-                              {t("mode.networkMapMac", { mac: nic.macAddress })}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
+              {!placementFailed && (
+                <>
+                  <div className="pt-1">
+                    <div className="max-w-[320px] space-y-1.5">
+                      <label htmlFor="restore-target-host" className="text-xs font-medium text-muted-foreground">
+                        {t("mode.targetHost", { context: terms })}
+                      </label>
+                      <Select
+                        value={targetHostId}
+                        onValueChange={onTargetHostIdChange}
+                        disabled={!targetEnvId}
+                      >
+                        <SelectTrigger id="restore-target-host">
+                          <SelectValue placeholder={hostAutoLabel} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">{hostAutoLabel}</SelectItem>
+                          {targetHostOptions.map((h) => (
+                            <SelectItem key={h.id} value={h.id}>
+                              {h.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                )}
-                {targetEnvId && sourceNics.length > 0 && !placementLoading && targetNetworkOptions.length === 0 ? (
-                  <p className="text-xs text-warning-text">
-                    {targetHostId ? t("mode.networkMapHostNone", { context: terms }) : t("mode.networkMapEnvNone", { context: terms })}
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground">{t("mode.networkMapHint", { context: terms })}</p>
-                )}
-                {targetEnvId && !placementLoading && unmappedNics.length > 0 && (
-                  <p className="flex items-start gap-1.5 text-xs text-danger" role="alert">
-                    <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {t("mode.networkMapIncomplete", {
-                        context: terms,
-                        count: unmappedNics.length,
-                        adapters: unmappedNics.join(", "),
-                      })}
-                    </span>
-                  </p>
-                )}
-              </div>
+
+                  {/* Datastore mapping — one row per datastore the VM's disks live
+                      on, because they do not all live on one. */}
+                  <DatastoreMappingFields
+                    groups={sourceGroups}
+                    targets={targetDatastoreOptions}
+                    mappings={datastoreMappings}
+                    onChange={onDatastoreMappingsChange}
+                    loading={placementLoading}
+                    disabled={!targetEnvId}
+                    noHostDatastores={
+                      !!targetEnvId && !placementLoading && targetDatastoreOptions.length === 0
+                    }
+                    terms={terms}
+                  />
+
+                  <div className="space-y-1.5 pt-1">
+                    <span className="text-xs font-medium text-muted-foreground">{t("mode.networkMap", { context: terms })}</span>
+                    {destination === "new-location" && placementLoading ? (
+                      <Skeleton className="h-9 w-full max-w-md" />
+                    ) : sourceNics.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">{t("mode.networkMapNone")}</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {networkMappings.map((mapping) => {
+                          const nic = sourceNics.find((n) => n.id === mapping.nicId);
+                          // Adapter label kept alongside the network name so two
+                          // NICs on the same source network still read as the
+                          // distinct, independently-mappable rows they are. The
+                          // MAC address, which tells "Network adapter 1/2/3 · VM
+                          // Network" apart, follows the row as the datastore rows'
+                          // "needs" figure does: the box is too narrow to hold it
+                          // (ABR-691).
+                          const sourceLabel = nic
+                            ? [nic.label, mapping.source].filter(Boolean).join(" · ")
+                            : mapping.source;
+                          return (
+                            <div key={mapping.nicId} className="flex items-center gap-2">
+                              <Select value={mapping.nicId} disabled>
+                                <SelectTrigger
+                                  className="max-w-[240px]"
+                                  aria-label={t("mode.networkMapSource", { context: terms })}
+                                  title={[sourceLabel, nic?.model && adapterModelLabel(nic.model), nic?.macAddress]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value={mapping.nicId}>{sourceLabel}</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                              <Select
+                                value={mapping.target}
+                                onValueChange={(value) => updateNetworkTarget(mapping.nicId, value)}
+                                disabled={!targetEnvId || targetNetworkOptions.length === 0}
+                              >
+                                <SelectTrigger className="max-w-[200px]" aria-label={t("mode.networkMapTarget", { context: terms })}>
+                                  <SelectValue placeholder={t("mode.networkMapTargetPlaceholder", { context: terms })} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {targetNetworkOptions.map((n) => (
+                                    <SelectItem key={n.id} value={n.id}>
+                                      {n.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {nic?.model && (
+                                <span className="text-[11px] text-muted-foreground" data-testid="restore-nic-model">
+                                  {adapterModelLabel(nic.model)}
+                                </span>
+                              )}
+                              {nic?.macAddress && (
+                                <span
+                                  className="font-mono text-[11px] text-muted-foreground"
+                                  data-testid="restore-nic-mac"
+                                  data-source={nic.macAddressSource ?? undefined}
+                                  title={
+                                    nic.macAddressSource === "inventory"
+                                      ? t("mode.macFromInventory")
+                                      : nic.macAddressSource === "restore_point"
+                                        ? t("mode.macFromPoint")
+                                        : undefined
+                                  }
+                                >
+                                  {t("mode.networkMapMac", { mac: nic.macAddress })}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {targetEnvId && sourceNics.length > 0 && !placementLoading && targetNetworkOptions.length === 0 ? (
+                      <p className="text-xs text-warning-text">
+                        {targetHostId ? t("mode.networkMapHostNone", { context: terms }) : t("mode.networkMapEnvNone", { context: terms })}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-muted-foreground">{t("mode.networkMapHint", { context: terms })}</p>
+                    )}
+                    {targetEnvId && !placementLoading && unmappedNics.length > 0 && (
+                      <p className="flex items-start gap-1.5 text-xs text-danger" role="alert">
+                        <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {t("mode.networkMapIncomplete", {
+                            context: terms,
+                            count: unmappedNics.length,
+                            adapters: unmappedNics.join(", "),
+                          })}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
 
               <label className="flex cursor-pointer items-start justify-between gap-3 border border-border bg-muted/20 p-3">
                 <span className="min-w-0">
@@ -886,7 +909,7 @@ export function ChooseModeStep({
                       {t("mode.keepMac")}
                     </span>
                     <span className="mt-0.5 block text-[11px] text-muted-foreground">{t("mode.keepMacHint")}</span>
-                    {!macAvailable && (
+                    {!macAvailable && macReason && (
                       <span className="mt-1 block text-[11px] text-muted-foreground" data-testid="keep-mac-unavailable">
                         {macReason}
                       </span>
@@ -959,7 +982,14 @@ export function ChooseModeStep({
                     : undefined
               }
             />
-            {destination === "new-location" && targetEnvId && (
+            {destination === "new-location" && (
+              <SummaryRow
+                icon={Server}
+                label={t("mode.restoredVmName")}
+                value={newName.trim() || `${vm.name}-restored`}
+              />
+            )}
+            {destination === "new-location" && targetEnvId && placement && (
               <SummaryRow
                 icon={ServerCog}
                 label={t("summary.placement")}
@@ -1014,6 +1044,32 @@ export function ChooseModeStep({
           </dl>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** The hosts, datastores and networks to restore to could not be read. */
+export function PlacementError({
+  error,
+  retrying,
+  onRetry,
+}: {
+  error: unknown;
+  retrying: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation("restore");
+  return (
+    <div className="flex items-start gap-2.5 border border-danger/40 bg-danger/[0.06] px-3 py-2.5" role="alert" data-testid="restore-placement-error">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-sm font-medium">{t("mode.placementFailed.title")}</p>
+        <p className="text-xs text-muted-foreground">{apiErrorMessage(error) ?? t("mode.placementFailed.noAnswer")}</p>
+      </div>
+      <Button variant="outline" size="sm" onClick={onRetry} disabled={retrying}>
+        {retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+        {t("common:actions.retry")}
+      </Button>
     </div>
   );
 }

@@ -39,6 +39,7 @@ export default function FileBrowserPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState(false);
+  const [reopening, setReopening] = useState(false);
 
   const { data: session, error, isLoading } = useQuery({
     queryKey: fileSessionKey(sessionId),
@@ -56,7 +57,8 @@ export default function FileBrowserPage() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: fileSessionKey(sessionId) });
 
   const reopen = async () => {
-    if (!session?.restorePointId) return;
+    if (!session?.restorePointId || reopening) return;
+    setReopening(true);
     try {
       const next = await flr.open({ restorePointId: session.restorePointId });
       void queryClient.invalidateQueries({ queryKey: FILE_SESSIONS_KEY });
@@ -70,6 +72,8 @@ export default function FileBrowserPage() {
         return;
       }
       toast.error(t("flr.open.failed"), { description: refusal.message ?? undefined });
+    } finally {
+      setReopening(false);
     }
   };
 
@@ -177,9 +181,9 @@ export default function FileBrowserPage() {
       {session.state === "starting" && <Opening session={session} />}
       {session.state === "ready" && <FileBrowser session={session} onSessionChanged={refresh} />}
       {(session.state === "ended" || session.state === "closing") && (
-        <Ended session={session} onReopen={reopen} />
+        <Ended session={session} onReopen={reopen} busy={reopening} />
       )}
-      {session.state === "failed" && <Failed session={session} onRetry={reopen} />}
+      {session.state === "failed" && <Failed session={session} onRetry={reopen} busy={reopening} />}
     </div>
   );
 }
@@ -221,7 +225,7 @@ function Opening({ session }: { session: FileSession }) {
   );
 }
 
-function Ended({ session, onReopen }: { session: FileSession; onReopen: () => void }) {
+function Ended({ session, onReopen, busy }: { session: FileSession; onReopen: () => void; busy: boolean }) {
   const { t } = useTranslation("restore");
   return (
     <Card data-testid="file-session-ended">
@@ -229,8 +233,8 @@ function Ended({ session, onReopen }: { session: FileSession; onReopen: () => vo
         <p className="text-sm font-medium">{t("flr.ended.title")}</p>
         <p className="text-sm text-muted-foreground">{session.message ?? t("flr.ended.desc")}</p>
         {session.restorePointId && (
-          <Button onClick={onReopen}>
-            <RotateCcw className="h-4 w-4" />
+          <Button onClick={onReopen} disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
             {t("flr.ended.reopen")}
           </Button>
         )}
@@ -239,7 +243,7 @@ function Ended({ session, onReopen }: { session: FileSession; onReopen: () => vo
   );
 }
 
-function Failed({ session, onRetry }: { session: FileSession; onRetry: () => void }) {
+function Failed({ session, onRetry, busy }: { session: FileSession; onRetry: () => void; busy: boolean }) {
   const { t } = useTranslation("restore");
   const reasons = session.errors.length ? session.errors : session.message ? [session.message] : [];
   return (
@@ -256,8 +260,8 @@ function Failed({ session, onRetry }: { session: FileSession; onRetry: () => voi
         ))}
         <div className="flex flex-wrap gap-2">
           {session.restorePointId && (
-            <Button onClick={onRetry}>
-              <RotateCcw className="h-4 w-4" />
+            <Button onClick={onRetry} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
               {t("flr.failed.retry")}
             </Button>
           )}
