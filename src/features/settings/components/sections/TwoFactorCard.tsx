@@ -61,7 +61,7 @@ type View =
 export function TwoFactorCard() {
   const { t } = useTranslation("settings");
   const live = useWorldStore((s) => s.mode) === "live";
-  const me = useQuery({ queryKey: qk.whoami, queryFn: whoami, enabled: live });
+  const me = useQuery({ queryKey: qk.whoami, queryFn: () => whoami(), enabled: live });
   const [view, setView] = useState<View>({ kind: "status" });
   const enabled = me.data?.user.totpEnabled ?? false;
   const toStatus = () => setView({ kind: "status" });

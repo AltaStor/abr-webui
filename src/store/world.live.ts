@@ -238,9 +238,9 @@ const NO_SESSIONS: api.SessionPage = { items: [], total: 0, hasNext: false, page
 /** Refresh what the signed-in user's role allows from the appliance, so a
  *  role an Administrator just changed shows on the next poll. Keeps the last
  *  answer when this one fails: the hydrate's own requests report that. */
-async function refreshGrants(): Promise<void> {
+async function refreshGrants(read: api.ReadOptions): Promise<void> {
   try {
-    const me = await api.whoami();
+    const me = await api.whoami(read);
     usePermissionsStore
       .getState()
       .setGrants(me ? me.permissions : null, me ? (me.role ?? null) : null);
@@ -414,9 +414,9 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     }));
   };
 
-  const readRepositories = async (): Promise<void> => {
+  const readRepositories = async (read: api.ReadOptions): Promise<void> => {
     try {
-      const repositories = await ifAllowed("repository.view", api.listRepositories, []);
+      const repositories = await ifAllowed("repository.view", () => api.listRepositories(read), []);
       if (!stopped) setRepositories(repositories);
     } catch {
       if (stopped) return;
@@ -431,16 +431,16 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
    * respond held this list for 20 s, and with it every job, run and restore
    * point on the console (ABR-1018). One read at a time; it never rejects.
    */
-  const loadRepositories = (): Promise<void> => {
-    repositoriesInFlight ??= readRepositories().finally(() => {
+  const loadRepositories = (read: api.ReadOptions): Promise<void> => {
+    repositoriesInFlight ??= readRepositories(read).finally(() => {
       repositoriesInFlight = null;
     });
     return repositoriesInFlight;
   };
 
-  const hydrate = async (): Promise<void> => {
-    await refreshGrants();
-    void loadRepositories();
+  const hydrate = async (read: api.ReadOptions): Promise<void> => {
+    await refreshGrants(read);
+    void loadRepositories(read);
     const [
       environments,
       hosts,
@@ -454,13 +454,13 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       metricsHistory,
       replicas,
     ] = await Promise.all([
-      ifAllowed("inventory.view", api.listEnvironments, []),
-      ifAllowed("inventory.view", api.listHosts, []),
-      ifAllowed("inventory.view", api.listVms, []),
-      ifAllowed("job.view", api.listJobs, []),
-      ifAllowed("session.view", () => api.listSessionsPage(), NO_SESSIONS),
-      ifAllowed("backup.view", () => api.listRestorePoints(), []),
-      ifAllowed("dashboard.view", api.listAlerts, []),
+      ifAllowed("inventory.view", () => api.listEnvironments(read), []),
+      ifAllowed("inventory.view", () => api.listHosts(read), []),
+      ifAllowed("inventory.view", () => api.listVms(read), []),
+      ifAllowed("job.view", () => api.listJobs(read), []),
+      ifAllowed("session.view", () => api.listSessionsPage(read), NO_SESSIONS),
+      ifAllowed("backup.view", () => api.listRestorePoints(undefined, read), []),
+      ifAllowed("dashboard.view", () => api.listAlerts(read), []),
       api.listThreats(),
       api.listAuditEvents({ limit: 500 }).catch(() => []),
       api.getMetricsHistory(90).catch(() => []),
@@ -477,7 +477,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     const logs = await Promise.all(
       running.map(async (s) => {
         const lines = await api
-          .getSessionLog(s.id)
+          .getSessionLog(s.id, read)
           .then((r) => r.lines.map(toLogLine))
           .catch(() => [] as LogLine[]); // one missing log must not fail hydrate
         return [s.id, lines] as const;
@@ -529,7 +529,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
   /** Concurrent hydrate requests (start + first onOpen) share one flight.
    *  The poll's are `background`: they must not keep an idle session alive. */
   const runHydrate = (background = false): Promise<void> => {
-    hydrateInFlight ??= (background ? api.inBackground(hydrate) : hydrate()).finally(() => {
+    hydrateInFlight ??= hydrate({ background }).finally(() => {
       hydrateInFlight = null;
     });
     return hydrateInFlight;
@@ -1461,11 +1461,11 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       return scan.ok ? { ok: true, report: scan.value } : { ok: false, message: scan.message };
     },
 
-    listConfigBackups: (id) => configBackupOutcome(() => api.listConfigBackups(id)),
+    listConfigBackups: (id, read) => configBackupOutcome(() => api.listConfigBackups(id, read)),
 
     storeConfigBackup: (id, password) => configBackupOutcome(() => api.storeConfigBackup(id, password)),
 
-    listInventoryBackups: (filter) => configBackupOutcome(() => api.listInventoryBackups(filter)),
+    listInventoryBackups: (filter, read) => configBackupOutcome(() => api.listInventoryBackups(filter, read)),
     verifyInventoryBackup: (ref, password) => configBackupOutcome(() => api.verifyInventoryBackup(ref, password)),
     listInventoryBackupFiles: (ref, password) => configBackupOutcome(() => api.listInventoryBackupFiles(ref, password)),
     extractInventoryBackup: (ref, password, paths) =>

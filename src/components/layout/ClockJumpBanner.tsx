@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, utcTitle } from "@/lib/time";
-import { confirmSystemClock, getSystemClock, inBackground } from "@/services/api.http";
+import { confirmSystemClock, getSystemClock } from "@/services/api.http";
 import { readableApplianceText } from "@/lib/applianceText";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
@@ -46,7 +46,7 @@ export function ClockJumpBanner() {
   const live = mode === "live" && ready && canRead;
 
   const refresh = useCallback(() => {
-    inBackground(getSystemClock)
+    getSystemClock({ background: true })
       .then(setStatus)
       .catch(() => undefined);
   }, []);

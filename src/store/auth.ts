@@ -17,7 +17,7 @@
  *
  * A web session ends after a stretch of inactivity (Settings → Security), and
  * at the latest a fixed time after sign-in. Polls don't count as activity (see
- * `inBackground`), so `useSessionKeepAlive` renews the session when the user
+ * `ReadOptions`), so `useSessionKeepAlive` renews the session when the user
  * acts, and the store keeps both expiries as the appliance last reported them,
  * for the warning before either one and for the reason /login gives after.
  */
@@ -43,6 +43,7 @@ import { refreshWorld, useWorldStore } from "@/store/world";
 import { roleRef, usePermissionsStore } from "@/store/permissions";
 import { demo } from "@/store/demo";
 import { idleTimeoutFromExpiry } from "@/lib/idle-timeout";
+import { queryClient } from "@/lib/query";
 
 const STORAGE_KEY = "basalt.session";
 const SIGN_OUT_KEY = "basalt.signOut";
@@ -205,6 +206,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         ? inDemo.signIn(name, password, durationSeconds)
         : await loginHttp(name.trim(), password, durationSeconds, secondFactor);
       setAuthToken(result.token);
+      queryClient.clear(); // what was read as another user
       usePermissionsStore.getState().setGrants(result.permissions, roleRef(result.user.role));
       // Asked for, or the appliance's default, which only the expiry tells.
       const idleTimeoutSec = durationSeconds ?? idleTimeoutFromExpiry(result, serverNow());

@@ -10,6 +10,7 @@
  * Components only ever see `WorldState`; they cannot tell the drivers apart.
  * Every mutation is async in the contract (the sim driver resolves instantly).
  */
+import type { ReadOptions } from "@/services/api.http";
 import type {
   HistoryLimitsPatch,
   HistorySettings,
@@ -465,7 +466,7 @@ export interface WorldState extends WorldData {
    *  still refuses, and sessions the catalog does not know. Never rejects. */
   rescanRepository(id: string): Promise<RepositoryScanResult>;
   /* ----- configuration backups in a repository (ABR-786); never reject ----- */
-  listConfigBackups(repositoryId: string): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
+  listConfigBackups(repositoryId: string, read?: ReadOptions): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
   /** Export the configuration into a repository now. */
   storeConfigBackup(repositoryId: string, password: string): Promise<ConfigBackupOutcome<StoredConfigBackup>>;
   /** Import a repository's configuration backup over this appliance's records:
@@ -477,7 +478,10 @@ export interface WorldState extends WorldData {
   ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
   /* ------------- inventory backups (ABR-813); never reject ------------- */
   /** The inventory backups of an inventory, or in a repository. */
-  listInventoryBackups(filter: { inventoryId?: string; repositoryId?: string }): Promise<ConfigBackupOutcome<InventoryBackupList>>;
+  listInventoryBackups(
+    filter: { inventoryId?: string; repositoryId?: string },
+    read?: ReadOptions,
+  ): Promise<ConfigBackupOutcome<InventoryBackupList>>;
   /* Each opens the backup. Without a password the appliance tries those of its
    * own jobs; it answers code password_required or wrong_password when it needs one. */
   verifyInventoryBackup(ref: InventoryBackupRef, password: string | null): Promise<ConfigBackupOutcome<InventoryBackupCheck>>;

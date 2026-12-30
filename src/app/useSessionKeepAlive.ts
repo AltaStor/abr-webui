@@ -8,7 +8,7 @@
  * Security) and renews it on each request the user causes. Most of what a user
  * does sends none: switching views reads the world store, which the live driver
  * fills with background polls that deliberately do not renew anything (see
- * `inBackground`). So the console reports activity itself, with
+ * `ReadOptions` in api.http.ts). So the console reports activity itself, with
  * `POST /auth/session/touch`:
  *
  * - activity is a click, a key press, a scroll wheel turn, a touch, or a route

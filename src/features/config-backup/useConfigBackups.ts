@@ -3,6 +3,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@/lib/query";
+import { useRereadAfterRuns } from "@/lib/useRereadAfterRuns";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 
@@ -12,10 +13,18 @@ export function useConfigBackups(repositoryId: string | null) {
   const listConfigBackups = useWorldStore((s) => s.listConfigBackups);
   const mode = useWorldStore((s) => s.mode);
   const allowed = useCan("system.export");
+  const queryKey = [...qk.configBackups, repositoryId, mode];
+  const enabled = allowed && repositoryId !== null;
+  useRereadAfterRuns(
+    "config-backup",
+    queryKey,
+    () => listConfigBackups(repositoryId as string, { background: true }),
+    enabled,
+  );
   return useQuery({
-    queryKey: [...qk.configBackups, repositoryId, mode],
+    queryKey,
     queryFn: () => listConfigBackups(repositoryId as string),
-    enabled: allowed && repositoryId !== null,
+    enabled,
     // A job may have stored one since the last look.
     staleTime: 0,
   });

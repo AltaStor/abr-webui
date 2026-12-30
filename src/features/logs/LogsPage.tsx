@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
 import { downloadBlob } from "@/lib/download";
 import { qk } from "@/lib/query";
-import { apiErrorMessage, getSupportBundle, inBackground, listSystemLog, type SystemLogRow } from "@/services/api.http";
+import { apiErrorMessage, getSupportBundle, listSystemLog, type SystemLogRow } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import { demo } from "@/store/demo";
@@ -77,11 +77,11 @@ export default function LogsPage() {
   const serverLog = useQuery({
     queryKey: qk.systemLog,
     queryFn: () => {
-      const read = () => listSystemLog({ limit: SYSTEM_LOG_LIMIT });
-      if (serverLogOpened.current) return inBackground(read);
+      const background = serverLogOpened.current;
       serverLogOpened.current = true;
-      return read();
+      return listSystemLog({ limit: SYSTEM_LOG_LIMIT, background });
     },
+    retry: false, // the next refresh asks again
     enabled: live && canSystemLog,
     refetchInterval: SYSTEM_LOG_REFRESH_MS,
   });
@@ -195,7 +195,10 @@ export default function LogsPage() {
             {live && tab === "system" && (
               <Button
                 variant="outline"
-                onClick={() => void serverLog.refetch()}
+                onClick={() => {
+                  serverLogOpened.current = false;
+                  void serverLog.refetch();
+                }}
                 disabled={serverLog.isFetching}
                 aria-label={t("actions.refreshLog")}
               >

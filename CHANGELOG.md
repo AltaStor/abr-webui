@@ -83,6 +83,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   server does not answer, keeps trying, and opens the page when it does.
 - The menus no longer switch to the demo world, and the address `?world=sim` opens it only in a build made for it. A
   browser that once opened it kept coming back to it. The demo world says on every page that its data is invented.
+- What a user opens while the console refreshes itself is recorded in the audit log. Reads during a refresh were left out,
+  by chance. A page left open on a read that keeps failing no longer keeps the session signed in.
+- Settings, users, logs and the restore wizard are no longer read again every few seconds while nobody does anything. The
+  lists of configuration and inventory backups are, when a run that adds to them ends.
+- A request to the server has a time limit. One that never ended stopped all later updates of the console.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

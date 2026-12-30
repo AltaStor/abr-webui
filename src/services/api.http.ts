@@ -269,32 +269,27 @@ export function setSessionExpiryHandler(handler: ((expiry: SessionExpiry) => voi
   sessionExpiryHandler = handler;
 }
 
-/* ------------------------- background (refresh) reads ------------------------ */
-let backgroundDepth = 0;
-
-/**
- * Runs `work` as a background refresh: every GET it sends while it runs carries
- * `X-ABR-Refresh: 1`. The appliance neither renews a web session for such a
- * read (only what the user causes keeps them signed in) nor records it in the
- * audit log. For the poll loops only — a read the user's own click caused
- * goes out unflagged.
- *
- * The scope is a counter, not a property of each call, because a browser has
- * no async context to carry one through `await`s. A read the user causes
- * while a refresh is in flight is therefore flagged too; that only means it
- * neither renews the session (the keep-alive does, see useSessionKeepAlive)
- * nor lands in the audit log. The other way round — a poll left unflagged —
- * would keep an idle console signed in forever, which is why the counter
- * errs this way.
- */
-export async function inBackground<T>(work: () => Promise<T>): Promise<T> {
-  backgroundDepth++;
-  try {
-    return await work();
-  } finally {
-    backgroundDepth--;
-  }
+/* ------------------------- how a request is sent ------------------------- */
+/** `background` marks a read the console repeats on its own, such as a poll's
+ *  (`X-ABR-Refresh: 1`): the server neither renews the web session for it nor
+ *  records it in the audit log. Whatever the user opens or clicks goes without
+ *  it, also while a poll is in progress. */
+export interface ReadOptions {
+  background?: boolean;
 }
+
+interface RequestOptions extends RequestInit, ReadOptions {
+  /** How long the answer may take, its body included; null: as long as it
+   *  needs, for a file. The default depends on what is asked. */
+  limitMs?: number | null;
+}
+
+/** A request that never ends would hold up what waits for it: the next poll, or
+ *  a dialog. A change is given an hour, as the server may be copying or
+ *  checking data all that time. */
+const READ_LIMIT_MS = 2 * 60_000;
+const BACKGROUND_LIMIT_MS = 30_000;
+const CHANGE_LIMIT_MS = 60 * 60_000;
 
 /* ------------------------------- server clock -------------------------------- */
 let serverClockOffsetMs = 0;
@@ -351,7 +346,7 @@ function checkApiVersion(res: Response): void {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestOptions): Promise<T> {
   const res = await send(path, init);
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
@@ -359,7 +354,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /** A request whose answer is a file, such as a tar.gz: its bytes and the name
  *  the appliance gives it in Content-Disposition, or `fallback`. */
 async function requestFile(path: string, init: RequestInit, fallback: string): Promise<{ filename: string; blob: Blob }> {
-  const res = await send(path, init);
+  const res = await send(path, { ...init, limitMs: null });
   const disposition = res.headers.get("content-disposition") ?? "";
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
   const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
@@ -373,18 +368,18 @@ async function requestFile(path: string, init: RequestInit, fallback: string): P
 }
 
 /** Sends a request with the console's headers; rejects with an ApiError on an error status. */
-async function send(path: string, init?: RequestInit): Promise<Response> {
+async function send(path: string, { background, limitMs, ...init }: RequestOptions = {}): Promise<Response> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "x-client-type": "web",
     [API_VERSION_HEADER]: `${__ABR_API_MAJOR__}.${__ABR_API_MINOR__}`,
   };
   if (authToken) headers.authorization = `Bearer ${authToken}`;
-  // A read a poll loop repeats on its own (see inBackground) neither keeps the
-  // session alive nor goes into the appliance's audit log (a read the role
-  // does not allow is still logged as denied). What the user causes does both.
-  if (backgroundDepth > 0 && (init?.method ?? "GET").toUpperCase() === "GET") headers["x-abr-refresh"] = "1";
-  const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers });
+  // A read the role does not allow is logged as denied even so.
+  if (background) headers["x-abr-refresh"] = "1";
+  const limit = limitMs ?? (background ? BACKGROUND_LIMIT_MS : init.method ? CHANGE_LIMIT_MS : READ_LIMIT_MS);
+  const signal = limitMs === null ? undefined : AbortSignal.timeout(limit);
+  const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers, signal });
   noteServerClock(res);
   checkApiVersion(res);
   if (res.status === 401 && authToken) {
@@ -404,8 +399,8 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 }
 
 /** Unwrap the orchestrator's `{items:[...]}` / `{nodes:[...]}` list envelopes. */
-async function collection<T>(path: string, key: "items" | "nodes" = "items"): Promise<T[]> {
-  const raw = await request<Record<string, unknown> | T[]>(path);
+async function collection<T>(path: string, key: "items" | "nodes" = "items", read?: RequestOptions): Promise<T[]> {
+  const raw = await request<Record<string, unknown> | T[]>(path, read);
   if (Array.isArray(raw)) return raw as T[];
   const inner = (raw as Record<string, unknown>)[key];
   return Array.isArray(inner) ? (inner as T[]) : [];
@@ -1498,8 +1493,8 @@ function walkTree(nodes: TreeNode[], visit: (n: TreeNode) => void): void {
 }
 
 /** Fetch the VM tree once and derive both hosts and VMs from it. */
-async function fetchInventoryTree(): Promise<{ vms: VM[]; hosts: Host[] }> {
-  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes").catch(() => [] as TreeNode[]);
+async function fetchInventoryTree(read?: ReadOptions): Promise<{ vms: VM[]; hosts: Host[] }> {
+  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes", read).catch(() => [] as TreeNode[]);
   const hosts: Host[] = [];
   const vms: VM[] = [];
   walkTree(nodes, (n) => {
@@ -1732,9 +1727,9 @@ function mapRoleSummary(r: Dict): RoleSummary {
 
 /** The signed-in user, their role and what it allows (GET /auth/me). Null
  *  from an appliance that predates roles (404), where everything is allowed. */
-export async function whoami(): Promise<WhoAmI | null> {
+export async function whoami(read?: ReadOptions): Promise<WhoAmI | null> {
   try {
-    const res = asDict(await request<Dict>("/auth/me"));
+    const res = asDict(await request<Dict>("/auth/me", read));
     const me: WhoAmI = {
       user: mapAuthUser(asDict(res.user)),
       role: res.role ? mapRoleSummary(asDict(res.role)) : null,
@@ -2006,8 +2001,8 @@ export async function regenerateRecoveryCodes(password: string, secondFactor: Se
 /* ====================================================================== */
 
 /** All restore points, flattened from the backup chains catalog. */
-export async function listRestorePoints(vmId?: string): Promise<RestorePoint[]> {
-  const chains = await collection<Dict>("/backups");
+export async function listRestorePoints(vmId?: string, read?: ReadOptions): Promise<RestorePoint[]> {
+  const chains = await collection<Dict>("/backups", "items", read);
   const points: RestorePoint[] = [];
   for (const chain of chains) {
     const rps = Array.isArray(chain.restore_points) ? (chain.restore_points as Dict[]) : [];
@@ -2016,8 +2011,8 @@ export async function listRestorePoints(vmId?: string): Promise<RestorePoint[]> 
   return vmId ? points.filter((p) => p.vmId === vmId) : points;
 }
 
-export async function listEnvironments(): Promise<Environment[]> {
-  const items = await collection<Dict>("/inventories");
+export async function listEnvironments(read?: ReadOptions): Promise<Environment[]> {
+  const items = await collection<Dict>("/inventories", "items", read);
   return items.map(mapEnvironment);
 }
 
@@ -2090,12 +2085,15 @@ export async function deleteEnvironment(id: string): Promise<string[]> {
   return (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean);
 }
 
-export async function listHosts(): Promise<Host[]> {
-  return (await fetchInventoryTree()).hosts;
+export async function listHosts(read?: ReadOptions): Promise<Host[]> {
+  return (await fetchInventoryTree(read)).hosts;
 }
 
-export async function listVms(): Promise<VM[]> {
-  const [{ vms }, points] = await Promise.all([fetchInventoryTree(), listRestorePoints().catch(() => [])]);
+export async function listVms(read?: ReadOptions): Promise<VM[]> {
+  const [{ vms }, points] = await Promise.all([
+    fetchInventoryTree(read),
+    listRestorePoints(undefined, read).catch(() => []),
+  ]);
   return applyProtection(vms, points);
 }
 
@@ -2135,11 +2133,11 @@ export interface SessionPage {
 }
 
 export async function listSessionsPage(
-  opts: { limit?: number; offset?: number } = {},
+  { background, ...opts }: { limit?: number; offset?: number } & ReadOptions = {},
 ): Promise<SessionPage> {
   const limit = opts.limit ?? SESSION_PAGE_SIZE;
   const offset = opts.offset ?? 0;
-  const res = asDict(await request<Dict>(`/sessions?limit=${limit}&offset=${offset}`));
+  const res = asDict(await request<Dict>(`/sessions?limit=${limit}&offset=${offset}`, { background }));
   const items = Array.isArray(res.items) ? (res.items as Dict[]).map(mapSession) : [];
   // An appliance predating the envelope ignores the params and sends everything
   // with no `total`: falling back to the page length makes that look like a
@@ -2155,8 +2153,8 @@ export async function listSessionsPage(
   };
 }
 
-export async function getSession(id: string): Promise<Session> {
-  return mapSession(asDict(await request<Dict>(`/sessions/${id}`)));
+export async function getSession(id: string, read?: ReadOptions): Promise<Session> {
+  return mapSession(asDict(await request<Dict>(`/sessions/${id}`, read)));
 }
 
 /** This job's runs out of the history the console already holds — the same
@@ -2168,8 +2166,8 @@ export async function getJobSessions(jobId: string): Promise<Session[]> {
 
 /** Jobs without run history — the caller attaches it via `withJobRunStats`
  *  from the session list it already holds (see hydrate in world.live.ts). */
-export async function listJobs(): Promise<BackupJob[]> {
-  return (await collection<Dict>("/jobs")).map((j) => mapJob(j, []));
+export async function listJobs(read?: ReadOptions): Promise<BackupJob[]> {
+  return (await collection<Dict>("/jobs", "items", read)).map((j) => mapJob(j, []));
 }
 
 /**
@@ -2183,8 +2181,10 @@ export async function getJob(id: string): Promise<BackupJob> {
   return mapJob(job, useWorldStore.getState().sessions);
 }
 
-export async function listRepositories(): Promise<Repository[]> {
-  const items = await collection<Dict>("/repositories");
+/** The server looks at the storage of each one first, so it may take as long as
+ *  a read of the user's. */
+export async function listRepositories(read?: ReadOptions): Promise<Repository[]> {
+  const items = await collection<Dict>("/repositories", "items", { ...read, limitMs: READ_LIMIT_MS });
   return items.map(mapRepository);
 }
 
@@ -2221,13 +2221,13 @@ export interface SystemLogPage {
  * half of "what happened last night" no per-session view can answer.
  */
 export async function listSystemLog(
-  opts: { limit?: number; level?: "debug" | "info" | "warn" | "error" } = {},
+  { background, ...opts }: { limit?: number; level?: "debug" | "info" | "warn" | "error" } & ReadOptions = {},
 ): Promise<SystemLogPage> {
   const params = new URLSearchParams();
   if (opts.limit) params.set("limit", String(opts.limit));
   if (opts.level) params.set("level", opts.level);
   const query = params.toString();
-  const res = asDict(await request<Dict>(`/system/logs${query ? `?${query}` : ""}`));
+  const res = asDict(await request<Dict>(`/system/logs${query ? `?${query}` : ""}`, { background }));
   const rows = Array.isArray(res.entries) ? (res.entries as Dict[]) : [];
   return {
     entries: rows.map((row, index) => ({
@@ -2244,8 +2244,8 @@ export async function listSystemLog(
   };
 }
 
-export const getSessionLog = async (sessionId: string) => {
-  const res = asDict(await request<Dict>(`/sessions/${sessionId}/log`));
+export const getSessionLog = async (sessionId: string, read?: ReadOptions) => {
+  const res = asDict(await request<Dict>(`/sessions/${sessionId}/log`, read));
   return { lines: mapLogLines(res.logs) };
 };
 
@@ -2275,8 +2275,8 @@ export async function getDashboard(): Promise<DashboardSummary> {
 }
 
 /** System-health "alerts" derived from the dashboard's problem-areas list. */
-export async function listAlerts(): Promise<Alert[]> {
-  const s = asDict(await request<Dict>("/dashboard/summary").catch(() => ({})));
+export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
+  const s = asDict(await request<Dict>("/dashboard/summary", read).catch(() => ({})));
   const problems = Array.isArray(s.problem_areas) ? (s.problem_areas as Dict[]) : [];
   const now = new Date().toISOString();
   return problems.map((p) => ({
@@ -3621,7 +3621,7 @@ export async function rebuildRepository(id: string, input: RebuildRequest): Prom
   const sessionId = str(res.session_id);
   for (;;) {
     await new Promise((resolve) => setTimeout(resolve, REBUILD_POLL_MS));
-    const session = asDict(await request<Dict>(`/sessions/${sessionId}`));
+    const session = asDict(await request<Dict>(`/sessions/${sessionId}`, { background: true }));
     const state = str(session.state);
     if (state === "failed" || state === "stopped") {
       throw new ApiError(500, { error: { code: "rebuild_failed", message: str(session.message) } });
@@ -3851,8 +3851,8 @@ export interface UpdateCheckResult {
   checkedAt: string;
   note?: string;
 }
-export async function checkForUpdates(): Promise<UpdateCheckResult> {
-  const v = asDict(await request<Dict>("/system/version").catch(() => ({})));
+export async function checkForUpdates(read?: ReadOptions): Promise<UpdateCheckResult> {
+  const v = asDict(await request<Dict>("/system/version", read).catch(() => ({})));
   return {
     current: str(v.version) || "4.1.0",
     latest: null,
@@ -4008,14 +4008,14 @@ function mapInventoryBackup(raw: Dict): InventoryBackup {
 
 /** The inventory backups of one inventory, or in one repository, newest first
  *  (`GET /inventory-backups`). */
-export async function listInventoryBackups(filter: {
-  inventoryId?: string;
-  repositoryId?: string;
-}): Promise<InventoryBackupList> {
+export async function listInventoryBackups(
+  filter: { inventoryId?: string; repositoryId?: string },
+  read?: ReadOptions,
+): Promise<InventoryBackupList> {
   const query = new URLSearchParams();
   if (filter.inventoryId) query.set("inventory_id", filter.inventoryId);
   if (filter.repositoryId) query.set("repo_id", filter.repositoryId);
-  const res = asDict(await request<Dict>(`/inventory-backups?${query.toString()}`));
+  const res = asDict(await request<Dict>(`/inventory-backups?${query.toString()}`, read));
   const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
   return {
     items: list(res.items).map(mapInventoryBackup),
@@ -4173,8 +4173,10 @@ export async function inventoryBackupGuide(
 
 /** The configuration backups a repository holds, of every server that wrote
  *  some, as they read without their password (`GET /system/config-backups`). */
-export async function listConfigBackups(repositoryId: string): Promise<RepositoryConfigBackups> {
-  const res = asDict(await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`));
+export async function listConfigBackups(repositoryId: string, read?: ReadOptions): Promise<RepositoryConfigBackups> {
+  const res = asDict(
+    await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`, read),
+  );
   return {
     repositoryId,
     servers: (Array.isArray(res.servers) ? res.servers.map(asDict) : []).map((server) => ({
@@ -4357,8 +4359,8 @@ function mapSystemClock(res: Dict): SystemClockStatus {
   };
 }
 
-export async function getSystemClock(): Promise<SystemClockStatus> {
-  return mapSystemClock(asDict(await request<Dict>("/system/clock")));
+export async function getSystemClock(read?: ReadOptions): Promise<SystemClockStatus> {
+  return mapSystemClock(asDict(await request<Dict>("/system/clock", read)));
 }
 
 export async function confirmSystemClock(): Promise<SystemClockStatus> {
@@ -5086,13 +5088,11 @@ export const flrHttp: FlrClient = {
     if (encryptionKey) body.encryption_key = encryptionKey;
     return mapFileSession(await request<Dict>(`${FLR}/sessions`, { method: "POST", body: JSON.stringify(body) }));
   },
-  async get(sessionId, opts) {
-    const read = () => request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`);
-    return mapFileSession(await (opts?.background ? inBackground(read) : read()));
+  async get(sessionId, read) {
+    return mapFileSession(await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`, read));
   },
-  async list(opts) {
-    const read = () => collection<Dict>(`${FLR}/sessions`);
-    return (await (opts?.background ? inBackground(read) : read())).map(mapFileSession);
+  async list(read) {
+    return (await collection<Dict>(`${FLR}/sessions`, "items", read)).map(mapFileSession);
   },
   async entries(sessionId, volume, path, cursor) {
     const res = asDict(

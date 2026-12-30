@@ -14,7 +14,7 @@
  * would only produce a 401 on the sign-in screen.
  */
 import { useEffect } from "react";
-import { checkForUpdates, inBackground } from "@/services/api.http";
+import { checkForUpdates } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useCan } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
@@ -49,7 +49,7 @@ export function useAutoUpdateCheck(): void {
       if (inFlight) return; // never overlap an in-flight check
       inFlight = true;
       try {
-        const r = await inBackground(checkForUpdates);
+        const r = await checkForUpdates({ background: true });
         if (!cancelled) setResult(r);
       } catch {
         /* appliance unreachable — keep the last result; the manual check surfaces errors */

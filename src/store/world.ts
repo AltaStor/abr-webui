@@ -168,13 +168,14 @@ export const useWorldStore = create<WorldState>(() => ({
     Promise.resolve({ ok: false, reason: "error", message: "world not started" } as const),
   rescanRepository: (id) =>
     driver?.actions.rescanRepository(id) ?? Promise.resolve({ ok: false as const, message: "world not started" }),
-  listConfigBackups: (id) => driver?.actions.listConfigBackups(id) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listConfigBackups: (id, read) =>
+    driver?.actions.listConfigBackups(id, read) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   storeConfigBackup: (id, password) =>
     driver?.actions.storeConfigBackup(id, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   restoreConfigBackup: (id, password, which) =>
     driver?.actions.restoreConfigBackup(id, password, which) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
-  listInventoryBackups: (filter) =>
-    driver?.actions.listInventoryBackups(filter) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listInventoryBackups: (filter, read) =>
+    driver?.actions.listInventoryBackups(filter, read) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   verifyInventoryBackup: (ref, password) =>
     driver?.actions.verifyInventoryBackup(ref, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   listInventoryBackupFiles: (ref, password) =>

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Clock } from "@/lib/icons";
 import { Hint } from "@/components/ui/tooltip";
-import { getSystemClock, inBackground } from "@/services/api.http";
+import { getSystemClock } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useServerClockStore, useServerNow } from "@/store/serverClock";
 import { useAuthStore } from "@/store/auth";
@@ -58,7 +58,7 @@ function useServerClockReading() {
     let timer = 0;
     let failures = 0;
     const read = () =>
-      inBackground(getSystemClock)
+      getSystemClock({ background: true })
         .then((clock) => {
           if (stopped) return;
           failures = 0;

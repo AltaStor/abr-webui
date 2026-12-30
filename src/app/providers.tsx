@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ServerUnreachableGate } from "@/components/layout/ServerUnreachable";
-import { queryClient } from "@/lib/query";
+import { qk, queryClient } from "@/lib/query";
 import { startWorld, useWorldStore } from "@/store/world";
 
 /**
@@ -57,17 +57,15 @@ function ApiVersionBanner() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // When the world makes a structural change (run completes, job created,
-    // threat dismissed…) — via the appliance's SSE stream in live mode or the
-    // demo simulation's tick — refresh the query-driven views. High-frequency
-    // progress updates do NOT bump `revision`; those read live from the store.
-    // Subscribe BEFORE starting the world: on a fast LAN the live hydrate can
-    // land before this effect otherwise, and its revision bump would be missed.
+    // `revision` counts the changes of the world. Only the dashboard is computed
+    // from it: every other query reads the server, and is read again when the
+    // user does something, or on a timer of its own.
+    // Subscribed before the world starts, so that the first change counts too.
     let last = useWorldStore.getState().revision;
     const unsub = useWorldStore.subscribe((state) => {
       if (state.revision !== last) {
         last = state.revision;
-        queryClient.invalidateQueries();
+        void queryClient.invalidateQueries({ queryKey: qk.dashboard });
       }
     });
     void startWorld();
