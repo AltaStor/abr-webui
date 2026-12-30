@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { compressionRatioLabel, pointTypeTooltip } from "@/lib/restore-points";
 import { SyntheticFullBadge } from "@/components/SyntheticFullBadge";
 import { CopyBadge } from "@/components/CopyBadge";
@@ -40,6 +41,7 @@ export function RestorePointItem({
   restoreBlockedReason?: string;
 }) {
   const { t } = useTranslation("inventory");
+  useMinute();
   const canRestore = useCan("restore.start");
   const canDelete = useCan("backup.delete");
   const offlineTip = t("point.offlineTip");

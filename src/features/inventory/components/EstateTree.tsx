@@ -57,7 +57,7 @@ function NodeGlyph({ node }: { node: TreeNode }) {
   );
 }
 
-const HOST_STATUS_TONE: Record<HostStatus, string> = {
+const HOST_STATUS_TONE: Record<Exclude<HostStatus, "unknown">, string> = {
   online: "success",
   maintenance: "warning",
   disconnected: "danger",
@@ -316,7 +316,9 @@ function BranchRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className={cn("truncate text-sm", selected ? "font-semibold" : "font-medium")}>{node.label}</span>
-          {node.kind === "host" && node.host && <StatusDot tone={HOST_STATUS_TONE[node.host.status]} />}
+          {node.kind === "host" && node.host && node.host.status !== "unknown" && (
+            <StatusDot tone={HOST_STATUS_TONE[node.host.status]} />
+          )}
           {node.kind === "datacenter" && env && !env.connected && (
             <span
               className="flex items-center gap-1 text-[11px] text-danger-text"

@@ -35,7 +35,7 @@ import { formatStorage } from "@/lib/format";
 import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
-import { countByProtection } from "@/store/selectors";
+import { countByProtection, hasRead } from "@/store/selectors";
 import { useWorldStore } from "@/store/world";
 import { useUiStore } from "@/store/ui";
 import type { Environment, ProtectionStatus, VM } from "@/types";
@@ -53,7 +53,8 @@ import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
 import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
-import { buildTree, collectVmIds, type TreeNode } from "./topology";
+import { buildTree, collectVmKeys, type TreeNode } from "./topology";
+import { byVm, newBackupJobPath, pointsByVm, vmKey, vmPath } from "@/lib/vm-ref";
 import { restoreLink } from "@/features/restore/link";
 import { useCan } from "@/store/permissions";
 import { countOf } from "@/lib/count";
@@ -110,7 +111,7 @@ export default function InventoryPage() {
   const hosts = useWorldStore((s) => s.hosts);
   const jobs = useWorldStore((s) => s.jobs);
   const restorePoints = useWorldStore((s) => s.restorePoints);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("environments", "inventory"));
   const rescanEnvironment = useWorldStore((s) => s.rescanEnvironment);
   const canAdd = useCan("inventory.create");
   const canRescan = useCan("inventory.rescan");
@@ -142,7 +143,7 @@ export default function InventoryPage() {
 
   const tree = useMemo(() => buildTree(environments, hosts, vms), [environments, hosts, vms]);
 
-  const scopeVmIds = useMemo(() => (scope ? new Set(collectVmIds(scope)) : null), [scope]);
+  const scopeVms = useMemo(() => (scope ? new Set(collectVmKeys(scope)) : null), [scope]);
 
   const envName = useMemo(
     () => new Map(environments.map((e) => [e.id, e.name])),
@@ -152,28 +153,26 @@ export default function InventoryPage() {
 
   const counts = useMemo(() => countByProtection(vms), [vms]);
 
-  // Map vmId -> first backup job that covers it, for the "Protect / Back up now" action.
-  const jobForVm = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const j of jobs) {
-      for (const id of j.vmIds) if (!map.has(id)) map.set(id, j.id);
-    }
-    return map;
-  }, [jobs]);
+  // The jobs that name a VM, for the "Protect / Back up now" action.
+  const jobsOfVm = useMemo(
+    () =>
+      byVm(
+        jobs.flatMap((job) => job.vmIds.map((id) => ({ id, environmentId: job.environmentId, jobId: job.id }))),
+        (entry) => entry,
+      ),
+    [jobs],
+  );
 
-  // Map vmId -> total size of its restore points, for the Backup size column.
-  const backupSizeByVm = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const rp of restorePoints) {
-      map.set(rp.vmId, (map.get(rp.vmId) ?? 0) + rp.sizeGB);
-    }
-    return map;
+  // The total size of a VM's restore points, for the Backup size column.
+  const backupSizeOf = useMemo(() => {
+    const pointsOf = pointsByVm(restorePoints);
+    return (vm: VM) => pointsOf(vm).reduce((total, point) => total + point.sizeGB, 0);
   }, [restorePoints]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return vms.filter((v) => {
-      if (scopeVmIds && !scopeVmIds.has(v.id)) return false;
+      if (scopeVms && !scopeVms.has(vmKey(v))) return false;
       if (protection !== "all" && v.protection !== protection) return false;
       if (envId !== "all" && v.environmentId !== envId) return false;
       if (os !== "all" && v.osFamily !== os) return false;
@@ -184,7 +183,7 @@ export default function InventoryPage() {
       }
       return true;
     });
-  }, [vms, scopeVmIds, protection, envId, os, power, search]);
+  }, [vms, scopeVms, protection, envId, os, power, search]);
 
   const setProtectionFilter = (next: ProtectionFilter) => {
     setProtection(next);
@@ -344,10 +343,10 @@ export default function InventoryPage() {
         id: "backupSize",
         header: t("table.backupSize"),
         meta: { tooltip: t("table.backupSizeHint") },
-        accessorFn: (vm) => backupSizeByVm.get(vm.id) ?? 0,
+        accessorFn: backupSizeOf,
         cell: ({ row }) => (
           <span className="nums text-sm">
-            {formatStorage(backupSizeByVm.get(row.original.id) ?? 0, 0)}
+            {row.original.protection === "unknown" ? "—" : formatStorage(backupSizeOf(row.original), 0)}
           </span>
         ),
       },
@@ -359,8 +358,9 @@ export default function InventoryPage() {
         sortingFn: (a, b) => {
           const rank: Record<ProtectionStatus, number> = {
             protected: 0,
-            warning: 1,
-            unprotected: 2,
+            unknown: 1,
+            warning: 2,
+            unprotected: 3,
           };
           return rank[a.original.protection] - rank[b.original.protection];
         },
@@ -384,7 +384,12 @@ export default function InventoryPage() {
           const bv = b.original.lastBackupAt ? new Date(b.original.lastBackupAt).getTime() : 0;
           return av - bv;
         },
-        cell: ({ row }) => <TimeStamp value={row.original.lastBackupAt} />,
+        cell: ({ row }) => (
+          <TimeStamp
+            value={row.original.lastBackupAt}
+            fallback={row.original.protection === "unknown" ? "—" : undefined}
+          />
+        ),
       },
       {
         accessorKey: "restorePointCount",
@@ -434,13 +439,13 @@ export default function InventoryPage() {
                 size="sm"
                 className="text-muted-foreground opacity-100 transition-opacity sm:opacity-0 sm:group-hover/row:opacity-100 sm:group-focus-within/row:opacity-100 sm:focus-visible:opacity-100"
               >
-                <Link to={restoreLink(vm.id)} onClick={(e) => e.stopPropagation()}>
+                <Link to={restoreLink(vm)} onClick={(e) => e.stopPropagation()}>
                   {t("actions.restore")}
                 </Link>
               </Button>
             );
           }
-          const coveringJob = jobForVm.get(vm.id);
+          const coveringJob = jobsOfVm(vm)[0]?.jobId;
           // A template is kept to clone VMs from and never runs, so it is not
           // offered for protection (ABR-741); a job can still include it.
           if (!coveringJob && vm.proxmox?.template) return null;
@@ -448,7 +453,7 @@ export default function InventoryPage() {
           return (
             <Button asChild variant="subtle" size="sm">
               <Link
-                to={coveringJob ? `/jobs/${coveringJob}` : `/jobs/new/backup?vm=${vm.id}`}
+                to={coveringJob ? `/jobs/${coveringJob}` : newBackupJobPath(vm)}
                 onClick={(e) => e.stopPropagation()}
               >
                 <Shield className="h-3.5 w-3.5" />
@@ -459,7 +464,7 @@ export default function InventoryPage() {
         },
       },
     ],
-    [envName, hostName, jobForVm, backupSizeByVm, t, canRestore, canProtect, canViewJobs],
+    [envName, hostName, jobsOfVm, backupSizeOf, t, canRestore, canProtect, canViewJobs],
   );
 
   const runningCount = vms.filter((v) => v.powerState === "running").length;
@@ -511,12 +516,14 @@ export default function InventoryPage() {
       />
 
       {/* One compact coverage line — proportion + %, not a KPI grid restating the dashboard. */}
-      <ProtectionCoverageStrip
-        counts={counts}
-        total={vms.length}
-        running={runningCount}
-        exposedGB={exposedGB}
-      />
+      {counts.unknown === 0 && (
+        <ProtectionCoverageStrip
+          counts={counts}
+          total={vms.length}
+          running={runningCount}
+          exposedGB={exposedGB}
+        />
+      )}
 
       {/* Toolbar. The filters used to hide behind a "Filters" popover while
           Backup jobs put its filter inline beside a wide search — same job, two
@@ -528,12 +535,14 @@ export default function InventoryPage() {
           it. Below `lg` the search takes its own line and the selects wrap in
           pairs — full width below `sm`. */}
       <div className="space-y-3">
-        <ProtectionFilterChips
-          value={protection}
-          counts={counts}
-          total={vms.length}
-          onChange={setProtectionFilter}
-        />
+        {counts.unknown === 0 && (
+          <ProtectionFilterChips
+            value={protection}
+            counts={counts}
+            total={vms.length}
+            onChange={setProtectionFilter}
+          />
+        )}
 
         <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           {/* The 16rem floor is what makes the row wrap instead of collapse: a
@@ -640,7 +649,7 @@ export default function InventoryPage() {
             data={filtered}
             // Two environments can list one VM (an ESXi host and its vCenter).
             getRowId={(v) => `${v.environmentId}:${v.id}`}
-            onRowClick={(v) => navigate(`/inventory/${v.id}`)}
+            onRowClick={(v) => navigate(vmPath(v))}
             initialSorting={[{ id: "protection", desc: true }]}
             pageSize={10}
             // Narrowing the estate should show the result from the top; a

@@ -36,7 +36,7 @@ import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
 import { ApiError, getSession, getSessionLog } from "@/services/api.http";
 import type { LogLevel, LogLine, QuickVerifyReport, Session, VmRunResult } from "@/types";
-import { isConfigBackup, isInventoryBackup, isDelete, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
+import { isConfigBackup, isInventoryBackup, isDelete, isRebuild, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
   success: "success",
@@ -45,6 +45,7 @@ const VM_TONE: Record<VmRunResult["status"], string> = {
   stopped: "warning",
   running: "info",
   pending: "muted",
+  unknown: "muted",
 };
 
 const LOG_LEVELS = new Set<LogLevel>(["debug", "info", "warn", "error", "success"]);
@@ -92,7 +93,7 @@ export function RunDetailDrawer({ sessionId, onClose }: RunDetailDrawerProps) {
     <Sheet open={sessionId !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent>
         {session ? (
-          <RunDetail session={session} jobExists={jobExists} onClose={onClose} />
+          <RunDetail key={session.id} session={session} jobExists={jobExists} onClose={onClose} />
         ) : (
           <>
             <SheetHeader>
@@ -170,13 +171,13 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   const mode = useWorldStore((st) => st.mode);
   const buffered = useWorldStore((st) => st.liveLogs[s.id]);
 
-  // Finished runs don't keep logs in the store (only running ones stream) — pull
-  // this run's log on demand in live mode. Sim has no backend, so it shows only
-  // whatever streamed into the buffer.
+  const watchLog = useWorldStore((st) => st.watchLog);
+  // While a run goes on, its log is read along with the poll. One that is over
+  // is read once, whole. The demo world has only what is in the store.
+  const open = s.status === "running" || s.status === "queued";
   const [fetched, setFetched] = useState<LogLine[] | null>(null);
   useEffect(() => {
-    setFetched(null);
-    if (buffered && buffered.length) return;
+    if (open) return watchLog(s.id);
     if (mode !== "live") return;
     let cancelled = false;
     getSessionLog(s.id)
@@ -184,13 +185,13 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
         r.lines.map((l) => ({ id: l.id, ts: l.ts, level: toLevel(l.level), message: l.message, vmName: l.vmName })),
       )
       .then((lines) => !cancelled && setFetched(lines))
-      .catch(() => !cancelled && setFetched([]));
+      .catch(() => !cancelled && setFetched((lines) => lines ?? []));
     return () => {
       cancelled = true;
     };
-  }, [s.id, mode, buffered]);
+  }, [s.id, open, mode, watchLog]);
 
-  const logLines = buffered && buffered.length ? buffered : fetched ?? [];
+  const logLines = (open ? buffered : (fetched ?? buffered)) ?? [];
   const running = s.status === "running";
   // A queued run can be stopped too: a backup copy waits in the queue for its
   // copy window, which can be hours away (ABR-589).
@@ -206,7 +207,8 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   // A deletion moves no bytes either — it removes them. Same treatment as a
   // verify for every byte and rate figure below.
   const noByteTelemetry = noTransfer || isDelete(s);
-  const configRun = isConfigBackup(s) || isInventoryBackup(s);
+  /** Acts on no VM: a configuration backup, or a rebuild from a repository. */
+  const configRun = isConfigBackup(s) || isInventoryBackup(s) || isRebuild(s);
   const KindIcon = runKindIcon(s);
   // Null for a run that writes no restore point (restore / verify / delete):
   // those carry the appliance's default "full" and printing it labelled a

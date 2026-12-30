@@ -313,10 +313,6 @@
     "startedFullDesc": "Full backup started — watch it stream live on the job's page.",
     "startedBelow": "Streaming live below.",
     "watch": "Open job",
-    "jobDisabled": "{{name}} is disabled",
-    "jobAlreadyRunning": "{{name}} is already running",
-    "enableToRun": "Enable the job to run it.",
-    "letFinish": "Let the current run finish first.",
     "enabled": "{{name}} enabled",
     "disabled": "{{name}} disabled",
     "enabledDesc": "It runs: {{when}}",
@@ -368,7 +364,6 @@
   "detailStats": {
     "lastRun": "Last run",
     "successRate": "Success rate",
-    "recentRuns": "Recent runs",
     "objects": "Objects",
     "inScope": "{{noun}} in scope",
     "repository": "Repository",
@@ -377,7 +372,9 @@
     "retention": "Retention",
     "daysValue_one": "{{count}} day",
     "daysValue_other": "{{count}} days",
-    "gfsLongTerm": "+ GFS long-term"
+    "gfsLongTerm": "+ GFS long-term",
+    "ratedRuns_one": "Last run",
+    "ratedRuns_other": "Last {{count}} runs"
   },
   "detailTabs": {
     "overview": "Overview",
@@ -459,7 +456,8 @@
     "storingConfiguration": "Storing the configuration in the repositories",
     "progressLabelConfigBackup": "{{job}} configuration backup progress",
     "storingInventory": "Collecting the configuration and storing it in the repositories",
-    "progressLabelInventoryBackup": "{{job}} inventory backup progress"
+    "progressLabelInventoryBackup": "{{job}} inventory backup progress",
+    "logOf": "Log of {{vm}}"
   },
   "summary": {
     "reviewChanges": "Review changes",
@@ -500,7 +498,9 @@
     "objectsHint": "Number of VMs, disks, or servers included in the run.",
     "processedHint": "Source data read during the run.",
     "transferredHint": "Data written to the destination during the run.",
-    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup."
+    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup.",
+    "newestOnly_one": "The newest run. The older ones are in Activity.",
+    "newestOnly_other": "The newest {{count}} runs. The older ones are in Activity."
   },
   "storage": {
     "title": "Capacity & efficiency",
@@ -848,7 +848,10 @@
     "selectDisk": "Select {{owner}} {{disk}}",
     "showingFirstMachines": "Showing the first {{count}} machines — search to narrow the list.",
     "disksSelected_one": "disk selected",
-    "disksSelected_other": "disks selected"
+    "disksSelected_other": "disks selected",
+    "goneHint_one": "This VM of the job is no longer in the inventory, so its backups fail. Untick it to take it out.",
+    "goneHint_other": "These VMs of the job are no longer in the inventory, so their backups fail. Untick them to take them out.",
+    "notInInventory": "Not in the inventory"
   },
   "filescope": {
     "noServers": "No physical servers yet — register one in Inventory first.",
@@ -922,7 +925,9 @@
       "title": "New backup job",
       "editTitle": "Edit backup job",
       "description": "Select what to back up, where to store the backups, and configure the schedule. Adjust the preconfigured settings as needed.",
-      "scopeError": "Select at least one VM to back up."
+      "scopeError": "Select at least one VM to back up.",
+      "severalEnvironments": "A job backs up VMs of one environment. The selected ones are in {{environments}}.",
+      "goneSelected": "No longer in the inventory: {{names}}. Take them out of the job to save another selection."
     },
     "disk": {
       "title": "New disk backup job",
@@ -949,7 +954,8 @@
       "hourly": "within the hour",
       "every4h": "within 4 hours",
       "weeklyNoDay": "once you pick a day",
-      "manual": "when you start it"
+      "manual": "when you start it",
+      "stored": "as the schedule says"
     },
     "errors": {
       "name": "Give the job a name.",
@@ -1010,7 +1016,8 @@
       "weeklySub_one": "Once a week",
       "weeklySub_other": "{{count}} days a week",
       "manual": "Manual only",
-      "manualSub": "When you start it"
+      "manualSub": "When you start it",
+      "stored": "As set now"
     },
     "atTime": "At time",
     "onDays": "On days",

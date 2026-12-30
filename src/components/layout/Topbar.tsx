@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LogOut, Menu, Moon, Play, Search, Server, Settings, ShieldCheck, ShieldOff, Sun } from "@/lib/icons";
+import { LogOut, Menu, Moon, Search, Settings, ShieldCheck, ShieldOff, Sun } from "@/lib/icons";
 import { cn, paletteShortcut } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
@@ -29,7 +29,6 @@ import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
 import { useAuthStore } from "@/store/auth";
 import { usePermissionsStore } from "@/store/permissions";
-import { switchWorldMode } from "@/lib/worldMode";
 
 /** "Alex Rivera" → "AR"; "admin" → "AD". Falls back to "?" for an empty name. */
 function initialsOf(name: string): string {
@@ -53,11 +52,9 @@ export function Topbar() {
   const role = usePermissionsStore((s) => s.role);
   const themeAction = t(theme === "dark" ? "cmdPalette.switchToLight" : "cmdPalette.switchToDark");
 
-  // The signed-in operator, live or demo (the sim answers its own login form —
-  // see @/mock/auth). Only a session that hasn't happened yet falls back to the
-  // illustrative placeholder, which is what a demo boot opens on.
-  const accountName = authUser ? authUser.fullName || authUser.name : "Alex Rivera";
-  const accountHandle = authUser ? authUser.name : "admin@corp.local";
+  // Nobody is signed in when the demo world opens.
+  const accountName = authUser ? authUser.fullName || authUser.name : t("topbar.demoAccount");
+  const accountHandle = authUser?.name;
 
   const onSignOut = async () => {
     await logout();
@@ -95,17 +92,6 @@ export function Topbar() {
         </kbd>
       </button>
 
-      {/* Which world the console is showing — only surfaced when it isn't the
-          connected live appliance, so the default state stays quiet. */}
-      {mode === "sim" && ready && (
-        <span
-          className="hidden items-center gap-1.5 border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
-          title={t("topbar.demoDataTip", { shortcut: paletteShortcut() })}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
-          {t("topbar.demoData")}
-        </span>
-      )}
       {mode === "live" && ready && !connected && (
         <span
           className="hidden items-center gap-1.5 border border-warning/40 bg-warning/10 px-2.5 py-1 text-[11px] font-medium text-warning-text sm:inline-flex"
@@ -164,7 +150,7 @@ export function Topbar() {
           <DropdownMenuLabel>
             <div className="flex flex-col">
               <span className="truncate text-sm font-medium text-foreground">{accountName}</span>
-              <span className="truncate text-xs text-muted-foreground">{accountHandle}</span>
+              {accountHandle && <span className="truncate text-xs text-muted-foreground">{accountHandle}</span>}
               {authUser && role && (
                 <span className="mt-1 truncate text-xs font-normal text-muted-foreground">
                   {t("topbar.role", { role: role.name })}
@@ -176,20 +162,6 @@ export function Topbar() {
           <DropdownMenuItem onClick={toggleTheme}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             {theme === "dark" ? t("cmdPalette.switchToLight") : t("cmdPalette.switchToDark")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel className="flex items-center gap-2 font-normal text-muted-foreground">
-            <span
-              className={cn("h-1.5 w-1.5 rounded-full", mode === "sim" ? "bg-muted-foreground" : "bg-success")}
-              aria-hidden
-            />
-            <span className="text-xs">
-              {mode === "sim" ? t("topbar.demoSimulation") : t("topbar.liveAppliance")}
-            </span>
-          </DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => void switchWorldMode()}>
-            {mode === "sim" ? <Server className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            {mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => void onSignOut()}>

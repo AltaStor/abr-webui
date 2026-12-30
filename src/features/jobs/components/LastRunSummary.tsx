@@ -9,8 +9,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { SESSION_META } from "@/lib/status";
 import { formatDateTime, formatDuration, formatRelative, formatStorage, formatThroughput } from "@/lib/format";
 import { syntheticFullFailureMessage } from "@/lib/synthetic-full";
-import { backupTypeLabel } from "@/lib/run-type";
-import type { Session } from "@/types";
+import { runTypeLabel, type JobRun } from "@/lib/job-runs";
 import { utcTitle } from "@/lib/time";
 
 /**
@@ -20,32 +19,32 @@ import { utcTitle } from "@/lib/time";
  * bytes are actually in the repository, so "Transferred" is the true stored
  * footprint, not a simulated estimate).
  */
-export function LastRunSummary({ session }: { session: Session }) {
+export function LastRunSummary({ run }: { run: JobRun }) {
   const { t } = useTranslation("jobs");
-  const meta = SESSION_META[session.status] ?? SESSION_META.success;
+  const meta = SESSION_META[run.status] ?? SESSION_META.success;
   const Icon =
-    session.status === "failed"
+    run.status === "failed"
       ? XCircle
-      : session.status === "stopped"
+      : run.status === "stopped"
         ? MinusCircle
-        : session.status === "warning"
+        : run.status === "warning"
           ? AlertTriangle
           : CheckCircle2;
   const tone =
-    session.status === "failed"
+    run.status === "failed"
       ? "text-danger"
-      : session.status === "warning" || session.status === "stopped"
+      : run.status === "warning" || run.status === "stopped"
         ? "text-warning"
         : "text-success";
   // A run that stored the configuration moved no VM data.
-  const configRun = session.type === "config-backup" || session.type === "inventory-backup";
+  const configRun = run.type === "config-backup" || run.type === "inventory-backup";
   // The same sentence the run's detail panel and the manual-run dialog show for
   // a failed merge, instead of the appliance's log line — one failure, one
   // reason, whichever screen it is read on.
   const message =
-    session.synthetic && session.status === "failed" && session.message
-      ? syntheticFullFailureMessage(session.message)
-      : (session.message ?? (session.type === "replication" || configRun ? session.outcome : undefined));
+    run.synthetic && run.status === "failed" && run.message
+      ? syntheticFullFailureMessage(run.message)
+      : (run.message ?? (run.type === "replication" || configRun ? run.outcome : undefined));
 
   return (
     <Card className="p-5">
@@ -54,11 +53,11 @@ export function LastRunSummary({ session }: { session: Session }) {
           <Icon className={`h-5 w-5 ${tone}`} />
           <div>
             <h3 className="text-sm font-semibold">{t("lastRun.title")}</h3>
-            <p className="text-xs text-muted-foreground" title={utcTitle(session.finishedAt)}>
-              {session.finishedAt
+            <p className="text-xs text-muted-foreground" title={utcTitle(run.finishedAt)}>
+              {run.finishedAt
                 ? t("lastRun.finishedAt", {
-                    rel: formatRelative(session.finishedAt),
-                    abs: formatDateTime(session.finishedAt),
+                    rel: formatRelative(run.finishedAt),
+                    abs: formatDateTime(run.finishedAt),
                   })
                 : t("common:generic.na")}
             </p>
@@ -72,26 +71,26 @@ export function LastRunSummary({ session }: { session: Session }) {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {!configRun && (
           <>
-            <Metric surface="inset" label={t("objects.vms")} value={`${session.vmCount}`} />
-            <Metric surface="inset" label={t("metrics.processed")} value={formatStorage(session.processedGB)} />
-            <Metric surface="inset" label={t("metrics.transferred")} value={formatStorage(session.transferredGB)} />
+            <Metric surface="inset" label={t("objects.vms")} value={`${run.vmCount}`} />
+            <Metric surface="inset" label={t("metrics.processed")} value={formatStorage(run.processedGB)} />
+            <Metric surface="inset" label={t("metrics.transferred")} value={formatStorage(run.transferredGB)} />
           </>
         )}
-        <Metric surface="inset" label={t("metrics.duration")} value={formatDuration(session.durationSec)} />
+        <Metric surface="inset" label={t("metrics.duration")} value={formatDuration(run.durationSec)} />
       </div>
       {!configRun && (
         <p className="mt-3 text-[11px] text-muted-foreground">
-          {t("lastRun.avgPrefix")} {formatThroughput(session.throughputMBps)} ·{" "}
-          {session.type === "replication" ? (
+          {t("lastRun.avgPrefix")} {formatThroughput(run.throughputMBps)} ·{" "}
+          {run.type === "replication" ? (
             // "Updated" says it all; before the appliance reports what the run
             // did, it is simply a replication.
-            (backupTypeLabel(session) ?? t("lastRun.kindReplication"))
+            (runTypeLabel(run) ?? t("lastRun.kindReplication"))
           ) : (
             <>
-              {backupTypeLabel(session) ?? t("runType.full")}
+              {runTypeLabel(run) ?? t("runType.full")}
               {/* "Nothing copied" is the whole story; "Full copy" needs its noun. */}
-              {session.type === "backup-copy"
-                ? !session.typeUnknown && ` ${t("lastRun.kindCopy")}`
+              {run.type === "backup-copy"
+                ? !run.typeUnknown && ` ${t("lastRun.kindCopy")}`
                 : ` ${t("lastRun.kindBackup")}`}
             </>
           )}

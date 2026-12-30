@@ -7,7 +7,7 @@
  *
  * This is the single adapter seam between the console's domain model (@/types)
  * and the orchestrator's JSON. Every page reads from the zustand world store,
- * which the live driver (world.live.ts) hydrates purely through the functions
+ * which the live driver (world.live.ts) fills purely through the functions
  * below — so wiring the whole console to VMware backup/restore is done here,
  * with no page changes.
  *
@@ -17,22 +17,19 @@
  * restore points, and full-VM out-of-place restore.
  *
  * What is a graceful STUB (no orchestrator support yet — surfaced in the UI as
- * "Work in progress"): replica failover/failback, threats/ransomware, the world store's audit
- * event feed (the Logs page reads the real audit log with `listAuditRecords`),
- * metrics history, appliance settings, first-boot provisioning, and the
- * Hyper-V agent lifecycle. These keep their export signatures so the
- * WIP-gated pages still compile and render empty.
+ * "Work in progress"): replica failover/failback, appliance settings,
+ * first-boot provisioning, and the Hyper-V agent lifecycle. These keep their
+ * export signatures so the WIP-gated pages still compile and render empty.
  *
  * Transport: same-origin `/api/v1/*` (the Vite dev server proxies to :443).
- * There is NO server-sent-event stream on this backend, so `subscribeEvents`
- * is a polling loop (see the bottom of the file).
+ * This backend pushes nothing: the live driver polls.
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
-import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
+import { deleteRunName, fileRestoreRunName, rebuildRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
-import { uniqueVms } from "@/lib/vmSize";
 import { isRestorable } from "@/lib/restore-points";
+import { pointsByVm } from "@/lib/vm-ref";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { CONFIG_BACKUP_KEEP, configBackupScopeSummary } from "@/lib/config-backup";
 import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
@@ -47,7 +44,6 @@ import type {
   Alert,
   ApplianceSettings,
   ApplyImmutabilityResult,
-  AuditEvent,
   BackupConsistency,
   BackupCopySettings,
   CatalogImportResult,
@@ -83,12 +79,12 @@ import type {
   BackupJob,
   CreateEnvironmentInput,
   CreateRepositoryInput,
-  DashboardSummary,
   Environment,
   EnvironmentVsphereAccess,
   EnvironmentType,
   FullBackupSchedule,
   Host,
+  HostStatus,
   Hypervisor,
   HyperVVmDetails,
   ImmutabilityEffect,
@@ -99,12 +95,10 @@ import type {
   JobType,
   LogLevel,
   LogLine,
-  MetricSnapshot,
   OsFamily,
   PowerState,
   ProxmoxVmDetails,
   QuickVerifyReport,
-  Replica,
   ReplicationInput,
   Repository,
   RepositoryHostAccountInput,
@@ -129,7 +123,6 @@ import type {
   Schedule,
   Session,
   SessionStatus,
-  Threat,
   SessionDiskAccess,
   VM,
   VsphereApi,
@@ -268,32 +261,27 @@ export function setSessionExpiryHandler(handler: ((expiry: SessionExpiry) => voi
   sessionExpiryHandler = handler;
 }
 
-/* ------------------------- background (refresh) reads ------------------------ */
-let backgroundDepth = 0;
-
-/**
- * Runs `work` as a background refresh: every GET it sends while it runs carries
- * `X-ABR-Refresh: 1`. The appliance neither renews a web session for such a
- * read (only what the user causes keeps them signed in) nor records it in the
- * audit log. For the poll loops only — a read the user's own click caused
- * goes out unflagged.
- *
- * The scope is a counter, not a property of each call, because a browser has
- * no async context to carry one through `await`s. A read the user causes
- * while a refresh is in flight is therefore flagged too; that only means it
- * neither renews the session (the keep-alive does, see useSessionKeepAlive)
- * nor lands in the audit log. The other way round — a poll left unflagged —
- * would keep an idle console signed in forever, which is why the counter
- * errs this way.
- */
-export async function inBackground<T>(work: () => Promise<T>): Promise<T> {
-  backgroundDepth++;
-  try {
-    return await work();
-  } finally {
-    backgroundDepth--;
-  }
+/* ------------------------- how a request is sent ------------------------- */
+/** `background` marks a read the console repeats on its own, such as a poll's
+ *  (`X-ABR-Refresh: 1`): the server neither renews the web session for it nor
+ *  records it in the audit log. Whatever the user opens or clicks goes without
+ *  it, also while a poll is in progress. */
+export interface ReadOptions {
+  background?: boolean;
 }
+
+interface RequestOptions extends RequestInit, ReadOptions {
+  /** How long the answer may take, its body included; null: as long as it
+   *  needs, for a file. The default depends on what is asked. */
+  limitMs?: number | null;
+}
+
+/** A request that never ends would hold up what waits for it: the next poll, or
+ *  a dialog. A change is given an hour, as the server may be copying or
+ *  checking data all that time. */
+const READ_LIMIT_MS = 2 * 60_000;
+const BACKGROUND_LIMIT_MS = 30_000;
+const CHANGE_LIMIT_MS = 60 * 60_000;
 
 /* ------------------------------- server clock -------------------------------- */
 let serverClockOffsetMs = 0;
@@ -350,7 +338,7 @@ function checkApiVersion(res: Response): void {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestOptions): Promise<T> {
   const res = await send(path, init);
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
@@ -358,7 +346,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /** A request whose answer is a file, such as a tar.gz: its bytes and the name
  *  the appliance gives it in Content-Disposition, or `fallback`. */
 async function requestFile(path: string, init: RequestInit, fallback: string): Promise<{ filename: string; blob: Blob }> {
-  const res = await send(path, init);
+  const res = await send(path, { ...init, limitMs: null });
   const disposition = res.headers.get("content-disposition") ?? "";
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
   const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
@@ -372,18 +360,18 @@ async function requestFile(path: string, init: RequestInit, fallback: string): P
 }
 
 /** Sends a request with the console's headers; rejects with an ApiError on an error status. */
-async function send(path: string, init?: RequestInit): Promise<Response> {
+async function send(path: string, { background, limitMs, ...init }: RequestOptions = {}): Promise<Response> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "x-client-type": "web",
     [API_VERSION_HEADER]: `${__ABR_API_MAJOR__}.${__ABR_API_MINOR__}`,
   };
   if (authToken) headers.authorization = `Bearer ${authToken}`;
-  // A read a poll loop repeats on its own (see inBackground) neither keeps the
-  // session alive nor goes into the appliance's audit log (a read the role
-  // does not allow is still logged as denied). What the user causes does both.
-  if (backgroundDepth > 0 && (init?.method ?? "GET").toUpperCase() === "GET") headers["x-abr-refresh"] = "1";
-  const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers });
+  // A read the role does not allow is logged as denied even so.
+  if (background) headers["x-abr-refresh"] = "1";
+  const limit = limitMs ?? (background ? BACKGROUND_LIMIT_MS : init.method ? CHANGE_LIMIT_MS : READ_LIMIT_MS);
+  const signal = limitMs === null ? undefined : AbortSignal.timeout(limit);
+  const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers, signal });
   noteServerClock(res);
   checkApiVersion(res);
   if (res.status === 401 && authToken) {
@@ -392,13 +380,19 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
     authToken = null;
     unauthorizedHandler?.();
   }
-  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null));
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => null);
+    // The server says what went wrong with every error status. A 5xx without
+    // that is from a proxy in front of a server that did not answer.
+    if (res.status >= 500 && body === null) throw new Error(`no answer from the server (HTTP ${res.status})`);
+    throw new ApiError(res.status, body);
+  }
   return res;
 }
 
 /** Unwrap the orchestrator's `{items:[...]}` / `{nodes:[...]}` list envelopes. */
-async function collection<T>(path: string, key: "items" | "nodes" = "items"): Promise<T[]> {
-  const raw = await request<Record<string, unknown> | T[]>(path);
+async function collection<T>(path: string, key: "items" | "nodes" = "items", read?: RequestOptions): Promise<T[]> {
+  const raw = await request<Record<string, unknown> | T[]>(path, read);
   if (Array.isArray(raw)) return raw as T[];
   const inner = (raw as Record<string, unknown>)[key];
   return Array.isArray(inner) ? (inner as T[]) : [];
@@ -438,12 +432,29 @@ function osFamilyOf(guest: string): OsFamily {
   return "unknown";
 }
 
-function powerStateOf(v: string): PowerState {
-  const p = v.toLowerCase();
-  if (/on|running|poweredon/.test(p)) return "running";
-  if (/susp/.test(p)) return "suspended";
-  return "stopped";
-}
+/** Power states in the words of vSphere, of Hyper-V and of Proxmox VE, in lower case. */
+const POWER_STATES: Record<string, PowerState> = {
+  poweredon: "running",
+  running: "running",
+  poweredoff: "stopped",
+  off: "stopped",
+  stopped: "stopped",
+  suspended: "suspended",
+  saved: "suspended",
+  fastsaved: "suspended",
+  paused: "paused",
+};
+const powerStateOf = (v: string): PowerState => POWER_STATES[v.toLowerCase()] ?? "unknown";
+
+/** Host states: Proxmox VE and Hyper-V report the first two, vSphere has the others. */
+const HOST_STATES: Record<string, HostStatus> = {
+  connected: "online",
+  unavailable: "disconnected",
+  disconnected: "disconnected",
+  notresponding: "disconnected",
+  maintenance: "maintenance",
+};
+const hostStatusOf = (v: string): HostStatus => HOST_STATES[v.toLowerCase()] ?? "unknown";
 
 /** Orchestrator inventory `type` → console EnvironmentType / Hypervisor. */
 function envTypeOf(t: string): { type: EnvironmentType; hypervisor: Hypervisor } {
@@ -481,6 +492,8 @@ function sessionStatusOf(state: string, hasProblems: boolean): SessionStatus {
       return "running";
     case "completed":
       return hasProblems ? "warning" : "success";
+    case "completed_with_warnings":
+      return "warning";
     case "failed":
       return "failed";
     // Stopped before it finished: by an operator, or by a backup copy's window
@@ -489,8 +502,9 @@ function sessionStatusOf(state: string, hasProblems: boolean): SessionStatus {
     case "canceled":
     case "cancelled":
       return "stopped";
+    // Never "queued": that would wait, and keep the poll fast, for good.
     default:
-      return "queued";
+      return "unknown";
   }
 }
 
@@ -785,6 +799,9 @@ function mapSession(s: Dict): Session {
   // An inventory-backup job's run stores an inventory's configuration (a
   // cluster's settings and keys) in its repositories: no VM either (ABR-813).
   const isInventoryBackup = str(s.type) === "inventory-backup";
+  // The catalog rebuilt from a repository: neither a job nor a VM, so it is
+  // named after the repository.
+  const isRebuild = str(s.type) === "repository-rebuild";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -803,6 +820,8 @@ function mapSession(s: Dict): Session {
         ? deleteRunName(vmName)
         : isFileBrowse
           ? fileRestoreRunName(vmName || sourceVmName)
+          : isRebuild
+          ? rebuildRunName(str(asDict(s.repository).name))
           : // A deleted job's runs stay; the appliance names the job when it
           // kept the name, else they say what became of it, not "—".
           str(job.name) || (job.deleted ? "Deleted job" : "—");
@@ -829,12 +848,11 @@ function mapSession(s: Dict): Session {
   const stopping = state === "stopping";
   const progress = num(s.progress);
   const resultStatus =
-    status === "success" || status === "warning" || status === "failed" || status === "stopped" || status === "running"
-      ? status
-      : "pending";
+    status === "queued" ? "pending" : status;
   return {
     id: str(s.id),
     jobId: str(job.id),
+    runId: strOrNull(s.run_id) ?? undefined,
     jobName,
     type: isRestore
       ? "restore"
@@ -850,7 +868,9 @@ function mapSession(s: Dict): Session {
                 ? "config-backup"
                 : isInventoryBackup
                   ? "inventory-backup"
-                  : "backup",
+                  : isRebuild
+                    ? "repository-rebuild"
+                    : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -870,7 +890,7 @@ function mapSession(s: Dict): Session {
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.
     throughputMBps: 0,
-    vmCount: isConfigBackup || isInventoryBackup ? 0 : 1,
+    vmCount: isConfigBackup || isInventoryBackup || isRebuild ? 0 : 1,
     vmResults: vmId
       ? [
           {
@@ -907,11 +927,11 @@ function mapSession(s: Dict): Session {
  *  (`_start_and_record` in backup_copy.py). */
 const COPY_TRIGGERS = new Set<string>(["immediate", "copy-backlog", "after-job", "copy-window", "after-source"]);
 
-/** Only the JobScheduler's own runs report "schedule", and a backup copy job's
- *  automatic runs their own trigger; Run now, restores and everything else are
- *  "manual" (see session_to_dto in abr_v41.py). */
+/** The scheduler's own runs report "schedule", another try after a failed one
+ *  "retry", and a backup copy job's automatic runs their own trigger; Run now,
+ *  restores and everything else are "manual". */
 function triggerOf(trigger: string): Session["triggeredBy"] {
-  if (trigger === "schedule") return "schedule";
+  if (trigger === "schedule" || trigger === "retry") return trigger;
   return COPY_TRIGGERS.has(trigger) ? (trigger as Session["triggeredBy"]) : "manual";
 }
 
@@ -937,10 +957,12 @@ function mapSchedule(sched: Dict): Schedule {
       return { frequency: "weekly", atTime: time, daysOfWeek: daysOfWeekOf(sched), ...zone };
     case "periodic": {
       const mins = num(sched.interval_minutes, 60);
-      return { frequency: "hourly", everyHours: Math.max(1, Math.round(mins / 60)), ...zone };
+      return mins % 60 === 0
+        ? { frequency: "hourly", everyHours: mins / 60, ...zone }
+        : { frequency: "periodic", everyMinutes: mins, ...zone };
     }
     case "monthly":
-      return { frequency: "custom", atTime: time, ...zone };
+      return { frequency: "monthly", atTime: time, dayOfMonth: num(sched.day_of_month, 1), ...zone };
     case "cron":
       return { frequency: "custom", cron: str(sched.expression), ...zone };
     default:
@@ -987,8 +1009,13 @@ function consistencyOf(value: unknown, reason: unknown): BackupConsistency | nul
   return value === "quiesced" || value === "crash_consistent" ? value : null;
 }
 
-function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Dict): JobOptions {
-  const level = Math.round(num(compressionLevel, DEFAULT_COMPRESSION_LEVEL));
+function mapJobOptions(job: Dict): JobOptions {
+  const params = asDict(job.task_parameters ?? job.backup_options);
+  const encryption = asDict(job.encryption);
+  const level = Math.round(num(job.compression_level, DEFAULT_COMPRESSION_LEVEL));
+  // The job's own value is the one that holds: the server's default differs by
+  // platform, and `task_parameters` names the policy only once somebody set it.
+  const onQuiesceFailure = job.on_quiesce_failure ?? params.on_quiesce_failure;
   return {
     appAware: Boolean(params.app_aware ?? params.application_aware ?? params.quiesce),
     // The job DTO's own `encryption` block is what the appliance actually acts
@@ -996,14 +1023,14 @@ function mapJobOptions(params: Dict, compressionLevel?: unknown, encryption?: Di
     // the key is `encryption_enabled` there — reading a bare `encryption` off
     // task_parameters is what let a job report itself encrypted while its
     // restore points were written in the clear.
-    encryption: Boolean(encryption?.enabled ?? params.encryption_enabled),
+    encryption: Boolean(encryption.enabled ?? params.encryption_enabled),
     compression: Math.min(9, Math.max(0, level)),
     dedup: params.dedup === undefined ? true : Boolean(params.dedup),
     guestConsistency:
       params.hyperv_consistency === "crash" || params.hyperv_consistency === "application"
         ? params.hyperv_consistency
         : undefined,
-    onQuiesceFailure: params.on_quiesce_failure === "crash_consistent" ? "crash_consistent" : "fail",
+    onQuiesceFailure: onQuiesceFailure === "crash_consistent" ? "crash_consistent" : "fail",
     pveUnchangedStoppedVm:
       params.pve_unchanged_stopped_vm === "skip" || params.pve_unchanged_stopped_vm === "full"
         ? params.pve_unchanged_stopped_vm
@@ -1030,13 +1057,6 @@ function mapRetention(job: Dict): Retention {
   return out;
 }
 
-/**
- * The three job fields derived from its run history: the last-12 outcome strip,
- * the success ratio, and the pill's last status.
- *
- * Split out of `mapJob` so a caller that already holds the session list can
- * attach these without `mapJob` refetching it — see `withJobRunStats`.
- */
 const RUN_RESULTS: JobRunResult[] = ["success", "warning", "failed", "stopped", "running"];
 
 function mapLastRun(raw: unknown): JobLastRun | null {
@@ -1045,6 +1065,8 @@ function mapLastRun(raw: unknown): JobLastRun | null {
   if (!str(run.id) || !RUN_RESULTS.includes(result)) return null;
   return {
     id: str(run.id),
+    startedAt: strOrNull(run.started_at),
+    finishedAt: strOrNull(run.finished_at),
     result,
     vmCount: num(run.vm_count),
     succeeded: num(run.succeeded),
@@ -1066,47 +1088,15 @@ function mapLastRun(raw: unknown): JobLastRun | null {
   };
 }
 
-function jobRunStats(
-  jobSessions: Session[],
-  lastRun?: JobLastRun | null,
-): Pick<BackupJob, "recentRuns" | "successRate" | "lastStatus"> {
-  const mine = [...jobSessions].sort(
-    (a, b) => new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime(),
+/** The last status of jobs whose last run the server does not report (it was
+ *  before the server kept account of runs): that of their newest session. */
+export function withLastStatus(jobs: BackupJob[], sessions: Session[]): BackupJob[] {
+  return jobs.map((job) =>
+    job.lastStatus ? job : { ...job, lastStatus: sessions.find((s) => s.jobId === job.id)?.status ?? null },
   );
-  const recentRuns = mine.slice(-12).map((s) => s.status);
-  // A stopped run says nothing about whether the job works, so like a running
-  // one it is left out of the rate; with nothing else there is no rate.
-  const finished = mine.filter((s) => s.status === "success" || s.status === "warning" || s.status === "failed");
-  return {
-    recentRuns,
-    successRate: finished.length
-      ? Math.round((finished.filter((s) => s.status === "success").length / finished.length) * 100)
-      : null,
-    lastStatus: lastRun ? lastRun.result : mine.length ? mine[mine.length - 1].status : null,
-  };
 }
 
-/**
- * Attach run history to already-mapped jobs.
- *
- * `listJobs` deliberately does NOT fetch sessions: hydrate pulls the session
- * list once for the store, and having `listJobs` pull it again meant every
- * poll fetched the whole session history twice. The live driver calls this
- * with the list it already has.
- */
-export function withJobRunStats(jobs: BackupJob[], sessions: Session[]): BackupJob[] {
-  const byJob = new Map<string, Session[]>();
-  for (const session of sessions) {
-    const bucket = byJob.get(session.jobId);
-    if (bucket) bucket.push(session);
-    else byJob.set(session.jobId, [session]);
-  }
-  return jobs.map((job) => ({ ...job, ...jobRunStats(byJob.get(job.id) ?? [], job.lastRun) }));
-}
-
-/** Build a job from its DTO, enriched with run history from `sessions` (may be
- *  empty — `withJobRunStats` can fill it in later). */
-function mapJob(job: Dict, sessions: Session[]): BackupJob {
+function mapJob(job: Dict): BackupJob {
   const id = str(job.id);
   const repo = asDict(job.repository);
   const inventory = asDict(job.inventory);
@@ -1124,7 +1114,6 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const enabled = job.enabled !== false && str(job.status) !== "disabled";
 
   const lastRun = mapLastRun(job.last_run);
-  const { recentRuns, successRate, lastStatus } = jobRunStats(sessions.filter((s) => s.jobId === id), lastRun);
   // A copy job may have no schedule at all; the appliance reports null then.
   const copy = type === "backup-copy" ? mapBackupCopy(job.backup_copy, job.schedule != null) : undefined;
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
@@ -1147,6 +1136,8 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     type,
     description: str(job.description) || undefined,
     vmIds,
+    vmNames: strList(job.vm_names),
+    environmentId: strOrNull(inventory.id),
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
@@ -1158,13 +1149,13 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     activeFullNextRunAt: enabled ? strOrNull(job.active_full_next_run_at) : null,
     syntheticFullNextRunAt: enabled ? strOrNull(job.synthetic_full_next_run_at) : null,
     retention: mapRetention(job),
-    options: mapJobOptions(asDict(job.task_parameters ?? job.backup_options), job.compression_level, asDict(job.encryption)),
+    options: mapJobOptions(job),
     // Switched off wins over a run in flight: the Enable/Disable toggle reads
     // this, and a copy queued behind a closed copy window can keep a disabled
     // job "running" for hours. The run itself still shows as running, and
     // `jobHasActiveRun` still keeps such a job from being deleted.
     state: !enabled ? "disabled" : activeCount > 0 ? "running" : "idle",
-    lastStatus,
+    lastStatus: lastRun?.result ?? null,
     // It counts VMs. A config-backup job has none: its run counts as one
     // nameless VM, and `configBackup.lastResults` says what went where.
     // So does an inventory-backup job's (ABR-813), with `inventoryBackup.lastResults`.
@@ -1175,8 +1166,6 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
       .filter(Boolean),
     nextRunAt: enabled ? strOrNull(job.next_run_at) : null,
     createdAt: str(job.created_at) || new Date(0).toISOString(),
-    successRate,
-    recentRuns,
     accent: accentFor(id),
     ...(copy ? { copy } : {}),
     ...(replication ? { replication } : {}),
@@ -1456,20 +1445,20 @@ function walkTree(nodes: TreeNode[], visit: (n: TreeNode) => void): void {
   }
 }
 
-/** Fetch the VM tree once and derive both hosts and VMs from it. */
-async function fetchInventoryTree(): Promise<{ vms: VM[]; hosts: Host[] }> {
-  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes").catch(() => [] as TreeNode[]);
+/** The hosts and VMs of every environment, without the protection of the VMs
+ *  (see `applyProtection`). */
+export async function readInventory(read?: ReadOptions): Promise<{ vms: VM[]; hosts: Host[] }> {
+  const nodes = await collection<TreeNode>("/inventories/vms/tree", "nodes", read);
   const hosts: Host[] = [];
   const vms: VM[] = [];
   walkTree(nodes, (n) => {
     if (n.kind === "host") {
-      const hs = str(n.host_status).toLowerCase();
       hosts.push({
         id: str(n.host_id) || str(n.id),
         environmentId: str(n.inventory_id),
         name: str(n.host_name) || str(n.label) || "host",
         cluster: str(n.cluster_name),
-        status: hs.includes("maint") ? "maintenance" : hs.includes("disconn") ? "disconnected" : "online",
+        status: hostStatusOf(str(n.host_status)),
         cpuCores: num(n.cpu_count),
         memoryGB: num(n.memory_mb) / 1024,
         vmCount: num(n.vm_count),
@@ -1546,18 +1535,14 @@ function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
 }
 
 /** Overlay restore-point coverage onto VMs so protection status is real: only
- *  a point that can be restored protects a VM. */
-function applyProtection(vms: VM[], points: RestorePoint[]): VM[] {
-  const byVm = new Map<string, RestorePoint[]>();
-  for (const p of points) {
-    const list = byVm.get(p.vmId) ?? [];
-    list.push(p);
-    byVm.set(p.vmId, list);
-  }
+ *  a point that can be restored protects a VM. Null: nobody knows the points. */
+export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] {
+  if (points === null) return vms.map((vm) => ({ ...vm, protection: "unknown" }));
+  const pointsOf = pointsByVm(points);
   const DAY = 86_400_000;
   return vms.map((vm) => {
-    const all = byVm.get(vm.id);
-    if (!all || all.length === 0) return vm;
+    const all = pointsOf(vm);
+    if (all.length === 0) return vm;
     const restorable = all.filter(isRestorable);
     const pts = restorable.length > 0 ? restorable : all;
     const latest = pts.reduce((a, b) => (new Date(a.createdAt) > new Date(b.createdAt) ? a : b));
@@ -1697,9 +1682,9 @@ function mapRoleSummary(r: Dict): RoleSummary {
 
 /** The signed-in user, their role and what it allows (GET /auth/me). Null
  *  from an appliance that predates roles (404), where everything is allowed. */
-export async function whoami(): Promise<WhoAmI | null> {
+export async function whoami(read?: ReadOptions): Promise<WhoAmI | null> {
   try {
-    const res = asDict(await request<Dict>("/auth/me"));
+    const res = asDict(await request<Dict>("/auth/me", read));
     const me: WhoAmI = {
       user: mapAuthUser(asDict(res.user)),
       role: res.role ? mapRoleSummary(asDict(res.role)) : null,
@@ -1971,18 +1956,18 @@ export async function regenerateRecoveryCodes(password: string, secondFactor: Se
 /* ====================================================================== */
 
 /** All restore points, flattened from the backup chains catalog. */
-export async function listRestorePoints(vmId?: string): Promise<RestorePoint[]> {
-  const chains = await collection<Dict>("/backups");
+export async function listRestorePoints(read?: ReadOptions): Promise<RestorePoint[]> {
+  const chains = await collection<Dict>("/backups", "items", read);
   const points: RestorePoint[] = [];
   for (const chain of chains) {
     const rps = Array.isArray(chain.restore_points) ? (chain.restore_points as Dict[]) : [];
     for (const p of rps) points.push(mapRestorePointFromChainPoint(chain, p));
   }
-  return vmId ? points.filter((p) => p.vmId === vmId) : points;
+  return points;
 }
 
-export async function listEnvironments(): Promise<Environment[]> {
-  const items = await collection<Dict>("/inventories");
+export async function listEnvironments(read?: ReadOptions): Promise<Environment[]> {
+  const items = await collection<Dict>("/inventories", "items", read);
   return items.map(mapEnvironment);
 }
 
@@ -2055,22 +2040,6 @@ export async function deleteEnvironment(id: string): Promise<string[]> {
   return (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean);
 }
 
-export async function listHosts(): Promise<Host[]> {
-  return (await fetchInventoryTree()).hosts;
-}
-
-export async function listVms(): Promise<VM[]> {
-  const [{ vms }, points] = await Promise.all([fetchInventoryTree(), listRestorePoints().catch(() => [])]);
-  return applyProtection(vms, points);
-}
-
-export async function getVM(id: string): Promise<VM> {
-  const vms = await listVms();
-  const vm = vms.find((v) => v.id === id);
-  if (!vm) throw new ApiError(404, { error: "vm not found" });
-  return vm;
-}
-
 /**
  * Sessions per request. The appliance keeps one session per VM per run, so an
  * appliance a few months old has thousands: at 1000 they came back as a single
@@ -2086,70 +2055,46 @@ export async function getVM(id: string): Promise<VM> {
  * The server caps `limit` at 500 (SESSION_PAGE_LIMIT_MAX in abr_v41.py).
  */
 export const SESSION_PAGE_SIZE = 100;
+/** The longest page the server gives. */
+export const SESSION_PAGE_MAX = 500;
 
 /** One page of sessions, newest first, with the envelope that locates it. */
 export interface SessionPage {
   items: Session[];
   /** Match count *before* limit/offset — how many exist, not how many arrived. */
   total: number;
-  /** Whether a further (older) page follows this one. */
-  hasNext: boolean;
-  /** 1-based position of this page, and how many there are in total. */
-  page: number;
-  pages: number;
 }
 
+/** `job` is the name of one, whole. */
 export async function listSessionsPage(
-  opts: { limit?: number; offset?: number } = {},
+  { background, limit = SESSION_PAGE_SIZE, offset = 0, job }: { limit?: number; offset?: number; job?: string } & ReadOptions = {},
 ): Promise<SessionPage> {
-  const limit = opts.limit ?? SESSION_PAGE_SIZE;
-  const offset = opts.offset ?? 0;
-  const res = asDict(await request<Dict>(`/sessions?limit=${limit}&offset=${offset}`));
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset), ...(job ? { job } : {}) });
+  const res = asDict(await request<Dict>(`/sessions?${query}`, { background }));
   const items = Array.isArray(res.items) ? (res.items as Dict[]).map(mapSession) : [];
   // An appliance predating the envelope ignores the params and sends everything
   // with no `total`: falling back to the page length makes that look like a
   // single complete page, which is exactly what it is.
-  const total = num(res.total, items.length);
-  return {
-    items,
-    total,
-    hasNext:
-      typeof res.has_next === "boolean" ? res.has_next : offset + items.length < total,
-    page: num(res.page, Math.floor(offset / limit) + 1),
-    pages: num(res.pages, Math.max(1, Math.ceil(total / Math.max(1, limit)))),
-  };
+  return { items, total: num(res.total, items.length) };
 }
 
-export async function getSession(id: string): Promise<Session> {
-  return mapSession(asDict(await request<Dict>(`/sessions/${id}`)));
+/** All sessions of one run of a job. */
+export async function listRunSessions(runId: string, read?: ReadOptions): Promise<Session[]> {
+  return (await collection<Dict>(`/sessions?run_id=${encodeURIComponent(runId)}`, "items", read)).map(mapSession);
 }
 
-/** This job's runs out of the history the console already holds — the same
- *  source `getJob` reads, so asking for one job's runs never re-fetches the
- *  session list. */
-export async function getJobSessions(jobId: string): Promise<Session[]> {
-  return useWorldStore.getState().sessions.filter((s) => s.jobId === jobId);
+export async function getSession(id: string, read?: ReadOptions): Promise<Session> {
+  return mapSession(asDict(await request<Dict>(`/sessions/${id}`, read)));
 }
 
-/** Jobs without run history — the caller attaches it via `withJobRunStats`
- *  from the session list it already holds (see hydrate in world.live.ts). */
-export async function listJobs(): Promise<BackupJob[]> {
-  return (await collection<Dict>("/jobs")).map((j) => mapJob(j, []));
+export async function listJobs(read?: ReadOptions): Promise<BackupJob[]> {
+  return (await collection<Dict>("/jobs", "items", read)).map(mapJob);
 }
 
-/**
- * Run history here comes from the world the live driver already hydrated, not
- * from a fresh list: this runs on every job-changed event, and refetching the
- * entire session history to compute one job's 12-run strip is what made the
- * session list the console's heaviest traffic.
- */
-export async function getJob(id: string): Promise<BackupJob> {
-  const job = asDict(await request<Dict>(`/jobs/${id}`));
-  return mapJob(job, useWorldStore.getState().sessions);
-}
-
-export async function listRepositories(): Promise<Repository[]> {
-  const items = await collection<Dict>("/repositories");
+/** The server looks at the storage of each one first, so it may take as long as
+ *  a read of the user's. */
+export async function listRepositories(read?: ReadOptions): Promise<Repository[]> {
+  const items = await collection<Dict>("/repositories", "items", { ...read, limitMs: READ_LIMIT_MS });
   return items.map(mapRepository);
 }
 
@@ -2186,13 +2131,13 @@ export interface SystemLogPage {
  * half of "what happened last night" no per-session view can answer.
  */
 export async function listSystemLog(
-  opts: { limit?: number; level?: "debug" | "info" | "warn" | "error" } = {},
+  { background, ...opts }: { limit?: number; level?: "debug" | "info" | "warn" | "error" } & ReadOptions = {},
 ): Promise<SystemLogPage> {
   const params = new URLSearchParams();
   if (opts.limit) params.set("limit", String(opts.limit));
   if (opts.level) params.set("level", opts.level);
   const query = params.toString();
-  const res = asDict(await request<Dict>(`/system/logs${query ? `?${query}` : ""}`));
+  const res = asDict(await request<Dict>(`/system/logs${query ? `?${query}` : ""}`, { background }));
   const rows = Array.isArray(res.entries) ? (res.entries as Dict[]) : [];
   return {
     entries: rows.map((row, index) => ({
@@ -2209,39 +2154,14 @@ export async function listSystemLog(
   };
 }
 
-export const getSessionLog = async (sessionId: string) => {
-  const res = asDict(await request<Dict>(`/sessions/${sessionId}/log`));
+export const getSessionLog = async (sessionId: string, read?: ReadOptions) => {
+  const res = asDict(await request<Dict>(`/sessions/${sessionId}/log`, read));
   return { lines: mapLogLines(res.logs) };
 };
 
-/**
- * Dashboard summary. The console computes the rich summary client-side from the
- * hydrated world (see services/api.ts), so this thin mapping of the backend's
- * summary endpoint exists only to satisfy the export contract.
- */
-export async function getDashboard(): Promise<DashboardSummary> {
-  const s = asDict(await request<Dict>("/dashboard/summary").catch(() => ({})));
-  return {
-    totalVms: num(s.protected_vms),
-    protectedVms: num(s.protected_vms),
-    warningVms: 0,
-    unprotectedVms: 0,
-    protectionCoverage: 0,
-    successRate24h: null,
-    sessions24h: 0,
-    failed24h: 0,
-    totalRestorePoints: 0,
-    capacityGB: 0,
-    usedGB: 0,
-    activeThreats: 0,
-    dataProtectedGB: num(s.recent_backups_size_tb) * 1000,
-    activityTimeline: [],
-  };
-}
-
 /** System-health "alerts" derived from the dashboard's problem-areas list. */
-export async function listAlerts(): Promise<Alert[]> {
-  const s = asDict(await request<Dict>("/dashboard/summary").catch(() => ({})));
+export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
+  const s = asDict(await request<Dict>("/dashboard/summary", read));
   const problems = Array.isArray(s.problem_areas) ? (s.problem_areas as Dict[]) : [];
   const now = new Date().toISOString();
   return problems.map((p) => ({
@@ -2255,12 +2175,6 @@ export async function listAlerts(): Promise<Alert[]> {
   }));
 }
 
-/* ---- Reads with no orchestrator backing yet (WIP features) ---- */
-export const listReplicas = async (): Promise<Replica[]> => [];
-export const listThreats = async (): Promise<Threat[]> => [];
-export const getMetricsHistory = async (_days = 90): Promise<MetricSnapshot[]> => [];
-export const listAuditEvents = async (_q: AuditQuery = {}): Promise<AuditEvent[]> => [];
-
 /* ====================================================================== */
 /* Mutations — jobs                                                        */
 /* ====================================================================== */
@@ -2270,6 +2184,8 @@ export interface CreateJobPayload {
   type?: VmJobType;
   description?: string;
   vmIds: string[];
+  /** Backup jobs: the environment the VMs are in. */
+  environmentId?: string | null;
   scopeSummary: string;
   repositoryId: string;
   /** A backup job's regular schedule. On edit, omitted leaves it as it is and
@@ -2303,11 +2219,15 @@ function scheduleToWire(s: Schedule): Dict {
       return {
         schedule_type: "weekly",
         start_time: s.atTime ?? "00:00",
-        weekdays: (s.daysOfWeek ?? [1]).map((d) => DAY_NAMES[d]).filter(Boolean),
+        weekdays: [...(s.daysOfWeek ?? [1])].sort((a, b) => a - b).map((d) => DAY_NAMES[d]).filter(Boolean),
         timezone,
       };
+    case "monthly":
+      return { schedule_type: "monthly", start_time: s.atTime ?? "00:00", day_of_month: s.dayOfMonth ?? 1, timezone };
     case "hourly":
       return { schedule_type: "periodic", interval_minutes: (s.everyHours ?? 1) * 60, timezone };
+    case "periodic":
+      return { schedule_type: "periodic", interval_minutes: s.everyMinutes ?? 60, timezone };
     case "custom":
       return s.cron
         ? { schedule_type: "cron", expression: s.cron, timezone }
@@ -2363,8 +2283,9 @@ function optionsToTaskParams(o: JobOptions): Dict {
     encryption_enabled: o.encryption,
     compression_level: o.compression,
     dedup: o.dedup,
-    on_quiesce_failure: o.onQuiesceFailure ?? "fail",
   };
+  // Left out until somebody chose it: the server's default follows the platform.
+  if (o.onQuiesceFailure) params.on_quiesce_failure = o.onQuiesceFailure;
   // null clears any stored key on the way back off (see
   // _merge_task_parameters), so no stale key outlives the setting.
   if (!o.encryption) params.encryption_key = null;
@@ -2382,36 +2303,11 @@ function optionsToTaskParams(o: JobOptions): Dict {
   return params;
 }
 
-/**
- * The create wizard collects VMs but not an inventory (a VM knows its
- * environment). The orchestrator needs the inventory, so resolve it from the
- * selected VMs via the world store and pass VM names alongside ids.
- */
-function resolveJobScope(vmIds: string[]): { inventoryId: string; vmNames: string[] } {
-  const ids = new Set(vmIds);
-  const selected = useWorldStore.getState().vms.filter((v) => ids.has(v.id));
-  // A VM can be in two environments, an ESXi host and the vCenter that manages
-  // it (ABR-785). The job takes the one that has most of its VMs, the first of
-  // equals, and each VM's name once.
-  const perInventory = new Map<string, number>();
-  for (const vm of selected) perInventory.set(vm.environmentId, (perInventory.get(vm.environmentId) ?? 0) + 1);
-  let inventoryId = "";
-  for (const [id, count] of perInventory)
-    if (count > (perInventory.get(inventoryId) ?? 0)) inventoryId = id;
-  return { inventoryId, vmNames: uniqueVms(selected).map((v) => v.name) };
-}
-
 function createJobBody(payload: Partial<CreateJobPayload>): Dict {
-  const vmIds = payload.vmIds ?? [];
-  const { inventoryId, vmNames } = resolveJobScope(vmIds);
   const body: Dict = {};
   if (payload.name !== undefined) body.name = payload.name;
-  if (vmIds.length) {
-    body.vms = vmIds;
-    body.vm_ids = vmIds;
-    body.vm_names = vmNames;
-  }
-  if (inventoryId) body.inventory_id = inventoryId;
+  if (payload.vmIds?.length) body.vms = payload.vmIds;
+  if (payload.environmentId) body.inventory_id = payload.environmentId;
   if (payload.repositoryId) body.repo_id = payload.repositoryId;
   if (payload.schedule) body.schedule = scheduleToWire(payload.schedule);
   else if (payload.schedule === null) body.schedule = null;
@@ -2528,18 +2424,81 @@ export async function createJob(payload: CreateJobPayload): Promise<BackupJob> {
   if (payload.runNow && created.id) {
     await request(`/jobs/${str(created.id)}/start`, { method: "POST", body: "{}" }).catch(() => undefined);
   }
-  return mapJob(created, useWorldStore.getState().sessions);
+  return mapJob(created);
 }
 
-export async function updateJob(id: string, patch: Partial<CreateJobPayload>): Promise<BackupJob> {
+/** A job's settings as the form would send them if nobody touched it. */
+function payloadOf(job: BackupJob): Partial<CreateJobPayload> {
+  const scheduled = !job.manual && (job.copy?.scheduled ?? job.replication?.scheduled ?? true);
+  const r = job.replication;
+  return {
+    name: job.name,
+    description: job.description,
+    vmIds: job.vmIds,
+    environmentId: job.environmentId,
+    repositoryId: job.repositoryId,
+    schedule: job.manual ? null : scheduled ? job.schedule : undefined,
+    activeFullSchedule: job.activeFullSchedule,
+    syntheticFullSchedule: job.syntheticFullSchedule,
+    retention: job.retention,
+    options: job.options,
+    copy: job.copy,
+    ...(r
+      ? {
+          replication: {
+            sourceJobId: r.sourceJob?.id ?? "",
+            sourceVmId: r.sourceVm?.id,
+            targetEnvironmentId: r.targetEnvironment?.id ?? "",
+            targetHost: r.targetHost ?? "",
+            targetDatastore: r.targetDatastore ?? "",
+            networkMap: r.networkMap,
+            replicaName: r.replicaName,
+            runAfterSource: r.runAfterSource,
+            startPointId: r.startPointId,
+            scheduled: r.scheduled,
+            placementLocked: Boolean(r.replica.vmId),
+          },
+        }
+      : {}),
+  };
+}
+
+/** What of `after` is not in `before`. */
+function changedOnly(before: Dict, after: Dict): Dict {
+  return Object.fromEntries(
+    Object.entries(after).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key])),
+  );
+}
+
+/**
+ * Saves the changes of `patch`, and only those: the server does not take a
+ * setting it already has as "no change". It counts the next run of a schedule
+ * again, looks up every VM it is given in the inventory, and keeps a default
+ * it is sent as the user's choice.
+ *
+ * `opened` is the job as the form showed it. Compared with that, a setting
+ * somebody else changed since is left as they made it.
+ */
+export async function updateJob(id: string, patch: Partial<CreateJobPayload>, opened?: BackupJob): Promise<BackupJob> {
   const current = useWorldStore.getState().jobs.find((j) => j.id === id);
-  const body = jobBodyFor(current?.type ?? patch.type, patch);
+  const shown = opened ?? current;
+  const type = shown?.type ?? patch.type;
+  const before = shown ? jobBodyFor(type, payloadOf(shown)) : {};
+  const after = jobBodyFor(type, patch);
+  const body = changedOnly(before, after);
+  if (body.task_parameters) {
+    body.task_parameters = changedOnly(asDict(before.task_parameters), asDict(after.task_parameters));
+  }
+  // VM 100 of one cluster is not VM 100 of another: with a new environment the
+  // server is always told which VMs are meant.
+  if (body.inventory_id && after.vms) body.vms = after.vms;
+  if (shown && Object.keys(body).length === 0) return current ?? shown;
   // A schedule sent without `enabled` is an enabled one, and the appliance
   // switches the job on with it — so saving any change to a disabled job used
   // to turn it back on. Its schedule goes out as off, the way it is.
   if (body.schedule && current?.state === "disabled") body.schedule = { ...asDict(body.schedule), enabled: false };
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
-  return mapJob(updated, useWorldStore.getState().sessions);
+  return mapJob(updated);
 }
 
 /** A new config-backup job (`POST /jobs/config-backup`). Its schedule carries
@@ -2559,7 +2518,7 @@ export async function createConfigBackupJob(input: ConfigBackupJobInput): Promis
       }),
     }),
   );
-  return mapJob(created, useWorldStore.getState().sessions);
+  return mapJob(created);
 }
 
 /** Changes a config-backup job. What the form leaves out stays: the password
@@ -2578,7 +2537,7 @@ export async function updateConfigBackupJob(id: string, patch: Partial<ConfigBac
   }
   if (patch.enabled !== undefined) body.enabled = patch.enabled;
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
-  return mapJob(updated, useWorldStore.getState().sessions);
+  return mapJob(updated);
 }
 
 /** A new inventory-backup job (`POST /jobs/inventory-backup`, ABR-813), with
@@ -2615,7 +2574,7 @@ export async function createInventoryBackupJob(input: InventoryBackupJobInput): 
       warning = apiErrorMessage(err) ?? (err instanceof ApiError ? `Request failed (${err.status})` : "Backup server unreachable");
     }
   }
-  return { job: mapJob(created, useWorldStore.getState().sessions), recoveryKey, warning };
+  return { job: mapJob(created), recoveryKey, warning };
 }
 
 /** The schedule a new inventory-backup job gets when it names none. */
@@ -2649,7 +2608,7 @@ export async function updateInventoryBackupJob(
   if (patch.enabled !== undefined) body.enabled = patch.enabled;
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
   return {
-    job: mapJob(updated, useWorldStore.getState().sessions),
+    job: mapJob(updated),
     recoveryKey: strOrNull(updated.new_recovery_key),
     warning: null,
   };
@@ -2783,11 +2742,10 @@ export async function runJobRetention(id: string, dryRun: boolean): Promise<Rete
   return mapRetentionRun(res);
 }
 
-export const setJobEnabled = (id: string, enabled: boolean) =>
-  request<void>(`/jobs/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ enabled }),
-  });
+export async function setJobEnabled(id: string, enabled: boolean): Promise<BackupJob> {
+  const body = JSON.stringify({ enabled });
+  return mapJob(asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body })));
+}
 
 export interface StopSessionResult {
   /** The session's state as the appliance reports it back: "stopping" for a
@@ -3541,7 +3499,7 @@ export async function rebuildRepository(id: string, input: RebuildRequest): Prom
   const sessionId = str(res.session_id);
   for (;;) {
     await new Promise((resolve) => setTimeout(resolve, REBUILD_POLL_MS));
-    const session = asDict(await request<Dict>(`/sessions/${sessionId}`));
+    const session = asDict(await request<Dict>(`/sessions/${sessionId}`, { background: true }));
     const state = str(session.state);
     if (state === "failed" || state === "stopped") {
       throw new ApiError(500, { error: { code: "rebuild_failed", message: str(session.message) } });
@@ -3645,11 +3603,6 @@ export async function setRepositoryMaintenance(_id: string, _maintenance: boolea
 /* Mutations — alerts / threats / replication (WIP stubs)                  */
 /* ====================================================================== */
 
-export const markAlertRead = async (_id: string): Promise<void> => undefined;
-export const markAllAlertsRead = async (): Promise<void> => undefined;
-export const setThreatStatus = async (_id: string, _status: Threat["status"]): Promise<Threat> => {
-  throw new ApiError(501, { error: "Threat management is not available yet" });
-};
 export const failoverReplica = async (_id: string, _planned: boolean, _pointId?: string): Promise<{ ok: true }> => {
   throw new ApiError(501, { error: "Replication is not available yet" });
 };
@@ -3771,8 +3724,8 @@ export interface UpdateCheckResult {
   checkedAt: string;
   note?: string;
 }
-export async function checkForUpdates(): Promise<UpdateCheckResult> {
-  const v = asDict(await request<Dict>("/system/version").catch(() => ({})));
+export async function checkForUpdates(read?: ReadOptions): Promise<UpdateCheckResult> {
+  const v = asDict(await request<Dict>("/system/version", read).catch(() => ({})));
   return {
     current: str(v.version) || "4.1.0",
     latest: null,
@@ -3928,14 +3881,14 @@ function mapInventoryBackup(raw: Dict): InventoryBackup {
 
 /** The inventory backups of one inventory, or in one repository, newest first
  *  (`GET /inventory-backups`). */
-export async function listInventoryBackups(filter: {
-  inventoryId?: string;
-  repositoryId?: string;
-}): Promise<InventoryBackupList> {
+export async function listInventoryBackups(
+  filter: { inventoryId?: string; repositoryId?: string },
+  read?: ReadOptions,
+): Promise<InventoryBackupList> {
   const query = new URLSearchParams();
   if (filter.inventoryId) query.set("inventory_id", filter.inventoryId);
   if (filter.repositoryId) query.set("repo_id", filter.repositoryId);
-  const res = asDict(await request<Dict>(`/inventory-backups?${query.toString()}`));
+  const res = asDict(await request<Dict>(`/inventory-backups?${query.toString()}`, read));
   const list = (value: unknown): Dict[] => (Array.isArray(value) ? value.map(asDict) : []);
   return {
     items: list(res.items).map(mapInventoryBackup),
@@ -4093,8 +4046,10 @@ export async function inventoryBackupGuide(
 
 /** The configuration backups a repository holds, of every server that wrote
  *  some, as they read without their password (`GET /system/config-backups`). */
-export async function listConfigBackups(repositoryId: string): Promise<RepositoryConfigBackups> {
-  const res = asDict(await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`));
+export async function listConfigBackups(repositoryId: string, read?: ReadOptions): Promise<RepositoryConfigBackups> {
+  const res = asDict(
+    await request<Dict>(`/system/config-backups?repo_id=${encodeURIComponent(repositoryId)}`, read),
+  );
   return {
     repositoryId,
     servers: (Array.isArray(res.servers) ? res.servers.map(asDict) : []).map((server) => ({
@@ -4277,8 +4232,8 @@ function mapSystemClock(res: Dict): SystemClockStatus {
   };
 }
 
-export async function getSystemClock(): Promise<SystemClockStatus> {
-  return mapSystemClock(asDict(await request<Dict>("/system/clock")));
+export async function getSystemClock(read?: ReadOptions): Promise<SystemClockStatus> {
+  return mapSystemClock(asDict(await request<Dict>("/system/clock", read)));
 }
 
 export async function confirmSystemClock(): Promise<SystemClockStatus> {
@@ -4460,9 +4415,7 @@ export async function refreshEnvironment(
  * its API version compatible with this console".
  *
  * Used on the sign-in screen, where there is no session and so no data the
- * console is allowed to fetch — but where reachability still has to be settled,
- * because an unreachable appliance is what sends the console to the demo world
- * (and a demo world is the only place the sign-in form can be answered at all).
+ * console is allowed to fetch: a form that no server would answer is not shown.
  *
  * A 401 is a SUCCESSFUL probe: the appliance answered, it just doesn't know
  * this caller. `checkApiVersion` reads the version header off that same 401
@@ -4480,8 +4433,6 @@ export async function probeAppliance(): Promise<void> {
   }
 }
 
-/* ====================================================================== */
-/* Live events → polling (no SSE on this backend)                          */
 /* ====================================================================== */
 /* E-mail notifications (Settings -> Notifications)                        */
 /* ====================================================================== */
@@ -4819,55 +4770,16 @@ export function apiErrorStage(err: unknown): string | null {
   return strOrNull(asDict(asDict(asDict(err.body).error).details).stage);
 }
 
+/** The host answered, and its TLS certificate is not one the server trusts
+ *  (422 `inventory_unreachable`, `error.details.reason`). */
+export function isCertificateRefusal(err: unknown): boolean {
+  return apiErrorCode(err) === "inventory_unreachable" && apiErrorDetails(err)?.reason === "certificate";
+}
+
 /** The targets a failed messaging-platform test did reach (`error.details.delivered_to`). */
 export function apiErrorDeliveredTo(err: unknown): string[] {
   if (!(err instanceof ApiError)) return [];
   return strList(asDict(asDict(asDict(err.body).error).details).delivered_to);
-}
-
-/* ====================================================================== */
-
-export interface ApplianceEventMessage {
-  type: string;
-  [key: string]: unknown;
-}
-
-/**
- * Poll-based stand-in for the appliance event stream. The Python orchestrator
- * exposes no SSE, so instead of relaying push events we re-hydrate the whole
- * world on a cadence: `onOpen` (which the live driver wires to a full
- * re-hydrate) fires immediately, then repeats — fast while any session is
- * active, slow when idle. `onEvent` is unused (there is nothing to push).
- */
-export function subscribeEvents(
-  onEvent: (ev: ApplianceEventMessage) => void,
-  onOpen?: () => void,
-  onError?: () => void,
-): () => void {
-  void onEvent;
-  const ACTIVE_MS = 2500;
-  const IDLE_MS = 8000;
-  let stopped = false;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-
-  const tick = (): void => {
-    if (stopped) return;
-    try {
-      onOpen?.();
-    } catch {
-      onError?.();
-    }
-    const sessions = useWorldStore.getState().sessions;
-    const active = sessions.some((s) => s.status === "running" || s.status === "queued");
-    timer = setTimeout(tick, active ? ACTIVE_MS : IDLE_MS);
-  };
-
-  // Kick off on the next macrotask so the driver finishes wiring first.
-  timer = setTimeout(tick, 0);
-  return () => {
-    stopped = true;
-    if (timer) clearTimeout(timer);
-  };
 }
 
 /* ====================================================================== */
@@ -5002,13 +4914,11 @@ export const flrHttp: FlrClient = {
     if (encryptionKey) body.encryption_key = encryptionKey;
     return mapFileSession(await request<Dict>(`${FLR}/sessions`, { method: "POST", body: JSON.stringify(body) }));
   },
-  async get(sessionId, opts) {
-    const read = () => request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`);
-    return mapFileSession(await (opts?.background ? inBackground(read) : read()));
+  async get(sessionId, read) {
+    return mapFileSession(await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`, read));
   },
-  async list(opts) {
-    const read = () => collection<Dict>(`${FLR}/sessions`);
-    return (await (opts?.background ? inBackground(read) : read())).map(mapFileSession);
+  async list(read) {
+    return (await collection<Dict>(`${FLR}/sessions`, "items", read)).map(mapFileSession);
   },
   async entries(sessionId, volume, path, cursor) {
     const res = asDict(

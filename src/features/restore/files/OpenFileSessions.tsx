@@ -30,6 +30,7 @@ export function useOpenFileSessions(enabled = true) {
     queryFn: () => flr.list({ background: true }),
     enabled,
     refetchInterval: 15_000,
+    retry: false, // the next poll asks again
   });
 }
 

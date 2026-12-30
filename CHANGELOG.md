@@ -51,6 +51,62 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Smaller texts that came out wrong: the palette shortcut is named as on your keyboard, a VM without an IP address no
   longer ends in a dot, a Debian guest is named in Browse files, and a synthetic full that is refused no longer says
   that it merges restore points.
+- Saving a job sends the server only what was changed. Renaming a job could move it to another environment, bring back a
+  changed quiescing fallback, or fail because one of its VMs is gone.
+- The job form keeps a schedule it cannot edit (every 15 minutes, every 6 hours, monthly, cron) as it is, and shows it as
+  the choice "As set now". It opened as daily or hourly, and saving any change to the job replaced it. The jobs list
+  names such schedules by their real interval or day.
+- The job form shows the job's own setting for a VM that cannot be quiesced. For a Hyper-V job it showed "fail" while the
+  server used "crash-consistent", and saved that.
+- A VM of a job that is no longer in the inventory is listed in the job form, marked, and can be taken out. It was
+  dropped without a word.
+- The VMs of a job come from one environment, and the form says so when more are ticked. It took the environment most of
+  them were in and left the others out of the job.
+- Two VMs with the same ID in two environments are told apart: every Proxmox VE cluster numbers its VMs from 100. A
+  backup of one marked the other as protected too, and their restore points, jobs and sizes were mixed on the Inventory,
+  Backup and Restore pages.
+- Run now starts a job once, however often it is clicked, and when the job does not start the message gives the server's
+  reason. It said "already running" for every refusal: a repository that is offline, a missing key, a VM that is gone.
+- A restore that is being started cannot be started again. A second click while the server was still checking the
+  first one started a second restore of the same VM.
+- Choosing another VM in the restore wizard clears what was entered for the one before: the target, the name, the
+  datastores and networks, and the typed confirmation. An encryption key is cleared with the restore point it was
+  typed for.
+- When the hosts, datastores and networks of a restore or a replica could not be read, the console says so, with the
+  reason and Try again, and does not start the restore. It showed empty lists and let the restore start without them.
+- A host that did not answer is no longer shown as online. Proxmox VE nodes and Hyper-V hosts are shown as the server
+  reports them; a vSphere host has no mark, as the server says nothing about it.
+- A paused VM is shown as paused, and a saved one of Hyper-V as suspended. Both were shown as powered off.
+- A rebuild from a repository is listed in Activity by its name. One that ended with warnings was shown as a queued
+  backup without a job.
+- A server that does not answer no longer opens the demo world with invented VMs and backups. The console says that the
+  server does not answer, keeps trying, and opens the page when it does.
+- The menus no longer switch to the demo world, and the address `?world=sim` opens it only in a build made for it. A
+  browser that once opened it kept coming back to it. The demo world says on every page that its data is invented.
+- What a user opens while the console refreshes itself is recorded in the audit log. Reads during a refresh were left out,
+  by chance. A page left open on a read that keeps failing no longer keeps the session signed in.
+- Settings, users, logs and the restore wizard are no longer read again every few seconds while nobody does anything. The
+  lists of configuration and inventory backups are, when a run that adds to them ends.
+- A request to the server has a time limit. One that never ended stopped all later updates of the console.
+- An error in one of the server's answers no longer empties the console or shows it as disconnected. The other data loads,
+  what was read before stays on the screen, and a banner names what could not be read and why, until it can be.
+- A failed read of the inventory or of the backups no longer shows an inventory without VMs, or every VM as unprotected.
+- For a role that may not see the backups, the protection of a VM is shown as unknown. It was shown as unprotected, and
+  every refresh of the console left a refused read in the audit log.
+- A refresh that was under way no longer undoes what was just done: a new job could say "Job not found", and a job that
+  was edited, disabled or started went back to how it was for up to 8 seconds.
+- An alert of the server keeps the time when it was first seen. Every alert was always "just now".
+- A run of more than 100 VMs ends in the console without a reload, and all of its VMs are there. A session that newer
+  ones pushed off the newest page stayed "running" on the job's page, in the jobs list and in Activity until the page
+  was loaded again, and the job could not be deleted.
+- The history, the success rate and the last run on a job's page are about whole runs, with every VM of each. Each VM was
+  counted as a run of its own, and the figures changed after "Load older" in Activity. The success rate is that of the
+  last 30 runs.
+- During a run of several VMs, the job's page shows all of them, with their progress, speed and data together, and
+  "Cancel run" there and in the jobs list stops the whole run. It showed and stopped one VM.
+- A backup that is tried again after a failure is marked "Retry". It was marked as started by hand.
+- The end of a run of several VMs is told once, as a message and in the notifications, with how many of its VMs failed or
+  were stopped. It was told once for each VM.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
@@ -61,6 +117,14 @@ All notable changes to the AltaStor WebUI are documented in this file.
   connection test too, and again after a restart. The folder is asked for only with "The share is already mounted on
   this server" on. The account of such a repository can be changed but not removed.
 - The console says "backup server" instead of "appliance", which an installation from packages on a Debian host is not.
+- The TLS certificate of a new vSphere or Hyper-V environment is checked, unless "Skip TLS verification" is turned on; it
+  was on from the start. When the certificate is not trusted, the environment is not added, and the console says why and
+  offers to skip the check for it. Environments that are already added keep their setting.
+- The console asks the server for much less: every list once per refresh, the inventory and the backups when something
+  changed them and otherwise once a minute, and a log only while it is on the screen. A hidden tab asks for nothing, and
+  is up to date at once when it is shown again.
+- The console draws again only what changed on the server. While nothing changes, a page with many jobs or VMs costs the
+  browser nothing. Times such as "2 hours ago" move on each minute, and no longer count single seconds.
 
 ## [v26.12] - 2026-12-25
 

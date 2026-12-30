@@ -12,12 +12,14 @@ import { StatusPill } from "@/components/StatusPill";
 import { TimeStamp } from "@/components/TimeStamp";
 import { SESSION_META, toneFg } from "@/lib/status";
 import { formatDuration, formatFullDateTime, formatRelative, formatStorage, formatThroughput } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { useWorldStore } from "@/store/world";
 import { isConfigBackup, isInventoryBackup, movesNoVmData, runKind } from "@/features/activity/lib";
 import { utcTitle } from "@/lib/time";
 
 export function LiveActivityPanel() {
   const { t } = useTranslation("dashboard");
+  useMinute();
   const sessions = useWorldStore((s) => s.sessions);
   const jobs = useWorldStore((s) => s.jobs);
   const ready = useWorldStore((s) => s.ready);

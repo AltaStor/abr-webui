@@ -4,14 +4,13 @@
 /**
  * Query-layer API over the world store.
  *
- * In live mode the dashboard summary comes from the appliance (the server
- * computes it as the source of truth); everything else reads the store, which
- * the live driver keeps fresh over SSE — so list "endpoints" stay instant.
+ * Everything reads the store, which the live driver keeps fresh, so list
+ * "endpoints" stay instant.
  * In sim mode all of it is computed locally, with a small latency shim so
  * loading states stay honest in demos.
  */
 import { useWorldStore } from "@/store/world";
-import { computeDashboardSummary } from "@/store/selectors";
+import { computeDashboardSummary, hasRead } from "@/store/selectors";
 import type {
   Alert,
   BackupJob,
@@ -30,30 +29,22 @@ const delay = (min = 200, max = 650) =>
 
 const world = () => useWorldStore.getState();
 
-/**
- * Wait for the world's first load so early queries don't compute against an
- * empty store. Resolves immediately once ready; gives up after 5 s (a hung
- * hydrate then falls through to whatever state exists).
- */
-function whenReady(): Promise<void> {
-  if (world().ready) return Promise.resolve();
+/** Waits until everything the dashboard counts has been read: figures of an
+ *  empty store would read as an estate without backups. */
+function whenRead(): Promise<void> {
+  const read = hasRead("inventory", "backups", "jobs", "sessions");
+  if (read(world())) return Promise.resolve();
   return new Promise((resolve) => {
-    const timeout = setTimeout(() => {
-      unsub();
+    const unsubscribe = useWorldStore.subscribe((s) => {
+      if (!read(s)) return;
+      unsubscribe();
       resolve();
-    }, 5000);
-    const unsub = useWorldStore.subscribe((s) => {
-      if (s.ready) {
-        clearTimeout(timeout);
-        unsub();
-        resolve();
-      }
     });
   });
 }
 
 export async function getDashboard(): Promise<DashboardSummary> {
-  await whenReady();
+  await whenRead();
   const s = world();
   // Both worlds compute the rich summary from the hydrated store. In live mode
   // the store now holds real vCenter data, so the same selector that powered

@@ -17,6 +17,8 @@ import type { BackupJob } from "@/types";
  *  out what the signed-in role does not allow. */
 interface JobActionsMenuProps {
   job: BackupJob;
+  /** The job was told to start and the server has not answered yet. */
+  starting?: boolean;
   onRun?: () => void;
   onRunFull?: () => void;
   /** Stop the job's in-flight run. Absent when it has none — the item is then
@@ -33,6 +35,7 @@ interface JobActionsMenuProps {
 /** Per-row actions. Clicks stop propagation so the row's navigation doesn't fire. */
 export function JobActionsMenu({
   job,
+  starting = false,
   onRun,
   onRunFull,
   onStopRun,
@@ -43,7 +46,7 @@ export function JobActionsMenu({
 }: JobActionsMenuProps) {
   const { t } = useTranslation("jobs");
   const disabled = job.state === "disabled";
-  const running = job.state === "running";
+  const running = job.state === "running" || starting;
   const stop = (e: React.MouseEvent | React.KeyboardEvent) => e.stopPropagation();
   const runFull = job.type === "backup" || job.type === "backup-copy" ? onRunFull : undefined;
 
@@ -60,10 +63,7 @@ export function JobActionsMenu({
         {onRun && (
           <DropdownMenuItem
             disabled={running || disabled}
-            onSelect={(e) => {
-              e.preventDefault();
-              onRun();
-            }}
+            onSelect={onRun}
           >
             <Play className="h-4 w-4" />
             {t("actions.runNow")}
@@ -72,10 +72,7 @@ export function JobActionsMenu({
         {runFull && (
           <DropdownMenuItem
             disabled={running || disabled}
-            onSelect={(e) => {
-              e.preventDefault();
-              runFull();
-            }}
+            onSelect={runFull}
           >
             <DatabaseBackup className="h-4 w-4" />
             {job.type === "backup-copy" ? t("actions.runFullCopy") : t("actions.runFull")}

@@ -15,10 +15,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
 import { downloadBlob } from "@/lib/download";
 import { qk } from "@/lib/query";
-import { apiErrorMessage, getSupportBundle, inBackground, listSystemLog, type SystemLogRow } from "@/services/api.http";
+import { apiErrorMessage, getSupportBundle, listSystemLog, type SystemLogRow } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
-import { buildLiveSystemLog, buildLogsWorld } from "./mock";
+import { demo } from "@/store/demo";
+import { derivedSystemLog } from "./derived";
 import type { SystemLogEntry } from "./types";
 import { SystemLogTab } from "./components/SystemLogTab";
 import { AuditLogTab } from "./components/AuditLogTab";
@@ -37,6 +38,8 @@ const SYSTEM_LOG_LIMIT = 1000;
  *  the operator reloading it. */
 const SYSTEM_LOG_REFRESH_MS = 15_000;
 
+const NO_LINES: SystemLogEntry[] = [];
+
 /** Server log line → the entry shape the log view and the exports speak. */
 function toSystemEntry(row: SystemLogRow): SystemLogEntry {
   return { id: row.id, ts: row.ts, level: row.level, source: row.source, message: row.message };
@@ -48,7 +51,6 @@ export default function LogsPage() {
   const threats = useWorldStore((s) => s.threats);
   const alerts = useWorldStore((s) => s.alerts);
   const vms = useWorldStore((s) => s.vms);
-  const revision = useWorldStore((s) => s.revision);
   const mode = useWorldStore((s) => s.mode);
   const liveLogs = useWorldStore((s) => s.liveLogs);
   const live = mode === "live";
@@ -67,14 +69,6 @@ export default function LogsPage() {
     setSearchParams(next, { replace: true });
   };
 
-  // One deterministic build; refresh only when the world revision changes so
-  // derived-from-store lines stay in sync without re-seeding on every render.
-  const logs = useMemo(
-    () => buildLogsWorld({ sessions, threats, alerts, vms }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [revision, sessions, threats, alerts, vms],
-  );
-
   /* The appliance's OWN log (GET /system/logs) — the scheduler, TLS, database
    * and API chatter that no other view carries. Polled rather than streamed:
    * a log tail is cheap and there is no push channel for it. */
@@ -83,11 +77,11 @@ export default function LogsPage() {
   const serverLog = useQuery({
     queryKey: qk.systemLog,
     queryFn: () => {
-      const read = () => listSystemLog({ limit: SYSTEM_LOG_LIMIT });
-      if (serverLogOpened.current) return inBackground(read);
+      const background = serverLogOpened.current;
       serverLogOpened.current = true;
-      return read();
+      return listSystemLog({ limit: SYSTEM_LOG_LIMIT, background });
     },
+    retry: false, // the next refresh asks again
     enabled: live && canSystemLog,
     refetchInterval: SYSTEM_LOG_REFRESH_MS,
   });
@@ -97,9 +91,9 @@ export default function LogsPage() {
    * repeat what the API already returned elsewhere — so it is the FALLBACK for
    * an appliance too old to answer /system/logs, not the primary source. */
   const derived = useMemo(
-    () => (live ? buildLiveSystemLog({ alerts, liveLogs, sessions }) : logs.system),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [live, revision, alerts, liveLogs, sessions, logs],
+    () =>
+      live ? derivedSystemLog({ alerts, liveLogs }) : (demo?.systemLog({ sessions, threats, alerts, vms }) ?? NO_LINES),
+    [live, alerts, liveLogs, sessions, threats, vms],
   );
 
   /* Mapped once per answer from the appliance, not per world refresh: the
@@ -109,10 +103,7 @@ export default function LogsPage() {
    * log view took each rebuild for new lines and jumped to the bottom. */
   const serverEntries = useMemo(() => serverLog.data?.entries.map(toSystemEntry), [serverLog.data]);
 
-  const system = useMemo(() => {
-    if (!live) return logs.system;
-    return serverEntries ?? derived;
-  }, [live, logs.system, derived, serverEntries]);
+  const system = serverEntries ?? derived;
 
   /* Two honest counts off whatever `system` holds. The page used to tile "agent
    * events", which only meant anything while the log was assembled from session
@@ -204,7 +195,10 @@ export default function LogsPage() {
             {live && tab === "system" && (
               <Button
                 variant="outline"
-                onClick={() => void serverLog.refetch()}
+                onClick={() => {
+                  serverLogOpened.current = false;
+                  void serverLog.refetch();
+                }}
                 disabled={serverLog.isFetching}
                 aria-label={t("actions.refreshLog")}
               >

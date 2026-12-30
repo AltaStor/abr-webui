@@ -66,6 +66,13 @@ export function deleteRunName(vmName: string | undefined | null): string {
   return name ? `Delete · ${name}` : "Delete";
 }
 
+/** Display name for a rebuild of the catalog from a repository, which has
+ *  neither a job nor a VM. */
+export function rebuildRunName(repository: string | undefined | null): string {
+  const name = (repository ?? "").trim();
+  return name ? `Rebuild · ${name}` : "Rebuild";
+}
+
 /** Throughput in MB/s with sensible scaling. */
 export function formatThroughput(mbps: number): string {
   if (mbps >= 1024) return `${(mbps / 1024).toFixed(1)}${NBSP}GB/s`;
@@ -100,14 +107,19 @@ export function formatDuration(totalSec: number): string {
   return `${m}m${NBSP}${s.toString().padStart(2, "0")}s`;
 }
 
+/** "4 hours". No seconds: these texts are drawn again once a minute (see
+ *  `useMinute`). */
+function distanceToNow(date: Date): string {
+  return isNow(date) ? "under a minute" : formatDistanceToNowStrict(date);
+}
+const isNow = (date: Date): boolean => Math.abs(date.getTime() - Date.now()) < 60_000;
+
 /** "2 hours ago", "in 4 hours". Falls back gracefully for null. */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  const now = Date.now();
-  const diff = date.getTime() - now;
-  const abs = formatDistanceToNowStrict(date, { addSuffix: false });
-  return diff > 0 ? `in ${abs}` : `${abs} ago`;
+  if (date.getTime() > Date.now()) return `in ${distanceToNow(date)}`;
+  return isNow(date) ? "just now" : `${distanceToNow(date)} ago`;
 }
 
 /** Distance with no direction word — "4 hours", not "in 4 hours". For a
@@ -121,7 +133,7 @@ export function formatCountdown(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
   if (date.getTime() <= Date.now()) return formatRelative(iso);
-  return formatDistanceToNowStrict(date);
+  return distanceToNow(date);
 }
 
 /* Absolute times: the console's one format, on server time and in the user's

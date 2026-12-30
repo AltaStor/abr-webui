@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/PageHeader";
 import { ListSkeleton } from "@/components/ListSkeleton";
+import { hasRead } from "@/store/selectors";
 import { Button } from "@/components/ui/button";
 import { useWorldStore } from "@/store/world";
 import { ActivitySummary } from "./components/ActivitySummary";
@@ -23,7 +24,7 @@ export default function ActivityPage() {
   // fetches one page (see api.http SESSION_PAGE_SIZE) and `OlderRuns` below
   // reaches further back on request.
   const sessions = useWorldStore((s) => s.sessions);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("sessions", "jobs"));
   const jobs = useWorldStore((s) => s.jobs);
 
   const [status, setStatus] = useState<StatusFilter>("all");

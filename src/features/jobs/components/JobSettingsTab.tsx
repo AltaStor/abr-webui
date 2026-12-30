@@ -28,6 +28,7 @@ import { useWorldStore } from "@/store/world";
 import { formatFullDateTime, formatStorage, usagePercent } from "@/lib/format";
 import type { BackupCopySettings, BackupJob, Environment, Repository, VM } from "@/types";
 import { copyWindowState } from "@/lib/backup-copy";
+import { findVm } from "@/lib/vm-ref";
 import { copyModeLabel, copyWindowRuleLabel, fullScheduleLabel, jobScheduleLabel, retentionLabel } from "../lib";
 import { isDisplayZone, scheduleZoneName, utcTitle } from "@/lib/time";
 import { ReplicationSettingsCard } from "./ReplicationDetails";
@@ -44,18 +45,14 @@ export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
   const { options, retention } = job;
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const compressionLabel = t("settings.compressionLevel", { level: options.compression });
-  const hyperv = useWorldStore((s) =>
-    job.vmIds.some((vmId) => {
-      const vm = s.vms.find((v) => v.id === vmId);
-      return s.environments.find((e) => e.id === vm?.environmentId)?.hypervisor === "hyperv";
-    }),
-  );
+  const platformOf = (s: { vms: VM[]; environments: Environment[] }, vmId: string) => {
+    const environmentId = job.environmentId ?? findVm(s.vms, vmId)?.environmentId;
+    return s.environments.find((e) => e.id === environmentId)?.hypervisor;
+  };
+  const hyperv = useWorldStore((s) => job.vmIds.some((vmId) => platformOf(s, vmId) === "hyperv"));
   // Whether the job backs up Proxmox VE VMs, and only those: PVE has policies
   // of its own and quiesces through the guest agent by itself.
-  const onPve = (s: { vms: VM[]; environments: Environment[] }, vmId: string) => {
-    const vm = s.vms.find((v) => v.id === vmId);
-    return s.environments.find((e) => e.id === vm?.environmentId)?.hypervisor === "proxmox";
-  };
+  const onPve = (s: { vms: VM[]; environments: Environment[] }, vmId: string) => platformOf(s, vmId) === "proxmox";
   const pve = useWorldStore((s) => job.vmIds.some((vmId) => onPve(s, vmId)));
   const onlyPve = useWorldStore((s) => job.vmIds.length > 0 && job.vmIds.every((vmId) => onPve(s, vmId)));
 

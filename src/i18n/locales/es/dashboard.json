@@ -9,7 +9,8 @@
     "loading": "Cargando estado de protección…",
     "unavailable": "Estado de protección no disponible",
     "descriptionVmOnly": "Protegiendo {{protected}} de {{vms}} en {{envs}} · {{points}}",
-    "descriptionWithPhysical": "Protegiendo {{protected}} de {{total}} VMs y {{physicalProtected}} de {{physicalTotal}} servidores físicos en {{env}} entornos · {{points}} puntos de restauración"
+    "descriptionWithPhysical": "Protegiendo {{protected}} de {{total}} VMs y {{physicalProtected}} de {{physicalTotal}} servidores físicos en {{env}} entornos · {{points}} puntos de restauración",
+    "descriptionUnknown": "{{vms}} en {{envs}}"
   },
   "error": {
     "title": "No se pudo cargar el resumen del panel",
@@ -41,7 +42,8 @@
   "donut": {
     "title": "Estado de protección",
     "center": "{{protected}} de {{total}} protegidas",
-    "ariaLabel": "Protección: {{coverage}} % de {{vms}} protegidas, {{warning}} fuera de RPO, {{unprotected}} sin proteger."
+    "ariaLabel": "Protección: {{coverage}} % de {{vms}} protegidas, {{warning}} fuera de RPO, {{unprotected}} sin proteger.",
+    "unknown": "Su rol no puede ver las copias de seguridad, así que la consola no sabe qué VM están protegidas."
   },
   "live": {
     "title": "Actividad en vivo",

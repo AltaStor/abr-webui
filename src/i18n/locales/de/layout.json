@@ -16,18 +16,10 @@
     "createJob": "Backup-Job erstellen",
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
-    "connectLive": "Mit Live-Server verbinden",
-    "switchDemo": "Zur Demo-Simulation wechseln",
     "currentLanguage": "Aktiv",
     "runJobLabel": "Ausführen · {{name}}",
     "started": "„{{name}}“ gestartet",
-    "startedDescription": "Verfolgen Sie den Fortschritt live unter „Aktivität“.",
-    "alreadyRunning": "„{{name}}“ läuft bereits.",
-    "alreadyRunningDescription": "Lassen Sie die aktuelle Ausführung zuerst abschließen.",
-    "jobDisabled": "„{{name}}“ ist deaktiviert",
-    "jobDisabledDescription": "Aktivieren Sie den Job, um ihn auszuführen.",
-    "runRefused": "„{{name}}“ konnte nicht gestartet werden",
-    "runRefusedDescription": "Der Backup-Server hat die Ausführung nicht gestartet und keinen Grund genannt. Versuchen Sie es auf der Job-Seite erneut."
+    "startedDescription": "Verfolgen Sie den Fortschritt live unter „Aktivität“."
   },
   "topbar": {
     "openMenu": "Menü öffnen",
@@ -39,13 +31,10 @@
     "signOutToast": "Dies ist ein Frontend-Prototyp – es gibt keine echte Sitzung zum Abmelden.",
     "navigation": "Navigation",
     "navigationMenu": "Hauptnavigationsmenü",
-    "demoData": "Demodaten",
-    "demoDataTip": "Es wird die integrierte Demo-Umgebung angezeigt. {{shortcut}} → „Mit Live-Server verbinden“, um zu wechseln.",
     "reconnecting": "Verbindung wird wiederhergestellt…",
     "reconnectingTip": "Der Ereignisstream des Backup-Servers ist unterbrochen – Verbindung wird wiederhergestellt.",
-    "demoSimulation": "Demo-Simulation",
-    "liveAppliance": "Live-Server",
-    "role": "Rolle: {{role}}"
+    "role": "Rolle: {{role}}",
+    "demoAccount": "Demo-Benutzer"
   },
   "notifications": {
     "aria": "Benachrichtigungen",
@@ -103,6 +92,29 @@
       "body": "Jede Sitzung endet eine feste Zeit nach der Anmeldung, ob aktiv oder nicht: diese um {{time}}. Speichern Sie Ihre Arbeit und melden Sie sich erneut an.",
       "keepWorking": "Weiterarbeiten",
       "signInAgain": "Jetzt neu anmelden"
+    }
+  },
+  "demoBanner": {
+    "title": "Demodaten.",
+    "body": "Alles auf diesen Seiten ist erfunden. Es ist kein Backup-Server verbunden, und nichts hier ist geschützt."
+  },
+  "unreachable": {
+    "title": "Der Backup-Server antwortet nicht",
+    "body": "Die Konsole hat keine Antwort von {{address}} erhalten. Prüfen Sie, ob der Server eingeschaltet ist, sein Backup-Dienst läuft und Ihr Netzwerk ihn erreicht.",
+    "retrying": "Neuer Versuch läuft. Diese Seite öffnet sich, sobald der Server antwortet."
+  },
+  "readFailed": {
+    "title": "Ein Teil der Daten konnte nicht gelesen werden.",
+    "body": "Was die Seiten davon zeigen, kann veraltet sein. Die Konsole versucht es weiter.",
+    "noAnswer": "der Server hat nicht rechtzeitig geantwortet",
+    "list": {
+      "environments": "Umgebungen",
+      "inventory": "Hosts und VMs",
+      "backups": "Wiederherstellungspunkte",
+      "jobs": "Jobs",
+      "sessions": "Läufe",
+      "alerts": "Warnungen",
+      "repositories": "Repositorys"
     }
   }
 }

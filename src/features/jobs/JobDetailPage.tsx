@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -38,8 +39,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatFullDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { lastRunMeta, rateTone } from "@/lib/status";
 import { apiErrorMessage } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
@@ -49,6 +52,7 @@ import {
   copyWindowLabel,
   fullScheduleLabel,
   jobHasActiveRun,
+  runRefusedReason,
   jobScheduleLabel,
   jobTypeMeta,
   retentionLabel,
@@ -56,7 +60,7 @@ import {
 import { ActiveRunPanel } from "./components/ActiveRunPanel";
 import { CancelRunButton } from "@/components/CancelRunButton";
 import { LastRunSummary } from "./components/LastRunSummary";
-import { LastRunProblems, lastRunAsSession } from "./components/RunOutcome";
+import { LastRunProblems } from "./components/RunOutcome";
 import { ThroughputChart } from "./components/ThroughputChart";
 import { RunHistoryTable } from "./components/RunHistoryTable";
 import { JobObjectsTab } from "./components/JobObjectsTab";
@@ -68,9 +72,12 @@ import { InventoryBackupList } from "@/features/inventory-backups/InventoryBacku
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
 import { utcTitle } from "@/lib/time";
+import { isOpen, jobRuns, successRateOf, withHistory } from "@/lib/job-runs";
+import { qk } from "@/lib/query";
 
 export default function JobDetailPage() {
   const { t } = useTranslation("jobs");
+  useMinute();
   /* The back-link names the destination the way the sidebar does, so it
    * cannot drift from it — the section has been called "Backup" since the
    * jobs list and the restore points became one page. */
@@ -81,15 +88,18 @@ export default function JobDetailPage() {
   const job = useWorldStore((s) => s.jobs.find((j) => j.id === jobId));
   const jobs = useWorldStore((s) => s.jobs);
   const sessions = useWorldStore((s) => s.sessions);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "sessions"));
   const repositories = useWorldStore((s) => s.repositories);
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
+  const starting = useWorldStore((s) => !!jobId && s.startingJobIds.includes(jobId));
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
+  const readJobHistory = useWorldStore((s) => s.readJobHistory);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canStart = useCan("job.start");
+  const canSeeRuns = useCan("session.view");
   const mayEdit = useCan("job.edit");
   const mayExport = useCan("system.export");
   const mayOpenInventoryBackups = useCan("inventory_backup.open");
@@ -109,14 +119,23 @@ export default function JobDetailPage() {
         : [],
     [sessions, job],
   );
-  const activeSession = jobSessions.find((s) => s.status === "running");
+  const history = useQuery({
+    queryKey: qk.jobSessions(jobId ?? ""),
+    queryFn: () => readJobHistory(jobId ?? ""),
+    enabled: ready && !!job && canSeeRuns,
+  });
+  const runs = useMemo(
+    () => jobRuns(withHistory(history.data, jobSessions), job?.lastRun),
+    [history.data, jobSessions, job?.lastRun],
+  );
+  // Not before the history is there: it would be the rate of a few runs.
+  const success = history.isLoading ? null : successRateOf(runs);
+  const activeRun = runs.find((run) => run.status === "running");
   // The newest finished run — shown when nothing is live so the Overview never
   // goes blank the instant a run ends (the live panel used to just disappear).
   // A queued run hasn't happened yet — a copy can wait hours for its window —
   // so it is not the last run either.
-  const lastFinished =
-    lastRunAsSession(job?.lastRun, jobSessions) ??
-    jobSessions.find((s) => s.status !== "running" && s.status !== "queued");
+  const lastFinished = runs.find((run) => !isOpen(run));
 
   // Keep the big run panel up for a grace window AFTER a run finishes, showing
   // its terminal Success/Failed state — so a run visibly *completes* instead of
@@ -125,7 +144,7 @@ export default function JobDetailPage() {
   const [justFinishedId, setJustFinishedId] = useState<string | null>(null);
   const prevActiveId = useRef<string | null>(null);
   useEffect(() => {
-    const id = activeSession?.id ?? null;
+    const id = activeRun?.id ?? null;
     if (prevActiveId.current && !id) {
       const finishedId = prevActiveId.current;
       setJustFinishedId(finishedId);
@@ -136,11 +155,9 @@ export default function JobDetailPage() {
       return () => clearTimeout(t);
     }
     prevActiveId.current = id;
-  }, [activeSession?.id]);
+  }, [activeRun?.id]);
   const justFinished =
-    !activeSession && justFinishedId
-      ? jobSessions.find((s) => s.id === justFinishedId && s.status !== "running")
-      : undefined;
+    !activeRun && justFinishedId ? runs.find((run) => run.id === justFinishedId && !isOpen(run)) : undefined;
 
   // Only a loaded console knows that there is no such job (ABR-1018).
   if (!job && !ready) {
@@ -208,26 +225,12 @@ export default function JobDetailPage() {
   );
 
   const handleRun = async (forceFull = false) => {
-    const sessionId = await runJob(job.id, undefined, forceFull);
-    if (sessionId) {
+    const run = await runJob(job.id, undefined, forceFull);
+    if (run.sessionId) {
       toast.success(t("toast.started", { name: job.name }), { description: t("toast.startedBelow") });
       return;
     }
-    /* A copy job starts a session per VM its sources hold restore points of;
-     * with none yet there is nothing to copy, which is the likelier reason. */
-    if (copy && !disabled) {
-      toast.error(t("toast.runRefused", { name: job.name }), { description: t("toast.copyNothingStarted") });
-      return;
-    }
-    /* `runJob` reports every failure as a null session — a 409, a 404, a 5xx
-     * and a dead network are indistinguishable here (see world.live.ts, which
-     * swallows the error). This used to announce "{{name}} is already
-     * running", which is a diagnosis the console cannot make and was simply
-     * false whenever the appliance was unreachable. Only `disabled` is known
-     * locally and true, so only that is claimed. */
-    toast.error(t("toast.runRefused", { name: job.name }), {
-      description: disabled ? t("toast.runRefusedDisabledDesc") : t("toast.runRefusedDesc"),
-    });
+    toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
   };
   const handleToggle = async () => {
     try {
@@ -275,7 +278,7 @@ export default function JobDetailPage() {
                 <Button
                   variant="default"
                   onClick={() => handleRun()}
-                  disabled={running}
+                  disabled={running || starting}
                   title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
                 >
                   <Play className="h-4 w-4" />
@@ -285,7 +288,7 @@ export default function JobDetailPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="default"
-                      disabled={running}
+                      disabled={running || starting}
                       aria-label={t("actions.runOptions")}
                       className="border-l border-primary-foreground/20 px-2"
                     >
@@ -320,7 +323,7 @@ export default function JobDetailPage() {
               <Button
                 variant="default"
                 onClick={() => handleRun()}
-                disabled={running}
+                disabled={running || starting}
                 title={config ? t("actions.runNowConfigHint") : inventory ? t("inventoryBackups:details.runNowHint") : t("actions.runNowHint")}
               >
                 <Play className="h-4 w-4" />
@@ -415,10 +418,10 @@ export default function JobDetailPage() {
         <KpiCard
           density="compact"
           icon={CheckCircle2}
-          tone={job.lastRunAt ? rateTone(job.successRate) : "muted"}
+          tone={success?.rate == null ? "muted" : rateTone(success.rate)}
           label={t("detailStats.successRate")}
-          value={<span className="nums">{job.lastRunAt && job.successRate !== null ? `${job.successRate}%` : "—"}</span>}
-          hint={t("detailStats.recentRuns")}
+          value={<span className="nums">{success?.rate == null ? "—" : `${success.rate}%`}</span>}
+          hint={success?.runs ? t("detailStats.ratedRuns", { count: success.runs }) : undefined}
         />
         {config ? (
           <ConfigBackupTiles settings={config} />
@@ -537,12 +540,12 @@ export default function JobDetailPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
-          {activeSession ? (
-            <ActiveRunPanel session={activeSession} />
+          {activeRun ? (
+            <ActiveRunPanel run={activeRun} />
           ) : justFinished ? (
-            <ActiveRunPanel session={justFinished} />
+            <ActiveRunPanel run={justFinished} />
           ) : (
-            lastFinished && <LastRunSummary session={lastFinished} />
+            lastFinished && <LastRunSummary run={lastFinished} />
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -551,7 +554,7 @@ export default function JobDetailPage() {
               ) : inventory ? (
                 <InventoryBackupResults settings={inventory} />
               ) : (
-                <ThroughputChart sessions={jobSessions} accent={job.accent} />
+                <ThroughputChart runs={runs} accent={job.accent} />
               )}
             </div>
             <div className="lg:col-span-5">
@@ -636,7 +639,10 @@ export default function JobDetailPage() {
         )}
 
         <TabsContent value="history">
-          {noVms ? <ConfigBackupRuns sessions={jobSessions} /> : <RunHistoryTable sessions={jobSessions} />}
+          {noVms ? <ConfigBackupRuns runs={runs} /> : <RunHistoryTable runs={runs} />}
+          {history.data?.complete === false && (
+            <p className="mt-3 text-xs text-muted-foreground">{t("history.newestOnly", { count: runs.length })}</p>
+          )}
         </TabsContent>
 
         <TabsContent value="settings">

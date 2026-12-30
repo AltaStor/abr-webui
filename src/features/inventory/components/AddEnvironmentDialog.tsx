@@ -30,7 +30,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, Loader2, Network, Server } from "@/lib/icons";
+import { AlertTriangle, Loader2, Network, Server, ShieldAlert } from "@/lib/icons";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import {
@@ -38,7 +38,7 @@ import {
   resourceNameErrorKey,
   resourceNameProblem,
 } from "@/lib/resource-name";
-import { apiErrorMessage } from "@/services/api.http";
+import { apiErrorMessage, isCertificateRefusal } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentType, WinrmProtocol } from "@/types";
 import {
@@ -137,7 +137,9 @@ const emptyForm = (): FormState => ({
   protocol: DEFAULT_WINRM_PROTOCOL,
   username: "",
   password: "",
-  insecure: true,
+  // The certificate is checked unless the operator says otherwise: the account
+  // typed here goes to whatever answers at the address.
+  insecure: false,
 });
 
 export function AddEnvironmentDialog({
@@ -154,6 +156,9 @@ export function AddEnvironmentDialog({
   const [form, setForm] = useState<FormState>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The address whose certificate the server would not trust, so nothing was
+   *  added: the choice to add it anyway is offered next to the reason. */
+  const [untrusted, setUntrusted] = useState<string | null>(null);
   /* Cancel is live even mid-request, so a rejection can land after the dialog
    * has closed and reset. Reporting it into the form then would leave a stale
    * complaint waiting for whoever opens the dialog next; the toast in
@@ -171,6 +176,7 @@ export function AddEnvironmentDialog({
     setForm(emptyForm());
     setSubmitting(false);
     setError(null);
+    setUntrusted(null);
   }, []);
 
   useEffect(() => {
@@ -183,6 +189,7 @@ export function AddEnvironmentDialog({
   const onTypeChange = (value: string) => {
     const opt = TYPE_OPTIONS.find((o) => o.value === value);
     if (!opt) return;
+    setUntrusted(null);
     setForm((f) => ({
       ...f,
       type: opt.value,
@@ -263,9 +270,10 @@ export function AddEnvironmentDialog({
     });
   };
 
-  const submit = async () => {
+  const submit = async (skipCertificateCheck = form.insecure) => {
     setSubmitting(true);
     setError(null);
+    setUntrusted(null);
     const platform = option.label;
     const endpoint = form.endpoint.trim();
     try {
@@ -279,7 +287,7 @@ export function AddEnvironmentDialog({
         password: form.password,
         // The setup pins the cluster's own certificates, so a Proxmox VE
         // cluster is always verified.
-        insecure: isPve ? false : form.insecure,
+        insecure: isPve ? false : skipCertificateCheck,
       });
       if (!env) {
         if (openRef.current) setError(t("addEnvironment.error"));
@@ -292,8 +300,12 @@ export function AddEnvironmentDialog({
       onOpenChange(false);
       discover(env.id, platform, endpoint);
     } catch (err) {
-      const message = apiErrorMessage(err) ?? t("addEnvironment.error");
-      if (openRef.current) setError(message);
+      const refused = !isPve && !skipCertificateCheck && isCertificateRefusal(err);
+      const message = refused
+        ? t("addEnvironment.untrusted.title", { endpoint })
+        : (apiErrorMessage(err) ?? t("addEnvironment.error"));
+      if (openRef.current && refused) setUntrusted(endpoint);
+      else if (openRef.current) setError(message);
       else toast.error(t("addEnvironment.error"), { description: message });
       setSubmitting(false);
     }
@@ -427,6 +439,28 @@ export function AddEnvironmentDialog({
           >
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span className="min-w-0">{error}</span>
+          </div>
+        )}
+        {untrusted && (
+          <div className="flex gap-2 border border-warning/40 bg-warning-subtle px-3 py-2 text-sm" role="alert">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
+            <div className="min-w-0 space-y-2">
+              <p className="font-medium text-warning-text">
+                {t("addEnvironment.untrusted.title", { endpoint: untrusted })}
+              </p>
+              <p className="text-xs text-muted-foreground">{t("addEnvironment.untrusted.description")}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!canSubmit}
+                onClick={() => {
+                  set("insecure", true);
+                  void submit(true);
+                }}
+              >
+                {t("addEnvironment.untrusted.addAnyway")}
+              </Button>
+            </div>
           </div>
         )}
         {submitting && !isPve && (

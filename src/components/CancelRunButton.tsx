@@ -16,18 +16,20 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
+import { isOpen, type JobRun } from "@/lib/job-runs";
 import type { Session } from "@/types";
 
 interface CancelRunDialogProps {
-  /** The run to stop. `null` keeps the dialog closed — convenient for callers
-   *  that track "which row is being cancelled" as one piece of state. */
-  session: Session | null;
+  /** What to stop: one session, or a run with all of its sessions. `null` keeps
+   *  the dialog closed — convenient for callers that track "which row is being
+   *  cancelled" as one piece of state. */
+  session: Session | JobRun | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 /**
- * Confirmation for stopping one in-flight run (POST /sessions/{id}/stop).
+ * Confirmation for stopping an in-flight run (POST /sessions/{id}/stop).
  *
  * Confirmed, because there is no undo: the appliance unwinds the engine and the
  * run ends where it stood, so restarting means reading everything again. It is
@@ -45,7 +47,10 @@ export function CancelRunDialog({ session, open, onOpenChange }: CancelRunDialog
   async function handleConfirm() {
     if (!session) return;
     setSubmitting(true);
-    const ok = await stopSession(session.id);
+    const open = ("sessions" in session ? session.sessions : [session]).filter(isOpen);
+    // The waiting ones first, or one would start when a running one stops.
+    open.sort((a, b) => Number(b.status === "queued") - Number(a.status === "queued"));
+    const ok = (await Promise.all(open.map(({ id }) => stopSession(id)))).every(Boolean);
     setSubmitting(false);
     onOpenChange(false);
     if (ok) {
@@ -97,7 +102,7 @@ export function CancelRunDialog({ session, open, onOpenChange }: CancelRunDialog
 }
 
 interface CancelRunButtonProps {
-  session: Session;
+  session: Session | JobRun;
   variant?: "outline" | "ghost" | "subtle";
   size?: "sm" | "default";
   className?: string;

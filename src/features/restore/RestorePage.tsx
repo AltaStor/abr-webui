@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
+import { hasRead } from "@/store/selectors";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import { repositoryIsDown } from "@/lib/status";
@@ -34,7 +35,8 @@ import {
   refusalKey,
   type RestoreRefusal,
 } from "./refusals";
-import { RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
+import { RESTORE_ENVIRONMENT_PARAM, RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
+import { findVm, isPointOf, vmKey } from "@/lib/vm-ref";
 import { isRemovedSource, removedSourceVms } from "./removed-sources";
 import { useCan } from "@/store/permissions";
 import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
@@ -46,6 +48,7 @@ export default function RestorePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preselectVmId = searchParams.get(RESTORE_VM_PARAM);
+  const preselectEnvId = searchParams.get(RESTORE_ENVIRONMENT_PARAM);
   /* Optional companion to ?vm=, written by every "Restore" affordance that has
    * a point in hand (see restoreLink). It selects the restore point the
    * operator actually picked, so the wizard stops substituting the newest one
@@ -62,7 +65,7 @@ export default function RestorePage() {
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("environments", "inventory", "backups"));
   const environments = useWorldStore((s) => s.environments);
   const startRestore = useWorldStore((s) => s.startRestore);
   const mayRestore = useCan("restore.start");
@@ -99,10 +102,10 @@ export default function RestorePage() {
    *  or one the appliance refuses to restore.
    *  None while the repositories are loading, when that is not known yet: the
    *  effect below selects it once they are. */
-  const latestRestorablePoint = (targetVmId: string): RestorePoint | null => {
+  const latestRestorablePoint = (target: VM): RestorePoint | null => {
     if (!repositoriesReady) return null;
     const forVm = restorePoints
-      .filter((p) => p.vmId === targetVmId)
+      .filter((p) => isPointOf(p, target))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
   };
@@ -129,7 +132,7 @@ export default function RestorePage() {
    * through the restore. Reported up by ChooseModeStep, which is where the
    * target inventory is loaded. */
   const [datastoreMappings, setDatastoreMappings] = useState<RestoreDatastoreMapping[]>([]);
-  const [placementBlocked, setPlacementBlocked] = useState(false);
+  const [placementBlocked, setPlacementBlocked] = useState(true);
   const [powerOn, setPowerOn] = useState(false);
   /* Keep the MAC addresses the point records (ABR-738). ChooseModeStep sets it
    * from the restore context, and back off where the point cannot keep them. */
@@ -143,6 +146,15 @@ export default function RestorePage() {
   /* Set once the appliance has refused the restore for want of a key, which is
    * what turns the field from an option into the only way forward. */
   const [keyRequired, setKeyRequired] = useState(false);
+  // A key typed for one restore point says nothing about another, nor does a
+  // refusal of it.
+  useEffect(() => {
+    setEncryptionKey("");
+    setKeyRequired(false);
+  }, [point?.id]);
+  /* From the click until the server has answered: a second click started a
+   * second restore of the same VM. */
+  const [starting, setStarting] = useState(false);
 
   // Changing the target environment invalidates any host chosen in the old one.
   const onTargetEnvChange = (id: string) => {
@@ -155,7 +167,7 @@ export default function RestorePage() {
   useEffect(() => {
     if (handledPreselect.current || !preselectVmId || !repositoriesReady) return;
     const target =
-      vms.find((v) => v.id === preselectVmId) ?? removedSources.find((v) => v.id === preselectVmId);
+      findVm(vms, preselectVmId, preselectEnvId) ?? findVm(removedSources, preselectVmId, preselectEnvId);
     if (!target) return;
     handledPreselect.current = true;
     if (seesInventory && isRemovedSource(target, vms)) setDestination("new-location");
@@ -173,41 +185,59 @@ export default function RestorePage() {
       ? restorePoints.find(
           (p) =>
             p.id === preselectPointId &&
-            p.vmId === target.id &&
+            isPointOf(p, target) &&
             !offlineRepoIds.has(p.repositoryId) &&
             isRestorable(p),
         )
       : undefined;
-    const chosen = named ?? latestRestorablePoint(target.id);
+    const chosen = named ?? latestRestorablePoint(target);
     setVm(target);
     setPoint(chosen);
     // Preselect VM + a restorable point → jump straight to confirm. If every
     // point is on offline storage, stay on step 2 so the wizard shows why.
     setStep(chosen ? 3 : 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectVmId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [preselectVmId, preselectEnvId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
 
   // Default-select the most recent restore point whenever a VM is chosen.
-  const vmId = vm?.id;
+  const chosenKey = vm ? vmKey(vm) : "";
   useEffect(() => {
-    if (!vmId) return;
-    setPoint((prev) => {
-      if (prev && prev.vmId === vmId) return prev;
-      return latestRestorablePoint(vmId);
-    });
+    if (!vm) return;
+    setPoint((prev) => (prev && isPointOf(prev, vm) ? prev : latestRestorablePoint(vm)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vmId, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [chosenKey, restorePoints, offlineRepoIds, repositoriesReady]);
+
+  /** What was entered for one VM: none of it holds for another. */
+  const clearChoices = () => {
+    setDestination("original");
+    setTargetEnvId("");
+    setNewName("");
+    setNameTouched(false);
+    setNameConflict(false);
+    setNameSubmitError(undefined);
+    setTargetHostId("");
+    setDatastore("");
+    setDatastoreMappings([]);
+    setNetworkMappings([]);
+    setPlacementBlocked(true);
+    setPowerOn(false);
+    setKeepMac(false);
+    setDisconnectNics(false);
+    setRecovery("vm");
+    setOverwriteConfirmed(false);
+  };
 
   const onSelectVm = (next: VM) => {
     // Picked by hand before the link's own VM could be: the link is done with.
     handledPreselect.current = true;
+    if (!vm || vmKey(vm) !== vmKey(next)) clearChoices();
     setVm(next);
     if (seesInventory && isRemovedSource(next, vms)) setDestination("new-location");
     // Select the most recent point up front so step 2 lands with a choice made
     // and Continue enabled — matching the "most recent is selected for you" copy.
     // (Done synchronously here rather than leaning on the post-render effect,
     // which didn't fire reliably against the live store.)
-    setPoint(latestRestorablePoint(next.id));
+    setPoint(latestRestorablePoint(next));
     setStep(2);
   };
 
@@ -227,22 +257,7 @@ export default function RestorePage() {
     setStep(1);
     setVm(null);
     setPoint(null);
-    setDestination("original");
-    setTargetEnvId("");
-    setNewName("");
-    setNameTouched(false);
-    setNameConflict(false);
-    setNameSubmitError(undefined);
-    setTargetHostId("");
-    setDatastore("");
-    setNetworkMappings([]);
-    setPowerOn(false);
-    setKeepMac(false);
-    setDisconnectNics(false);
-    setRecovery("vm");
-    setOverwriteConfirmed(false);
-    setEncryptionKey("");
-    setKeyRequired(false);
+    clearChoices();
   };
 
   /* ----------------------------- step gating ----------------------------- */
@@ -261,7 +276,7 @@ export default function RestorePage() {
   // before it can be authorized. When the VM is no longer live, "original
   // location" just recreates it under its own name/host/datastore — a plain
   // new_vm restore, no confirmation needed.
-  const originalLocationOverwrite = destination === "original" && !!vm && vms.some((v) => v.id === vm.id);
+  const originalLocationOverwrite = destination === "original" && !!vm && !isRemovedSource(vm, vms);
 
   /* The VM is no longer in the inventory: there is nothing to restore over,
    * and the appliance refuses an in-place restore without it, so it goes to a
@@ -276,7 +291,7 @@ export default function RestorePage() {
   // destination switch.
   useEffect(() => {
     setOverwriteConfirmed(false);
-  }, [vm?.id, destination]);
+  }, [chosenKey, destination]);
 
   /* This appliance restores a VM only onto the platform it came from: it can
    * neither create the VM on another platform nor convert its disks for one.
@@ -320,8 +335,9 @@ export default function RestorePage() {
 
   // Runs the actual mutation + toast + navigate.
   const performRestore = async () => {
-    if (!vm || !point || !canStart) return;
+    if (!vm || !point || !canStart || starting) return;
     setNameSubmitError(undefined);
+    setStarting(true);
     try {
       const sessionId = await startRestore({
         vmId: vm.id,
@@ -386,12 +402,9 @@ export default function RestorePage() {
       // an escrowed key to fetch, not a different restore to configure.
       if (refusal === "encryptionKeyUnavailable") setKeyRequired(true);
       showRefusal(refusal, detail);
+    } finally {
+      setStarting(false);
     }
-  };
-
-  const handleStart = () => {
-    if (!vm || !point || !canStart) return;
-    performRestore();
   };
 
   /* File-level recovery: open the point's file systems and go to the browser.
@@ -446,7 +459,7 @@ export default function RestorePage() {
               </Button>
             )}
             {step > 1 && (
-              <Button variant="ghost" onClick={resetWizard} className="text-muted-foreground">
+              <Button variant="ghost" onClick={resetWizard} disabled={starting} className="text-muted-foreground">
                 <RotateCcw className="h-4 w-4" />
                 {t("actions.startOver")}
               </Button>
@@ -465,7 +478,7 @@ export default function RestorePage() {
         </DialogContent>
       </Dialog>
 
-      <RestoreStepper steps={STEPS} current={step} onStepClick={(id) => setStep(id)} />
+      <RestoreStepper steps={STEPS} current={step} onStepClick={starting ? undefined : setStep} />
 
       <div className="relative">
         <AnimatePresence mode="wait" initial={false}>
@@ -570,7 +583,7 @@ export default function RestorePage() {
       {/* Action bar */}
       {step > 1 && (
         <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-          <Button variant="outline" onClick={() => setStep((s) => Math.max(1, s - 1))}>
+          <Button variant="outline" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={starting}>
             <ArrowLeft className="h-4 w-4" />
             {t("common:actions.back")}
           </Button>
@@ -586,12 +599,12 @@ export default function RestorePage() {
             </Button>
           ) : (
             <Button
-              onClick={handleStart}
-              disabled={!canStart || !mayRestore}
+              onClick={() => void performRestore()}
+              disabled={!canStart || !mayRestore || starting}
               title={mayRestore ? undefined : t("common:permission.notAllowed")}
             >
-              <Rocket className="h-4 w-4" />
-              {t("cta.startRestore")}
+              {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+              {t(starting ? "cta.starting" : "cta.startRestore")}
             </Button>
           )}
         </div>

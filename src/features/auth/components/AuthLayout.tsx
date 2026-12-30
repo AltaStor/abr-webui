@@ -10,6 +10,7 @@
  * every day.
  */
 import type { ReactNode } from "react";
+import { DemoBanner } from "@/components/layout/DemoBanner";
 import { AlertTriangle, Timer } from "@/lib/icons";
 import { Logo } from "@/components/brand/Logo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +29,7 @@ export function AuthLayout({
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
       <div className="h-px bg-primary" />
+      <DemoBanner />
       <div
         aria-hidden
         className="basalt-lattice pointer-events-none absolute inset-x-0 top-0 h-72 opacity-60"

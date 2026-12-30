@@ -134,7 +134,8 @@ export interface CreateEnvironmentInput {
   insecure?: boolean;
 }
 
-export type HostStatus = "online" | "maintenance" | "disconnected";
+/** "unknown": the server does not say, as for every vSphere host. */
+export type HostStatus = "online" | "maintenance" | "disconnected" | "unknown";
 
 export interface Host {
   id: string;
@@ -147,10 +148,11 @@ export interface Host {
   vmCount: number;
 }
 
-export type PowerState = "running" | "stopped" | "suspended";
+export type PowerState = "running" | "stopped" | "suspended" | "paused" | "unknown";
 
 /** Protection status drives all of the green/amber/red coding across the app. */
-export type ProtectionStatus = "protected" | "warning" | "unprotected";
+/** "unknown": the restore points could not be read, or the role may not see them. */
+export type ProtectionStatus = "protected" | "warning" | "unprotected" | "unknown";
 
 /**
  * Guest-OS family, driving the VM glyph. "unknown" is a real state, not a
@@ -242,16 +244,21 @@ export interface HyperVNetworkAdapter {
   mac: string | null;
 }
 
-export type ScheduleFrequency = "hourly" | "daily" | "weekly" | "custom";
+export type ScheduleFrequency = "hourly" | "periodic" | "daily" | "weekly" | "monthly" | "custom";
 
 export interface Schedule {
   frequency: ScheduleFrequency;
   /** For hourly: run every N hours. */
   everyHours?: number;
-  /** "HH:mm" 24h on the clock of `timezone`, for daily/weekly. */
+  /** For periodic: an interval that is not a whole number of hours. */
+  everyMinutes?: number;
+  /** "HH:mm" 24h on the clock of `timezone`, for daily/weekly/monthly. */
   atTime?: string;
   /** 0 (Sun) – 6 (Sat) for weekly. */
   daysOfWeek?: number[];
+  /** 1–31 for monthly. A month without that day runs on its last day. */
+  dayOfMonth?: number;
+  /** For custom: a cron expression. */
   cron?: string;
   /** The IANA zone `atTime` (or a cron expression) is read in, as the
    *  appliance reports it: never empty from a current appliance, which reports
@@ -559,8 +566,9 @@ export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup">;
  *  segments). The appliance reports each as a session of its own
  *  (`task_type`), and a console that doesn't know one of them files it under
  *  "backup" — which is how a deletion came to be listed as a full backup. */
-/** "file_browse": a file-level restore session, which opens a restore point's file systems (ABR-735). */
-export type SessionType = JobType | "restore" | "verify" | "delete" | "file_browse";
+/** "file_browse": a file-level restore session, which opens a restore point's file systems (ABR-735).
+ *  "repository-rebuild": the catalog rebuilt from what a repository holds. */
+export type SessionType = JobType | "restore" | "verify" | "delete" | "file_browse" | "repository-rebuild";
 export type JobRunState = "idle" | "running" | "disabled";
 
 export type JobRunResult = "success" | "warning" | "failed" | "stopped" | "running";
@@ -576,6 +584,9 @@ export interface JobLastRunVm {
 /** The appliance's account of a job's last run over all of its VMs. */
 export interface JobLastRun {
   id: string;
+  startedAt: string | null;
+  /** Null while it is going. */
+  finishedAt: string | null;
   result: JobRunResult;
   vmCount: number;
   succeeded: number;
@@ -593,6 +604,13 @@ export interface BackupJob {
   description?: string;
   /** Resolved VM ids in scope (after selection rules applied). */
   vmIds: string[];
+  /** The environment the VMs of a backup job are in. A VM ID alone does not
+   *  name a VM: two Proxmox VE clusters both have a VM 100. Null for the other
+   *  kinds of jobs. */
+  environmentId?: string | null;
+  /** The names of `vmIds`, in their order, also of VMs that are no longer in
+   *  the inventory. */
+  vmNames?: string[];
   /** Human label of how the scope was defined, e.g. "Tag: production". */
   scopeSummary: string;
   repositoryId: string;
@@ -621,11 +639,6 @@ export interface BackupJob {
   clockWarnings?: string[];
   nextRunAt: string | null;
   createdAt: string;
-  /** 0–100, success ratio over recent runs; null when none of them finished
-   *  (all stopped, or still going). */
-  successRate: number | null;
-  /** Recent run statuses, newest last — drives the sparkline. */
-  recentRuns: SessionStatus[];
   accent: AccentKey;
   /** The demo world's replicas only (the hidden Replication page). */
   replicaTarget?: ReplicaTarget;
@@ -997,12 +1010,20 @@ export interface CatalogImportResult {
 
 export type AccentKey = "emerald" | "cyan" | "blue" | "violet" | "amber";
 
-export type SessionStatus = "success" | "warning" | "failed" | "stopped" | "running" | "queued";
+/** "unknown": ended in a state this console does not know, that of a newer server. */
+export type SessionStatus = "success" | "warning" | "failed" | "stopped" | "running" | "queued" | "unknown";
+
+/** The sessions of a job from the server's own list of them. */
+export interface JobHistory {
+  sessions: Session[];
+  /** The job has no older ones. */
+  complete: boolean;
+}
 
 export interface VmRunResult {
   vmId: string;
   vmName: string;
-  status: "success" | "warning" | "failed" | "stopped" | "running" | "pending";
+  status: "success" | "warning" | "failed" | "stopped" | "running" | "pending" | "unknown";
   processedGB: number;
   transferredGB: number;
   durationSec: number;
@@ -1020,6 +1041,8 @@ export interface QuickVerifyReport {
 export interface Session {
   id: string;
   jobId: string;
+  /** The run of the job it is part of: a run has a session for each VM. */
+  runId?: string;
   jobName: string;
   type: SessionType;
   status: SessionStatus;
@@ -1904,7 +1927,8 @@ export interface DashboardSummary {
   warningVms: number;
   unprotectedVms: number;
   /** % of VMs protected. */
-  protectionCoverage: number;
+  /** Null: not known, as the role may not see the backups. */
+  protectionCoverage: number | null;
   /** Success rate across last-24h sessions. Null when no sessions ran in the window — not vacuously 100%. */
   successRate24h: number | null;
   sessions24h: number;

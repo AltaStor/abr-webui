@@ -14,7 +14,8 @@ import { Card } from "@/components/ui/card";
 import { formatBytes } from "@/features/restore/files/lib";
 import { formatDuration } from "@/lib/format";
 import { SESSION_META } from "@/lib/status";
-import type { ConfigBackupResult, ConfigBackupSettings, Session } from "@/types";
+import type { JobRun } from "@/lib/job-runs";
+import type { ConfigBackupResult, ConfigBackupSettings } from "@/types";
 
 /** Its tiles: how many repositories it writes to, and whether it has the
  *  password its copies are encrypted with. */
@@ -135,9 +136,9 @@ function RepositoryResult({ name, result }: { name: string; result?: ConfigBacku
 }
 
 /** Its runs: when, how long, and what the appliance said about each. */
-export function ConfigBackupRuns({ sessions }: { sessions: Session[] }) {
+export function ConfigBackupRuns({ runs }: { runs: JobRun[] }) {
   const { t } = useTranslation("jobs");
-  if (sessions.length === 0) {
+  if (runs.length === 0) {
     return (
       <Card>
         <EmptyState icon={History} title={t("history.emptyTitle")} description={t("configBackup.history.empty")} />
@@ -156,13 +157,13 @@ export function ConfigBackupRuns({ sessions }: { sessions: Session[] }) {
           </tr>
         </thead>
         <tbody>
-          {sessions.map((s) => (
+          {runs.map((s) => (
             <tr key={s.id} className="border-b border-border/50 align-top last:border-0">
               <td className="py-2.5 pl-4 pr-3">
                 <StatusPill meta={SESSION_META[s.status]} size="sm" />
               </td>
               <td className="whitespace-nowrap py-2.5 pr-3">
-                <Link to={`/activity?session=${s.id}`} className="text-primary underline-offset-2 hover:underline">
+                <Link to={`/activity?session=${s.sessions[0].id}`} className="text-primary underline-offset-2 hover:underline">
                   <DateTime value={s.startedAt} />
                 </Link>
               </td>

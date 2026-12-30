@@ -54,7 +54,12 @@ export default function DashboardPage() {
    * morning, ". */
   const userName = useAuthStore((s) => s.user?.fullName || s.user?.name);
   const { t } = useTranslation("dashboard");
-  const { data, isLoading, isError, isFetching, refetch } = useQuery({ queryKey: qk.dashboard, queryFn: getDashboard });
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: qk.dashboard,
+    queryFn: getDashboard,
+    // Its figures cover the last 24 hours, which move on when no list changes.
+    refetchInterval: 60_000,
+  });
   const envCount = useWorldStore((s) => s.environments.length);
 
   // One source of truth for the drill URL: the KPI tiles render it as a real
@@ -71,7 +76,7 @@ export default function DashboardPage() {
         title={userName ? t(greetingKey(), { name: displayFirstName(userName) }) : t("greeting.plain")}
         description={
           data
-            ? t("header.descriptionVmOnly", {
+            ? t(data.protectionCoverage === null ? "header.descriptionUnknown" : "header.descriptionVmOnly", {
                 protected: data.protectedVms,
                 total: data.totalVms,
                 vms: countOf("vm", data.totalVms),
@@ -105,12 +110,12 @@ export default function DashboardPage() {
           {...pctKpi(data?.protectionCoverage, rateTone(data?.protectionCoverage))}
           icon={IconProtected}
           loading={isLoading}
-          hint={data ? t("kpi.coverage.hint", {
+          hint={data && data.protectionCoverage !== null ? t("kpi.coverage.hint", {
                   protected: data.protectedVms,
                   total: data.totalVms,
                   vms: countOf("vm", data.totalVms),
                 }) : undefined}
-          drillLabel={data ? t("kpi.coverage.drill", { count: data.unprotectedVms }) : undefined}
+          drillLabel={data && data.protectionCoverage !== null ? t("kpi.coverage.drill", { count: data.unprotectedVms }) : undefined}
           to={protectionHref("unprotected")}
         />
         <KpiCard

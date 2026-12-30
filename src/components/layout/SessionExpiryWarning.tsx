@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { IDLE_WARNING_MS } from "@/app/useSessionKeepAlive";
 import { formatTime } from "@/lib/time";
 import { sessionDurationLabel } from "@/lib/session";
-import { inBackground, serverNow, whoami } from "@/services/api.http";
+import { serverNow, whoami } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
 
@@ -66,7 +66,7 @@ export function SessionExpiryWarning() {
     const ending = limitFirst ? absoluteExpiresAt : expiresAt;
     if (checkedAt.current === ending) return;
     checkedAt.current = ending;
-    inBackground(whoami).catch(() => undefined);
+    whoami({ background: true }).catch(() => undefined);
   }, [watching, left, limitFirst, expiresAt, absoluteExpiresAt]);
 
   if (!watching) return null;

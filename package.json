@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "tsc -b --noEmit",
-    "test": "node --test 'src/**/*.test.ts'"
+    "test": "node --import ./test/loader.mjs --test --test-timeout=60000 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.1.0",
@@ -45,7 +45,7 @@
     "react-dom": "^18.3.1",
     "react-i18next": "^14.1.3",
     "react-icons": "^5.7.0",
-    "react-router-dom": "^6.26.2",
+    "react-router-dom": "^6.30.6",
     "recharts": "^2.12.7",
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.5.2",

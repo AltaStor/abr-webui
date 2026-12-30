@@ -41,7 +41,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
-import { totalVmSizeGB, uniqueVms } from "@/lib/vmSize";
+import { totalVmSizeGB } from "@/lib/vmSize";
+import { findVm, isVm, vmKey } from "@/lib/vm-ref";
 import { PLATFORM_META } from "@/lib/platform";
 import {
   repositorySupportsSyntheticFull,
@@ -49,24 +50,21 @@ import {
 } from "@/lib/synthetic-full";
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { encryptionKeyProblem } from "@/lib/encryption-key";
-import { apiErrorCode, apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
 import { NotPermitted } from "@/components/FeatureUnavailable";
 import { useCan } from "@/store/permissions";
+import { hasRead } from "@/store/selectors";
 import { useServerClockStore } from "@/store/serverClock";
-import { useWorldStore, type CreateJobInput } from "@/store/world";
+import { useWorldStore } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
 import { lacksHostsAccount, lacksS3Keys, reachableFromHyperV, reachableFromPve } from "@/features/repositories/components/share";
 import type {
-  BackupCopySettings,
   BackupJob,
   CopyMode,
-  CopyWindowRule,
-  FullBackupSchedule,
   JobOptions,
   QuiesceFailureAction,
   ReplicaNetworkMapping,
   ReplicationInput,
-  Schedule,
 } from "@/types";
 import i18n from "@/i18n";
 import {
@@ -85,6 +83,22 @@ import {
   scheduleLabel,
   uniqueJobName,
 } from "./lib";
+import {
+  copySettingsOf,
+  formOf,
+  gfsOf,
+  jobPatch,
+  jobScope,
+  jobSettings,
+  ownScheduleOf,
+  presetToSchedule,
+  scheduleToPreset,
+  storedZoneOf,
+  type FormExtras,
+  type FormState,
+  type JobTypeChoice,
+  type ScopeVm,
+} from "./job-form";
 import ConfigBackupJobPage from "./ConfigBackupJobPage";
 import InventoryBackupJobPage from "./InventoryBackupJobPage";
 import { ScopePicker } from "./components/ScopePicker";
@@ -94,13 +108,9 @@ import { EncryptionKeyField } from "./components/EncryptionKeyField";
 import { HelpHint, PresetChip, ToggleRow, WizardSkeleton } from "./components/FormBits";
 import {
   DAY_KEYS,
-  FULL_BACKUP_DEFAULT_DAY,
   FullScheduleEditor,
   OtherZoneNote,
-  fullScheduleForm,
   toFullSchedule,
-  type FullScheduleDefaults,
-  type FullScheduleForm,
 } from "./components/FullScheduleFields";
 import {
   CopyModeChoice,
@@ -117,15 +127,11 @@ import {
   replicatesOn,
   sourceJobProblem,
   sourcePoints,
-  vmPlatformLookup,
+  jobPlatformLookup,
 } from "@/lib/replication";
-import { validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
+import { PlacementError, validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
 import { LockedSetting, NetworkMapFields, ReplicationSourcePicker, StartPointSelect } from "./components/ReplicationFields";
 
-/** "manual": a backup job with no regular schedule, which runs only when
- *  started (and on its full schedules), ABR-596. */
-type Preset = "hourly" | "every4h" | "daily" | "weekly" | "manual";
-type JobTypeChoice = "backup" | "replication" | "backup-copy";
 const RETENTION_PRESETS = [7, 14, 30, 90];
 /** The appliance's ceiling on a Proxmox VE bandwidth limit, 1 TiB/s
  *  (`MAX_BANDWIDTH_LIMIT_MIB`). */
@@ -159,96 +165,13 @@ const NO_JOB = "none";
 // would be rejected on the accent alone. Please keep it that way.
 const DEFAULT_JOB_NAME = "New job";
 
-interface FormState {
-  name: string;
-  preset: Preset;
-  atTime: string;
-  /** The zone `atTime` is read in: the job's own, or the viewer's for a new
-   *  job. New full schedules take it too. */
-  timezone: string;
-  /** Weekly preset: the days the job runs on. A list, not a single day — the
-   *  appliance stores weekdays as a list and the Full backups block below has
-   *  always offered several, so offering exactly one here made the same
-   *  question look like two different questions on one page. */
-  daysOfWeek: number[];
-  keepDays: number;
-  minFulls: number;
-  /** Backup jobs only: full backups on their own schedules, next to `preset`. */
-  activeFull: FullScheduleForm;
-  syntheticFull: FullScheduleForm;
-  repositoryId: string;
-  options: JobOptions;
-  gfsWeekly: number;
-  gfsMonthly: number;
-  gfsYearly: number;
-  /** GFS archiving on/off, independent of the counts above — suspending it
-   *  keeps the weekly/monthly/yearly figures so they can be resumed unchanged. */
-  gfsEnabled: boolean;
-  /** Replication jobs only, from here on: the backup job the replica is
-   *  built from, and the restore point its first run uses ("" = the newest). */
-  sourceJobId: string;
-  startPointId: string;
-  targetEnvironmentId: string;
-  /** Host and datastore: an id once picked. A job being edited starts from
-   *  what the appliance reports — a name — matched against the options. */
-  targetHostId: string;
-  targetDatastoreId: string;
-  /** "" until typed: the form proposes one from the source VM's name. */
-  replicaName: string;
-  /** Source network → target network name; "" or absent keeps a network of
-   *  the same name. */
-  networkMap: Record<string, string>;
-  runAfterSource: boolean;
-  /** Whether `preset` applies, besides (or instead of) the source backup. */
-  replScheduled: boolean;
-  /** Backup copy jobs only, from here on. */
-  copyMode: CopyMode;
-  /** Periodic copies: whether `preset` applies, or the job runs only when
-   *  started by hand or after `runAfterJobId`. */
-  copyScheduled: boolean;
-  sourceJobIds: string[];
-  sourceRepositoryIds: string[];
-  /** "" for none. */
-  runAfterJobId: string;
-  /** Every VM of the sources; otherwise the ones in `selected`. */
-  copyAllVms: boolean;
-  /** The window switch is separate from the rules so that switching it off
-   *  and on again keeps them, as the GFS switch keeps its counts. */
-  copyWindowOn: boolean;
-  copyWindow: CopyWindowRule[];
-  retryCount: number;
-  retryIntervalMinutes: number;
-}
-
-function presetToSchedule(form: FormState): Schedule {
-  switch (form.preset) {
-    case "hourly":
-      return { frequency: "hourly", everyHours: 1, timezone: form.timezone };
-    case "every4h":
-      return { frequency: "hourly", everyHours: 4, timezone: form.timezone };
-    case "weekly":
-      return {
-        frequency: "weekly",
-        atTime: form.atTime,
-        daysOfWeek: [...form.daysOfWeek].sort((a, b) => a - b),
-        timezone: form.timezone,
-      };
-    case "daily":
-    default:
-      return { frequency: "daily", atTime: form.atTime, timezone: form.timezone };
-  }
-}
-
-function scheduleToPreset(schedule: Schedule): Preset {
-  if (schedule.frequency === "weekly") return "weekly";
-  if (schedule.frequency === "hourly") return (schedule.everyHours ?? 1) >= 4 ? "every4h" : "hourly";
-  return "daily";
-}
-
 /** The first scheduled run of a daily or weekly job: the moment, on the job's
  *  clock and, when that reads differently, on the viewer's. */
-function firstRunLabel(form: FormState): string {
+function firstRunLabel(form: FormState, job: BackupJob | undefined): string {
   switch (form.preset) {
+    // Only the server projects a cron expression or an interval.
+    case "stored":
+      return job?.nextRunAt ? formatDateTime(job.nextRunAt, { weekday: true }) : i18n.t("jobs:create.firstRun.stored");
     case "manual":
       return i18n.t("jobs:create.firstRun.manual");
     case "hourly":
@@ -276,7 +199,7 @@ function firstRunLabel(form: FormState): string {
 export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice } = {}) {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "environments", "inventory"));
   const existingJob = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const permitted = useCan(jobId ? "job.edit" : "job.create");
   // Another form altogether: it has no VMs, retention or options (ABR-786).
@@ -315,6 +238,10 @@ function JobWizard({
   // "Protect" from Inventory/VM detail deep-links here with the target VM so
   // the wizard opens with it already selected instead of an empty/default scope.
   const preselectVmId = searchParams.get("vm");
+  const preselectEnvId = searchParams.get("env");
+  /* The job as the form opened with it: what a save is compared with, so that
+   * it sends the user's changes and nothing else. */
+  const [opened] = useState(existingJob);
 
   const vms = useWorldStore((s) => s.vms);
   const repositories = useWorldStore((s) => s.repositories);
@@ -348,137 +275,35 @@ function JobWizard({
    * refuses any change to them, so the form shows them instead of asking. */
   const placementLocked = isReplication && replicaCreated(existingJob);
 
-  // A copy job without a schedule of its own has none to read a time or a
-  // zone from: the appliance reports null, which reads as daily at 00:00.
-  const ownSchedule =
-    existingJob && (!storedCopy || storedCopy.scheduled) && (!storedRepl || storedRepl.scheduled)
-      ? existingJob.schedule
-      : undefined;
-  // A job keeps the zone it has (the appliance reports its own for one saved
-  // without); a copy job without a schedule keeps the zone its copy window or
-  // full backups are on. A new job has none: it is on server time.
-  const storedZone =
-    ownSchedule?.timezone ||
-    storedCopy?.window[0]?.timezone ||
-    existingJob?.syntheticFullSchedule?.timezone ||
-    existingJob?.activeFullSchedule?.timezone ||
-    undefined;
-
   // ----- initial state (prefill in edit mode, smart defaults for create) -----
-  const [form, setForm] = useState<FormState>(() => {
-    // Full backups default to the job's own run time. A full that falls due
-    // together with the regular backup replaces that run instead of adding one.
-    const atTime = ownSchedule?.atTime ?? "22:00";
-    const timezone = storedZone || displayTimeZone();
-    const copyMode: CopyMode = storedCopy?.mode ?? "periodic";
-    const copyFields = {
-      copyMode,
-      copyScheduled: storedCopy ? storedCopy.scheduled : true,
-      sourceJobIds: storedCopy?.sourceJobs.map((j) => j.id) ?? [],
-      sourceRepositoryIds: storedCopy?.sourceRepositories.map((r) => r.id) ?? [],
-      runAfterJobId: storedCopy?.runAfterJob?.id ?? "",
-      copyAllVms: !existingJob?.vmIds.length,
-      copyWindowOn: !!storedCopy?.window.length,
-      copyWindow: storedCopy?.window ?? [],
-      retryCount: storedCopy?.retry.count ?? COPY_RETRY_DEFAULTS[copyMode].count,
-      retryIntervalMinutes: storedCopy?.retry.intervalMinutes ?? COPY_RETRY_DEFAULTS[copyMode].intervalMinutes,
-    };
-    /* A new replication job follows its source backup and has no schedule of
-     * its own: the replica is then as fresh as the newest backup, without a
-     * second timetable to keep in step with the first. */
-    const replicationFields = {
-      sourceJobId: storedRepl?.sourceJob?.id ?? "",
-      startPointId: storedRepl?.startPointId ?? "",
-      targetEnvironmentId: storedRepl?.targetEnvironment?.id ?? "",
-      targetHostId: storedRepl?.targetHost ?? "",
-      targetDatastoreId: storedRepl?.targetDatastore ?? "",
-      replicaName: storedRepl?.replicaName ?? "",
-      networkMap: Object.fromEntries((storedRepl?.networkMap ?? []).map((m) => [m.source, m.target])),
-      runAfterSource: storedRepl ? storedRepl.runAfterSource : true,
-      replScheduled: storedRepl ? storedRepl.scheduled : false,
-    };
-    // A new job starts with a weekly synthetic full. It is the cheaper kind,
-    // and a job with retention needs at least one full schedule. A job being
-    // edited starts from what it has, so no schedule is switched on for it.
-    //
-    // Both weekly defaults land on Saturday (DAY_KEYS index 6): a full backup
-    // is the heaviest run a job does, and the weekend is when it has the estate
-    // to itself. The active full is monthly out of the box, so its day only
-    // takes effect once the operator switches it to weekly — it is kept in step
-    // with the synthetic one so neither picker opens on a different day.
-    const activeDefaults: FullScheduleDefaults = {
-      on: false,
-      frequency: "monthly",
-      atTime,
-      daysOfWeek: [FULL_BACKUP_DEFAULT_DAY],
-      dayOfMonth: 1,
-      timezone,
-    };
-    const syntheticDefaults: FullScheduleDefaults = {
-      on: !existingJob,
-      frequency: "weekly",
-      atTime,
-      daysOfWeek: [FULL_BACKUP_DEFAULT_DAY],
-      dayOfMonth: 1,
-      timezone,
-    };
-    if (existingJob) {
-      return {
-        name: existingJob.name,
-        preset: existingJob.manual ? "manual" : scheduleToPreset(existingJob.schedule),
-        atTime,
-        timezone,
-        daysOfWeek: existingJob.schedule.daysOfWeek?.length ? [...existingJob.schedule.daysOfWeek] : [0],
-        keepDays: existingJob.retention.keepDays,
-        minFulls: existingJob.retention.minFulls ?? 0,
-        activeFull: fullScheduleForm(existingJob.activeFullSchedule, activeDefaults),
-        syntheticFull: fullScheduleForm(existingJob.syntheticFullSchedule, syntheticDefaults),
-        repositoryId: existingJob.repositoryId,
-        options: { ...existingJob.options },
-        gfsWeekly: existingJob.retention.gfs?.weekly ?? 0,
-        gfsMonthly: existingJob.retention.gfs?.monthly ?? 0,
-        gfsYearly: existingJob.retention.gfs?.yearly ?? 0,
-        gfsEnabled: existingJob.retention.gfs?.enabled ?? true,
-        ...replicationFields,
-        ...copyFields,
-      };
-    }
-    return {
-      // Left blank — create mode shows the default name (see `autoName` below)
-      // until the user types one of their own.
-      name: "",
-      preset: "daily",
-      atTime,
-      timezone,
-      daysOfWeek: [0],
-      keepDays: 14,
-      minFulls: 0,
-      activeFull: activeDefaults,
-      syntheticFull: syntheticDefaults,
-      // A copy job's destination is picked, never assumed: it has to differ
-      // from every source, and none are picked yet. A backup job starts on
-      // the default repository ("Set as default" on the Repositories page).
-      repositoryId: isCopy ? "" : (repositories.find((r) => r.isDefault)?.id ?? ""),
-      options: { appAware: true, encryption: false, compression: 3, dedup: true, onQuiesceFailure: "fail" },
-      gfsWeekly: 0,
-      gfsMonthly: 0,
-      gfsYearly: 0,
-      // On, like the appliance's own default: a job that later gets GFS counts
-      // should start archiving, not sit silently suspended.
-      gfsEnabled: true,
-      ...replicationFields,
-      ...copyFields,
-    };
-  });
+  // A copy job's destination is picked, never assumed: it has to differ from
+  // every source, and none are picked yet. A backup job starts on the default
+  // repository ("Set as default" on the Repositories page).
+  const [form, setForm] = useState<FormState>(() =>
+    formOf(existingJob, isCopy ? "" : repositories.find((r) => r.isDefault)?.id),
+  );
+  const ownSchedule = ownScheduleOf(opened);
+  const storedZone = storedZoneOf(opened);
 
-  const [selected, setSelected] = useState<Set<string>>(() => {
-    if (existingJob) return new Set(existingJob.vmIds);
-    // A copy job picks from what its sources hold, and starts with every VM;
-    // a replication job's VM is its source job's.
-    if (isCopy || isReplication) return new Set();
-    if (preselectVmId && vms.some((v) => v.id === preselectVmId)) return new Set([preselectVmId]);
-    // Default: pre-select the 'production' tag.
-    return new Set(vms.filter((v) => v.tags.includes("production")).map((v) => v.id));
+  /* A copy job's VMs, by ID: it picks from what its sources hold, and starts
+   * with every VM. */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(isCopy ? existingJob?.vmIds : []));
+  /* A backup job's VMs, each with its environment (`vmKey`): VM 100 of one
+   * cluster is not VM 100 of another. */
+  const scopeBefore = useMemo(
+    () => (kind === "backup" && opened ? jobScope(opened, vms) : []),
+    // As the form opened: the inventory can change under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kind, opened],
+  );
+  const [scope, setScope] = useState<Set<string>>(() => {
+    if (kind !== "backup") return new Set();
+    if (opened) return new Set(scopeBefore.map((vm) => vmKey(vm)));
+    const linked = preselectVmId ? findVm(vms, preselectVmId, preselectEnvId) : undefined;
+    if (linked) return new Set([vmKey(linked)]);
+    // Default: pre-select the 'production' tag, in one environment.
+    const tagged = vms.filter((v) => v.tags.includes("production"));
+    return new Set(tagged.filter((v) => v.environmentId === tagged[0].environmentId).map(vmKey));
   });
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -514,21 +339,25 @@ function JobWizard({
     setForm((f) => ({ ...f, [key]: value }));
   /* Hyper-V carries a policy of its own (checkpoint consistency); it only means
    * something once a Hyper-V VM is in scope, so it only shows then. */
-  const hypervSelected =
-    !isReplication &&
-    !isCopy &&
-    vms.some(
-      (v) => selected.has(v.id) && environments.find((e) => e.id === v.environmentId)?.hypervisor === "hyperv",
-    );
+  const selectedVms = useMemo(() => vms.filter((v) => scope.has(vmKey(v))), [vms, scope]);
+  /* The job's VMs that are no longer in the inventory. They stay in the job
+   * until somebody takes them out. */
+  const goneVms = useMemo(() => {
+    const live = new Set(vms.map(vmKey));
+    return scopeBefore.filter((vm) => !live.has(vmKey(vm)));
+  }, [scopeBefore, vms]);
+  // In the job's own order, so that an untouched selection is sent as it came.
+  const byKey = new Map<string, ScopeVm>([...selectedVms, ...goneVms].map((vm) => [vmKey(vm), vm]));
+  const scopeVms = [...scope].flatMap((key) => byKey.get(key) ?? []);
+  const scopeEnvIds = [...new Set(scopeVms.map((vm) => vm.environmentId))];
+  const scopeChanged = scope.size !== scopeBefore.length || scopeBefore.some((vm) => !scope.has(vmKey(vm)));
+  const selectedPlatforms = new Set(scopeEnvIds.map((id) => environments.find((e) => e.id === id)?.hypervisor));
+  const hypervSelected = selectedPlatforms.has("hyperv");
   /* Proxmox VE likewise has a policy of its own (unchanged stopped VMs, a
    * bandwidth limit) and a repository rule of its own. PVE freezes a running
    * guest through the QEMU guest agent by itself and goes on crash-consistent
    * when it cannot, so the quiescing fallback says nothing for its VMs. */
-  const selectedVms = useMemo(() => uniqueVms(vms.filter((v) => selected.has(v.id))), [vms, selected]);
-  const selectedPlatforms = new Set(
-    selectedVms.map((v) => environments.find((e) => e.id === v.environmentId)?.hypervisor),
-  );
-  const pveSelected = !isReplication && !isCopy && selectedPlatforms.has("proxmox");
+  const pveSelected = selectedPlatforms.has("proxmox");
   const onlyPveSelected = pveSelected && selectedPlatforms.size === 1;
   /* The bandwidth limit as typed: whole MiB/s, empty for none. The job's
    * options take it only once it is a valid number. */
@@ -621,7 +450,7 @@ function JobWizard({
     }));
 
   const repository = repositories.find((r) => r.id === form.repositoryId);
-  const schedule = presetToSchedule(form);
+  const schedule = presetToSchedule(form, opened?.schedule);
 
   // ----- backup copy derivation -----
   /* A copy job reads backup jobs (and other copy jobs, never itself) and
@@ -678,23 +507,26 @@ function JobWizard({
           s.throughputMBps > 0,
       )
       .sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""));
-    const inScope = fulls.find((s) => s.vmResults?.some((r) => selected.has(r.vmId)));
+    const envOfJob = new Map(jobs.map((j) => [j.id, j.environmentId]));
+    const inScope = fulls.find((s) =>
+      s.vmResults?.some((r) => selectedVms.some((vm) => isVm(vm, r.vmId, envOfJob.get(s.jobId)))),
+    );
     // 0 when no full has run: the summary assumes a rate then, and says so.
     return (inScope ?? fulls[0])?.throughputMBps ?? 0;
-  }, [sessions, selected]);
+  }, [sessions, jobs, selectedVms]);
 
   // ----- replication derivation -----
   /* The source: a backup job of one VM, and its restore points of that VM. */
   const replSourceJob = isReplication ? jobs.find((j) => j.id === form.sourceJobId) : undefined;
   const replVmId = replSourceJob?.vmIds[0] ?? storedRepl?.sourceVm?.id;
-  const replVm = vms.find((v) => v.id === replVmId);
+  const replVm = replVmId ? findVm(vms, replVmId, replSourceJob?.environmentId) : undefined;
   const replVmName = replVm?.name ?? storedRepl?.sourceVm?.name ?? "";
   const replPoints = useMemo(
     () => (replSourceJob ? sourcePoints(replSourceJob, restorePoints) : []),
     [replSourceJob, restorePoints],
   );
   const replSourceProblem = replSourceJob
-    ? sourceJobProblem(replSourceJob, restorePoints, vmPlatformLookup(vms, environments))
+    ? sourceJobProblem(replSourceJob, restorePoints, jobPlatformLookup(vms, environments))
     : null;
   const replStartPoint = replPoints.find((p) => p.id === form.startPointId) ?? replPoints.at(-1);
   const replRepository = repositories.find((r) => r.id === replStartPoint?.repositoryId);
@@ -703,11 +535,13 @@ function JobWizard({
    * point the replica starts from: the first run IS a restore of it, so these
    * are exactly the choices that restore accepts, scoped per host. */
   const placementPointId = isReplication && !placementLocked ? replStartPoint?.id : undefined;
-  const { data: placement, isLoading: placementLoading } = useQuery({
+  const placementQuery = useQuery({
     queryKey: qk.restorePlacement(placementPointId ?? ""),
     queryFn: () => getRestorePlacementOptions(placementPointId as string),
     enabled: !!placementPointId,
   });
+  const { data: placement, isLoading: placementLoading } = placementQuery;
+  const placementFailed = !placement && placementQuery.isError;
 
   /* The target is the same platform as the source: VMware to VMware,
    * Hyper-V to Hyper-V. Proxmox VE keeps no replicas. */
@@ -823,7 +657,20 @@ function JobWizard({
   // block below already applied to its own weekly pickers.
   if (showSchedule && form.preset === "weekly" && form.daysOfWeek.length === 0)
     errors.push(t("create.errors.scheduleDays"));
-  if (selected.size === 0 && !isCopy && !isReplication) errors.push(t("create.vm.scopeError"));
+  if (kind === "backup") {
+    if (scope.size === 0) errors.push(t("create.vm.scopeError"));
+    // The server looks up the whole list again as soon as one VM of it changes.
+    else if (scopeChanged) {
+      if (scopeEnvIds.length > 1)
+        errors.push(
+          t("create.vm.severalEnvironments", {
+            environments: scopeEnvIds.map((id) => environments.find((e) => e.id === id)?.name ?? id).join(", "),
+          }),
+        );
+      const gone = goneVms.filter((vm) => scope.has(vmKey(vm)));
+      if (gone.length) errors.push(t("create.vm.goneSelected", { names: gone.map((vm) => vm.name).join(", ") }));
+    }
+  }
   if (!isReplication && !repository) errors.push(isCopy ? t("copy.errors.destination") : t("create.errors.repository"));
   // An S3 repository without its keys serves no job on any platform. A
   // replication reads the backups of its source job from theirs.
@@ -840,6 +687,7 @@ function JobWizard({
     if (!form.targetEnvironmentId) errors.push(t("create.errors.targetEnv"));
     else if (sourcePlatform && targetEnv && targetEnv.hypervisor !== sourcePlatform)
       errors.push(t("repl.errors.platform"));
+    else if (placementFailed) errors.push(t("restore:mode.placementFailed.title"));
     else if (!targetHost) errors.push(t("repl.errors.host"));
     else if (!targetDatastore)
       errors.push(
@@ -1016,49 +864,9 @@ function JobWizard({
    *  implying long-term copies are being kept. */
   const gfsConfigured = Boolean(form.gfsWeekly || form.gfsMonthly || form.gfsYearly);
 
-  /**
-   * What to send for one full schedule. undefined leaves the job's schedule
-   * as it is.
-   *
-   * Switching a schedule off suspends a schedule the job already has, which
-   * keeps its settings (as the GFS switch does). A schedule the job never had
-   * stays absent. On edit, only a schedule that changed is sent: the appliance
-   * recalculates the next run of every schedule it receives.
-   */
-  const fullScheduleInput = (
-    f: FullScheduleForm,
-    stored: FullBackupSchedule | null | undefined,
-  ): FullBackupSchedule | null | undefined => {
-    if (!hasFullSchedules) return undefined;
-    /* "Off" has exactly one spelling on the wire, on create and on edit alike:
-     * the schedule as the form holds it, with `enabled: false`. Creating used
-     * to send `null` and then, briefly, nothing at all, for the same switch
-     * that editing expressed as a disabled object — three shapes for one
-     * action, which is what made "is this schedule off, absent, or cleared?" a
-     * question the API could be asked in three ways and answer differently.
-     * The job keeps the settings behind the switch either way, which is what
-     * the editor's own "Off. The job keeps its settings" hint promises. */
-    const desired = toFullSchedule(f, f.on);
-    if (!editMode) return desired;
-    return fullScheduleKey(desired) === fullScheduleKey(stored) ? undefined : desired;
-  };
-
-  /* A copy job's settings as the job will hold them. Names ride along for
-   * the summary and the demo world; the appliance takes the ids. */
-  const copySettings: BackupCopySettings | undefined = isCopy
-    ? {
-        mode: form.copyMode,
-        sourceJobs: form.sourceJobIds.map((id) => ({ id, name: jobs.find((j) => j.id === id)?.name ?? id })),
-        sourceRepositories: form.sourceRepositoryIds.map((id) => ({
-          id,
-          name: repositories.find((r) => r.id === id)?.name ?? id,
-        })),
-        runAfterJob: runAfterJob ? { id: runAfterJob.id, name: runAfterJob.name } : null,
-        retry: { count: form.retryCount, intervalMinutes: form.retryIntervalMinutes },
-        window: form.copyWindowOn ? form.copyWindow : [],
-        scheduled: copyScheduled,
-      }
-    : undefined;
+  /** A backup job with no regular schedule. */
+  const manual = kind === "backup" && form.preset === "manual";
+  const copySettings = isCopy ? copySettingsOf(form, jobs, repositories) : undefined;
   /** When the job runs, in the words the jobs list will use for it. */
   const whenLabel = isCopy
     ? jobScheduleLabel({ schedule, state: "idle", copy: copySettings })
@@ -1096,69 +904,23 @@ function JobWizard({
   const objectsLabel = (count: number) =>
     isCopy && form.copyAllVms ? t("copy.scope.allVms") : t("create.scope.vmSummary", { count });
 
-  /** A backup job with no regular schedule. */
-  const manual = !isCopy && !isReplication && form.preset === "manual";
-  /* On edit the regular schedule is sent only as a change: a job that stays
-   * manual sends nothing, one made manual loses its schedule, and one that
-   * gets a schedule back sends it (ABR-596). Copy and replication jobs keep
-   * their own rules for it. */
-  const scheduleEdit = (): { schedule?: Schedule; manual?: boolean } => {
-    if (isCopy || isReplication) return { schedule };
-    if (manual) return existingJob?.manual ? {} : { manual: true };
-    return existingJob?.manual ? { schedule, manual: false } : { schedule };
+  const extras: FormExtras = {
+    kind,
+    job: opened,
+    name: jobName,
+    scope: scopeVms,
+    copiedVmIds: [...selected],
+    quiesceFailure: quiesceTouched ? quiesceFailure : undefined,
+    encryptionKey: keyEntered ? encryptionKey : undefined,
+    proxmox: pveSelected,
+    copy: copySettings,
+    replication: replicationInput,
+    replicationRepositoryId: replRepository?.id ?? opened?.repositoryId,
   };
-
-  const buildInput = (runNow: boolean): CreateJobInput => {
-    // A copy job that copies every VM of its sources names none; a
-    // replication job's VM is its source job's.
-    const ids = isReplication ? (replVmId ? [replVmId] : []) : isCopy && form.copyAllVms ? [] : [...selected];
-    const scopeSummary = isReplication
+  const scopeSummaryOf = (vmCount: number) =>
+    isReplication
       ? t("repl.scope", { vm: replVmName || t("common:generic.na"), target: targetEnv?.name ?? t("common:generic.na") })
-      : t("create.scope.vmSummary", { count: ids.length });
-
-    // GFS long-term retention is a backup-only concept — replicas keep N points, no archival tail.
-    const gfs =
-      !isReplication && (form.gfsWeekly || form.gfsMonthly || form.gfsYearly)
-        ? {
-            weekly: form.gfsWeekly,
-            monthly: form.gfsMonthly,
-            yearly: form.gfsYearly,
-            enabled: form.gfsEnabled,
-          }
-        : undefined;
-
-    // A replication job reads the repository its source point is in; the
-    // appliance reports that one as the job's.
-    const repositoryId = isReplication ? (replRepository?.id ?? existingJob?.repositoryId ?? "") : form.repositoryId;
-
-    return {
-      name: jobName,
-      type: kind,
-      vmIds: ids,
-      scopeSummary,
-      repositoryId,
-      schedule,
-      ...(manual ? { manual: true } : {}),
-      activeFullSchedule: fullScheduleInput(form.activeFull, existingJob?.activeFullSchedule),
-      syntheticFullSchedule: fullScheduleInput(form.syntheticFull, existingJob?.syntheticFullSchedule),
-      retention: isReplication ? { keepDays: form.keepDays, gfs } : { keepDays: form.keepDays, gfs, minFulls: form.minFulls },
-      // The key rides with the options only when the operator entered one — see
-      // `optionsToTaskParams`, where omitting it is what carries a job's stored
-      // key through an edit untouched.
-      options: {
-        ...form.options,
-        onQuiesceFailure: quiesceFailure,
-        ...(keyEntered ? { encryptionKey } : {}),
-        // Proxmox VE policy goes only with Proxmox VE VMs, so one set and then
-        // left behind by a change of scope never reaches another platform's job.
-        ...(pveSelected ? {} : { pveUnchangedStoppedVm: undefined, pveBandwidthLimit: undefined }),
-      },
-      accent: existingJob?.accent ?? pickAccent(jobCount),
-      runNow,
-      copy: copySettings,
-      replication: replicationInput,
-    };
-  };
+      : t("create.scope.vmSummary", { count: vmCount });
 
   const handleSubmit = async (runNow: boolean) => {
     setNameTouched(true);
@@ -1168,52 +930,48 @@ function JobWizard({
       return;
     }
     setSubmitting(true);
-    const input = buildInput(runNow);
+    const settings = jobSettings(form, extras);
     // A refusal from an earlier press is answered by this one: it must not
     // stay on screen next to "Created", as if the save had failed.
     toast.dismiss(FORM_ERROR_TOAST);
 
     try {
-      if (editMode && existingJob) {
-        await updateJob(existingJob.id, {
-          name: input.name,
-          vmIds: input.vmIds,
-          scopeSummary: input.scopeSummary,
-          repositoryId: input.repositoryId,
-          ...scheduleEdit(),
-          // Left out when unchanged: the sim driver spreads the patch over the
-          // job, so an explicit undefined would wipe the stored schedule.
-          ...(input.activeFullSchedule !== undefined ? { activeFullSchedule: input.activeFullSchedule } : {}),
-          ...(input.syntheticFullSchedule !== undefined
-            ? { syntheticFullSchedule: input.syntheticFullSchedule }
-            : {}),
-          retention: input.retention,
-          options: input.options,
-          ...(isReplication ? { replication: input.replication } : {}),
-          ...(isCopy ? { copy: input.copy } : {}),
-        });
+      if (opened) {
+        await updateJob(
+          opened.id,
+          { ...jobPatch(form, { ...extras, job: opened }), scopeSummary: scopeSummaryOf(settings.vmIds.length) },
+          opened,
+        );
         toast.success(t("create.toast.updated"), {
-          description: t("create.toast.updatedDesc", { name: input.name, objects: objectsLabel(input.vmIds.length) }),
+          description: t("create.toast.updatedDesc", { name: settings.name, objects: objectsLabel(settings.vmIds.length) }),
         });
-        navigate(`/jobs/${existingJob.id}`);
+        navigate(`/jobs/${opened.id}`);
         return;
       }
 
-      const job = await createJob(input);
+      const job = await createJob({
+        ...settings,
+        type: kind,
+        scopeSummary: scopeSummaryOf(settings.vmIds.length),
+        schedule,
+        ...(manual ? { manual: true } : {}),
+        accent: pickAccent(jobCount),
+        runNow,
+      });
       toast.success(runNow ? t("create.toast.createdRun", { name: job.name }) : t("create.toast.created", { name: job.name }), {
         description: isReplication
           ? t("repl.toast.createdDesc", { replica: replicaName.trim(), target: targetEnv?.name ?? "", schedule: whenLabel })
           : t("create.toast.createdDesc", {
-              objects: objectsLabel(input.vmIds.length),
+              objects: objectsLabel(settings.vmIds.length),
               schedule: whenLabel,
-              retention: retentionLabel(input.retention),
+              retention: retentionLabel(settings.retention),
             }),
       });
       navigate(`/jobs/${job.id}`);
     } catch (err) {
       if (apiErrorCode(err) === "repository_without_account")
         setRepoRefusal({
-          repositoryId: input.repositoryId,
+          repositoryId: settings.repositoryId,
           message: apiErrorMessage(err) ?? t("create.errors.repositoryWithoutAccount", { repository: repository?.name ?? "" }),
         });
       toast.error(t("create.toast.rejected"), {
@@ -1231,21 +989,21 @@ function JobWizard({
     form.copyMode === "immediate"
       ? t("copy.firstRun.immediate")
       : copyScheduled
-        ? firstRunLabel(form)
+        ? firstRunLabel(form, opened)
         : runAfterJob
           ? t("copy.firstRun.afterJob", { job: runAfterJob.name })
           : t("copy.firstRun.manual");
   /** A replication job's first run creates the replica: on the schedule,
    *  after the next source backup, or when someone starts it. */
   const replFirstRunLabel = form.replScheduled
-    ? firstRunLabel(form)
+    ? firstRunLabel(form, opened)
     : form.runAfterSource
       ? t("repl.firstRun.afterSource", { job: replSourceJob?.name ?? t("repl.when.sourceJob") })
       : t("repl.firstRun.manual");
 
   const summary: SummaryData = {
     name: jobName,
-    vmCount: isCopy ? copiedVmIds.length : selected.size,
+    vmCount: isCopy ? copiedVmIds.length : scope.size,
     totalSizeGB,
     effectiveMBps,
     compressionLevel: form.options.compression,
@@ -1256,17 +1014,9 @@ function JobWizard({
       : retentionLabel({
           keepDays: form.keepDays,
           minFulls: form.minFulls,
-          gfs:
-            form.gfsWeekly || form.gfsMonthly || form.gfsYearly
-              ? {
-                  weekly: form.gfsWeekly,
-                  monthly: form.gfsMonthly,
-                  yearly: form.gfsYearly,
-                  enabled: form.gfsEnabled,
-                }
-              : undefined,
+          gfs: gfsOf(form),
         }),
-    firstRunLabel: isCopy ? copyFirstRunLabel : isReplication ? replFirstRunLabel : firstRunLabel(form),
+    firstRunLabel: isCopy ? copyFirstRunLabel : isReplication ? replFirstRunLabel : firstRunLabel(form, opened),
     fullBackups: hasFullSchedules
       ? {
           active: fullScheduleLabel(form.activeFull.on ? toFullSchedule(form.activeFull, true) : null),
@@ -1308,6 +1058,9 @@ function JobWizard({
   // Only a backup job is offered no regular schedule here: a copy or a
   // replication job has its own switch for it.
   const offersManual = !isCopy && !isReplication;
+  /* The job's own schedule, when no other choice says it: every 15 minutes,
+   * monthly, a cron expression. */
+  const storedSchedule = ownSchedule && !opened?.manual && scheduleToPreset(ownSchedule) === "stored" ? ownSchedule : undefined;
 
   return (
     <div className="space-y-4">
@@ -1475,7 +1228,7 @@ function JobWizard({
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <ScopePicker selected={selected} onChange={setSelected} />
+                <ScopePicker selected={scope} gone={goneVms} onChange={setScope} />
                 <ProxmoxScopeNote vms={selectedVms} />
               </CardContent>
             </Card>
@@ -1542,6 +1295,15 @@ function JobWizard({
                             : t("repl.form.pickSourceFirst")}
                         </p>
                       </div>
+                      {placementFailed && (
+                        <div className="sm:col-span-2">
+                          <PlacementError
+                            error={placementQuery.error}
+                            retrying={placementQuery.isFetching}
+                            onRetry={() => void placementQuery.refetch()}
+                          />
+                        </div>
+                      )}
                       <div className="space-y-1.5">
                         <Label htmlFor="target-host">{t("create.targetHost")}</Label>
                         <Select
@@ -1591,7 +1353,7 @@ function JobWizard({
                             ))}
                           </SelectContent>
                         </Select>
-                        {targetHost && !placementLoading && targetDatastoreOptions.length === 0 && (
+                        {targetHost && placement && targetDatastoreOptions.length === 0 && (
                           <p className="text-[11px] text-warning-text">{t("repl.form.noDatastores", { host: targetHost.name })}</p>
                         )}
                       </div>
@@ -1796,7 +1558,19 @@ function JobWizard({
               )}
               {showSchedule && (
               <>
-              <div className={cn("grid grid-cols-2 gap-2", offersManual ? "sm:grid-cols-5" : "sm:grid-cols-4")}>
+              <div
+                className={cn(
+                  "grid grid-cols-2 gap-2",
+                  offersManual && storedSchedule
+                    ? "sm:grid-cols-3"
+                    : offersManual || storedSchedule
+                      ? "sm:grid-cols-5"
+                      : "sm:grid-cols-4",
+                )}
+              >
+                {storedSchedule && (
+                  <PresetChip icon={CalendarDays} label={t("create.preset.stored")} sub={scheduleLabel(storedSchedule)} active={form.preset === "stored"} onClick={() => set("preset", "stored")} />
+                )}
                 <PresetChip icon={Clock} label={t("create.preset.hourly")} sub={t("create.preset.hourlySub")} active={form.preset === "hourly"} onClick={() => set("preset", "hourly")} />
                 <PresetChip icon={Clock} label={t("create.preset.every4h")} sub={t("create.preset.every4hSub")} active={form.preset === "every4h"} onClick={() => set("preset", "every4h")} />
                 <PresetChip icon={CalendarDays} label={t("create.preset.daily")} sub={t("create.preset.dailySub")} active={form.preset === "daily"} onClick={() => set("preset", "daily")} />
@@ -1853,7 +1627,7 @@ function JobWizard({
                   )}
                 </div>
               )}
-              {needsTime && <OtherZoneNote zone={form.timezone} onMove={moveToServerTime} />}
+              {(needsTime || form.preset === "stored") && <OtherZoneNote zone={form.timezone} onMove={moveToServerTime} />}
               </>
               )}
               {/* Without a schedule the zone still decides when the copy

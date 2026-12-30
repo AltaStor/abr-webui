@@ -13,6 +13,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useListMaxHeight } from "../useListMaxHeight";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
+import { vmKey } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
 import type { VM } from "@/types";
@@ -26,6 +28,7 @@ interface ChooseVmStepProps {
 /** Step 1 — searchable list of protected VMs. Picking one advances the wizard. */
 export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
   const { t } = useTranslation("restore");
+  useMinute();
   const vms = useWorldStore((s) => s.vms);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const environments = useWorldStore((s) => s.environments);
@@ -46,9 +49,9 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
     () => (seesInventory ? removedSourceVms(vms, restorePoints) : []),
     [seesInventory, vms, restorePoints],
   );
-  const removedIds = useMemo(() => new Set(removed.map((v) => v.id)), [removed]);
+  const removedIds = useMemo(() => new Set(removed.map(vmKey)), [removed]);
   const removedEnvName = useMemo(
-    () => Object.fromEntries(removed.map((v) => [v.id, removedSourceEnvironmentName(v, restorePoints, environments)])),
+    () => Object.fromEntries(removed.map((v) => [vmKey(v), removedSourceEnvironmentName(v, restorePoints, environments)])),
     [removed, restorePoints, environments],
   );
 
@@ -119,9 +122,10 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
           <ScrollArea ref={listRef} style={{ maxHeight }} className="-mx-1 px-1">
             <ul className="space-y-1.5">
               {filtered.map((vm) => {
-                const isRemoved = removedIds.has(vm.id);
+                const key = vmKey(vm);
+                const isRemoved = removedIds.has(key);
                 return (
-                <li key={vm.id}>
+                <li key={key}>
                   <button
                     type="button"
                     onClick={() => onSelect(vm)}
@@ -154,8 +158,8 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                         {isRemoved ? (
                           <span className="truncate">
-                            {removedEnvName[vm.id]
-                              ? t("chooseVm.removedFrom", { env: removedEnvName[vm.id] })
+                            {removedEnvName[key]
+                              ? t("chooseVm.removedFrom", { env: removedEnvName[key] })
                               : t("chooseVm.unknownEnv")}
                           </span>
                         ) : (

@@ -40,7 +40,8 @@
     "recoverServer": "Restore server",
     "exportDisk": "Export disk",
     "restoreDisk": "Restore disk",
-    "startRestore": "Start restore"
+    "startRestore": "Start restore",
+    "starting": "Starting…"
   },
   "toast": {
     "downloading_one": "Downloading {{count}} file",
@@ -365,7 +366,11 @@
     "keepMacUnavailable": "This restore point cannot keep its MAC addresses.",
     "keepMacRunning": "{{vm}} is still running. If it is on the same network, the two VMs will break each other's connections.",
     "macFromInventory": "Current address of the VM, not recorded in the backup",
-    "macFromPoint": "Recorded in the backup"
+    "macFromPoint": "Recorded in the backup",
+    "placementFailed": {
+      "title": "The hosts, datastores and networks to restore to could not be read",
+      "noAnswer": "The backup server did not answer."
+    }
   },
   "bareMetal": {
     "subtitle": "This is a full-server image — it comes back as one piece. You'll confirm before anything runs.",

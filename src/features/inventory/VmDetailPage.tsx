@@ -3,7 +3,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Calendar,
@@ -48,10 +48,12 @@ import { formatStorage, formatDuration } from "@/lib/format";
 import { TimeStamp } from "@/components/TimeStamp";
 import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
+import { hasRead } from "@/store/selectors";
 import { repositoryIsDown, SESSION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
-import { accentColor, jobScheduleLabel, jobTypeMeta } from "@/features/jobs/lib";
-import { copyJobVmIds } from "@/lib/backup-copy";
+import { accentColor, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "@/features/jobs/lib";
+import { jobCoversVm } from "@/lib/backup-copy";
+import { ENVIRONMENT_PARAM, findVm, isPointOf, isVm, newBackupJobPath } from "@/lib/vm-ref";
 import { vmLocation } from "./topology";
 import { restoreLink } from "@/features/restore/link";
 import type { RestorePoint } from "@/types";
@@ -87,8 +89,9 @@ export default function VmDetailPage() {
   const [rpView, setRpView] = useState<"list" | "calendar">("list");
   const [syntheticFullOpen, setSyntheticFullOpen] = useState(false);
 
-  const vm = useWorldStore((s) => s.vms.find((v) => v.id === vmId));
-  const ready = useWorldStore((s) => s.ready);
+  const environmentId = useSearchParams()[0].get(ENVIRONMENT_PARAM);
+  const vm = useWorldStore((s) => (vmId ? findVm(s.vms, vmId, environmentId) : undefined));
+  const ready = useWorldStore(hasRead("inventory"));
   const vms = useWorldStore((s) => s.vms);
   const environments = useWorldStore((s) => s.environments);
   const hosts = useWorldStore((s) => s.hosts);
@@ -97,6 +100,7 @@ export default function VmDetailPage() {
   const repositories = useWorldStore((s) => s.repositories);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);
+  const startingJobIds = useWorldStore((s) => s.startingJobIds);
   const canRestore = useCan("restore.start");
   const canStartJob = useCan("job.start");
   const canCreateJob = useCan("job.create");
@@ -111,7 +115,7 @@ export default function VmDetailPage() {
   /* A backup copy job that picked no VMs covers every VM its sources back
    * up, so it is listed here for this one too. */
   const coveringJobs = useMemo(
-    () => (vm ? jobs.filter((j) => copyJobVmIds(j, { jobs, restorePoints, vms }).includes(vm.id)) : []),
+    () => (vm ? jobs.filter((j) => jobCoversVm(j, vm, { jobs, restorePoints, vms })) : []),
     [jobs, restorePoints, vms, vm],
   );
 
@@ -119,7 +123,7 @@ export default function VmDetailPage() {
     () =>
       vm
         ? restorePoints
-            .filter((rp) => rp.vmId === vm.id)
+            .filter((rp) => isPointOf(rp, vm))
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         : [],
     [restorePoints, vm],
@@ -128,10 +132,11 @@ export default function VmDetailPage() {
 
   const recentSessions = useMemo(() => {
     if (!vm) return [];
+    const environmentOfJob = new Map(jobs.map((j) => [j.id, j.environmentId]));
     return sessions
-      .filter((s) => s.vmResults.some((r) => r.vmId === vm.id))
+      .filter((s) => s.vmResults.some((r) => isVm(vm, r.vmId, environmentOfJob.get(s.jobId))))
       .slice(0, 6);
-  }, [sessions, vm]);
+  }, [sessions, jobs, vm]);
 
   /* A synthetic full needs a stored chain to merge, so the action only appears
    * once this VM actually has one — offering it on a VM with nothing to merge
@@ -165,6 +170,7 @@ export default function VmDetailPage() {
     );
   }
 
+  const hasRestorablePoint = vm.protection === "protected" || vm.protection === "warning";
   const env = environments.find((e) => e.id === vm.environmentId);
   const host = hosts.find((h) => h.id === vm.hostId);
   const location = vmLocation(vm, hosts, environments);
@@ -185,17 +191,17 @@ export default function VmDetailPage() {
 
   const onBackUpNow = async () => {
     if (!primaryJob) {
-      navigate(`/jobs/new/backup?vm=${vm.id}`);
+      navigate(newBackupJobPath(vm));
       return;
     }
-    const id = await runJob(primaryJob.id);
-    if (id) {
+    const run = await runJob(primaryJob.id);
+    if (run.sessionId) {
       toast.success(t("vmDetail.backupToast", { name: vm.name }), {
         description: t("vmDetail.backupToastDesc", { job: primaryJob.name }),
       });
     } else {
-      toast.info(t("vmDetail.alreadyRunning", { job: primaryJob.name }), {
-        description: t("vmDetail.alreadyRunningDesc"),
+      toast.error(t("jobs:toast.runRefused", { name: primaryJob.name }), {
+        description: runRefusedReason(primaryJob, run),
       });
     }
   };
@@ -229,9 +235,9 @@ export default function VmDetailPage() {
         }
         actions={
           <>
-            {vm.protection !== "unprotected" && canRestore && (
+            {hasRestorablePoint && canRestore && (
               <Button variant="outline" asChild>
-                <Link to={restoreLink(vm.id)}>
+                <Link to={restoreLink(vm)}>
                   <RotateCcw className="h-4 w-4" />
                   {t("actions.restore")}
                 </Link>
@@ -239,7 +245,7 @@ export default function VmDetailPage() {
             )}
             {primaryJob ? (
               canStartJob && (
-                <Button onClick={onBackUpNow} disabled={isRunning}>
+                <Button onClick={onBackUpNow} disabled={isRunning || startingJobIds.includes(primaryJob.id)}>
                   <Play className="h-4 w-4" />
                   {isRunning ? t("actions.running") : t("actions.backUpNow")}
                 </Button>
@@ -247,7 +253,7 @@ export default function VmDetailPage() {
             ) : (
               canProtect && (
                 <Button asChild>
-                  <Link to={`/jobs/new/backup?vm=${vm.id}`}>
+                  <Link to={newBackupJobPath(vm)}>
                     <Shield className="h-4 w-4" />
                     {t("actions.protect")}
                   </Link>
@@ -363,7 +369,7 @@ export default function VmDetailPage() {
                   </p>
                   {canProtect && (
                     <Button size="sm" asChild>
-                      <Link to={`/jobs/new/backup?vm=${vm.id}`}>
+                      <Link to={newBackupJobPath(vm)}>
                         <Shield className="h-3.5 w-3.5" />
                         {t("actions.protect")}
                       </Link>
@@ -406,8 +412,8 @@ export default function VmDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Restore points */}
-          <Card>
+          {/* Restore points; nothing to say of them when they are not known */}
+          <Card hidden={vm.protection === "unknown"}>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <History className="h-4 w-4 text-muted-foreground" />
@@ -433,9 +439,9 @@ export default function VmDetailPage() {
                     {t("syntheticFull.action")}
                   </Button>
                 )}
-                {vm.protection !== "unprotected" && canRestore && (
+                {hasRestorablePoint && canRestore && (
                   <Button variant="ghost" size="sm" asChild>
-                    <Link to={restoreLink(vm.id)}>
+                    <Link to={restoreLink(vm)}>
                       {t("actions.restore")}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -470,7 +476,7 @@ export default function VmDetailPage() {
                     <RestorePointCalendar
                       points={points}
                       offlineRepoIds={offlineRepoIds}
-                      onRestore={(rp) => navigate(restoreLink(vm.id, rp.id))}
+                      onRestore={(rp) => navigate(restoreLink(vm, rp.id))}
                       onDelete={(rp) => setPointToDelete(rp)}
                     />
                   ) : (
@@ -484,7 +490,7 @@ export default function VmDetailPage() {
                             key={rp.id}
                             point={rp}
                             unavailable={offlineRepoIds.has(rp.repositoryId)}
-                            onRestore={() => navigate(restoreLink(vm.id, rp.id))}
+                            onRestore={() => navigate(restoreLink(vm, rp.id))}
                             onDelete={() => setPointToDelete(rp)}
                           />
                         ))}

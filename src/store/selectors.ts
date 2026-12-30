@@ -9,7 +9,9 @@ import type {
   VM,
 } from "@/types";
 import type { World } from "@/mock/seed";
+import type { WorldList, WorldState } from "@/store/world.types";
 import { instantAt, displayTimeZone, wallTime } from "@/lib/time";
+import { hasOutcome } from "@/lib/status";
 import { storageTotals } from "@/lib/storageTotals";
 
 const DAY = 86_400_000;
@@ -41,11 +43,19 @@ function buildActivityTimeline(sessions: Session[], days = 14): ActivityPoint[] 
   return buckets;
 }
 
+/** Whether these lists have been read: only then is something that is not in
+ *  them not there. Until then a page goes on loading. */
+export const hasRead =
+  (...lists: WorldList[]) =>
+  (s: Pick<WorldState, "ready" | "failedReads">): boolean =>
+    s.ready && !s.failedReads.some((read) => read.neverRead && lists.includes(read.list));
+
 export function countByProtection(vms: VM[]): Record<ProtectionStatus, number> {
   return {
     protected: vms.filter((v) => v.protection === "protected").length,
     warning: vms.filter((v) => v.protection === "warning").length,
     unprotected: vms.filter((v) => v.protection === "unprotected").length,
+    unknown: vms.filter((v) => v.protection === "unknown").length,
   };
 }
 
@@ -70,9 +80,7 @@ export function computeDashboardSummary(world: World): DashboardSummary {
   // it stays out of the rate (ABR-543).
   const last24h = sessions.filter(
     (s) =>
-      s.status !== "running" &&
-      s.status !== "queued" &&
-      s.status !== "stopped" &&
+      hasOutcome(s.status) &&
       Date.now() - new Date(s.finishedAt ?? s.startedAt).getTime() < DAY,
   );
   const success24h = last24h.filter((s) => s.status === "success").length;
@@ -86,7 +94,7 @@ export function computeDashboardSummary(world: World): DashboardSummary {
     protectedVms: counts.protected,
     warningVms: counts.warning,
     unprotectedVms: counts.unprotected,
-    protectionCoverage: totalVms ? (counts.protected / totalVms) * 100 : 0,
+    protectionCoverage: counts.unknown > 0 ? null : totalVms ? (counts.protected / totalVms) * 100 : 0,
     // No sessions in the window means there is nothing to measure — null (not
     // a vacuous 100%), so the KPI renders "—" instead of a false-green rate.
     successRate24h: last24h.length ? (success24h / last24h.length) * 100 : null,

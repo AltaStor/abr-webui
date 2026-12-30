@@ -3,6 +3,7 @@
 
 import type { BackupJob, RestorePoint, RestorePointType, VM } from "@/types";
 import i18n from "@/i18n";
+import { findVm } from "@/lib/vm-ref";
 
 /** The demo world has no real orchestrator-issued chain id, so it synthesizes
  *  one from the same (job, VM, repository) triple the appliance keys a backup
@@ -105,8 +106,13 @@ export function segmentChainPoints(chainPoints: RestorePoint[]): RestorePointSeg
  *  Backups tab's tree rows share. Deletion lives at this level — every chain
  *  behind this VM's points for this job — never on a single point. */
 export interface RestorePointJobVmGroup {
+  /** Tells the VMs of a job apart: their environment and ID. */
+  key: string;
   /** The protected VM's id. */
   vmId: string;
+  /** The environment the VM is in, or was; null for an imported point that
+   *  does not say. */
+  environmentId: string | null;
   /** Resolved display name; falls back to the point's stored name when the VM
    *  itself has since been removed (points outlive their source). */
   name: string;
@@ -216,7 +222,6 @@ export function groupRestorePointsByJob(
   points: RestorePoint[],
   world: { vms: VM[]; jobs: BackupJob[] },
 ): RestorePointJobGroup[] {
-  const vmById = new Map(world.vms.map((v) => [v.id, v]));
   const jobById = new Map(world.jobs.map((j) => [j.id, j]));
   const byJob = new Map<string, RestorePoint[]>();
   for (const p of points) {
@@ -228,18 +233,22 @@ export function groupRestorePointsByJob(
     .map(([jobId, jobPoints]) => {
       const byVm = new Map<string, RestorePoint[]>();
       for (const p of jobPoints) {
-        const arr = byVm.get(p.vmId) ?? [];
+        const key = `${p.environmentId ?? ""}/${p.vmId}`;
+        const arr = byVm.get(key) ?? [];
         arr.push(p);
-        byVm.set(p.vmId, arr);
+        byVm.set(key, arr);
       }
       const vms = [...byVm.entries()]
-        .map(([vmId, vmPoints]) => {
+        .map(([key, vmPoints]) => {
           const sorted = [...vmPoints].sort(
             (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
           );
-          const vm = vmById.get(vmId);
+          const { vmId, environmentId } = sorted[0];
+          const vm = findVm(world.vms, vmId, environmentId);
           return {
+            key,
             vmId,
+            environmentId: environmentId ?? null,
             name: vm?.name ?? sorted[0].vmName,
             removed: vm === undefined,
             points: sorted,

@@ -10,6 +10,7 @@
  */
 import i18n from "@/i18n";
 import { currentZoneName, instantAt, wallTime } from "@/lib/time";
+import { findVm, isPointOf, jobNamesVm, type VmRef } from "@/lib/vm-ref";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -237,6 +238,21 @@ export function copyJobVmIds(job: BackupJob, world: CopyWorld): string[] {
   return copySourceVms(copySourcesOf(job.copy), world, job.id).map((vm) => vm.id);
 }
 
+/**
+ * Whether a job covers this VM: a backup job by naming it in its environment,
+ * a copy job by copying the backups its sources made of it. A copy job picks
+ * its VMs by ID alone, as the server does.
+ */
+export function jobCoversVm(job: BackupJob, vm: VmRef, world: CopyWorld): boolean {
+  if (!job.copy) return jobNamesVm(job, vm);
+  if (job.vmIds.length && !job.vmIds.includes(vm.id)) return false;
+  const sources = copySourcesOf(job.copy);
+  return (
+    world.jobs.some((j) => sources.jobIds.includes(j.id) && j.id !== job.id && !j.copy && jobNamesVm(j, vm)) ||
+    copySourcePoints(sources, world.restorePoints, job.id).some((p) => isPointOf(p, vm))
+  );
+}
+
 /** Whether the sources hold encrypted restore points of the VMs copied
  *  (`_encrypted_sources`): a copy of them must be encrypted with a key of the
  *  copy job's own. */
@@ -263,11 +279,12 @@ export function copySourcesOnPlatform(
   copyJobId?: string,
 ): boolean {
   const onPlatform = new Set(world.environments.filter((e) => e.hypervisor === platform).map((e) => e.id));
-  const vmEnv = new Map(world.vms.map((v) => [v.id, v.environmentId]));
-  const isOnPlatform = (vmId: string) => onPlatform.has(vmEnv.get(vmId) ?? "");
-  if (world.jobs.some((j) => sources.jobIds.includes(j.id) && j.vmIds.some(isOnPlatform))) return true;
+  const isOnPlatform = (vmId: string, environmentId: string | null | undefined) =>
+    onPlatform.has(environmentId ?? findVm(world.vms, vmId)?.environmentId ?? "");
+  if (world.jobs.some((j) => sources.jobIds.includes(j.id) && j.vmIds.some((id) => isOnPlatform(id, j.environmentId))))
+    return true;
   const wanted = new Set(vmIds);
   return copySourcePoints(sources, world.restorePoints, copyJobId).some(
-    (p) => (!wanted.size || wanted.has(p.vmId)) && isOnPlatform(p.vmId),
+    (p) => (!wanted.size || wanted.has(p.vmId)) && isOnPlatform(p.vmId, p.environmentId),
   );
 }

@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, utcTitle } from "@/lib/time";
-import { confirmSystemClock, getSystemClock, inBackground } from "@/services/api.http";
+import { laterWhenShown } from "@/lib/laterWhenShown";
+import { confirmSystemClock, getSystemClock } from "@/services/api.http";
 import { readableApplianceText } from "@/lib/applianceText";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
@@ -46,7 +47,7 @@ export function ClockJumpBanner() {
   const live = mode === "live" && ready && canRead;
 
   const refresh = useCallback(() => {
-    inBackground(getSystemClock)
+    getSystemClock({ background: true })
       .then(setStatus)
       .catch(() => undefined);
   }, []);
@@ -56,9 +57,13 @@ export function ClockJumpBanner() {
       setStatus(null);
       return;
     }
-    refresh();
-    const id = window.setInterval(refresh, POLL_MS);
-    return () => window.clearInterval(id);
+    let cancel = () => {};
+    const poll = () => {
+      refresh();
+      cancel = laterWhenShown(POLL_MS, poll);
+    };
+    poll();
+    return () => cancel();
   }, [live, refresh]);
 
   if (!live || !status?.blocked) return null;

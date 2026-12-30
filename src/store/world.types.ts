@@ -3,13 +3,14 @@
 
 /**
  * Shared contract between the two world drivers:
- *  - "live": the console is a client of the AltaStor appliance (server/ on :4980)
- *    — hydrated over REST, kept fresh over SSE, mutations are API calls.
+ *  - "live": the console is a client of a backup server — filled by a poll over
+ *    REST, mutations are API calls.
  *  - "sim": the original in-browser demo world — seeded data + a 1.2 s tick.
  *
  * Components only ever see `WorldState`; they cannot tell the drivers apart.
  * Every mutation is async in the contract (the sim driver resolves instantly).
  */
+import type { ReadOptions } from "@/services/api.http";
 import type {
   HistoryLimitsPatch,
   HistorySettings,
@@ -38,6 +39,7 @@ import type {
   FullBackupSchedule,
   Host,
   ImmutabilityEffect,
+  JobHistory,
   JobOptions,
   LogLine,
   MetricSnapshot,
@@ -73,15 +75,36 @@ import type {
 
 export type WorldMode = "live" | "sim";
 
+/** What the live driver reads from the server: "inventory" is the hosts and
+ *  VMs, "backups" their restore points. */
+export type WorldList =
+  | "environments"
+  | "inventory"
+  | "backups"
+  | "jobs"
+  | "sessions"
+  | "alerts"
+  | "repositories";
+
+/** A list the server could not give the last time it was asked. The console
+ *  goes on asking, and shows what it had before. */
+export interface FailedRead {
+  list: WorldList;
+  /** The server's reason; null: it gave no answer. */
+  message: string | null;
+  /** There is nothing from before: the list was never read. */
+  neverRead: boolean;
+}
+
 export interface WorldData {
   environments: Environment[];
   hosts: Host[];
   vms: VM[];
   jobs: BackupJob[];
-  /** The slice of run history the console currently holds. Hydrate loads only
-   *  the newest page (see api.http SESSION_PAGE_SIZE); `loadOlderSessions`
-   *  extends it on demand. Screens that summarise "all runs" are summarising
-   *  this. */
+  /** The sessions the console holds: the newest page (see api.http
+   *  SESSION_PAGE_SIZE), those of the runs still going, and what
+   *  `loadOlderSessions` added. Screens that summarise "all runs" are
+   *  summarising this; a job's page reads its own (`readJobHistory`). */
   sessions: Session[];
   /** How many sessions the appliance has in total, from the page envelope —
    *  so a screen can say what it is *not* showing. */
@@ -263,6 +286,8 @@ export interface CreateJobInput {
   type: VmJobType;
   description?: string;
   vmIds: string[];
+  /** Backup jobs: the environment the VMs are in. */
+  environmentId?: string | null;
   scopeSummary: string;
   repositoryId: string;
   schedule: Schedule;
@@ -288,6 +313,14 @@ export type JobPatch = Partial<Omit<BackupJob, "replication" | "type" | "configB
   type?: VmJobType;
   replication?: ReplicationInput;
 };
+
+/** What came of starting a job. */
+export interface RunOutcome {
+  /** Null when the job did not start. */
+  sessionId: string | null;
+  /** Why not, in the server's words; null when it gave no reason. */
+  message: string | null;
+}
 
 /** What deleting a job did beyond removing it. */
 export interface JobDeleteOutcome {
@@ -338,14 +371,14 @@ export interface RestoreInput {
 
 export interface WorldState extends WorldData {
   liveLogs: Record<string, LogLine[]>;
-  /** Bumped on structural changes — Providers turns it into query invalidation. */
+  /** Counts the changes of the lists: the dashboard is computed again after each. */
   revision: number;
-  /** Bumped on high-frequency progress updates (no invalidation). */
-  tickCount: number;
 
   mode: WorldMode;
-  /** Live: appliance reachable (SSE open). Sim: always true. */
+  /** The server answered the last time it was asked. The demo world: always. */
   connected: boolean;
+  /** The server was asked and did not answer; false until it was asked. */
+  unanswered: boolean;
   /** First data load finished (sim: immediately on start), but for the
    *  repositories: see `repositoriesReady`. */
   ready: boolean;
@@ -354,18 +387,29 @@ export interface WorldState extends WorldData {
    *  respond holds their list for many seconds. Until then an empty
    *  `repositories` says nothing about what the appliance has. */
   repositoriesReady: boolean;
+  /** What could not be read, for the banner over the pages. A page whose list
+   *  was never read goes on loading (see `hasRead`). */
+  failedReads: readonly FailedRead[];
   /** Set when the appliance speaks an incompatible major API version — the
    *  console can't safely talk to it at all (not a reachability problem, a
-   *  reload/upgrade problem), so this is surfaced as a standing banner
-   *  instead of the demo-world fallback. Cleared by the next activation. */
+   *  reload/upgrade problem), so this is surfaced as a standing banner. */
   apiVersionError: string | null;
 
-  runJob(jobId: string, triggeredBy?: Session["triggeredBy"], forceFull?: boolean): Promise<string | null>;
+  /** Jobs whose start the server has not answered yet: they cannot be started
+   *  again until it has. */
+  startingJobIds: readonly string[];
+
+  runJob(jobId: string, triggeredBy?: Session["triggeredBy"], forceFull?: boolean): Promise<RunOutcome>;
   /** Ask the appliance to stop one in-flight run. Resolves false when the
    *  request didn't reach it — the run keeps going and the caller says so. */
   stopSession(sessionId: string): Promise<boolean>;
+  /** Keeps `liveLogs` of a run up to date while its log is on the screen;
+   *  the answer ends that. */
+  watchLog(sessionId: string): () => void;
   createJob(input: CreateJobInput): Promise<BackupJob>;
-  updateJob(jobId: string, patch: JobPatch): Promise<void>;
+  /** Saves what of `patch` differs from `opened`, the job as the form showed
+   *  it (by default, as it is now). */
+  updateJob(jobId: string, patch: JobPatch, opened?: BackupJob): Promise<void>;
   /** A job that stores the appliance's configuration in repositories
    *  (ABR-786). Both reject as the appliance does. */
   createConfigBackupJob(input: ConfigBackupJobInput): Promise<BackupJob>;
@@ -398,6 +442,9 @@ export interface WorldState extends WorldData {
   /** Fetch the next (older) page of run history and add it to `sessions`.
    *  A no-op when nothing older remains or a load is already running. */
   loadOlderSessions(): Promise<void>;
+  /** The newest runs of a job, each with all of its sessions, however far back
+   *  `sessions` goes. */
+  readJobHistory(jobId: string): Promise<JobHistory>;
   /** The days the recycle bin keeps a deleted backup, 0 while it is off. */
   getRecycleBinDays(): Promise<number>;
   /** Settings → History (ABR-702): how long sessions and audit records are
@@ -447,7 +494,7 @@ export interface WorldState extends WorldData {
    *  still refuses, and sessions the catalog does not know. Never rejects. */
   rescanRepository(id: string): Promise<RepositoryScanResult>;
   /* ----- configuration backups in a repository (ABR-786); never reject ----- */
-  listConfigBackups(repositoryId: string): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
+  listConfigBackups(repositoryId: string, read?: ReadOptions): Promise<ConfigBackupOutcome<RepositoryConfigBackups>>;
   /** Export the configuration into a repository now. */
   storeConfigBackup(repositoryId: string, password: string): Promise<ConfigBackupOutcome<StoredConfigBackup>>;
   /** Import a repository's configuration backup over this appliance's records:
@@ -459,7 +506,10 @@ export interface WorldState extends WorldData {
   ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
   /* ------------- inventory backups (ABR-813); never reject ------------- */
   /** The inventory backups of an inventory, or in a repository. */
-  listInventoryBackups(filter: { inventoryId?: string; repositoryId?: string }): Promise<ConfigBackupOutcome<InventoryBackupList>>;
+  listInventoryBackups(
+    filter: { inventoryId?: string; repositoryId?: string },
+    read?: ReadOptions,
+  ): Promise<ConfigBackupOutcome<InventoryBackupList>>;
   /* Each opens the backup. Without a password the appliance tries those of its
    * own jobs; it answers code password_required or wrong_password when it needs one. */
   verifyInventoryBackup(ref: InventoryBackupRef, password: string | null): Promise<ConfigBackupOutcome<InventoryBackupCheck>>;
@@ -517,6 +567,7 @@ export type WorldActions = Pick<
   WorldState,
   | "runJob"
   | "stopSession"
+  | "watchLog"
   | "createJob"
   | "updateJob"
   | "createConfigBackupJob"
@@ -534,6 +585,7 @@ export type WorldActions = Pick<
   | "deleteEnvironment"
   | "rescanEnvironment"
   | "loadOlderSessions"
+  | "readJobHistory"
   | "getRecycleBinDays"
   | "getHistorySettings"
   | "updateHistorySettings"
@@ -582,7 +634,8 @@ export interface WorldHandle {
 export interface WorldDriver {
   readonly mode: WorldMode;
   readonly actions: WorldActions;
-  /** Begin feeding the store. Live rejects when the appliance is unreachable. */
+  /** Begin feeding the store. Resolves when the first data is there, or could
+   *  not be read; never rejects. */
   start(): Promise<void>;
   stop(): void;
 }

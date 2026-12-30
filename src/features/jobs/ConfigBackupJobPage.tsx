@@ -23,13 +23,14 @@ import { displayTimeZone, formatDateTime, isDisplayZone } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, ConfigBackupJobInput, FullBackupSchedule, Repository } from "@/types";
 import { ToggleRow, WizardSkeleton } from "./components/FormBits";
 import { ScheduleWhenFields, fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./components/FullScheduleFields";
 import { SummaryRow } from "./components/JobSummaryPanel";
-import { fullScheduleLabel, uniqueJobName } from "./lib";
+import { fullScheduleLabel, runRefusedReason, uniqueJobName } from "./lib";
 
 /** Plain ASCII in every language: the appliance refuses accents in a name. */
 const DEFAULT_NAME = "Configuration backup";
@@ -48,7 +49,7 @@ type Frequency = FullBackupSchedule["frequency"];
 export default function ConfigBackupJobPage() {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs"));
   const existing = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const canExport = useCan("system.export");
   const canEdit = useCan("job.edit");
@@ -171,11 +172,12 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
         return;
       }
       const job = await createConfigBackupJob(input);
-      const started = runNow ? await runJob(job.id) : null;
-      toast.success(t(started ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
+      const run = runNow ? await runJob(job.id) : null;
+      toast.success(t(run?.sessionId ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
         description: `${job.scopeSummary} · ${schedule ? fullScheduleLabel(schedule) : t("schedule.manual")}`,
       });
-      if (runNow && !started) toast.error(t("toast.runRefused", { name: job.name }), { description: t("toast.runRefusedDesc") });
+      if (run && !run.sessionId)
+        toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
       navigate(`/jobs/${job.id}`);
     } catch (err) {
       toast.error(t("create.toast.rejected"), { description: apiErrorMessage(err) ?? t("create.toast.rejectedDesc") });

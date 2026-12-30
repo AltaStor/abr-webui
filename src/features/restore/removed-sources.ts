@@ -8,11 +8,12 @@
  * context lists those), so the wizard offers them too, to a new location only:
  * there is nothing left to restore over.
  */
+import { findVm, isPointOf, vmKey, type VmRef } from "@/lib/vm-ref";
 import type { Environment, Hypervisor, RestorePoint, VM } from "@/types";
 
 /** A wizard VM stands for a removed source: it is not in the inventory. */
-export function isRemovedSource(vm: Pick<VM, "id">, vms: readonly VM[]): boolean {
-  return !vms.some((v) => v.id === vm.id);
+export function isRemovedSource(vm: VmRef, vms: readonly VM[]): boolean {
+  return !findVm(vms, vm.id, vm.environmentId);
 }
 
 /**
@@ -22,16 +23,19 @@ export function isRemovedSource(vm: Pick<VM, "id">, vms: readonly VM[]): boolean
  * VM's own.
  */
 export function removedSourceVms(vms: readonly VM[], points: readonly RestorePoint[]): VM[] {
-  const live = new Set(vms.map((v) => v.id));
-  const byVm = new Map<string, RestorePoint[]>();
+  const live = new Set(vms.flatMap((v) => [vmKey(v), v.id]));
+  const removed = new Map<string, RestorePoint[]>();
   for (const point of points) {
-    if (!point.vmId || live.has(point.vmId)) continue;
-    const list = byVm.get(point.vmId) ?? [];
+    if (!point.vmId) continue;
+    const key = point.environmentId ? vmKey({ id: point.vmId, environmentId: point.environmentId }) : point.vmId;
+    if (live.has(key)) continue;
+    const list = removed.get(key) ?? [];
     list.push(point);
-    byVm.set(point.vmId, list);
+    removed.set(key, list);
   }
-  return [...byVm.entries()].map(([vmId, list]) => {
+  return [...removed.values()].map((list) => {
     const newest = list.reduce((a, b) => (new Date(b.createdAt) > new Date(a.createdAt) ? b : a));
+    const vmId = newest.vmId;
     return {
       id: vmId,
       name: newest.vmName || vmId,
@@ -63,7 +67,7 @@ export function removedSourceEnvironmentName(
   const own = environments.find((e) => e.id === vm.environmentId);
   if (own) return own.name;
   const newest = points
-    .filter((p) => p.vmId === vm.id)
+    .filter((p) => isPointOf(p, vm))
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
   return newest?.environmentName ?? null;
 }

@@ -16,9 +16,11 @@ import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
 import { compressionRatioLabel, isRestorable, pointTypeTooltip } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
+import { isPointOf } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import i18n from "@/i18n";
 import type { RestorePoint, VM } from "@/types";
@@ -43,6 +45,7 @@ function dayLabel(iso: string): string {
 /** Step 2 — timeline picker of the chosen VM's restore points, grouped by day. */
 export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepProps) {
   const { t } = useTranslation("restore");
+  useMinute();
   const { ref: listRef, maxHeight } = useListMaxHeight<HTMLDivElement>();
   const allPoints = useWorldStore((s) => s.restorePoints);
   const repositories = useWorldStore((s) => s.repositories);
@@ -56,9 +59,9 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
   const points = useMemo(
     () =>
       allPoints
-        .filter((p) => p.vmId === vm.id)
+        .filter((p) => isPointOf(p, vm))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-    [allPoints, vm.id],
+    [allPoints, vm],
   );
 
   const groups = useMemo(() => {

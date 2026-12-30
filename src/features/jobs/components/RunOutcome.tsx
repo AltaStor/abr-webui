@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, MinusCircle, XCircle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
-import type { JobLastRun, JobRunResult, Session } from "@/types";
+import type { JobLastRun, JobRunResult } from "@/types";
 import { countOf } from "@/lib/count";
 
 type RunProblem = Extract<JobRunResult, "failed" | "stopped" | "warning">;
@@ -68,7 +68,7 @@ export function LastRunProblems({ run }: { run?: JobLastRun | null }) {
         <p className={cn("font-medium", severe ? "text-danger-text" : "text-warning-text")}>
           {t("runResult.title", { summary })}
         </p>
-        <ul className="space-y-1">
+        <ul className="max-h-40 space-y-1 overflow-y-auto">
           {problems.map((vm) => (
             <li key={vm.vmId ?? vm.vmName} className="break-words">
               <span className="font-medium">{vm.vmName}</span>
@@ -92,34 +92,4 @@ export function LastRunProblems({ run }: { run?: JobLastRun | null }) {
       </div>
     </div>
   );
-}
-
-
-/** The last run as one session for the Overview card: all of its VMs, the run's
- *  own result, and its sessions' bytes added up. Null while it is still going or
- *  when its sessions are not loaded. */
-export function lastRunAsSession(run: JobLastRun | null | undefined, sessions: Session[]): Session | null {
-  if (!run || run.result === "running") return null;
-  const ids = new Set(run.vms.flatMap((vm) => vm.sessionIds));
-  const mine = sessions.filter((session) => ids.has(session.id));
-  if (!mine.length) return null;
-  const time = (value: string | null) => (value ? new Date(value).getTime() : 0);
-  const started = Math.min(...mine.map((session) => time(session.startedAt)));
-  const finished = Math.max(...mine.map((session) => time(session.finishedAt)));
-  const newest = mine.reduce((a, b) => (time(b.finishedAt) > time(a.finishedAt) ? b : a));
-  const durationSec = finished > started ? Math.round((finished - started) / 1000) : newest.durationSec;
-  const transferredGB = mine.reduce((sum, session) => sum + session.transferredGB, 0);
-  const problem = run.vms.find((vm) => PROBLEMS.includes(vm.result as RunProblem) && vm.message);
-  return {
-    ...newest,
-    status: run.result,
-    vmCount: run.vmCount,
-    startedAt: new Date(started).toISOString(),
-    finishedAt: finished ? new Date(finished).toISOString() : newest.finishedAt,
-    durationSec,
-    processedGB: mine.reduce((sum, session) => sum + session.processedGB, 0),
-    transferredGB,
-    throughputMBps: durationSec ? (transferredGB * 1024) / durationSec : 0,
-    message: problem ? `${problem.vmName}: ${problem.message}` : undefined,
-  };
 }

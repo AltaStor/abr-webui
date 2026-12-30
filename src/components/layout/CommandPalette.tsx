@@ -25,11 +25,12 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { StatusPill } from "@/components/StatusPill";
 import { SESSION_META } from "@/lib/status";
+import { runRefusedReason } from "@/features/jobs/lib";
 import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
 import { useCan, useCanAny } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
-import { switchWorldMode } from "@/lib/worldMode";
+import { vmPath } from "@/lib/vm-ref";
 import { findVms, matchesSearch, vmSearchText } from "@/lib/vm-search";
 import { toast } from "@/components/ui/sonner";
 import { LANGUAGES } from "@/i18n/languages";
@@ -45,7 +46,6 @@ export function CommandPalette() {
   const jobs = useWorldStore((s) => s.jobs);
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
-  const mode = useWorldStore((s) => s.mode);
   const canCreateJob = useCan("job.create");
   const canStartJob = useCan("job.start");
   const canSeeJobs = useCanAny("job.view", "backup.view");
@@ -103,36 +103,19 @@ export function CommandPalette() {
 
   const onRun = async (jobId: string, name: string) => {
     setCommandOpen(false);
-    const id = await runJob(jobId);
-    if (id) {
+    const run = await runJob(jobId);
+    if (run.sessionId) {
       toast.success(t("cmdPalette.started", { name }), { description: t("cmdPalette.startedDescription") });
       navigate("/activity");
       return;
     }
-    // `runJob` only ever answers "a session id, or nothing" — the reason lives
-    // in the job's own state, which is exactly how the Jobs page tells the two
-    // refusals apart. Anything else (a 404, a dead network) is neither, and
-    // saying so is more honest than guessing at one of the two.
     const job = jobs.find((j) => j.id === jobId);
-    if (job?.state === "disabled") {
-      toast.info(t("cmdPalette.jobDisabled", { name }), { description: t("cmdPalette.jobDisabledDescription") });
-    } else if (job?.state === "running") {
-      toast.info(t("cmdPalette.alreadyRunning", { name }), {
-        description: t("cmdPalette.alreadyRunningDescription"),
-      });
-    } else {
-      toast.error(t("cmdPalette.runRefused", { name }), { description: t("cmdPalette.runRefusedDescription") });
-    }
+    toast.error(t("jobs:toast.runRefused", { name }), { description: job && runRefusedReason(job, run) });
   };
 
   const onPickLanguage = (code: Language) => {
     setCommandOpen(false);
     setLanguage({ language: code });
-  };
-
-  const onSwitchWorld = async () => {
-    setCommandOpen(false);
-    await switchWorldMode();
   };
 
   return (
@@ -186,12 +169,6 @@ export function CommandPalette() {
                 icon={theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 label={theme === "dark" ? t("cmdPalette.switchToLight") : t("cmdPalette.switchToDark")}
               />
-              <Item
-                value={`${mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")} world mode demo simulation live server appliance`}
-                onSelect={() => void onSwitchWorld()}
-                icon={mode === "sim" ? <Server className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                label={mode === "sim" ? t("cmdPalette.connectLive") : t("cmdPalette.switchDemo")}
-              />
             </Command.Group>
 
             <Command.Group heading={t("cmdPalette.group.language")}>
@@ -230,7 +207,7 @@ export function CommandPalette() {
                 ))}
             </Command.Group>
 
-            <VmGroup vms={vms} onPick={(vm) => go(`/inventory/${vm.id}`)} />
+            <VmGroup vms={vms} onPick={(vm) => go(vmPath(vm))} />
           </Command.List>
         </PaletteMenu>
       </DialogContent>

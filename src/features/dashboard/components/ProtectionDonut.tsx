@@ -28,7 +28,7 @@ interface Props {
 }
 
 interface ProtectionDatum {
-  key: ProtectionStatus;
+  key: KnownStatus;
   name: string;
   value: number;
   percent: number;
@@ -39,7 +39,9 @@ type ProtectionSectorProps = SectorProps & {
   payload?: ProtectionDatum;
 };
 
-const STATUS_ORDER: ProtectionStatus[] = [
+type KnownStatus = Exclude<ProtectionStatus, "unknown">;
+
+const STATUS_ORDER: KnownStatus[] = [
   "protected",
   "warning",
   "unprotected",
@@ -53,7 +55,8 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
   const [focusedStatus, setFocusedStatus] = useState<ProtectionStatus | null>(null);
   const activeStatus = focusedStatus ?? hoveredStatus;
   const total = summary.totalVms;
-  const counts: Record<ProtectionStatus, number> = {
+  const coverage = summary.protectionCoverage ?? 0;
+  const counts: Record<KnownStatus, number> = {
     protected: summary.protectedVms,
     warning: summary.warningVms,
     unprotected: summary.unprotectedVms,
@@ -72,7 +75,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
   const chartLabel = total === 0
     ? `${t("dashboard:donut.title")}: ${t("inventory:empty.vmsTitle")}.`
     : t("dashboard:donut.ariaLabel", {
-        coverage: Math.round(summary.protectionCoverage),
+        coverage: Math.round(coverage),
         total,
         vms: countOf("vm", total),
         warning: summary.warningVms,
@@ -119,6 +122,10 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
       </CardHeader>
 
       <CardContent className="flex min-h-0 flex-1 flex-col pt-2">
+        {summary.protectionCoverage === null ? (
+          <p className="py-4 text-sm text-muted-foreground">{t("dashboard:donut.unknown")}</p>
+        ) : (
+        <>
         <div
           className="relative mx-auto h-[184px] w-full shrink-0"
           role="img"
@@ -196,11 +203,11 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
                 </span>
               ) : reduceMotion ? (
                 <span className="nums font-display text-[2rem] font-semibold leading-none tracking-tight">
-                  {Math.round(summary.protectionCoverage)}%
+                  {Math.round(coverage)}%
                 </span>
               ) : (
                 <CountUp
-                  value={summary.protectionCoverage}
+                  value={coverage}
                   format={(value) => `${Math.round(value)}%`}
                   className="nums font-display text-[2rem] font-semibold leading-none tracking-tight"
                 />
@@ -297,6 +304,8 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
             );
           })}
         </div>
+        </>
+        )}
       </CardContent>
     </Card>
   );

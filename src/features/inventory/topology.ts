@@ -6,6 +6,7 @@ import { pveComponentVersion } from "@/lib/proxmoxVm";
 import i18n from "@/i18n";
 import { PLATFORM_META } from "@/lib/platform";
 import { clusterOf } from "@/lib/cluster";
+import { vmKey } from "@/lib/vm-ref";
 
 export type NodeKind = "datacenter" | "cluster" | "host" | "vm";
 
@@ -166,9 +167,9 @@ export function buildTree(environments: Environment[], hosts: Host[], vms: VM[])
 
 /** VM ids under a node (its whole subtree) — the scope for the VM list when a
  *  tree node is selected in the estate navigator. */
-export function collectVmIds(node: TreeNode, acc: string[] = []): string[] {
-  if (node.kind === "vm" && node.vm) acc.push(node.vm.id);
-  for (const c of node.children) collectVmIds(c, acc);
+export function collectVmKeys(node: TreeNode, acc: string[] = []): string[] {
+  if (node.kind === "vm" && node.vm) acc.push(vmKey(node.vm));
+  for (const c of node.children) collectVmKeys(c, acc);
   return acc;
 }
 

@@ -40,7 +40,8 @@
     "recoverServer": "Server wiederherstellen",
     "exportDisk": "Festplatte exportieren",
     "restoreDisk": "Festplatte wiederherstellen",
-    "startRestore": "Wiederherstellung starten"
+    "startRestore": "Wiederherstellung starten",
+    "starting": "Wird gestartet …"
   },
   "toast": {
     "downloading_one": "{{count}} Datei wird heruntergeladen",
@@ -364,7 +365,11 @@
     "keepMacUnavailable": "Dieser Wiederherstellungspunkt kann seine MAC-Adressen nicht beibehalten.",
     "keepMacRunning": "{{vm}} läuft noch. Ist sie im selben Netzwerk, stören die beiden VMs gegenseitig ihre Verbindungen.",
     "macFromInventory": "Aktuelle Adresse der VM, nicht in der Sicherung aufgezeichnet",
-    "macFromPoint": "In der Sicherung aufgezeichnet"
+    "macFromPoint": "In der Sicherung aufgezeichnet",
+    "placementFailed": {
+      "title": "Die Hosts, Datenspeicher und Netzwerke für die Wiederherstellung konnten nicht gelesen werden",
+      "noAnswer": "Der Backup-Server hat nicht geantwortet."
+    }
   },
   "bareMetal": {
     "subtitle": "Dies ist ein vollständiges Server-Image — es kommt als Ganzes zurück. Sie bestätigen, bevor etwas ausgeführt wird.",

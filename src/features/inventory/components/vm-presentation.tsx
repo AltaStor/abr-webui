@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { CircleDot, Moon, Power, type LucideIcon } from "@/lib/icons";
+import { CircleDot, HelpCircle, Moon, Pause, Power, type LucideIcon } from "@/lib/icons";
 import type { OsFamily, PowerState } from "@/types";
 import type { Tone } from "@/lib/status";
 import i18n from "@/i18n";
@@ -15,6 +15,8 @@ export const POWER_META: Record<
   running: { get label() { return i18n.t("inventory:power.running"); }, tone: "success", dot: "bg-success", icon: CircleDot },
   stopped: { get label() { return i18n.t("inventory:power.stopped"); }, tone: "muted", dot: "bg-muted-foreground/50", icon: Power },
   suspended: { get label() { return i18n.t("inventory:power.suspended"); }, tone: "warning", dot: "bg-warning", icon: Moon },
+  paused: { get label() { return i18n.t("inventory:power.paused"); }, tone: "warning", dot: "bg-warning", icon: Pause },
+  unknown: { get label() { return i18n.t("common:generic.unknown"); }, tone: "muted", dot: "border border-muted-foreground/60 bg-card", icon: HelpCircle },
 };
 
 /** Short OS-family label. "unknown" covers a guest whose OS we can't read yet

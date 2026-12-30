@@ -8,6 +8,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { Metric } from "@/components/Metric";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { PROTECTION_META, toneChip, toneFg } from "@/lib/status";
 import type { VM } from "@/types";
 import { utcTitle } from "@/lib/time";
@@ -23,12 +24,15 @@ export function ProtectionSummaryCard({
   unreachableCount?: number;
 }) {
   const { t } = useTranslation("inventory");
+  useMinute();
   const meta = PROTECTION_META[vm.protection];
   const Icon = meta.icon;
 
   const noneRestorable = vm.protection === "unprotected" && vm.restorePointCount > 0;
-  const headline =
-    vm.protection === "protected"
+  const unknown = vm.protection === "unknown";
+  const headline = unknown
+    ? t("summary.headlineUnknown")
+    : vm.protection === "protected"
       ? t("summary.headlineProtected", { noun: t("summary.nounVm") })
       : vm.protection === "warning"
         ? t("summary.headlineWarning")
@@ -36,8 +40,9 @@ export function ProtectionSummaryCard({
             noun: t("summary.nounVm"),
           });
 
-  const subline =
-    unreachableCount > 0
+  const subline = unknown
+    ? t("summary.sublineUnknown")
+    : unreachableCount > 0
       ? t("summary.sublineUnreachable", { count: unreachableCount })
       : vm.protection === "protected"
         ? t("summary.sublineHealthy")
@@ -66,6 +71,7 @@ export function ProtectionSummaryCard({
           </div>
         </div>
 
+        {!unknown && (
         <div className="mt-4 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Metric
             label={t("summary.lastBackup")}
@@ -82,6 +88,7 @@ export function ProtectionSummaryCard({
             surface="inset"
           />
         </div>
+        )}
       </CardContent>
     </Card>
   );

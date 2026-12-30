@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { useDateTimeFormat } from "@/lib/useDateTimeFormat";
 
 interface TimeStampProps {
@@ -47,6 +48,7 @@ export function TimeStamp({
   className,
 }: TimeStampProps) {
   const { formatDateTime, formatUtc } = useDateTimeFormat();
+  useMinute();
   const primary = size === "xs" ? "text-xs" : "text-sm";
 
   if (!value) {

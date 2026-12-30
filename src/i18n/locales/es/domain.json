@@ -2,7 +2,8 @@
   "protection": {
     "protected": "Protegido",
     "warning": "Fuera de RPO",
-    "unprotected": "No protegido"
+    "unprotected": "No protegido",
+    "unknown": "Desconocido"
   },
   "session": {
     "success": "Correcto",
@@ -10,7 +11,8 @@
     "failed": "Fallido",
     "stopped": "Detenido",
     "running": "En ejecución",
-    "queued": "En cola"
+    "queued": "En cola",
+    "unknown": "Desconocido"
   },
   "sourceType": {
     "vm": {
@@ -83,24 +85,6 @@
       "incremental": "Incremental — esta ejecución solo leyó los bloques que cambiaron desde la anterior. Una restauración también lee la completa anterior y las incrementales intermedias."
     },
     "selfContainedNote": "Cada punto es la VM completa tal como estaba entonces. Para restaurar uno incremental, AltaStor también lee la completa anterior y las incrementales intermedias."
-  },
-  "worldMode": {
-    "live": {
-      "title": "Conectado al servidor de copias en directo",
-      "description": "Ahora está viendo el backend real."
-    },
-    "sim": {
-      "title": "Cambiado a la simulación de demostración",
-      "description": "Datos de demostración autónomos — el servidor de copias no se ve afectado."
-    },
-    "error": {
-      "title": "No se pudo conectar con el servidor de copias",
-      "description": "Compruebe que el servidor de copias está encendido y es accesible en su red, y vuelva a intentarlo."
-    },
-    "unreachable": {
-      "title": "No se puede acceder al servidor de copias: se muestran datos de demostración",
-      "description": "Todo lo de abajo es un ejemplo autónomo, no sus sistemas. Compruebe que el servidor de copias está encendido y es accesible, y recargue. {{shortcut}} → «Conectar con el servidor de copias» para reintentar."
-    }
   },
   "consistency": {
     "quiesced": "En reposo",

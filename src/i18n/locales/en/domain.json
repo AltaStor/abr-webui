@@ -2,7 +2,8 @@
   "protection": {
     "protected": "Protected",
     "warning": "At risk",
-    "unprotected": "Unprotected"
+    "unprotected": "Unprotected",
+    "unknown": "Unknown"
   },
   "session": {
     "success": "Success",
@@ -10,7 +11,8 @@
     "failed": "Failed",
     "stopped": "Stopped",
     "running": "Running",
-    "queued": "Queued"
+    "queued": "Queued",
+    "unknown": "Unknown"
   },
   "sourceType": {
     "vm": {
@@ -83,24 +85,6 @@
       "incremental": "Incremental — this run only read the blocks that changed since the last one. A restore also reads the full before it and the incrementals between them."
     },
     "selfContainedNote": "Each point is the whole VM as it was then. To restore an incremental, AltaStor also reads the full before it and the incrementals between them."
-  },
-  "worldMode": {
-    "live": {
-      "title": "Connected to the live server",
-      "description": "You're looking at the real backend now."
-    },
-    "sim": {
-      "title": "Switched to the demo simulation",
-      "description": "Self-contained demo data — the backup server is untouched."
-    },
-    "error": {
-      "title": "Couldn’t reach the backup server",
-      "description": "Check the backup server is powered on and reachable on your network, then try again."
-    },
-    "unreachable": {
-      "title": "Can’t reach your backup server — showing demo data",
-      "description": "Everything below is a self-contained example, not your systems. Check the backup server is powered on and reachable, then reload. Press {{shortcut}} → “Connect to live server” to retry."
-    }
   },
   "consistency": {
     "quiesced": "Quiesced",

@@ -12,7 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/time";
-import { sourceJobProblem, sourcePoints, vmPlatformLookup } from "@/lib/replication";
+import { sourceJobProblem, sourcePoints, jobPlatformLookup } from "@/lib/replication";
+import { findVm } from "@/lib/vm-ref";
 import type { BackupJob, Environment, RestorePoint, VM } from "@/types";
 
 /** The select item for "no restore point picked": a select item can't be "". */
@@ -43,8 +44,7 @@ export function ReplicationSourcePicker({
   onChange: (jobId: string) => void;
 }) {
   const { t } = useTranslation("jobs");
-  const vmName = new Map(vms.map((v) => [v.id, v.name]));
-  const platformOf = vmPlatformLookup(vms, environments);
+  const platformOf = jobPlatformLookup(vms, environments);
   const rows = jobs
     .filter((j) => j.type === "backup")
     .map((job) => ({
@@ -61,7 +61,7 @@ export function ReplicationSourcePicker({
       {rows.map(({ job, problem, points }) => {
         const checked = job.id === value;
         const newest = points.at(-1);
-        const vm = job.vmIds.length === 1 ? (vmName.get(job.vmIds[0]) ?? newest?.vmName ?? job.vmIds[0]) : null;
+        const vm = job.vmIds.length === 1 ? (findVm(vms, job.vmIds[0], job.environmentId)?.name ?? newest?.vmName ?? job.vmIds[0]) : null;
         return (
           <li key={job.id}>
             <button

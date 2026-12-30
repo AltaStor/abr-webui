@@ -22,6 +22,7 @@ import { nextFullBackupRun } from "@/lib/schedule";
 import { displayTimeZone, formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, InventoryBackupJobInput } from "@/types";
@@ -29,7 +30,7 @@ import { FormCard, RepositoryOption, ScheduleFields } from "./ConfigBackupJobPag
 import { ToggleRow, WizardSkeleton } from "./components/FormBits";
 import { fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./components/FullScheduleFields";
 import { SummaryRow } from "./components/JobSummaryPanel";
-import { fullScheduleLabel, uniqueJobName } from "./lib";
+import { fullScheduleLabel, runRefusedReason, uniqueJobName } from "./lib";
 
 /** Plain ASCII in every language: the appliance refuses accents in a name. */
 const DEFAULT_NAME = "Cluster configuration";
@@ -47,7 +48,7 @@ type KeyChoice = "keep" | "new" | "stop";
 export default function InventoryBackupJobPage() {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "environments"));
   const existing = useWorldStore((s) => (jobId ? s.jobs.find((j) => j.id === jobId) : undefined));
   const canOpen = useCan("inventory_backup.open");
   const canCreate = useCan("job.create");
@@ -185,12 +186,13 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
       }
       const saved = await createJob({ ...input, inventoryId: form.inventoryId, recoveryKey: form.recoveryKey });
       const { job } = saved;
-      const started = runNow ? await runJob(job.id) : null;
-      toast.success(tJobs(started ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
+      const run = runNow ? await runJob(job.id) : null;
+      toast.success(tJobs(run?.sessionId ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
         description: `${job.scopeSummary} · ${schedule ? fullScheduleLabel(schedule) : tJobs("schedule.manual")}`,
       });
       if (saved.warning) toast.warning(t("form.scheduleKept"), { description: saved.warning });
-      if (runNow && !started) toast.error(tJobs("toast.runRefused", { name: job.name }), { description: tJobs("toast.runRefusedDesc") });
+      if (run && !run.sessionId)
+        toast.error(tJobs("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
       const then = `/jobs/${job.id}`;
       if (saved.recoveryKey) setShownKey({ key: saved.recoveryKey, then });
       else navigate(then);

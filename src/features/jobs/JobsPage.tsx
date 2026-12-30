@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -42,25 +43,28 @@ import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatCountdown, formatDateTime, formatDuration, formatFullDateTime, formatRelative } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import { JOB_DISABLED_META, JOB_NEVER_RUN_META, SESSION_META, lastRunMeta } from "@/lib/status";
 import { JobDisabledMark } from "./components/JobDisabledMark";
 import { ClockAheadMark } from "./components/ClockAheadMark";
 import { LastRunCounts } from "./components/RunOutcome";
 import { apiErrorMessage } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
+import { hasRead } from "@/store/selectors";
 import { hasInventoryBackups } from "@/lib/inventory-backup";
 import { useWorldStore } from "@/store/world";
-import type { BackupJob, JobType, Repository, Session, SessionStatus } from "@/types";
+import type { BackupJob, JobType, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
-import { sourceJobProblem, vmPlatformLookup } from "@/lib/replication";
+import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
 import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta } from "./lib";
+import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "./lib";
 import { JobActionsMenu } from "./components/JobActionsMenu";
 import { CancelRunDialog } from "@/components/CancelRunButton";
 import { DeleteJobDialog } from "./components/DeleteJobDialog";
 import { BackupsTab } from "./components/BackupsTab";
 import { utcTitle } from "@/lib/time";
+import { isOpen, runsByJob, type JobRun } from "@/lib/job-runs";
 
 type TabValue = "jobs" | "backups";
 
@@ -106,18 +110,22 @@ function matchesSchedule(job: BackupJob, filter: ScheduleFilter): boolean {
 
 export default function JobsPage() {
   const { t } = useTranslation("jobs");
+  useMinute();
   const navigate = useNavigate();
   // Backup, backup copy and replication jobs, side by side: each is set up,
   // run and watched the same way.
   const jobs = useWorldStore((s) => s.jobs);
-  const repositories = useWorldStore((s) => s.repositories);
+  // Their names only: the room on a repository's disk is not shown here, and it
+  // changes with nearly every poll, which built the whole table anew.
+  const repoNames = useWorldStore(useShallow((s) => new Map(s.repositories.map((r) => [r.id, r.name]))));
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const environments = useWorldStore((s) => s.environments);
   const restorePoints = useWorldStore((s) => s.restorePoints);
-  const ready = useWorldStore((s) => s.ready);
+  const ready = useWorldStore(hasRead("jobs", "sessions"));
   const vms = useWorldStore((s) => s.vms);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);
+  const startingJobIds = useWorldStore((s) => s.startingJobIds);
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canViewJobs = useCan("job.view");
@@ -157,21 +165,15 @@ export default function JobsPage() {
   const [typeFilter, setTypeFilter] = useState<JobType | "all">("all");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [deleteTarget, setDeleteTarget] = useState<BackupJob | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<Session | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<JobRun | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
-
-  const repoById = useMemo(() => {
-    const map = new Map<string, Repository>();
-    for (const r of repositories) map.set(r.id, r);
-    return map;
-  }, [repositories]);
 
   // A backup job needs somewhere to read from and somewhere to write to —
   // gate the create action rather than let the wizard open onto a dead end
   // (no VMs to select, no repository to store into). While the repositories
   // are still loading none is missing yet, and the form waits for them.
   const noEnvironments = environments.length === 0;
-  const noRepositories = repositoriesReady && repositories.length === 0;
+  const noRepositories = repositoriesReady && repoNames.size === 0;
   const addJobBlockedReason =
     noEnvironments && noRepositories
       ? t("page.addJobNeedsBoth")
@@ -184,11 +186,11 @@ export default function JobsPage() {
   const addCopyJobBlockedReason =
     !jobs.some((j) => j.type === "backup") && restorePoints.length === 0
       ? t("page.addCopyJobNeedsBackups")
-      : repositoriesReady && repositories.length < 2
+      : repositoriesReady && repoNames.size < 2
         ? t("page.addCopyJobNeedsRepo")
         : null;
   // A replica is built from a backup job of one VM that has a restore point.
-  const platformOf = vmPlatformLookup(vms, environments);
+  const platformOf = jobPlatformLookup(vms, environments);
   const addReplicationJobBlockedReason = jobs.some((j) => sourceJobProblem(j, restorePoints, platformOf) === null)
     ? null
     : t("page.addReplicationJobNeedsSource");
@@ -200,34 +202,8 @@ export default function JobsPage() {
     return new Map(jobs.map((j) => [j.id, copyJobVmIds(j, world).length]));
   }, [jobs, restorePoints, vms]);
 
-  /* The "Last run" column shows an absolute start → end, but `job.lastRunAt` is
-   * `finishedAt ?? startedAt` of the NEWEST session — so it is the run's end only
-   * while nothing is in flight. With a run in flight it is that run's START, and
-   * the newest *finished* session belongs to the run before it. Pairing the two
-   * would print one run's start next to another run's start under
-   * "Started/Finished", so the two are indexed separately and the cell picks one
-   * or the other, never both. One map each, built once — never a per-row filter
-   * over the whole list. */
-  const lastRunByJob = useMemo(() => {
-    const map = new Map<string, Session>();
-    for (const s of sessions) {
-      if (!s.finishedAt) continue;
-      const prev = map.get(s.jobId);
-      if (!prev || s.startedAt.localeCompare(prev.startedAt) > 0) map.set(s.jobId, s);
-    }
-    return map;
-  }, [sessions]);
-
-  /* Unfinished sessions — the run that is happening right now. */
-  const runningByJob = useMemo(() => {
-    const map = new Map<string, Session>();
-    for (const s of sessions) {
-      if (s.finishedAt) continue;
-      const prev = map.get(s.jobId);
-      if (!prev || s.startedAt.localeCompare(prev.startedAt) > 0) map.set(s.jobId, s);
-    }
-    return map;
-  }, [sessions]);
+  /* The runs of each job, as far back as the console has read them. */
+  const runsOf = useMemo(() => runsByJob(sessions, jobs), [sessions, jobs]);
 
   const filtered = useMemo(
     () =>
@@ -261,20 +237,14 @@ export default function JobsPage() {
 
   /* ------------------------------- actions ------------------------------- */
   const handleRun = async (job: BackupJob, forceFull = false) => {
-    const sessionId = await runJob(job.id, undefined, forceFull);
-    if (sessionId) {
+    const run = await runJob(job.id, undefined, forceFull);
+    if (run.sessionId) {
       toast.success(t("toast.started", { name: job.name }), {
         description: forceFull ? t("toast.startedFullDesc") : t("toast.startedDesc"),
         action: { label: t("toast.watch"), onClick: () => navigate(`/jobs/${job.id}`) },
       });
-    } else if (job.type === "backup-copy" && job.state !== "disabled") {
-      // A copy job starts a session per VM its sources hold restore points of.
-      toast.error(t("toast.runRefused", { name: job.name }), { description: t("toast.copyNothingStarted") });
     } else {
-      toast.info(
-        job.state === "disabled" ? t("toast.jobDisabled", { name: job.name }) : t("toast.jobAlreadyRunning", { name: job.name }),
-        { description: job.state === "disabled" ? t("toast.enableToRun") : t("toast.letFinish") },
-      );
+      toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
     }
   };
 
@@ -312,9 +282,12 @@ export default function JobsPage() {
   const runningSelected = selectedJobs.filter((j) => jobHasActiveRun(j, sessions)).length;
   const liveDeleteTarget = deleteTarget ? (jobs.find((j) => j.id === deleteTarget.id) ?? deleteTarget) : null;
 
+  const [bulkStarting, setBulkStarting] = useState(false);
   const bulkRun = async () => {
     let started = 0;
-    for (const job of selectedJobs) if (await runJob(job.id)) started += 1;
+    setBulkStarting(true);
+    for (const job of selectedJobs) if ((await runJob(job.id)).sessionId) started += 1;
+    setBulkStarting(false);
     toast.success(t("toast.bulkStarted", { count: started }), {
       description: started < selectedJobs.length ? t("toast.bulkStartedSome") : t("toast.bulkStartedAll"),
     });
@@ -360,8 +333,8 @@ export default function JobsPage() {
   const repositoryNames = (job: BackupJob): string[] => {
     const settings = job.configBackup ?? job.inventoryBackup;
     return settings
-      ? settings.repositories.map((r) => repoById.get(r.id)?.name ?? r.name ?? r.id)
-      : [repoById.get(job.repositoryId)?.name ?? ""].filter(Boolean);
+      ? settings.repositories.map((r) => repoNames.get(r.id) ?? r.name ?? r.id)
+      : [repoNames.get(job.repositoryId) ?? ""].filter(Boolean);
   };
 
   /* ------------------------------- columns ------------------------------- */
@@ -466,12 +439,13 @@ export default function JobsPage() {
           if (!job.lastRunAt) {
             return <span className="nums text-sm text-muted-foreground">{formatRelative(null)}</span>;
           }
-          // A run in flight has no finish time, and `job.lastRunAt` is then its
-          // own start — so there is no honest pair to print. Say when it started
-          // and leave it at that; its progress is already on the status pill.
-          const running = runningByJob.get(job.id);
+          // A run in flight has no finish time — so there is no honest pair to
+          // print. Say when it started and leave it at that; its progress is
+          // already on the status pill.
+          const runs = runsOf.get(job.id) ?? [];
+          const running = runs.find(isOpen);
           if (running || job.lastStatus === "running") {
-            const startedAt = running?.startedAt ?? job.lastRunAt;
+            const startedAt = running?.startedAt ?? job.lastRun?.startedAt ?? job.lastRunAt;
             return (
               <div className="min-w-0">
                 <span className="nums block text-sm text-muted-foreground">{formatRelative(startedAt)}</span>
@@ -494,13 +468,15 @@ export default function JobsPage() {
               </div>
             );
           }
-          // A job can have `lastRunAt` without a session in the store — the
-          // appliance caps its session history — so the start falls back to the
-          // dash `formatDateTime` already renders for a missing timestamp.
-          const session = lastRunByJob.get(job.id);
-          // One time, labelled, and how long it took: a start → end pair of
-          // two equal minutes read as a range that is not one (ABR-691).
-          const finishedAt = session?.finishedAt ?? job.lastRunAt;
+          // The server's account of the run, or its sessions where it gives
+          // none (a configuration backup job). Without both only the start is
+          // known. One time, labelled, and how long it took: a start → end pair
+          // of two equal minutes read as a range that is not one (ABR-691).
+          const last = job.lastRun?.finishedAt ? job.lastRun : runs.find((run) => run.finishedAt);
+          const startedAt = last?.startedAt ?? job.lastRunAt;
+          const finishedAt = last?.finishedAt;
+          const took =
+            finishedAt && formatDuration(Math.max(0, (Date.parse(finishedAt) - Date.parse(startedAt)) / 1000));
           return (
             <div className="min-w-0">
               <span className="flex items-center gap-1.5">
@@ -510,12 +486,12 @@ export default function JobsPage() {
               <Hint
                 label={
                   <span className="block space-y-0.5">
-                    <span className="block">{t("table.lastRunStarted", { value: formatDateTime(session?.startedAt) })}</span>
-                    <span className="block">{t("table.lastRunFinished", { value: formatDateTime(finishedAt) })}</span>
-                    <span className="block text-muted-foreground">{utcTitle(finishedAt)}</span>
-                    {session && (
-                      <span className="block">{t("table.lastRunDuration", { value: formatDuration(session.durationSec) })}</span>
+                    <span className="block">{t("table.lastRunStarted", { value: formatDateTime(startedAt) })}</span>
+                    {finishedAt && (
+                      <span className="block">{t("table.lastRunFinished", { value: formatDateTime(finishedAt) })}</span>
                     )}
+                    <span className="block text-muted-foreground">{utcTitle(finishedAt ?? startedAt)}</span>
+                    {took && <span className="block">{t("table.lastRunDuration", { value: took })}</span>}
                   </span>
                 }
               >
@@ -523,12 +499,9 @@ export default function JobsPage() {
                   tabIndex={0}
                   className="nums block whitespace-nowrap text-[11px] text-muted-foreground"
                 >
-                  {session
-                    ? t("table.lastRunStartedTook", {
-                        value: formatDateTime(session.startedAt),
-                        duration: formatDuration(session.durationSec),
-                      })
-                    : t("table.lastRunFinished", { value: formatDateTime(job.lastRunAt) })}
+                  {took
+                    ? t("table.lastRunStartedTook", { value: formatDateTime(startedAt), duration: took })
+                    : t("table.lastRunStarted", { value: formatDateTime(startedAt) })}
                 </span>
               </Hint>
             </div>
@@ -585,11 +558,12 @@ export default function JobsPage() {
         size: 44,
         enableSorting: false,
         cell: ({ row }) => {
-          const running = runningByJob.get(row.original.id);
+          const running = runsOf.get(row.original.id)?.find(isOpen);
           return (
           <div className="flex justify-end">
             <JobActionsMenu
               job={row.original}
+              starting={startingJobIds.includes(row.original.id)}
               onRun={canStart ? () => handleRun(row.original) : undefined}
               onRunFull={canStart ? () => handleRun(row.original, true) : undefined}
               onStopRun={
@@ -610,7 +584,7 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, repositoriesReady, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+  }, [repoNames, repositoriesReady, runsOf, vmCountByJob, startingJobIds, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
 
   if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
@@ -780,7 +754,7 @@ export default function JobsPage() {
           </span>
           <span className="h-4 w-px bg-border" />
           {canStart && (
-            <Button variant="ghost" size="sm" onClick={bulkRun}>
+            <Button variant="ghost" size="sm" onClick={bulkRun} disabled={bulkStarting}>
               <Play className="h-3.5 w-3.5" />
               {t("bulk.run")}
             </Button>

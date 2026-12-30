@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Server, X } from "@/lib/icons";
+import { AlertTriangle, Search, Server, X } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -11,21 +11,25 @@ import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
 import { PROTECTION_META, toneFg } from "@/lib/status";
 import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
+import { vmKey, type VmRef } from "@/lib/vm-ref";
 import { useWorldStore } from "@/store/world";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
 import { ProxmoxVmMarks } from "@/features/inventory/components/ProxmoxVmMarks";
 import type { Environment, VM } from "@/types";
 
 interface ScopePickerProps {
-  /** Currently-selected VM ids. */
+  /** The selected VMs, by environment and ID (`vmKey`). */
   selected: Set<string>;
+  /** VMs of the job that are no longer in the inventory: listed first, so that
+   *  they can be taken out. */
+  gone?: (VmRef & { name: string })[];
   onChange: (next: Set<string>) => void;
 }
 
 /** Hard cap on rendered rows so ~140 VMs stay snappy; search narrows the rest. */
 const RENDER_CAP = 60;
 
-export function ScopePicker({ selected, onChange }: ScopePickerProps) {
+export function ScopePicker({ selected, gone = [], onChange }: ScopePickerProps) {
   const { t } = useTranslation("jobs");
   const vms = useWorldStore((s) => s.vms);
   const environments = useWorldStore((s) => s.environments);
@@ -56,24 +60,24 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
     );
   }, [matches, envById]);
 
-  const toggleVm = (id: string) => {
+  const toggleVm = (vm: VmRef) => {
+    const key = vmKey(vm);
     const next = new Set(selected);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
     onChange(next);
   };
 
   const toggleGroup = (envVms: VM[], allSelected: boolean) => {
     const next = new Set(selected);
     for (const vm of envVms) {
-      if (allSelected) next.delete(vm.id);
-      else next.add(vm.id);
+      if (allSelected) next.delete(vmKey(vm));
+      else next.add(vmKey(vm));
     }
     onChange(next);
   };
 
-  // Each VM once, also one that two environments list (ABR-785).
-  const totalSize = useMemo(() => totalVmSizeGB(vms.filter((v) => selected.has(v.id))), [vms, selected]);
+  const totalSize = useMemo(() => totalVmSizeGB(vms.filter((v) => selected.has(vmKey(v)))), [vms, selected]);
 
   let rendered = 0;
   const capped = q ? false : matches.length > RENDER_CAP;
@@ -102,6 +106,30 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
         )}
       </div>
 
+      {gone.length > 0 && (
+        <div className="border border-warning/40 bg-warning/5">
+          <p className="flex items-start gap-1.5 px-3 pt-2 text-xs text-warning-text">
+            <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+            {t("scope.goneHint", { count: gone.length })}
+          </p>
+          <ul className="py-1">
+            {gone.map((vm) => (
+              <li key={vmKey(vm)}>
+                <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-muted/40">
+                  <Checkbox
+                    checked={selected.has(vmKey(vm))}
+                    onCheckedChange={() => toggleVm(vm)}
+                    aria-label={t("scope.selectVm", { name: vm.name })}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm">{vm.name}</span>
+                  <span className="shrink-0 text-xs text-warning-text">{t("scope.notInInventory")}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Grouped VM list */}
       <div className="max-h-80 overflow-y-auto border border-border">
         {groups.length === 0 ? (
@@ -112,7 +140,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
         ) : (
           groups.map(([envId, envVms]) => {
             const env = envById.get(envId);
-            const selectedInGroup = envVms.filter((v) => selected.has(v.id)).length;
+            const selectedInGroup = envVms.filter((v) => selected.has(vmKey(v))).length;
             const allSelected = selectedInGroup === envVms.length;
             return (
               <div key={envId} className="border-b border-border/50 last:border-0">
@@ -133,7 +161,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
                 {envVms.map((vm) => {
                   if (capped && rendered >= RENDER_CAP) return null;
                   rendered += 1;
-                  const on = selected.has(vm.id);
+                  const on = selected.has(vmKey(vm));
                   const meta = PROTECTION_META[vm.protection];
                   const ProtIcon = meta.icon;
                   return (
@@ -144,7 +172,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
                         on && "bg-primary/[0.04]",
                       )}
                     >
-                      <Checkbox checked={on} onCheckedChange={() => toggleVm(vm.id)} aria-label={t("scope.selectVm", { name: vm.name })} />
+                      <Checkbox checked={on} onCheckedChange={() => toggleVm(vm)} aria-label={t("scope.selectVm", { name: vm.name })} />
                       <VmIcon vm={vm} />
                       <span className="flex min-w-0 flex-1 items-center gap-1.5">
                         <span className="min-w-0 truncate text-sm">{vm.name}</span>

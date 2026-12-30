@@ -90,8 +90,6 @@ export function demoInventoryJob(
     options: { appAware: false, encryption: true, compression: 0, dedup: false },
     lastStatus: null,
     lastRunAt: null,
-    successRate: null,
-    recentRuns: [],
     accent: "violet",
     ...base,
     type: "inventory-backup",
@@ -164,8 +162,6 @@ export function seedInventoryJob(): BackupJob {
       createdAt: ago(3 * 24),
       lastStatus: "success",
       lastRunAt: at,
-      successRate: 100,
-      recentRuns: ["success", "success"],
     },
     {
       inventory: { id: INVENTORY_ID, name: INVENTORY_NAME },

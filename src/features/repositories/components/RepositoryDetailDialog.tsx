@@ -37,6 +37,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { cn } from "@/lib/utils";
 import { useCapacityLevel } from "@/lib/capacity";
 import { formatInt, formatRelative, formatStorage, usagePercent } from "@/lib/format";
+import { useMinute } from "@/lib/useMinute";
 import type { RepoThreatLock } from "@/lib/threatLock";
 import type { BackupJob, Repository, RepositoryScanReport, RepositoryValidationResult } from "@/types";
 import { InventoryBackupList } from "@/features/inventory-backups/InventoryBackupList";
@@ -100,6 +101,7 @@ function RepositoryDetailBody({
   threatLock,
 }: Omit<RepositoryDetailDialogProps, "repo" | "onClose"> & { repo: Repository }) {
   const { t } = useTranslation("repositories");
+  useMinute();
   const { t: tCommon } = useTranslation("common");
   const typeMeta = REPO_TYPE_META[repo.type];
   const statusMeta = REPO_STATUS_META[repo.status];

@@ -9,7 +9,8 @@
     "loading": "Loading protection posture…",
     "unavailable": "Protection posture unavailable",
     "descriptionVmOnly": "Protecting {{protected}} of {{vms}} across {{envs}} · {{points}}",
-    "descriptionWithPhysical": "Protecting {{protected}} of {{total}} VMs and {{physicalProtected}} of {{physicalTotal}} physical servers across {{env}} environments · {{points}} restore points"
+    "descriptionWithPhysical": "Protecting {{protected}} of {{total}} VMs and {{physicalProtected}} of {{physicalTotal}} physical servers across {{env}} environments · {{points}} restore points",
+    "descriptionUnknown": "{{vms}} across {{envs}}"
   },
   "error": {
     "title": "Could not load the dashboard summary",
@@ -41,7 +42,8 @@
   "donut": {
     "title": "Protection status",
     "center": "{{protected}} of {{total}} protected",
-    "ariaLabel": "Protection: {{coverage}}% of {{vms}} protected, {{warning}} at risk, {{unprotected}} unprotected."
+    "ariaLabel": "Protection: {{coverage}}% of {{vms}} protected, {{warning}} at risk, {{unprotected}} unprotected.",
+    "unknown": "Your role may not see the backups, so the console does not know which VMs are protected."
   },
   "live": {
     "title": "Live activity",

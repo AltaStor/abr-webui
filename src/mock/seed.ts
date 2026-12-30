@@ -481,12 +481,11 @@ function resolveScope(
 
 function buildJobs(vms: VM[]): BackupJob[] {
   const j = (
-    partial: Omit<BackupJob, "vmIds" | "recentRuns"> & {
+    partial: Omit<BackupJob, "vmIds"> & {
       rule: { tags?: string[]; envIds?: string[]; all?: boolean };
-      runs: SessionStatus[];
     },
   ): BackupJob => {
-    const { rule, runs, ...rest } = partial;
+    const { rule, ...rest } = partial;
     const nextFull = (schedule: FullBackupSchedule | null | undefined) =>
       schedule && rest.state !== "disabled"
         ? (nextFullBackupRun(schedule, new Date(NOW))?.toISOString() ?? null)
@@ -496,7 +495,6 @@ function buildJobs(vms: VM[]): BackupJob[] {
       activeFullNextRunAt: nextFull(rest.activeFullSchedule),
       syntheticFullNextRunAt: nextFull(rest.syntheticFullSchedule),
       vmIds: resolveScope(vms, rule),
-      recentRuns: runs,
     };
   };
 
@@ -511,9 +509,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 14, gfs: { weekly: 4, monthly: 6, yearly: 1, enabled: true } },
       options: { appAware: true, encryption: true, compression: 3, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: hoursAgo(11), nextRunAt: hoursFromNow(13),
-      createdAt: daysAgo(214), successRate: 98, accent: "emerald",
+      createdAt: daysAgo(214), accent: "emerald",
       rule: { tags: ["production"] },
-      runs: ["success", "success", "success", "warning", "success", "success", "success", "success"],
     }),
     j({
       id: "job-sql-hourly", name: "Hourly — SQL Databases", type: "backup",
@@ -524,9 +521,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 48 },
       options: { appAware: true, encryption: true, compression: 3, dedup: true },
       state: "running", lastStatus: "running", lastRunAt: minsAgo(3), nextRunAt: hoursFromNow(1),
-      createdAt: daysAgo(180), successRate: 99, accent: "cyan",
+      createdAt: daysAgo(180), accent: "cyan",
       rule: { tags: ["sql"] },
-      runs: ["success", "success", "success", "success", "success", "success", "warning", "running"],
     }),
     j({
       id: "job-web-4h", name: "Every 4h — Web Tier", type: "backup",
@@ -537,9 +533,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 24 },
       options: { appAware: false, encryption: true, compression: 9, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: hoursAgo(2), nextRunAt: hoursFromNow(2),
-      createdAt: daysAgo(120), successRate: 97, accent: "blue",
+      createdAt: daysAgo(120), accent: "blue",
       rule: { tags: ["web"] },
-      runs: ["success", "success", "warning", "success", "success", "success", "success", "success"],
     }),
     j({
       id: "job-files-daily", name: "Daily — File Servers", type: "backup",
@@ -552,9 +547,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 30, gfs: { weekly: 4, monthly: 12, yearly: 3, enabled: true } },
       options: { appAware: false, encryption: true, compression: 3, dedup: true, throttleMBps: 400 },
       state: "idle", lastStatus: "warning", lastRunAt: hoursAgo(15), nextRunAt: hoursFromNow(9),
-      createdAt: daysAgo(160), successRate: 91, accent: "amber",
+      createdAt: daysAgo(160), accent: "amber",
       rule: { tags: ["files"] },
-      runs: ["success", "warning", "success", "success", "warning", "success", "success", "warning"],
     }),
     j({
       id: "job-pve-daily", name: "Daily — Migration Cluster", type: "backup",
@@ -565,9 +559,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 14 },
       options: { appAware: false, encryption: false, compression: 3, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: hoursAgo(1), nextRunAt: hoursFromNow(23),
-      createdAt: daysAgo(40), successRate: 97, accent: "amber",
+      createdAt: daysAgo(40), accent: "amber",
       rule: { envIds: ["env-prox"] },
-      runs: ["success", "success", "warning", "success", "success", "success", "success", "success"],
     }),
     j({
       id: "job-weekly-full", name: "Weekly — Full Estate", type: "backup",
@@ -578,9 +571,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 8, gfs: { weekly: 8, monthly: 12, yearly: 7, enabled: true } },
       options: { appAware: true, encryption: true, compression: 9, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: daysAgo(3), nextRunAt: hoursFromNow(96),
-      createdAt: daysAgo(300), successRate: 100, accent: "violet",
+      createdAt: daysAgo(300), accent: "violet",
       rule: { all: true },
-      runs: ["success", "success", "success", "success", "success", "success", "success", "success"],
     }),
     j({
       id: "job-dr-repl", name: "Replication — DR Site", type: "replication",
@@ -591,9 +583,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 7 },
       options: { appAware: false, encryption: true, compression: 3, dedup: false },
       state: "idle", lastStatus: "success", lastRunAt: hoursAgo(4), nextRunAt: hoursFromNow(2),
-      createdAt: daysAgo(90), successRate: 96, accent: "cyan",
+      createdAt: daysAgo(90), accent: "cyan",
       rule: { tags: ["tier-1"] },
-      runs: ["success", "success", "success", "warning", "success", "success", "success", "success"],
     }),
     j({
       id: "job-edge-daily", name: "Daily — Branch Office", type: "backup",
@@ -604,9 +595,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 14 },
       options: { appAware: false, encryption: true, compression: 3, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: hoursAgo(13), nextRunAt: hoursFromNow(11),
-      createdAt: daysAgo(75), successRate: 95, accent: "blue",
+      createdAt: daysAgo(75), accent: "blue",
       rule: { envIds: ["env-edge"] },
-      runs: ["success", "success", "success", "success", "warning", "success", "success", "success"],
     }),
     j({
       id: "job-dev-staging", name: "Daily — Dev & Staging", type: "backup",
@@ -617,9 +607,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       retention: { keepDays: 7 },
       options: { appAware: false, encryption: false, compression: 3, dedup: true },
       state: "disabled", lastStatus: "success", lastRunAt: daysAgo(6), nextRunAt: null,
-      createdAt: daysAgo(60), successRate: 88, accent: "blue",
+      createdAt: daysAgo(60), accent: "blue",
       rule: { tags: ["staging", "dev"] },
-      runs: ["success", "warning", "success", "failed", "success", "success", "warning", "success"],
     }),
   ];
 }
@@ -653,15 +642,7 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
 
     for (let i = runsBack; i >= 1; i--) {
       const startedAt = hoursAgo(i * stepHours + (job.id === "job-sql-hourly" ? 0 : 2));
-      const statusRoll = rand();
-      const status: SessionStatus =
-        (job.successRate ?? 100) >= 99
-          ? "success"
-          : statusRoll > 0.9
-            ? "warning"
-            : statusRoll > 0.97
-              ? "failed"
-              : "success";
+      const status: SessionStatus = rand() > 0.9 ? "warning" : "success";
       const scopedVms = job.vmIds.slice(0, Math.min(job.vmIds.length, 8 + Math.floor(rand() * 8)));
       const processedGB = Math.round(scopedVms.reduce((a, id) => a + (vms.find((v) => v.id === id)?.usedGB ?? 20), 0));
       const transferredGB = Math.round(processedGB * (0.03 + rand() * 0.12));
@@ -695,11 +676,7 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
         vmCount: scopedVms.length,
         vmResults,
         message:
-          status === "warning"
-            ? "Completed with warnings — 1 VM required a VSS retry"
-            : status === "failed"
-              ? "Repository unreachable during run"
-              : undefined,
+          status === "warning" ? "Completed with warnings — 1 VM required a VSS retry" : undefined,
         triggeredBy: "schedule",
       });
     }

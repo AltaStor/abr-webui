@@ -303,10 +303,6 @@
     "startedFullDesc": "Sauvegarde complète démarrée — suivez-la en direct sur la page de la tâche.",
     "startedBelow": "Diffusion en direct ci-dessous.",
     "watch": "Ouvrir la tâche",
-    "jobDisabled": "{{name}} est désactivée",
-    "jobAlreadyRunning": "{{name}} est déjà en cours",
-    "enableToRun": "Activez la tâche pour l’exécuter.",
-    "letFinish": "Laissez d’abord l’exécution en cours se terminer.",
     "enabled": "{{name}} activée",
     "disabled": "{{name}} désactivée",
     "enabledDesc": "Exécution : {{when}}",
@@ -357,7 +353,6 @@
   "detailStats": {
     "lastRun": "Dernière exécution",
     "successRate": "Taux de réussite",
-    "recentRuns": "Exécutions récentes",
     "objects": "Objets",
     "inScope": "{{noun}} dans le périmètre",
     "repository": "Référentiel",
@@ -366,7 +361,9 @@
     "retention": "Rétention",
     "daysValue_one": "{{count}} jour",
     "daysValue_other": "{{count}} jours",
-    "gfsLongTerm": "+ GFS long terme"
+    "gfsLongTerm": "+ GFS long terme",
+    "ratedRuns_one": "Dernière exécution",
+    "ratedRuns_other": "{{count}} dernières exécutions"
   },
   "detailTabs": {
     "overview": "Vue d’ensemble",
@@ -442,7 +439,8 @@
     },
     "triggered": "Déclenchée {{by}}.",
     "storingConfiguration": "Enregistrement de la configuration dans les référentiels",
-    "progressLabelConfigBackup": "Progression de la sauvegarde de configuration {{job}}"
+    "progressLabelConfigBackup": "Progression de la sauvegarde de configuration {{job}}",
+    "logOf": "Journal de {{vm}}"
   },
   "summary": {
     "reviewChanges": "Vérifier les modifications",
@@ -481,7 +479,9 @@
     "objectsHint": "Nombre de VM, disques ou serveurs inclus dans l’exécution.",
     "processedHint": "Données source lues pendant l’exécution.",
     "transferredHint": "Données écrites vers la destination pendant l’exécution.",
-    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les exécutions incrémentielles lisent les modifications depuis la sauvegarde précédente."
+    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les exécutions incrémentielles lisent les modifications depuis la sauvegarde précédente.",
+    "newestOnly_one": "La dernière exécution. Les précédentes sont dans Activité.",
+    "newestOnly_other": "Les {{count}} dernières exécutions. Les précédentes sont dans Activité."
   },
   "storage": {
     "title": "Capacité et efficacité",
@@ -819,7 +819,10 @@
     "selectDisk": "Sélectionner {{owner}} {{disk}}",
     "showingFirstMachines": "Affichage des {{count}} premières machines — effectuez une recherche pour affiner la liste.",
     "disksSelected_one": "disque sélectionné",
-    "disksSelected_other": "disques sélectionnés"
+    "disksSelected_other": "disques sélectionnés",
+    "goneHint_one": "Cette VM de la tâche n’est plus dans l’inventaire : ses sauvegardes échouent. Décochez-la pour la retirer.",
+    "goneHint_other": "Ces VM de la tâche ne sont plus dans l’inventaire : leurs sauvegardes échouent. Décochez-les pour les retirer.",
+    "notInInventory": "Pas dans l’inventaire"
   },
   "filescope": {
     "noServers": "Aucun serveur physique pour le moment — enregistrez-en un dans l’Inventaire d’abord.",
@@ -893,7 +896,9 @@
       "title": "Nouvelle tâche de sauvegarde",
       "editTitle": "Modifier la tâche de sauvegarde",
       "description": "Choisissez ce qu’il faut sauvegarder et où le stocker, puis configurez la planification. Ajustez les paramètres préconfigurés selon vos besoins.",
-      "scopeError": "Sélectionnez au moins une VM à sauvegarder."
+      "scopeError": "Sélectionnez au moins une VM à sauvegarder.",
+      "severalEnvironments": "Une tâche sauvegarde les VM d’un seul environnement. Celles sélectionnées sont dans {{environments}}.",
+      "goneSelected": "Plus dans l’inventaire : {{names}}. Retirez-les de la tâche pour enregistrer une autre sélection."
     },
     "disk": {
       "title": "Nouvelle tâche de sauvegarde de disque",
@@ -920,7 +925,8 @@
       "hourly": "dans l’heure",
       "every4h": "dans les 4 heures",
       "weeklyNoDay": "dès que vous choisissez un jour",
-      "manual": "quand vous la lancez"
+      "manual": "quand vous la lancez",
+      "stored": "selon la planification"
     },
     "errors": {
       "name": "Donnez un nom à la tâche.",
@@ -999,7 +1005,8 @@
       "weeklySub_one": "Une fois par semaine",
       "weeklySub_other": "{{count}} jours par semaine",
       "manual": "Manuelle seulement",
-      "manualSub": "Quand vous la lancez"
+      "manualSub": "Quand vous la lancez",
+      "stored": "Tel que défini"
     },
     "atTime": "À l’heure",
     "onDays": "Les jours",

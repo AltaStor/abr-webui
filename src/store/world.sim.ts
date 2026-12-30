@@ -12,6 +12,10 @@
  */
 import { clamp, pick, seededRandom } from "@/lib/utils";
 import { createSeedWorld, simVsphereAccess, type World } from "@/mock/seed";
+import { DEMO_PASSWORD, simLogin } from "@/mock/auth";
+import { buildLogsWorld } from "@/features/logs/mock";
+import { setDemo } from "@/store/demo";
+import { flrSim } from "@/store/flr.sim";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
 import { segmentChainPoints, simChainId, simCompressionRatio } from "@/lib/restore-points";
 import {
@@ -488,6 +492,13 @@ function simReplicationSettings(
 /** A refusal in the appliance's own shape, so a form shows it as it would a real one. */
 const simRefusal = (status: number, code: string, message: string) => new ApiError(status, { error: { code, message } });
 
+setDemo({
+  flr: flrSim,
+  signIn: simLogin,
+  password: DEMO_PASSWORD,
+  systemLog: (world) => buildLogsWorld(world).system,
+});
+
 export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
   const simConfigBackups = createSimConfigBackups();
@@ -824,8 +835,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       jobs = state.jobs.map((jb) => {
         const fin = justFinished.find((s) => s.jobId === jb.id);
         if (!fin) return jb;
-        const recentRuns = [...jb.recentRuns.filter((r) => r !== "running"), fin.status].slice(-8);
-        const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt, recentRuns };
+        const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt };
         const lastResults = configResults.get(jb.id);
         if (jb.configBackup && lastResults) return demoConfigJob(ended, { ...jb.configBackup, lastResults }, true);
         const inventoryRun = inventoryResults.get(jb.id);
@@ -918,7 +928,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       repositories,
       alerts,
       replicas,
-      tickCount: state.tickCount + 1,
       revision: finishedAny ? state.revision + 1 : state.revision,
     });
   };
@@ -929,6 +938,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
      * older page to go and fetch, so the store's history is already complete
      * (`sessionsHasMore` stays false) and this has nothing to do. */
     loadOlderSessions: () => Promise.resolve(),
+    readJobHistory: (jobId) =>
+      Promise.resolve({ sessions: handle.get().sessions.filter((s) => s.jobId === jobId), complete: true }),
 
     // The demo deletes at once, as an appliance does by default.
     getRecycleBinDays: () => Promise.resolve(0),
@@ -944,9 +955,9 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     runJob: (jobId, triggeredBy = "manual", forceFull = false) => {
       const state = handle.get();
       const job = state.jobs.find((j) => j.id === jobId);
-      if (!job || job.state === "running") return Promise.resolve(null);
+      if (!job || job.state === "running") return Promise.resolve({ sessionId: null, message: null });
       const existing = state.sessions.find((s) => s.jobId === jobId && s.status === "running");
-      if (existing) return Promise.resolve(existing.id);
+      if (existing) return Promise.resolve({ sessionId: existing.id, message: null });
 
       // A copy job that picked no VMs copies every VM of its sources.
       const inScope = copyJobVmIds(job, state);
@@ -1007,7 +1018,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         liveLogs: { ...state.liveLogs, [id]: startLog },
         revision: state.revision + 1,
       });
-      return Promise.resolve(id);
+      return Promise.resolve({ sessionId: id, message: null });
     },
 
     /* -------------------------- stopSession ---------------------------- */
@@ -1059,6 +1070,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         type: input.type,
         description: input.description,
         vmIds: input.vmIds,
+        environmentId: input.environmentId,
         scopeSummary: input.scopeSummary,
         repositoryId: input.repositoryId,
         schedule: input.schedule,
@@ -1074,8 +1086,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         lastRunAt: null,
         nextRunAt: input.manual ? null : computeNextRun(input.schedule),
         createdAt: nowIso(),
-        successRate: 100,
-        recentRuns: [],
         accent: input.accent,
         ...(input.type === "replication" && input.replication
           ? { replication: simReplicationSettings(state, input.replication) }
@@ -1240,6 +1250,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve();
     },
 
+    watchLog: () => () => undefined, // every run's log is in the store
     markAlertRead: (id) => {
       persistAlertRead(id);
       handle.set((state) => ({ alerts: state.alerts.map((a) => (a.id === id ? { ...a, read: true } : a)) }));

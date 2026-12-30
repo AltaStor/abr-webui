@@ -16,7 +16,8 @@ import {
   xAxisProps,
   yAxisProps,
 } from "@/components/charts";
-import type { AccentKey, Session } from "@/types";
+import { isOpen, type JobRun } from "@/lib/job-runs";
+import type { AccentKey } from "@/types";
 import { accentColor } from "../lib";
 
 interface Point {
@@ -24,12 +25,12 @@ interface Point {
   throughput: number;
 }
 
-/** Area chart of throughput across a job's recent completed sessions (oldest → newest). */
-export function ThroughputChart({ sessions, accent }: { sessions: Session[]; accent: AccentKey }) {
+/** Area chart of throughput across a job's recent completed runs (oldest → newest). */
+export function ThroughputChart({ runs, accent }: { runs: JobRun[]; accent: AccentKey }) {
   const { t } = useTranslation("jobs");
   const color = accentColor(accent);
-  const data: Point[] = sessions
-    .filter((s) => s.status !== "running" && s.status !== "queued")
+  const data: Point[] = runs
+    .filter((run) => !isOpen(run))
     .slice(0, 18)
     .reverse()
     .map((s) => ({ ts: s.startedAt, throughput: s.throughputMBps }));

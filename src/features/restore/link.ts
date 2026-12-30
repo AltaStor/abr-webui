@@ -14,15 +14,20 @@
  * newest-point default.
  */
 
+import { ENVIRONMENT_PARAM, VM_PARAM } from "@/lib/vm-ref";
+
 /** Query param naming the VM to restore. */
-export const RESTORE_VM_PARAM = "vm";
+export const RESTORE_VM_PARAM = VM_PARAM;
+/** Query param naming the environment the VM is in, or was. */
+export const RESTORE_ENVIRONMENT_PARAM = ENVIRONMENT_PARAM;
 /** Query param naming the restore point to open on. */
 export const RESTORE_POINT_PARAM = "point";
 
-/** Deep link into the restore wizard for `vmId`, optionally opening on a
+/** Deep link into the restore wizard for a VM, optionally opening on a
  *  specific restore point rather than the newest restorable one. */
-export function restoreLink(vmId: string, pointId?: string): string {
-  const params = new URLSearchParams({ [RESTORE_VM_PARAM]: vmId });
+export function restoreLink(vm: { id: string; environmentId?: string | null }, pointId?: string): string {
+  const params = new URLSearchParams({ [RESTORE_VM_PARAM]: vm.id });
+  if (vm.environmentId) params.set(RESTORE_ENVIRONMENT_PARAM, vm.environmentId);
   if (pointId) params.set(RESTORE_POINT_PARAM, pointId);
   return `/restore?${params}`;
 }

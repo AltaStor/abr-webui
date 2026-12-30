@@ -148,7 +148,8 @@
   "power": {
     "running": "En cours d’exécution",
     "stopped": "Hors tension",
-    "suspended": "Suspendu"
+    "suspended": "Suspendu",
+    "paused": "En pause"
   },
   "os": {
     "windows": "Windows",
@@ -171,7 +172,9 @@
     "sublineProtect": "Ajoutez-la à une tâche de sauvegarde pour commencer à la protéger.",
     "sublineNoneRestorable": "Chaque point de restauration ci-dessous en indique la raison.",
     "lastBackup": "Dernière sauvegarde",
-    "restorePoints": "Points de restauration"
+    "restorePoints": "Points de restauration",
+    "headlineUnknown": "On ne sait pas si cette VM est protégée.",
+    "sublineUnknown": "La console n’a pas pu lire les sauvegardes, ou votre rôle ne permet pas de les voir."
   },
   "detail": {
     "backToInventory": "Retour à l’inventaire",
@@ -192,8 +195,6 @@
     "notFoundDesc": "Cette machine virtuelle a peut-être été retirée de l’inventaire.",
     "backupToast": "Sauvegarde de {{name}}",
     "backupToastDesc": "« {{job}} » démarrée. Suivez son déroulement en direct sur la page d’activité.",
-    "alreadyRunning": "{{job}} est déjà en cours d’exécution",
-    "alreadyRunningDesc": "Cette VM est en cours de sauvegarde en ce moment.",
     "location": "Emplacement",
     "topology": "Inventaire",
     "specs": "Caractéristiques",
@@ -406,7 +407,7 @@
     "usernameLabel": "Nom d’utilisateur",
     "passwordLabel": "Mot de passe",
     "skipTlsLabel": "Ignorer la vérification TLS",
-    "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
+    "skipTlsHint": "Il est plus sûr de laisser cette option désactivée. À activer uniquement pour un hôte avec un certificat auto-signé sur un réseau de confiance.",
     "submit": "Enregistrer et découvrir",
     "connecting": "Connexion à {{endpoint}}. Une adresse qui ne répond pas met jusqu’à une demi-minute à le signaler.",
     "blocker": {
@@ -434,7 +435,12 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
     },
-    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs."
+    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs.",
+    "untrusted": {
+      "title": "Le certificat TLS de {{endpoint}} n’est pas approuvé",
+      "description": "L’environnement n’a pas été ajouté. C’est courant avec un certificat auto-signé, mais cela peut aussi signifier qu’une autre machine répond à cette adresse et recevrait le compte ci-dessus. Installez un certificat approuvé par ce serveur de sauvegarde, ou ignorez la vérification pour cet environnement uniquement.",
+      "addAnyway": "Ignorer la vérification et ajouter"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",
@@ -443,7 +449,7 @@
     "passwordLabel": "Mot de passe",
     "portLabel": "Port",
     "usernameLabel": "Nom d’utilisateur",
-    "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
+    "skipTlsHint": "Il est plus sûr de laisser cette option désactivée. À activer uniquement pour un hôte avec un certificat auto-signé sur un réseau de confiance.",
     "proxmox": {
       "passwordLabel": "Mot de passe root (root@pam)",
       "passwordPlaceholder": "Laisser vide pour conserver l’accès d’AltaStor",
@@ -481,7 +487,8 @@
       "libraryUnsupported": "L’abr-vmdk-tool de ce serveur de sauvegarde ne peut pas charger un fichier de bibliothèque nommé.",
       "reset": "Rétablir la valeur par défaut",
       "inEffect": "En vigueur"
-    }
+    },
+    "untrusted": "Ce serveur de sauvegarde n’approuve pas le certificat TLS de {{endpoint}} : la vérification n’a donc pas été activée et rien n’a été modifié. Installez un certificat approuvé, ou laissez « Ignorer la vérification TLS » activé."
   },
   "winrm": {
     "protocolLabel": "Protocole",

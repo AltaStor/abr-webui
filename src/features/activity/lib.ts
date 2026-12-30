@@ -68,10 +68,16 @@ export function isInventoryBackup(session: Session): boolean {
   return session.type === "inventory-backup";
 }
 
+/** A rebuild of the catalog from what a repository holds: neither a job nor a
+ *  VM is behind it. */
+export function isRebuild(session: Session): boolean {
+  return session.type === "repository-rebuild";
+}
+
 /** A run that moves no VM data, so it has no rate and no read or sent figures:
  *  live-run UI shows its percent and message alone. */
 export function movesNoVmData(session: Session): boolean {
-  return isVerify(session) || isConfigBackup(session) || isInventoryBackup(session);
+  return isVerify(session) || isConfigBackup(session) || isInventoryBackup(session) || isRebuild(session);
 }
 
 /** Human label for the kind of run — restore / verify / delete / backup copy /
@@ -85,6 +91,7 @@ export function runKind(session: Session): string {
   if (session.type === "file_browse") return i18n.t("activity:runKind.fileRestore");
   if (isConfigBackup(session)) return i18n.t("activity:runKind.configBackup");
   if (isInventoryBackup(session)) return i18n.t("activity:runKind.inventoryBackup");
+  if (isRebuild(session)) return i18n.t("activity:runKind.rebuild");
   return i18n.t("activity:runKind.backup");
 }
 
@@ -100,6 +107,7 @@ export function runKindIcon(session: Session): LucideIcon {
   if (session.type === "file_browse") return FolderOpen;
   if (isConfigBackup(session)) return ServerCog;
   if (isInventoryBackup(session)) return Cluster;
+  if (isRebuild(session)) return RotateCw;
   return DatabaseBackup;
 }
 

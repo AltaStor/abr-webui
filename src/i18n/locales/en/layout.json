@@ -16,18 +16,10 @@
     "createJob": "Create backup job",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "connectLive": "Connect to live server",
-    "switchDemo": "Switch to demo simulation",
     "currentLanguage": "In use",
     "runJobLabel": "Run · {{name}}",
     "started": "Started “{{name}}”",
-    "startedDescription": "Watch it progress live in Activity.",
-    "alreadyRunning": "“{{name}}” is already running.",
-    "alreadyRunningDescription": "Let the current run finish first.",
-    "jobDisabled": "“{{name}}” is disabled",
-    "jobDisabledDescription": "Enable the job to run it.",
-    "runRefused": "Couldn’t start “{{name}}”",
-    "runRefusedDescription": "The backup server didn’t start the run and gave no reason. Try again from the job’s page."
+    "startedDescription": "Watch it progress live in Activity."
   },
   "topbar": {
     "openMenu": "Open menu",
@@ -41,13 +33,10 @@
     "signOutToast": "This is a front-end prototype — no real session to sign out of.",
     "navigation": "Navigation",
     "navigationMenu": "Main navigation menu",
-    "demoData": "Demo data",
-    "demoDataTip": "Showing the built-in demo world. {{shortcut}} → “Connect to live server” to switch.",
     "reconnecting": "Reconnecting…",
     "reconnectingTip": "Lost the server's event stream — reconnecting.",
-    "demoSimulation": "Demo simulation",
-    "liveAppliance": "Live server",
-    "role": "Role: {{role}}"
+    "role": "Role: {{role}}",
+    "demoAccount": "Demo user"
   },
   "notifications": {
     "aria": "Notifications",
@@ -131,5 +120,28 @@
     "utc": "UTC: {{time}}",
     "local": "Your computer: {{time}} ({{zone}})",
     "onYourComputer": "on your computer"
+  },
+  "demoBanner": {
+    "title": "Demo data.",
+    "body": "Everything on these pages is invented. No backup server is connected, and nothing here is protected."
+  },
+  "unreachable": {
+    "title": "The backup server does not answer",
+    "body": "The console got no answer from {{address}}. Check that the server is powered on, that its backup service runs, and that your network reaches it.",
+    "retrying": "Trying again. This page opens as soon as the server answers."
+  },
+  "readFailed": {
+    "title": "Some of the data could not be read.",
+    "body": "What the pages show of it may be out of date. The console keeps trying.",
+    "noAnswer": "the server did not answer in time",
+    "list": {
+      "environments": "Environments",
+      "inventory": "Hosts and VMs",
+      "backups": "Restore points",
+      "jobs": "Jobs",
+      "sessions": "Runs",
+      "alerts": "Alerts",
+      "repositories": "Repositories"
+    }
   }
 }

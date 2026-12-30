@@ -93,8 +93,6 @@ export function demoConfigJob(
     options: { appAware: false, encryption: true, compression: 0, dedup: false },
     lastStatus: null,
     lastRunAt: null,
-    successRate: null,
-    recentRuns: [],
     accent: "emerald",
     ...base,
     type: "config-backup",
@@ -142,8 +140,6 @@ export function seedConfigJob(): BackupJob {
       createdAt: ago(40 * 24),
       lastStatus: "warning",
       lastRunAt: at,
-      successRate: 90,
-      recentRuns: ["success", "success", "success", "success", "success", "success", "success", "warning"],
     },
     {
       repositories: [
@@ -190,7 +186,7 @@ export function seedConfigJob(): BackupJob {
 
 /** The seeded job's history, newest first. */
 export function seedConfigSessions(job: BackupJob): Session[] {
-  return job.recentRuns.map((_, index) => {
+  return Array.from({ length: 8 }, (_, index) => {
     const refused = index === 0;
     const startedAt = ago(7 + index * 24);
     return {

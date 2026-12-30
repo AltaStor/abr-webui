@@ -11,6 +11,8 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { ClockJumpBanner } from "@/components/layout/ClockJumpBanner";
 import { SessionExpiryWarning } from "@/components/layout/SessionExpiryWarning";
 import { ConnectionLostBanner } from "@/components/layout/ConnectionLostBanner";
+import { DemoBanner } from "@/components/layout/DemoBanner";
+import { ReadFailedBanner } from "@/components/layout/ReadFailedBanner";
 import { IntroOverlay } from "@/components/brand/IntroOverlay";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isSetupSkipped } from "@/features/setup/skip";
@@ -103,12 +105,8 @@ export function AppShell() {
   useEffect(() => {
     if (mode !== "live") return;
     if (authStatus !== "signed-in") {
-      // Preserve the page the visitor actually asked for. `mode` starts out
-      // optimistically "live" before the world has confirmed the appliance
-      // is reachable (see store/world.ts); if it turns out to be unreachable
-      // and falls back to the demo simulation, LoginPage sends the visitor
-      // back to this same location instead of always to "/" — otherwise a
-      // direct hit on e.g. /logs would always bounce to the dashboard.
+      // Keep the page the visitor asked for: sign-in leads back to it, and so
+      // does the demo world, whose code loads after this has run.
       navigate("/login", { replace: true, state: { from: `${location.pathname}${location.search}` } });
     } else if (mustChangePassword) navigate("/change-password", { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,7 +143,9 @@ export function AppShell() {
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
+        <DemoBanner />
         <ConnectionLostBanner />
+        <ReadFailedBanner />
         <ClockJumpBanner />
         <main className="flex-1 overflow-y-auto scroll-smooth">
           {/* The content rail: flush with the viewport below the max width, a
