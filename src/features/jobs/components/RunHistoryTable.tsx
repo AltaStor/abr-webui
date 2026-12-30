@@ -13,10 +13,10 @@ import { HeaderHint } from "@/components/ui/tooltip";
 import { History } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { syntheticFullFailureMessage } from "@/lib/synthetic-full";
-import { backupTypeLabel } from "@/lib/run-type";
+import { runTypeLabel, type JobRun } from "@/lib/job-runs";
 import { formatDuration, formatStorage } from "@/lib/format";
 import { SESSION_META } from "@/lib/status";
-import type { Session, VmRunResult } from "@/types";
+import type { VmRunResult } from "@/types";
 import i18n from "@/i18n";
 import { DateTime } from "@/components/DateTime";
 import { DiskAccessFacts } from "@/components/DiskAccessFacts";
@@ -41,12 +41,12 @@ const VM_RESULT_META: Record<VmRunResult["status"], { tone: string; label: strin
   unknown: { tone: "muted", get label() { return i18n.t("domain:session.unknown"); } },
 };
 
-/** Newest-first session list with expandable per-VM breakdown rows. */
-export function RunHistoryTable({ sessions }: { sessions: Session[] }) {
+/** Newest-first list of runs with expandable per-VM breakdown rows. */
+export function RunHistoryTable({ runs }: { runs: JobRun[] }) {
   const { t } = useTranslation("jobs");
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  if (sessions.length === 0) {
+  if (runs.length === 0) {
     return (
       <Card>
         <EmptyState
@@ -83,7 +83,7 @@ export function RunHistoryTable({ sessions }: { sessions: Session[] }) {
             </tr>
           </thead>
           <tbody>
-            {sessions.map((s) => {
+            {runs.map((s) => {
               const isOpen = expanded === s.id;
               // A failed merge is explained in the console's own words — the
               // same sentence the manual-run dialog and the Activity drawer
@@ -131,7 +131,7 @@ export function RunHistoryTable({ sessions }: { sessions: Session[] }) {
                       <Badge variant={s.backupType === "full" && !s.typeUnknown ? "info" : "outline"}>
                         {/* A replication run says what it did to the replica,
                             and nothing before it has said so. */}
-                        {backupTypeLabel(s) ?? (s.type === "replication" ? "—" : t("runType.full"))}
+                        {runTypeLabel(s) ?? (s.type === "replication" ? "—" : t("runType.full"))}
                       </Badge>
                     </td>
                     <td className="nums hidden py-2.5 pr-3 text-muted-foreground md:table-cell">

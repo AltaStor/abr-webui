@@ -835,8 +835,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       jobs = state.jobs.map((jb) => {
         const fin = justFinished.find((s) => s.jobId === jb.id);
         if (!fin) return jb;
-        const recentRuns = [...jb.recentRuns.filter((r) => r !== "running"), fin.status].slice(-8);
-        const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt, recentRuns };
+        const ended = { ...jb, state: "idle" as const, lastStatus: fin.status, lastRunAt: fin.finishedAt };
         const lastResults = configResults.get(jb.id);
         if (jb.configBackup && lastResults) return demoConfigJob(ended, { ...jb.configBackup, lastResults }, true);
         const inventoryRun = inventoryResults.get(jb.id);
@@ -939,6 +938,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
      * older page to go and fetch, so the store's history is already complete
      * (`sessionsHasMore` stays false) and this has nothing to do. */
     loadOlderSessions: () => Promise.resolve(),
+    readJobHistory: (jobId) =>
+      Promise.resolve({ sessions: handle.get().sessions.filter((s) => s.jobId === jobId), complete: true }),
 
     // The demo deletes at once, as an appliance does by default.
     getRecycleBinDays: () => Promise.resolve(0),
@@ -1085,8 +1086,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         lastRunAt: null,
         nextRunAt: input.manual ? null : computeNextRun(input.schedule),
         createdAt: nowIso(),
-        successRate: 100,
-        recentRuns: [],
         accent: input.accent,
         ...(input.type === "replication" && input.replication
           ? { replication: simReplicationSettings(state, input.replication) }

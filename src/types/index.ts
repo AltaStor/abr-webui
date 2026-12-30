@@ -584,6 +584,9 @@ export interface JobLastRunVm {
 /** The appliance's account of a job's last run over all of its VMs. */
 export interface JobLastRun {
   id: string;
+  startedAt: string | null;
+  /** Null while it is going. */
+  finishedAt: string | null;
   result: JobRunResult;
   vmCount: number;
   succeeded: number;
@@ -636,11 +639,6 @@ export interface BackupJob {
   clockWarnings?: string[];
   nextRunAt: string | null;
   createdAt: string;
-  /** 0–100, success ratio over recent runs; null when none of them finished
-   *  (all stopped, or still going). */
-  successRate: number | null;
-  /** Recent run statuses, newest last — drives the sparkline. */
-  recentRuns: SessionStatus[];
   accent: AccentKey;
   /** The demo world's replicas only (the hidden Replication page). */
   replicaTarget?: ReplicaTarget;
@@ -1015,6 +1013,13 @@ export type AccentKey = "emerald" | "cyan" | "blue" | "violet" | "amber";
 /** "unknown": ended in a state this console does not know, that of a newer server. */
 export type SessionStatus = "success" | "warning" | "failed" | "stopped" | "running" | "queued" | "unknown";
 
+/** The sessions of a job from the server's own list of them. */
+export interface JobHistory {
+  sessions: Session[];
+  /** The job has no older ones. */
+  complete: boolean;
+}
+
 export interface VmRunResult {
   vmId: string;
   vmName: string;
@@ -1036,6 +1041,8 @@ export interface QuickVerifyReport {
 export interface Session {
   id: string;
   jobId: string;
+  /** The run of the job it is part of: a run has a session for each VM. */
+  runId?: string;
   jobName: string;
   type: SessionType;
   status: SessionStatus;

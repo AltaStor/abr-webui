@@ -96,6 +96,15 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A refresh that was under way no longer undoes what was just done: a new job could say "Job not found", and a job that
   was edited, disabled or started went back to how it was for up to 8 seconds.
 - An alert of the server keeps the time when it was first seen. Every alert was always "just now".
+- A run of more than 100 VMs ends in the console without a reload, and all of its VMs are there. A session that newer
+  ones pushed off the newest page stayed "running" on the job's page, in the jobs list and in Activity until the page
+  was loaded again, and the job could not be deleted.
+- The history, the success rate and the last run on a job's page are about whole runs, with every VM of each. Each VM was
+  counted as a run of its own, and the figures changed after "Load older" in Activity. The success rate is that of the
+  last 30 runs.
+- During a run of several VMs, the job's page shows all of them, with their progress, speed and data together, and
+  "Cancel run" there and in the jobs list stops the whole run. It showed and stopped one VM.
+- A backup that is tried again after a failure is marked "Retry". It was marked as started by hand.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

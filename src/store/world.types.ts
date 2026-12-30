@@ -39,6 +39,7 @@ import type {
   FullBackupSchedule,
   Host,
   ImmutabilityEffect,
+  JobHistory,
   JobOptions,
   LogLine,
   MetricSnapshot,
@@ -100,10 +101,10 @@ export interface WorldData {
   hosts: Host[];
   vms: VM[];
   jobs: BackupJob[];
-  /** The slice of run history the console currently holds. Hydrate loads only
-   *  the newest page (see api.http SESSION_PAGE_SIZE); `loadOlderSessions`
-   *  extends it on demand. Screens that summarise "all runs" are summarising
-   *  this. */
+  /** The sessions the console holds: the newest page (see api.http
+   *  SESSION_PAGE_SIZE), those of the runs still going, and what
+   *  `loadOlderSessions` added. Screens that summarise "all runs" are
+   *  summarising this; a job's page reads its own (`readJobHistory`). */
   sessions: Session[];
   /** How many sessions the appliance has in total, from the page envelope —
    *  so a screen can say what it is *not* showing. */
@@ -441,6 +442,9 @@ export interface WorldState extends WorldData {
   /** Fetch the next (older) page of run history and add it to `sessions`.
    *  A no-op when nothing older remains or a load is already running. */
   loadOlderSessions(): Promise<void>;
+  /** The newest runs of a job, each with all of its sessions, however far back
+   *  `sessions` goes. */
+  readJobHistory(jobId: string): Promise<JobHistory>;
   /** The days the recycle bin keeps a deleted backup, 0 while it is off. */
   getRecycleBinDays(): Promise<number>;
   /** Settings → History (ABR-702): how long sessions and audit records are
@@ -581,6 +585,7 @@ export type WorldActions = Pick<
   | "deleteEnvironment"
   | "rescanEnvironment"
   | "loadOlderSessions"
+  | "readJobHistory"
   | "getRecycleBinDays"
   | "getHistorySettings"
   | "updateHistorySettings"

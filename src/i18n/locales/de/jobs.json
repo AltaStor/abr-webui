@@ -353,7 +353,6 @@
   "detailStats": {
     "lastRun": "Letzte Ausführung",
     "successRate": "Erfolgsquote",
-    "recentRuns": "Letzte Ausführungen",
     "objects": "Objekte",
     "inScope": "{{noun}} im Umfang",
     "repository": "Repository",
@@ -362,7 +361,9 @@
     "retention": "Aufbewahrung",
     "daysValue_one": "{{count}} Tag",
     "daysValue_other": "{{count}} Tage",
-    "gfsLongTerm": "+ GFS Langzeit"
+    "gfsLongTerm": "+ GFS Langzeit",
+    "ratedRuns_one": "Letzte Ausführung",
+    "ratedRuns_other": "Letzte {{count}} Ausführungen"
   },
   "detailTabs": {
     "overview": "Übersicht",
@@ -438,7 +439,8 @@
     },
     "triggered": "Ausgelöst {{by}}.",
     "storingConfiguration": "Die Konfiguration wird in den Repositories gesichert",
-    "progressLabelConfigBackup": "Fortschritt der Konfigurationssicherung {{job}}"
+    "progressLabelConfigBackup": "Fortschritt der Konfigurationssicherung {{job}}",
+    "logOf": "Protokoll von {{vm}}"
   },
   "summary": {
     "reviewChanges": "Änderungen prüfen",
@@ -477,7 +479,9 @@
     "objectsHint": "Anzahl der VMs, Datenträger oder Server in dieser Ausführung.",
     "processedHint": "Während der Ausführung gelesene Quelldaten.",
     "transferredHint": "Während der Ausführung zum Ziel geschriebene Daten.",
-    "typeHint": "Vollständige Ausführungen lesen alle ausgewählten Daten. Inkrementelle Ausführungen lesen Änderungen seit dem vorherigen Backup."
+    "typeHint": "Vollständige Ausführungen lesen alle ausgewählten Daten. Inkrementelle Ausführungen lesen Änderungen seit dem vorherigen Backup.",
+    "newestOnly_one": "Die neueste Ausführung. Die älteren stehen unter Aktivität.",
+    "newestOnly_other": "Die neuesten {{count}} Ausführungen. Die älteren stehen unter Aktivität."
   },
   "storage": {
     "title": "Kapazität & Effizienz",

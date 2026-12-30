@@ -73,8 +73,20 @@ export class FakeServer {
     return answer instanceof Response ? answer : new Response(JSON.stringify(answer));
   }
 
+  /** GET /sessions: newest first, by the filters the console uses. */
+  private sessions({ query }: Call): Dict {
+    const [run, job] = [query.get("run_id"), query.get("job")];
+    const found = this.list("/sessions").filter(
+      (session) => (!run || session.run_id === run) && (!job || (session.job as Dict | null)?.name === job),
+    );
+    const offset = Number(query.get("offset") ?? 0);
+    const items = found.slice(offset, offset + Number(query.get("limit") ?? found.length));
+    return { items, total: found.length };
+  }
+
   private recorded(call: Call): unknown {
     const [, collection, id] = call.path.split("/");
+    if (call.method === "GET" && call.path === "/sessions") return this.sessions(call);
     if (call.method === "GET" && this.world[call.path]) return this.world[call.path];
     const item = this.world[`/${collection}`] && this.list(`/${collection}`).find((one) => one.id === id);
     if (item) return item;

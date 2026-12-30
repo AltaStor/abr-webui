@@ -17,7 +17,8 @@ import { SESSION_META } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
 import { useWorldStore } from "@/store/world";
-import type { LogLine, Session, VmRunResult } from "@/types";
+import { sessionAtWork, type JobRun } from "@/lib/job-runs";
+import type { LogLine, VmRunResult } from "@/types";
 import { PipelineStages } from "@/components/PipelineStages";
 import { isConfigBackup, isInventoryBackup, movesNoVmData, TRIGGER_META } from "@/features/activity/lib";
 import i18n from "@/i18n";
@@ -62,54 +63,62 @@ const NO_LINES: LogLine[] = [];
  * clear terminal Success/Warning/Failed state once it finishes (shown for a
  * grace window by the parent) so the run visibly *completes* rather than the
  * panel just vanishing. */
-export function ActiveRunPanel({ session }: { session: Session }) {
+export function ActiveRunPanel({ run }: { run: JobRun }) {
   const { t } = useTranslation("jobs");
-  const liveLogs = useWorldStore((s) => s.liveLogs[session.id]) ?? NO_LINES;
+  const logged = sessionAtWork(run);
+  const liveLogs = useWorldStore((s) => s.liveLogs[logged.id]) ?? NO_LINES;
   const watchLog = useWorldStore((s) => s.watchLog);
-  useEffect(() => watchLog(session.id), [watchLog, session.id]);
-  const current = session.vmResults.find((r) => r.status === "running")?.vmName ?? session.vmResults[0]?.vmName;
+  useEffect(() => watchLog(logged.id), [watchLog, logged.id]);
+  const current = run.vmResults.find((r) => r.status === "running")?.vmName ?? run.vmResults[0]?.vmName;
 
-  const doneCount = session.vmResults.filter((r) => r.status === "success").length;
+  const doneCount = run.vmResults.filter((r) => r.status === "success" || r.status === "warning").length;
+
+  const vmsAtWorkFirst = [...run.vmResults].sort(
+    (a, b) => Number(b.status === "running") - Number(a.status === "running"),
+  );
 
   const objectsShort = t("objects.vms");
   const objectsHeading = t("objects.virtualMachines");
 
   // Terminal states — the run has finished; show a completion banner, not a
   // live meter.
-  const terminal = session.status !== "running";
+  const terminal = run.status !== "running";
   // A verification re-reads a stored chain: no bytes move, and the appliance
   // reports only percent + a message for it. Without this the panel would show
   // a dead rate meter — or, since the rate is permanently 0, sit in the
   // "preparing" state for the whole run — and two byte tiles stuck at 0 GB.
-  const noTransfer = movesNoVmData(session);
+  const noTransfer = movesNoVmData(run);
   // An inventory backup (ABR-813) is configuration too, of a cluster.
-  const inventoryRun = isInventoryBackup(session);
-  const configRun = isConfigBackup(session) || inventoryRun;
+  const inventoryRun = isInventoryBackup(run);
+  const configRun = isConfigBackup(run) || inventoryRun;
   // "storing": the guest read is done and real bytes are streaming into the
   // repository (agent-backed VMs) — a distinct, honest phase so the run
   // isn't reported "done" while gigabytes are still moving to disk.
-  const storing = session.phase === "storing" && !terminal;
+  const storing = run.phase === "storing" && !terminal;
   // A live per-stage pipeline is present whenever the backend is measuring a real
   // agent transfer — which now happens during the READ phase too (real bytes
   // stream in parallel with the fictional sim read), not only during storing.
-  const hasPipeline = !terminal && !!session.pipeline;
+  const hasPipeline = !terminal && !!run.pipeline;
   // "preparing": an agent-backed run whose real guest read hasn't started yet
   // (the agent is taking a VSS snapshot) — no pipeline and no rate. Once real
   // bytes move, hasPipeline lights up and we show the live graph instead.
-  const preparing = !terminal && !storing && !hasPipeline && !noTransfer && (session.throughputMBps ?? 0) === 0;
+  // With several VMs there is no rate between two of them either.
+  const started = run.sessions.length > 1 && run.processedGB > 0;
+  const preparing =
+    !terminal && !storing && !hasPipeline && !noTransfer && !started && (run.throughputMBps ?? 0) === 0;
   // No byte counters from the source (yet): the figures are missing, not 0.
-  const noCounters = !terminal && !!session.noByteCounters;
+  const noCounters = !terminal && !!run.noByteCounters;
 
   const tone = terminal
-    ? session.status === "success"
+    ? run.status === "success"
       ? "success"
-      : session.status === "warning" || session.status === "stopped"
+      : run.status === "warning" || run.status === "stopped"
         ? "warning"
         : "danger"
     : "info";
-  const replication = session.type === "replication";
+  const replication = run.type === "replication";
   // A backup copy reads stored backups, never the guest (ABR-590).
-  const copyRun = session.type === "backup-copy";
+  const copyRun = run.type === "backup-copy";
   // What the run is called in its headline: a replication, a copy or a backup.
   const runKind = replication
     ? "replication"
@@ -121,11 +130,11 @@ export function ActiveRunPanel({ session }: { session: Session }) {
           ? "configBackup"
           : "backup";
   const headline = terminal
-    ? session.status === "success"
+    ? run.status === "success"
       ? t(`run.headline.${runKind}Completed`)
-      : session.status === "warning"
+      : run.status === "warning"
         ? t("run.headline.completedWithWarnings")
-        : session.status === "stopped"
+        : run.status === "stopped"
           ? t(`run.headline.${runKind}Stopped`)
           : t(`run.headline.${runKind}Failed`)
     : storing
@@ -150,11 +159,11 @@ export function ActiveRunPanel({ session }: { session: Session }) {
       <div className={cn("h-0.5 w-full", tc.rail)} />
 
       <p className="sr-only" aria-live="polite">
-        {configRun ? `${session.jobName} — ${headline.toLowerCase()}` : t("run.sr.status", {
-          job: session.jobName,
+        {configRun ? `${run.jobName} — ${headline.toLowerCase()}` : t("run.sr.status", {
+          job: run.jobName,
           state: terminal || storing ? headline.toLowerCase() : t("run.sr.running"),
           done: doneCount,
-          total: session.vmCount,
+          total: run.vmCount,
           objects: objectsShort,
           processing: current && !storing && !terminal ? t("run.sr.processing", { name: current }) : "",
         })}
@@ -170,11 +179,11 @@ export function ActiveRunPanel({ session }: { session: Session }) {
           {headline}
         </CardTitle>
         <div className="flex items-center gap-2">
-          <StatusPill meta={SESSION_META[session.status]} size="sm" />
+          <StatusPill meta={SESSION_META[run.status]} size="sm" />
           {/* Only while the run is live — a terminal panel lingers for a grace
               window after the run ends, and a stop button on it would act on a
               session the appliance has already closed. */}
-          {!terminal && <CancelRunButton session={session} />}
+          {!terminal && <CancelRunButton session={run} />}
         </div>
       </CardHeader>
       <CardContent className="space-y-4 pt-0">
@@ -183,15 +192,15 @@ export function ActiveRunPanel({ session }: { session: Session }) {
           <div className="mb-1.5 flex items-end justify-between gap-3">
             <span
               className="min-w-0 truncate text-sm text-muted-foreground"
-              title={terminal ? session.message : session.stageMessage}
+              title={terminal ? run.message : run.stageMessage}
             >
               {terminal ? (
-                session.message ??
-                (replication || configRun ? session.outcome : undefined) ?? (
-                  <>{t("run.protected", { done: doneCount, count: session.vmCount })}</>
+                run.message ??
+                (replication || configRun ? run.outcome : undefined) ?? (
+                  <>{t("run.protected", { done: doneCount, count: run.vmCount })}</>
                 )
-              ) : session.stageMessage ? (
-                session.stageMessage
+              ) : run.stageMessage ? (
+                run.stageMessage
               ) : configRun ? (
                 t(inventoryRun ? "run.storingInventory" : "run.storingConfiguration")
               ) : storing ? (
@@ -205,16 +214,16 @@ export function ActiveRunPanel({ session }: { session: Session }) {
                 />
               )}
             </span>
-            <span className={cn("nums shrink-0 text-2xl font-semibold", tc.text)}>{Math.round(session.progress)}%</span>
+            <span className={cn("nums shrink-0 text-2xl font-semibold", tc.text)}>{Math.round(run.progress)}%</span>
           </div>
-          <ProgressBar value={session.progress} tone={tone} active={!terminal} label={
+          <ProgressBar value={run.progress} tone={tone} active={!terminal} label={
             replication
-              ? t("run.progressLabelReplication", { job: session.jobName })
+              ? t("run.progressLabelReplication", { job: run.jobName })
               : copyRun
-                ? t("run.progressLabelCopy", { job: session.jobName })
+                ? t("run.progressLabelCopy", { job: run.jobName })
                 : configRun
-                  ? t(inventoryRun ? "run.progressLabelInventoryBackup" : "run.progressLabelConfigBackup", { job: session.jobName })
-                  : t("run.progressLabelBackup", { job: session.jobName })
+                  ? t(inventoryRun ? "run.progressLabelInventoryBackup" : "run.progressLabelConfigBackup", { job: run.jobName })
+                  : t("run.progressLabelBackup", { job: run.jobName })
           } />
         </div>
 
@@ -222,7 +231,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
             real rate, with the inferred bottleneck. Shown whenever a real
             transfer is being measured — during the read phase as well as
             storing — so the graph isn't dark while gigabytes stream. */}
-        {hasPipeline && <PipelineStages session={session} />}
+        {hasPipeline && <PipelineStages session={run} />}
 
         {noTransfer ? null : preparing ? (
           /* Before the first bytes move — no honest rate yet. A backup is
@@ -244,20 +253,20 @@ export function ActiveRunPanel({ session }: { session: Session }) {
                 <Gauge className="h-3 w-3" /> {rateLabel}
               </span>
               <span className={cn("nums text-sm font-semibold", tc.text)}>
-                <CountUp value={session.throughputMBps} format={(n) => formatThroughput(n)} durationMs={1100} />
+                <CountUp value={run.throughputMBps} format={(n) => formatThroughput(n)} durationMs={1100} />
               </span>
             </div>
-            <LiveThroughput value={session.throughputMBps} active={!terminal} height={56} />
+            <LiveThroughput value={run.throughputMBps} active={!terminal} height={56} />
           </div>
         )}
 
         <div className={cn("grid gap-3", noTransfer ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
-          {!configRun && <Metric className="bg-muted/30 px-3 py-2" icon={Radio} label={t("run.metrics.objectsDone", { objects: objectsShort })} value={`${doneCount}/${session.vmCount}`} />}
-          <Metric className="bg-muted/30 px-3 py-2" icon={Timer} label={t("run.metrics.elapsed")} value={formatDuration(session.durationSec)} />
+          {!configRun && <Metric className="bg-muted/30 px-3 py-2" icon={Radio} label={t("run.metrics.objectsDone", { objects: objectsShort })} value={`${doneCount}/${run.vmCount}`} />}
+          <Metric className="bg-muted/30 px-3 py-2" icon={Timer} label={t("run.metrics.elapsed")} value={formatDuration(run.durationSec)} />
           {!noTransfer && (
             <>
-              <Metric className="bg-muted/30 px-3 py-2" label={t(copyRun ? "run.metrics.readSource" : "run.metrics.readGuest")} value={noCounters ? "—" : <CountUp value={session.processedGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
-              <Metric className="bg-muted/30 px-3 py-2" label={t("run.metrics.storedRepo")} value={noCounters ? "—" : <CountUp value={session.transferredGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
+              <Metric className="bg-muted/30 px-3 py-2" label={t(copyRun ? "run.metrics.readSource" : "run.metrics.readGuest")} value={noCounters ? "—" : <CountUp value={run.processedGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
+              <Metric className="bg-muted/30 px-3 py-2" label={t("run.metrics.storedRepo")} value={noCounters ? "—" : <CountUp value={run.transferredGB} format={(n) => formatStorage(n)} durationMs={1100} />} />
             </>
           )}
         </div>
@@ -269,7 +278,7 @@ export function ActiveRunPanel({ session }: { session: Session }) {
               {objectsHeading}
             </div>
             <div className="max-h-44 divide-y divide-border/50 overflow-y-auto">
-              {session.vmResults.map((r) => (
+              {vmsAtWorkFirst.map((r) => (
                 <VmRunRow key={r.vmId} r={r} hideBytes={noTransfer} />
               ))}
             </div>
@@ -277,11 +286,16 @@ export function ActiveRunPanel({ session }: { session: Session }) {
         )}
 
         {/* Streaming log */}
-        <LogViewer lines={liveLogs} live height={240} />
+        <div className="space-y-1.5">
+          {run.sessions.length > 1 && (
+            <div className="label-overline">{t("run.logOf", { vm: logged.vmResults[0]?.vmName })}</div>
+          )}
+          <LogViewer lines={liveLogs} live height={240} />
+        </div>
 
         <p className="text-xs text-muted-foreground">
           {/* Elapsed already has its own metric tile above — this footer only adds trigger context. */}
-          {t("run.triggered", { by: TRIGGER_META[session.triggeredBy].label })}
+          {t("run.triggered", { by: TRIGGER_META[run.triggeredBy].label })}
         </p>
       </CardContent>
     </Card>

@@ -117,6 +117,7 @@ export const useWorldStore = create<WorldState>(() => ({
     Promise.resolve({ ok: false, reason: "error", message: "world not started" } as const),
   rescanEnvironment: (id) =>
     driver?.actions.rescanEnvironment(id) ?? Promise.resolve({ ok: false as const, reason: null }),
+  readJobHistory: (jobId) => driver?.actions.readJobHistory(jobId) ?? Promise.reject(new Error("world not started")),
   loadOlderSessions: () => driver?.actions.loadOlderSessions() ?? Promise.resolve(),
   getRecycleBinDays: () => driver?.actions.getRecycleBinDays() ?? Promise.reject(new Error("world not started")),
   getHistorySettings: () => driver?.actions.getHistorySettings() ?? Promise.reject(new Error("world not started")),

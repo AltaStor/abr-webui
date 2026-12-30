@@ -110,15 +110,16 @@ export function formatDuration(totalSec: number): string {
 /** "4 hours". No seconds: these texts are drawn again once a minute (see
  *  `useMinute`). */
 function distanceToNow(date: Date): string {
-  return Math.abs(date.getTime() - Date.now()) < 60_000 ? "less than a minute" : formatDistanceToNowStrict(date);
+  return isNow(date) ? "under a minute" : formatDistanceToNowStrict(date);
 }
+const isNow = (date: Date): boolean => Math.abs(date.getTime() - Date.now()) < 60_000;
 
 /** "2 hours ago", "in 4 hours". Falls back gracefully for null. */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  const distance = distanceToNow(date);
-  return date.getTime() > Date.now() ? `in ${distance}` : `${distance} ago`;
+  if (date.getTime() > Date.now()) return `in ${distanceToNow(date)}`;
+  return isNow(date) ? "just now" : `${distanceToNow(date)} ago`;
 }
 
 /** Distance with no direction word — "4 hours", not "in 4 hours". For a

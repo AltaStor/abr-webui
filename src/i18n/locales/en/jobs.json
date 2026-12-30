@@ -364,7 +364,6 @@
   "detailStats": {
     "lastRun": "Last run",
     "successRate": "Success rate",
-    "recentRuns": "Recent runs",
     "objects": "Objects",
     "inScope": "{{noun}} in scope",
     "repository": "Repository",
@@ -373,7 +372,9 @@
     "retention": "Retention",
     "daysValue_one": "{{count}} day",
     "daysValue_other": "{{count}} days",
-    "gfsLongTerm": "+ GFS long-term"
+    "gfsLongTerm": "+ GFS long-term",
+    "ratedRuns_one": "Last run",
+    "ratedRuns_other": "Last {{count}} runs"
   },
   "detailTabs": {
     "overview": "Overview",
@@ -455,7 +456,8 @@
     "storingConfiguration": "Storing the configuration in the repositories",
     "progressLabelConfigBackup": "{{job}} configuration backup progress",
     "storingInventory": "Collecting the configuration and storing it in the repositories",
-    "progressLabelInventoryBackup": "{{job}} inventory backup progress"
+    "progressLabelInventoryBackup": "{{job}} inventory backup progress",
+    "logOf": "Log of {{vm}}"
   },
   "summary": {
     "reviewChanges": "Review changes",
@@ -496,7 +498,9 @@
     "objectsHint": "Number of VMs, disks, or servers included in the run.",
     "processedHint": "Source data read during the run.",
     "transferredHint": "Data written to the destination during the run.",
-    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup."
+    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup.",
+    "newestOnly_one": "The newest run. The older ones are in Activity.",
+    "newestOnly_other": "The newest {{count}} runs. The older ones are in Activity."
   },
   "storage": {
     "title": "Capacity & efficiency",

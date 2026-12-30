@@ -852,6 +852,7 @@ function mapSession(s: Dict): Session {
   return {
     id: str(s.id),
     jobId: str(job.id),
+    runId: strOrNull(s.run_id) ?? undefined,
     jobName,
     type: isRestore
       ? "restore"
@@ -926,11 +927,11 @@ function mapSession(s: Dict): Session {
  *  (`_start_and_record` in backup_copy.py). */
 const COPY_TRIGGERS = new Set<string>(["immediate", "copy-backlog", "after-job", "copy-window", "after-source"]);
 
-/** Only the JobScheduler's own runs report "schedule", and a backup copy job's
- *  automatic runs their own trigger; Run now, restores and everything else are
- *  "manual" (see session_to_dto in abr_v41.py). */
+/** The scheduler's own runs report "schedule", another try after a failed one
+ *  "retry", and a backup copy job's automatic runs their own trigger; Run now,
+ *  restores and everything else are "manual". */
 function triggerOf(trigger: string): Session["triggeredBy"] {
-  if (trigger === "schedule") return "schedule";
+  if (trigger === "schedule" || trigger === "retry") return trigger;
   return COPY_TRIGGERS.has(trigger) ? (trigger as Session["triggeredBy"]) : "manual";
 }
 
@@ -1056,13 +1057,6 @@ function mapRetention(job: Dict): Retention {
   return out;
 }
 
-/**
- * The three job fields derived from its run history: the last-12 outcome strip,
- * the success ratio, and the pill's last status.
- *
- * Split out of `mapJob` so a caller that already holds the session list can
- * attach these without `mapJob` refetching it — see `withJobRunStats`.
- */
 const RUN_RESULTS: JobRunResult[] = ["success", "warning", "failed", "stopped", "running"];
 
 function mapLastRun(raw: unknown): JobLastRun | null {
@@ -1071,6 +1065,8 @@ function mapLastRun(raw: unknown): JobLastRun | null {
   if (!str(run.id) || !RUN_RESULTS.includes(result)) return null;
   return {
     id: str(run.id),
+    startedAt: strOrNull(run.started_at),
+    finishedAt: strOrNull(run.finished_at),
     result,
     vmCount: num(run.vm_count),
     succeeded: num(run.succeeded),
@@ -1092,47 +1088,15 @@ function mapLastRun(raw: unknown): JobLastRun | null {
   };
 }
 
-function jobRunStats(
-  jobSessions: Session[],
-  lastRun?: JobLastRun | null,
-): Pick<BackupJob, "recentRuns" | "successRate" | "lastStatus"> {
-  const mine = [...jobSessions].sort(
-    (a, b) => new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime(),
+/** The last status of jobs whose last run the server does not report (it was
+ *  before the server kept account of runs): that of their newest session. */
+export function withLastStatus(jobs: BackupJob[], sessions: Session[]): BackupJob[] {
+  return jobs.map((job) =>
+    job.lastStatus ? job : { ...job, lastStatus: sessions.find((s) => s.jobId === job.id)?.status ?? null },
   );
-  const recentRuns = mine.slice(-12).map((s) => s.status);
-  // A stopped run says nothing about whether the job works, so like a running
-  // one it is left out of the rate; with nothing else there is no rate.
-  const finished = mine.filter((s) => s.status === "success" || s.status === "warning" || s.status === "failed");
-  return {
-    recentRuns,
-    successRate: finished.length
-      ? Math.round((finished.filter((s) => s.status === "success").length / finished.length) * 100)
-      : null,
-    lastStatus: lastRun ? lastRun.result : mine.length ? mine[mine.length - 1].status : null,
-  };
 }
 
-/**
- * Attach run history to already-mapped jobs.
- *
- * `listJobs` deliberately does NOT fetch sessions: the poll reads the session
- * list once for the store, and having `listJobs` pull it again meant every
- * poll fetched the whole session history twice. The live driver calls this
- * with the list it already has.
- */
-export function withJobRunStats(jobs: BackupJob[], sessions: Session[]): BackupJob[] {
-  const byJob = new Map<string, Session[]>();
-  for (const session of sessions) {
-    const bucket = byJob.get(session.jobId);
-    if (bucket) bucket.push(session);
-    else byJob.set(session.jobId, [session]);
-  }
-  return jobs.map((job) => ({ ...job, ...jobRunStats(byJob.get(job.id) ?? [], job.lastRun) }));
-}
-
-/** Build a job from its DTO, enriched with run history from `sessions` (may be
- *  empty — `withJobRunStats` can fill it in later). */
-function mapJob(job: Dict, sessions: Session[]): BackupJob {
+function mapJob(job: Dict): BackupJob {
   const id = str(job.id);
   const repo = asDict(job.repository);
   const inventory = asDict(job.inventory);
@@ -1150,7 +1114,6 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const enabled = job.enabled !== false && str(job.status) !== "disabled";
 
   const lastRun = mapLastRun(job.last_run);
-  const { recentRuns, successRate, lastStatus } = jobRunStats(sessions.filter((s) => s.jobId === id), lastRun);
   // A copy job may have no schedule at all; the appliance reports null then.
   const copy = type === "backup-copy" ? mapBackupCopy(job.backup_copy, job.schedule != null) : undefined;
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
@@ -1192,7 +1155,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     // job "running" for hours. The run itself still shows as running, and
     // `jobHasActiveRun` still keeps such a job from being deleted.
     state: !enabled ? "disabled" : activeCount > 0 ? "running" : "idle",
-    lastStatus,
+    lastStatus: lastRun?.result ?? null,
     // It counts VMs. A config-backup job has none: its run counts as one
     // nameless VM, and `configBackup.lastResults` says what went where.
     // So does an inventory-backup job's (ABR-813), with `inventoryBackup.lastResults`.
@@ -1203,8 +1166,6 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
       .filter(Boolean),
     nextRunAt: enabled ? strOrNull(job.next_run_at) : null,
     createdAt: str(job.created_at) || new Date(0).toISOString(),
-    successRate,
-    recentRuns,
     accent: accentFor(id),
     ...(copy ? { copy } : {}),
     ...(replication ? { replication } : {}),
@@ -2094,6 +2055,8 @@ export async function deleteEnvironment(id: string): Promise<string[]> {
  * The server caps `limit` at 500 (SESSION_PAGE_LIMIT_MAX in abr_v41.py).
  */
 export const SESSION_PAGE_SIZE = 100;
+/** The longest page the server gives. */
+export const SESSION_PAGE_MAX = 500;
 
 /** One page of sessions, newest first, with the envelope that locates it. */
 export interface SessionPage {
@@ -2102,12 +2065,12 @@ export interface SessionPage {
   total: number;
 }
 
+/** `job` is the name of one, whole. */
 export async function listSessionsPage(
-  { background, ...opts }: { limit?: number; offset?: number } & ReadOptions = {},
+  { background, limit = SESSION_PAGE_SIZE, offset = 0, job }: { limit?: number; offset?: number; job?: string } & ReadOptions = {},
 ): Promise<SessionPage> {
-  const limit = opts.limit ?? SESSION_PAGE_SIZE;
-  const offset = opts.offset ?? 0;
-  const res = asDict(await request<Dict>(`/sessions?limit=${limit}&offset=${offset}`, { background }));
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset), ...(job ? { job } : {}) });
+  const res = asDict(await request<Dict>(`/sessions?${query}`, { background }));
   const items = Array.isArray(res.items) ? (res.items as Dict[]).map(mapSession) : [];
   // An appliance predating the envelope ignores the params and sends everything
   // with no `total`: falling back to the page length makes that look like a
@@ -2115,14 +2078,17 @@ export async function listSessionsPage(
   return { items, total: num(res.total, items.length) };
 }
 
+/** All sessions of one run of a job. */
+export async function listRunSessions(runId: string, read?: ReadOptions): Promise<Session[]> {
+  return (await collection<Dict>(`/sessions?run_id=${encodeURIComponent(runId)}`, "items", read)).map(mapSession);
+}
+
 export async function getSession(id: string, read?: ReadOptions): Promise<Session> {
   return mapSession(asDict(await request<Dict>(`/sessions/${id}`, read)));
 }
 
-/** Jobs without run history — the caller attaches it via `withJobRunStats`
- *  from the session list it already holds. */
 export async function listJobs(read?: ReadOptions): Promise<BackupJob[]> {
-  return (await collection<Dict>("/jobs", "items", read)).map((j) => mapJob(j, []));
+  return (await collection<Dict>("/jobs", "items", read)).map(mapJob);
 }
 
 /** The server looks at the storage of each one first, so it may take as long as
@@ -2458,7 +2424,7 @@ export async function createJob(payload: CreateJobPayload): Promise<BackupJob> {
   if (payload.runNow && created.id) {
     await request(`/jobs/${str(created.id)}/start`, { method: "POST", body: "{}" }).catch(() => undefined);
   }
-  return mapJob(created, useWorldStore.getState().sessions);
+  return mapJob(created);
 }
 
 /** A job's settings as the form would send them if nobody touched it. */
@@ -2532,7 +2498,7 @@ export async function updateJob(id: string, patch: Partial<CreateJobPayload>, op
   // to turn it back on. Its schedule goes out as off, the way it is.
   if (body.schedule && current?.state === "disabled") body.schedule = { ...asDict(body.schedule), enabled: false };
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
-  return mapJob(updated, useWorldStore.getState().sessions);
+  return mapJob(updated);
 }
 
 /** A new config-backup job (`POST /jobs/config-backup`). Its schedule carries
@@ -2552,7 +2518,7 @@ export async function createConfigBackupJob(input: ConfigBackupJobInput): Promis
       }),
     }),
   );
-  return mapJob(created, useWorldStore.getState().sessions);
+  return mapJob(created);
 }
 
 /** Changes a config-backup job. What the form leaves out stays: the password
@@ -2571,7 +2537,7 @@ export async function updateConfigBackupJob(id: string, patch: Partial<ConfigBac
   }
   if (patch.enabled !== undefined) body.enabled = patch.enabled;
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
-  return mapJob(updated, useWorldStore.getState().sessions);
+  return mapJob(updated);
 }
 
 /** A new inventory-backup job (`POST /jobs/inventory-backup`, ABR-813), with
@@ -2608,7 +2574,7 @@ export async function createInventoryBackupJob(input: InventoryBackupJobInput): 
       warning = apiErrorMessage(err) ?? (err instanceof ApiError ? `Request failed (${err.status})` : "Backup server unreachable");
     }
   }
-  return { job: mapJob(created, useWorldStore.getState().sessions), recoveryKey, warning };
+  return { job: mapJob(created), recoveryKey, warning };
 }
 
 /** The schedule a new inventory-backup job gets when it names none. */
@@ -2642,7 +2608,7 @@ export async function updateInventoryBackupJob(
   if (patch.enabled !== undefined) body.enabled = patch.enabled;
   const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
   return {
-    job: mapJob(updated, useWorldStore.getState().sessions),
+    job: mapJob(updated),
     recoveryKey: strOrNull(updated.new_recovery_key),
     warning: null,
   };
@@ -2778,7 +2744,7 @@ export async function runJobRetention(id: string, dryRun: boolean): Promise<Rete
 
 export async function setJobEnabled(id: string, enabled: boolean): Promise<BackupJob> {
   const body = JSON.stringify({ enabled });
-  return mapJob(asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body })), useWorldStore.getState().sessions);
+  return mapJob(asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body })));
 }
 
 export interface StopSessionResult {

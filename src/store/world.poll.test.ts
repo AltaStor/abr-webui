@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, mock, test } from "node:test";
 
+import { jobRuns } from "@/lib/job-runs";
 import { hasRead } from "@/store/selectors";
 import { startWorld, stopWorld, useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
@@ -154,6 +155,106 @@ describe("what a poll draws", () => {
     assert.equal(world().sessions[0].id, "a-new-run");
     assert.equal(world().sessions[1], first);
   });
+});
+
+describe("a run with more VMs than a page has sessions", () => {
+  const VMS = 150;
+  const job = () => server.named("/jobs", "pve-b nightly");
+  /** Starts a run of the job, a session for each VM. */
+  function startRun(id: string, state = "running"): Dict[] {
+    const started = new Date().toISOString();
+    const sessions = Array.from({ length: VMS }, (_, i) => ({
+      id: `${id}-${i}`,
+      run_id: id,
+      type: "backup",
+      state,
+      job: { id: job().id, name: job().name },
+      vm_id: String(i),
+      vm_name: `vm-${i}`,
+      started_at: started,
+      finished_at: state === "completed" ? started : null,
+      resolved_backup_type: "Incremental",
+    }));
+    server.list("/sessions").unshift(...sessions);
+    const vms = sessions.map((x) => ({ vm_id: x.vm_id, vm_name: x.vm_name, result: "running", session_ids: [x.id] }));
+    job().last_run = { id, result: state === "completed" ? "success" : "running", started_at: started, vm_count: VMS, vms };
+    return sessions;
+  }
+  const end = (sessions: Dict[]) => {
+    for (const session of sessions) Object.assign(session, { state: "completed", finished_at: new Date().toISOString() });
+    Object.assign(job().last_run as Dict, { result: "success", finished_at: new Date().toISOString() });
+  };
+  const open = () => world().sessions.filter((session) => session.status === "running").length;
+
+  test("is read whole, also by a console opened in the middle of it", async () => {
+    startRun("big");
+    await startWorld();
+    assert.equal(open(), VMS);
+  });
+
+  test("ends in the console, also when newer sessions push it off the page", async () => {
+    await startWorld();
+    const big = startRun("big");
+    await nextPoll();
+    assert.equal(open(), VMS);
+    startRun("newer", "completed");
+    end(big);
+    await nextPoll();
+    assert.equal(open(), 0);
+    // And from now on only the newest page is read.
+    server.calls = [];
+    await nextPoll();
+    assert.deepEqual(server.sent("GET", "/sessions").map(({ query }) => query.toString()), ["limit=100&offset=0"]);
+  });
+
+  test("leaves no gap after many sessions between two polls", async () => {
+    await startWorld();
+    const [before] = world().sessions;
+    startRun("one", "completed");
+    startRun("two", "completed");
+    await nextPoll();
+    const ids = world().sessions.map((session) => session.id);
+    assert.equal(ids.length, new Set(ids).size);
+    assert.equal(ids.indexOf(before.id), 2 * VMS);
+  });
+
+  test("Load older goes on where the page ended", async () => {
+    startRun("oldest", "completed");
+    mock.timers.setTime(Date.now() + 60_000);
+    startRun("newest", "completed");
+    await startWorld();
+    assert.equal(world().sessions.length, 100);
+    for (let i = 0; world().sessionsHasMore && i < 10; i++) await world().loadOlderSessions();
+    assert.equal(world().sessions.length, server.list("/sessions").length);
+  });
+
+  test("the job's own history has whole runs only, however much the console has loaded", async () => {
+    for (let i = 0; i < 4; i++) {
+      startRun(`run-${i}`, "completed");
+      mock.timers.setTime(Date.now() + 60_000);
+    }
+    await startWorld();
+    const history = await world().readJobHistory(String(job().id));
+    assert.equal(history.complete, false);
+    assert.deepEqual(
+      jobRuns(history.sessions).map((run) => [run.id, run.vmCount]),
+      [["run-3", VMS], ["run-2", VMS], ["run-1", VMS]],
+    );
+  });
+});
+
+test("a session that is still going and has no run is read by itself, until the server has it no more", async () => {
+  await startWorld();
+  const restore = { ...server.list("/sessions").find((x) => x.type === "restore")!, id: "restore", run_id: null, state: "running" };
+  server.list("/sessions").unshift(restore);
+  await nextPoll();
+  const page = Array.from({ length: 120 }, (_, i) => ({ ...restore, id: `verify-${i}`, type: "verify", state: "completed" }));
+  server.list("/sessions").unshift(...page);
+  await nextPoll();
+  assert.equal(world().sessions.find((x) => x.id === "restore")?.status, "running");
+  server.list("/sessions").splice(server.list("/sessions").indexOf(restore), 1);
+  await nextPoll();
+  assert.equal(world().sessions.some((x) => x.id === "restore"), false);
 });
 
 test("an alert is as old as when the console first saw it", async () => {

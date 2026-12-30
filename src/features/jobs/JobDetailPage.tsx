@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -59,7 +60,7 @@ import {
 import { ActiveRunPanel } from "./components/ActiveRunPanel";
 import { CancelRunButton } from "@/components/CancelRunButton";
 import { LastRunSummary } from "./components/LastRunSummary";
-import { LastRunProblems, lastRunAsSession } from "./components/RunOutcome";
+import { LastRunProblems } from "./components/RunOutcome";
 import { ThroughputChart } from "./components/ThroughputChart";
 import { RunHistoryTable } from "./components/RunHistoryTable";
 import { JobObjectsTab } from "./components/JobObjectsTab";
@@ -71,6 +72,8 @@ import { InventoryBackupList } from "@/features/inventory-backups/InventoryBacku
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
 import { utcTitle } from "@/lib/time";
+import { isOpen, jobRuns, successRateOf, withHistory } from "@/lib/job-runs";
+import { qk } from "@/lib/query";
 
 export default function JobDetailPage() {
   const { t } = useTranslation("jobs");
@@ -93,8 +96,10 @@ export default function JobDetailPage() {
   const runJob = useWorldStore((s) => s.runJob);
   const starting = useWorldStore((s) => !!jobId && s.startingJobIds.includes(jobId));
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
+  const readJobHistory = useWorldStore((s) => s.readJobHistory);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canStart = useCan("job.start");
+  const canSeeRuns = useCan("session.view");
   const mayEdit = useCan("job.edit");
   const mayExport = useCan("system.export");
   const mayOpenInventoryBackups = useCan("inventory_backup.open");
@@ -114,14 +119,23 @@ export default function JobDetailPage() {
         : [],
     [sessions, job],
   );
-  const activeSession = jobSessions.find((s) => s.status === "running");
+  const history = useQuery({
+    queryKey: qk.jobSessions(jobId ?? ""),
+    queryFn: () => readJobHistory(jobId ?? ""),
+    enabled: ready && !!job && canSeeRuns,
+  });
+  const runs = useMemo(
+    () => jobRuns(withHistory(history.data, jobSessions), job?.lastRun),
+    [history.data, jobSessions, job?.lastRun],
+  );
+  // Not before the history is there: it would be the rate of a few runs.
+  const success = history.isLoading ? null : successRateOf(runs);
+  const activeRun = runs.find((run) => run.status === "running");
   // The newest finished run — shown when nothing is live so the Overview never
   // goes blank the instant a run ends (the live panel used to just disappear).
   // A queued run hasn't happened yet — a copy can wait hours for its window —
   // so it is not the last run either.
-  const lastFinished =
-    lastRunAsSession(job?.lastRun, jobSessions) ??
-    jobSessions.find((s) => s.status !== "running" && s.status !== "queued");
+  const lastFinished = runs.find((run) => !isOpen(run));
 
   // Keep the big run panel up for a grace window AFTER a run finishes, showing
   // its terminal Success/Failed state — so a run visibly *completes* instead of
@@ -130,7 +144,7 @@ export default function JobDetailPage() {
   const [justFinishedId, setJustFinishedId] = useState<string | null>(null);
   const prevActiveId = useRef<string | null>(null);
   useEffect(() => {
-    const id = activeSession?.id ?? null;
+    const id = activeRun?.id ?? null;
     if (prevActiveId.current && !id) {
       const finishedId = prevActiveId.current;
       setJustFinishedId(finishedId);
@@ -141,11 +155,9 @@ export default function JobDetailPage() {
       return () => clearTimeout(t);
     }
     prevActiveId.current = id;
-  }, [activeSession?.id]);
+  }, [activeRun?.id]);
   const justFinished =
-    !activeSession && justFinishedId
-      ? jobSessions.find((s) => s.id === justFinishedId && s.status !== "running")
-      : undefined;
+    !activeRun && justFinishedId ? runs.find((run) => run.id === justFinishedId && !isOpen(run)) : undefined;
 
   // Only a loaded console knows that there is no such job (ABR-1018).
   if (!job && !ready) {
@@ -406,10 +418,10 @@ export default function JobDetailPage() {
         <KpiCard
           density="compact"
           icon={CheckCircle2}
-          tone={job.lastRunAt ? rateTone(job.successRate) : "muted"}
+          tone={success?.rate == null ? "muted" : rateTone(success.rate)}
           label={t("detailStats.successRate")}
-          value={<span className="nums">{job.lastRunAt && job.successRate !== null ? `${job.successRate}%` : "—"}</span>}
-          hint={t("detailStats.recentRuns")}
+          value={<span className="nums">{success?.rate == null ? "—" : `${success.rate}%`}</span>}
+          hint={success?.runs ? t("detailStats.ratedRuns", { count: success.runs }) : undefined}
         />
         {config ? (
           <ConfigBackupTiles settings={config} />
@@ -528,12 +540,12 @@ export default function JobDetailPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
-          {activeSession ? (
-            <ActiveRunPanel session={activeSession} />
+          {activeRun ? (
+            <ActiveRunPanel run={activeRun} />
           ) : justFinished ? (
-            <ActiveRunPanel session={justFinished} />
+            <ActiveRunPanel run={justFinished} />
           ) : (
-            lastFinished && <LastRunSummary session={lastFinished} />
+            lastFinished && <LastRunSummary run={lastFinished} />
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -542,7 +554,7 @@ export default function JobDetailPage() {
               ) : inventory ? (
                 <InventoryBackupResults settings={inventory} />
               ) : (
-                <ThroughputChart sessions={jobSessions} accent={job.accent} />
+                <ThroughputChart runs={runs} accent={job.accent} />
               )}
             </div>
             <div className="lg:col-span-5">
@@ -627,7 +639,10 @@ export default function JobDetailPage() {
         )}
 
         <TabsContent value="history">
-          {noVms ? <ConfigBackupRuns sessions={jobSessions} /> : <RunHistoryTable sessions={jobSessions} />}
+          {noVms ? <ConfigBackupRuns runs={runs} /> : <RunHistoryTable runs={runs} />}
+          {history.data?.complete === false && (
+            <p className="mt-3 text-xs text-muted-foreground">{t("history.newestOnly", { count: runs.length })}</p>
+          )}
         </TabsContent>
 
         <TabsContent value="settings">

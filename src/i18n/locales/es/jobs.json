@@ -353,7 +353,6 @@
   "detailStats": {
     "lastRun": "Última ejecución",
     "successRate": "Tasa de éxito",
-    "recentRuns": "Ejecuciones recientes",
     "objects": "Objetos",
     "inScope": "{{noun}} en el alcance",
     "repository": "Repositorio",
@@ -362,7 +361,9 @@
     "retention": "Retención",
     "daysValue_one": "{{count}} día",
     "daysValue_other": "{{count}} días",
-    "gfsLongTerm": "+ GFS a largo plazo"
+    "gfsLongTerm": "+ GFS a largo plazo",
+    "ratedRuns_one": "Última ejecución",
+    "ratedRuns_other": "Últimas {{count}} ejecuciones"
   },
   "detailTabs": {
     "overview": "Resumen",
@@ -438,7 +439,8 @@
     },
     "triggered": "Desencadenada {{by}}.",
     "storingConfiguration": "Guardando la configuración en los repositorios",
-    "progressLabelConfigBackup": "Progreso de la copia de configuración {{job}}"
+    "progressLabelConfigBackup": "Progreso de la copia de configuración {{job}}",
+    "logOf": "Registro de {{vm}}"
   },
   "summary": {
     "reviewChanges": "Revisar cambios",
@@ -477,7 +479,9 @@
     "objectsHint": "Número de máquinas virtuales, discos o servidores incluidos en la ejecución.",
     "processedHint": "Datos de origen leídos durante la ejecución.",
     "transferredHint": "Datos escritos en el destino durante la ejecución.",
-    "typeHint": "Las ejecuciones completas leen todos los datos seleccionados. Las incrementales leen los cambios desde la copia de seguridad anterior."
+    "typeHint": "Las ejecuciones completas leen todos los datos seleccionados. Las incrementales leen los cambios desde la copia de seguridad anterior.",
+    "newestOnly_one": "La ejecución más reciente. Las anteriores están en Actividad.",
+    "newestOnly_other": "Las {{count}} ejecuciones más recientes. Las anteriores están en Actividad."
   },
   "storage": {
     "title": "Capacidad y eficiencia",

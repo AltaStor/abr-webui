@@ -34,6 +34,7 @@ import type {
 import { retentionRefused } from "@/store/world.types";
 import { applyReadState, persistAllAlertsRead, persistAlertRead } from "@/store/notifications.persist";
 import { isVm } from "@/lib/vm-ref";
+import { isOpen } from "@/lib/job-runs";
 import { keepSame, type ListEntry } from "@/lib/keepSame";
 import { segmentChainPoints } from "@/lib/restore-points";
 import { restoreRunName } from "@/lib/format";
@@ -178,14 +179,8 @@ function withJobKind(session: Session, jobs: BackupJob[]): Session {
  */
 const SESSION_RETAIN_MAX = 2000;
 
-/**
- * Fold a freshly-fetched page into the history already held.
- *
- * Hydrate fetches only the newest page, so a plain replace would drop every
- * older page a screen had asked for. Incoming rows win on id (they are the
- * fresher copy — progress, status, throughput), anything else is kept, and the
- * result stays newest-first.
- */
+/** Adds sessions just read to those held, newest first. The one just read
+ *  replaces the one held. */
 function mergeSessions(held: Session[], incoming: Session[]): Session[] {
   const fresh = new Map(incoming.map((s) => [s.id, s]));
   const merged = [...incoming, ...held.filter((s) => !fresh.has(s.id))];
@@ -287,9 +282,18 @@ const LISTS = [
   "alerts",
 ] as const satisfies readonly (keyof WorldState)[];
 
-const isOpen = (session: Session): boolean => session.status === "running" || session.status === "queued";
-
-const NO_SESSIONS: api.SessionPage = { items: [], total: 0 };
+/** What a poll read of the sessions. */
+interface SessionsRead {
+  /** The newest ones, without a gap. */
+  page: api.SessionPage;
+  /** Those of the runs still going that are older than the page. */
+  older: Session[];
+  /** Sessions the console showed as still going, that the server has no more. */
+  gone: ReadonlySet<string>;
+}
+const NO_SESSIONS: SessionsRead = { page: { items: [], total: 0 }, older: [], gone: new Set() };
+/** With more runs than this to be read one by one, a longer page is read. */
+const RUN_READS_MAX = 5;
 
 /* -------------------------------- driver -------------------------------- */
 export function createLiveDriver(handle: WorldHandle): WorldDriver {
@@ -425,11 +429,72 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
   const nameSession = (session: Session, vms: VM[], jobs: BackupJob[]): Session =>
     withThroughput(withJobKind(withRestoreVmName(session, vms, jobs), jobs));
 
+  /** The runs still going whose sessions are not all in `page`, and the single
+   *  sessions without a run. The server makes a session for each VM of a run,
+   *  so a page can end in the middle of one. */
+  const notIn = (page: Session[], jobs: BackupJob[]): { runs: Set<string>; single: Session[]; open: Session[] } => {
+    const read = new Set(page.map((session) => session.id));
+    const held = new Map(handle.get().sessions.map((session) => [session.id, session]));
+    const open = [...held.values()].filter((session) => isOpen(session) && !read.has(session.id));
+    const runs = new Set(open.flatMap((session) => session.runId ?? []));
+    for (const { lastRun } of jobs) {
+      if (lastRun?.result !== "running") continue;
+      const missing = lastRun.vms
+        .flatMap((vm) => vm.sessionIds)
+        .some((id) => !read.has(id) && (!held.has(id) || isOpen(held.get(id)!)));
+      if (missing) runs.add(lastRun.id);
+    }
+    return { runs, single: open.filter((session) => !session.runId), open };
+  };
+
+  const readSessions = async (jobs: Promise<ListRead<BackupJob[]>>, opts: api.ReadOptions): Promise<SessionsRead> => {
+    let page = await api.listSessionsPage(opts);
+    const allJobs = (await jobs).value ?? handle.get().jobs;
+    let rest = notIn(page.items, allJobs);
+    if (page.items.length < page.total && (!reachesHeld(page.items) || rest.runs.size + rest.single.length > RUN_READS_MAX)) {
+      page = await api.listSessionsPage({ ...opts, limit: api.SESSION_PAGE_MAX });
+      rest = notIn(page.items, allJobs);
+    }
+    const older = (
+      await Promise.all([
+        ...[...rest.runs].map((id) => api.listRunSessions(id, opts)),
+        ...rest.single.map(({ id }) =>
+          api.getSession(id, opts).then(
+            (session) => [session],
+            (err) => {
+              if (err instanceof api.ApiError && err.status === 404) return [];
+              throw err;
+            },
+          ),
+        ),
+      ])
+    ).flat();
+    const found = new Set(older.map((session) => session.id));
+    return { page, older, gone: new Set(rest.open.map(({ id }) => id).filter((id) => !found.has(id))) };
+  };
+
+  /** Whether the sessions go back to one the console has. If not, some between
+   *  them were never read. */
+  const reachesHeld = (sessions: Session[]): boolean => {
+    const held = new Set(handle.get().sessions.map((session) => session.id));
+    return held.size === 0 || sessions.some((session) => held.has(session.id));
+  };
+
+  /** The console has every session from this time on. Of the older ones only
+   *  some: those of runs still going. */
+  let readBackTo = Infinity;
+  const noteReadBackTo = (page: Session[]): void => {
+    for (const session of page) readBackTo = Math.min(readBackTo, Date.parse(session.startedAt));
+  };
+  const readWithoutGap = (sessions: Session[]): number =>
+    sessions.filter((session) => Date.parse(session.startedAt) >= readBackTo).length;
+
   const lists = reader(async (opts) => {
+    const jobsRead = readList("jobs", "job.view", () => api.listJobs(opts), []);
     const [environments, jobs, sessions, alerts] = await Promise.all([
       readList("environments", "inventory.view", () => api.listEnvironments(opts), []),
-      readList("jobs", "job.view", () => api.listJobs(opts), []),
-      readList("sessions", "session.view", () => api.listSessionsPage(opts), NO_SESSIONS),
+      jobsRead,
+      readList("sessions", "session.view", () => readSessions(jobsRead, opts), NO_SESSIONS),
       readList("alerts", "dashboard.view", () => api.listAlerts(opts), []),
     ]);
     return () => {
@@ -439,19 +504,27 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       note(...reads);
       const before = handle.get();
       show((s) => {
-        // The newest page only: what a screen has loaded of older runs stays.
         const allJobs = jobs.value ?? s.jobs;
-        const merged = sessions.value
-          ? mergeSessions(s.sessions, sessions.value.items.map((x) => nameSession(x, s.vms, allJobs)))
-          : s.sessions;
-        const total = sessions.value?.total ?? s.sessionsTotal;
+        let merged = s.sessions;
+        if (sessions.value) {
+          const { page, older, gone } = sessions.value;
+          // What a screen has loaded of older runs stays, unless there is a gap
+          // now between it and the page: "Load older" goes on from the page.
+          const reaches = reachesHeld(page.items);
+          if (!reaches) readBackTo = Infinity;
+          noteReadBackTo(page.items);
+          const held = reaches ? s.sessions.filter((x) => !gone.has(x.id)) : [];
+          const read = new Map([...page.items, ...older].map((x) => [x.id, x]));
+          merged = mergeSessions(held, [...read.values()].map((x) => nameSession(x, s.vms, allJobs)));
+        }
+        const total = sessions.value?.page.total ?? s.sessionsTotal;
         const alertedAt = new Map(s.alerts.map((alert) => [alert.id, alert.createdAt]));
         return {
           environments: environments.value ?? s.environments,
-          jobs: api.withJobRunStats(allJobs, merged),
+          jobs: api.withLastStatus(allJobs, merged),
           sessions: merged,
           sessionsTotal: total,
-          sessionsHasMore: merged.length < total,
+          sessionsHasMore: readWithoutGap(merged) < total,
           // The server keeps no time for them: they are as old as when the
           // console first saw them.
           alerts: alerts.value
@@ -836,7 +909,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     /* Older history, on request. The poll deliberately fetches only the newest
      * page, so this is how a screen reaches past it: one page further back,
-     * merged in and then kept there by every later hydrate. Offsets shift when
+     * merged in and then kept there by every later poll. Offsets shift when
      * a run starts mid-walk, which the id-keyed merge absorbs. */
     getHistorySettings: () => api.getHistorySettings(),
     updateHistorySettings: (patch, opts) => api.updateHistorySettings(patch, opts?.dryRun ?? false),
@@ -846,17 +919,18 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       if (!sessionsHasMore || sessionsLoadingMore) return;
       handle.set(() => ({ sessionsLoadingMore: true }));
       try {
-        const page = await api.listSessionsPage({ offset: sessions.length });
+        const page = await api.listSessionsPage({ offset: readWithoutGap(sessions) });
         if (stopped) return;
+        const before = readWithoutGap(sessions);
+        noteReadBackTo(page.items);
         show((s) => {
           const merged = mergeSessions(s.sessions, page.items.map((x) => nameSession(x, s.vms, s.jobs)));
           return {
             sessions: merged,
-            jobs: api.withJobRunStats(s.jobs, merged),
             sessionsTotal: page.total,
             // A page that added nothing new (every row already held, or the
             // appliance ignoring `offset`) ends the walk rather than looping.
-            sessionsHasMore: merged.length > s.sessions.length && merged.length < page.total,
+            sessionsHasMore: readWithoutGap(merged) > before && readWithoutGap(merged) < page.total,
           };
         });
       } catch (err) {
@@ -864,6 +938,27 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       } finally {
         if (!stopped) handle.set(() => ({ sessionsLoadingMore: false }));
       }
+    },
+
+    readJobHistory: async (jobId) => {
+      const job = handle.get().jobs.find((j) => j.id === jobId);
+      if (!job) return { sessions: [], complete: true };
+      const page = await api.listSessionsPage({ job: job.name, limit: api.SESSION_PAGE_MAX });
+      const complete = page.items.length >= page.total;
+      let items = page.items.filter((session) => session.jobId === jobId);
+      const oldest = items.at(-1)?.runId;
+      if (!complete && oldest) {
+        // The page can end in the middle of a run. That one is left out, or
+        // read whole when the job has no other.
+        const whole = items.filter((session) => session.runId !== oldest);
+        items = whole.length > 0 ? whole : await api.listRunSessions(oldest);
+      }
+      const { vms, jobs } = handle.get();
+      const sessions = items.map((session) => nameSession(session, vms, jobs));
+      // The poll follows the ones still going from now on.
+      const open = sessions.filter(isOpen);
+      if (!stopped && open.length > 0) show((s) => ({ sessions: mergeSessions(s.sessions, open) }));
+      return { sessions, complete };
     },
 
     startRestore: async (input) => {

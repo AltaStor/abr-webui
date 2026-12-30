@@ -353,7 +353,6 @@
   "detailStats": {
     "lastRun": "Dernière exécution",
     "successRate": "Taux de réussite",
-    "recentRuns": "Exécutions récentes",
     "objects": "Objets",
     "inScope": "{{noun}} dans le périmètre",
     "repository": "Référentiel",
@@ -362,7 +361,9 @@
     "retention": "Rétention",
     "daysValue_one": "{{count}} jour",
     "daysValue_other": "{{count}} jours",
-    "gfsLongTerm": "+ GFS long terme"
+    "gfsLongTerm": "+ GFS long terme",
+    "ratedRuns_one": "Dernière exécution",
+    "ratedRuns_other": "{{count}} dernières exécutions"
   },
   "detailTabs": {
     "overview": "Vue d’ensemble",
@@ -438,7 +439,8 @@
     },
     "triggered": "Déclenchée {{by}}.",
     "storingConfiguration": "Enregistrement de la configuration dans les référentiels",
-    "progressLabelConfigBackup": "Progression de la sauvegarde de configuration {{job}}"
+    "progressLabelConfigBackup": "Progression de la sauvegarde de configuration {{job}}",
+    "logOf": "Journal de {{vm}}"
   },
   "summary": {
     "reviewChanges": "Vérifier les modifications",
@@ -477,7 +479,9 @@
     "objectsHint": "Nombre de VM, disques ou serveurs inclus dans l’exécution.",
     "processedHint": "Données source lues pendant l’exécution.",
     "transferredHint": "Données écrites vers la destination pendant l’exécution.",
-    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les exécutions incrémentielles lisent les modifications depuis la sauvegarde précédente."
+    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les exécutions incrémentielles lisent les modifications depuis la sauvegarde précédente.",
+    "newestOnly_one": "La dernière exécution. Les précédentes sont dans Activité.",
+    "newestOnly_other": "Les {{count}} dernières exécutions. Les précédentes sont dans Activité."
   },
   "storage": {
     "title": "Capacité et efficacité",
