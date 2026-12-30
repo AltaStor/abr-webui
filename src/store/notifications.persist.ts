@@ -12,29 +12,19 @@
  * to whatever alert list shows up next, the same pattern the settings store
  * uses to survive reloads.
  */
+import { dropSharedBell, readBell, writeBell } from "@/store/notifications.owner";
 import type { Alert } from "@/types";
 
 const STORAGE_KEY = "basalt.read-alerts";
+dropSharedBell(STORAGE_KEY);
+
 /** Caps localStorage growth; oldest-marked ids fall off first. */
 const MAX_TRACKED = 500;
 
-function load(): Set<string> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? new Set(parsed.filter((id): id is string => typeof id === "string")) : new Set();
-  } catch {
-    return new Set();
-  }
-}
+const load = (): Set<string> =>
+  new Set(readBell(STORAGE_KEY).filter((id): id is string => typeof id === "string"));
 
-function save(ids: Set<string>): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids].slice(-MAX_TRACKED)));
-  } catch {
-    /* storage unavailable (private mode / quota) — read state just won't survive a reload */
-  }
-}
+const save = (ids: Set<string>) => writeBell(STORAGE_KEY, [...ids].slice(-MAX_TRACKED));
 
 /** Re-applies persisted read ids to a freshly-fetched/reseeded alert list. */
 export function applyReadState(alerts: Alert[]): Alert[] {

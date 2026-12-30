@@ -40,6 +40,7 @@ import {
   type SessionExpiry,
 } from "@/services/api.http";
 import { refreshWorld, useWorldStore } from "@/store/world";
+import { openBell } from "@/store/notifications.local";
 import { roleRef, usePermissionsStore } from "@/store/permissions";
 import { demo } from "@/store/demo";
 import { idleTimeoutFromExpiry } from "@/lib/idle-timeout";
@@ -183,6 +184,8 @@ if (restored) {
   // A session stored by an older console has no permissions: show nothing
   // until the first `/auth/me` says what the role allows.
   usePermissionsStore.getState().setGrants(restored.permissions ?? [], roleRef(restored.user.role));
+  // The demo world keeps nothing, also beside a session of the server.
+  if (useWorldStore.getState().mode === "live") openBell(restored.user.id);
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -206,7 +209,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         ? inDemo.signIn(name, password, durationSeconds)
         : await loginHttp(name.trim(), password, durationSeconds, secondFactor);
       setAuthToken(result.token);
-      queryClient.clear(); // what was read as another user
+      queryClient.clear(); // what was read while signed out
+      openBell(inDemo ? null : result.user.id);
       usePermissionsStore.getState().setGrants(result.permissions, roleRef(result.user.role));
       // Asked for, or the appliance's default, which only the expiry tells.
       const idleTimeoutSec = durationSeconds ?? idleTimeoutFromExpiry(result, serverNow());
@@ -257,21 +261,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   cancelTotp: () => set({ totpRequired: false, error: null }),
 
   logout: async () => {
-    try {
-      // Nothing to revoke in the demo simulation, and the call would only fail
-      // against an appliance that isn't there.
-      if (useWorldStore.getState().mode === "live") await logoutHttp();
-    } catch {
-      /* best-effort — the client-side session is dropped either way */
-    }
+    // Sent with the session's token, and not waited for: a server that does
+    // not answer must not keep the session open here. There is nothing to
+    // revoke in the demo simulation.
+    if (useWorldStore.getState().mode === "live") void logoutHttp().catch(() => undefined);
     setAuthToken(null);
-    writeStoredSession(null);
-    writeSignOutNotice(null);
-    usePermissionsStore.getState().clear();
-    set({ ...SIGNED_OUT, signOutNotice: null, error: null });
-    // Drop whatever the previous session's data was — the live driver
-    // re-hydrates into the empty/unauthenticated world (see world.live.ts).
-    refreshWorld();
+    forgetSession(null);
+    set({ error: null });
   },
 
   changePassword: async (currentPassword, newPassword) => {
@@ -333,6 +329,19 @@ const SIGNED_OUT = {
   idleTimeoutSec: null,
 } as const;
 
+/** Ends the session in this browser: nothing of what was read with it stays. */
+function forgetSession(notice: SignOutNotice | null): void {
+  writeStoredSession(null);
+  writeSignOutNotice(notice);
+  usePermissionsStore.getState().clear();
+  openBell(null);
+  useAuthStore.setState({ ...SIGNED_OUT, signOutNotice: notice });
+  queryClient.clear();
+  // The live driver re-hydrates into the empty/unauthenticated world (see
+  // world.live.ts).
+  refreshWorld();
+}
+
 setUnauthorizedHandler(() => {
   const { status, expiresAt, absoluteExpiresAt, idleTimeoutSec } = useAuthStore.getState();
   // `serverNow` already reads the 401's own Date header.
@@ -340,11 +349,7 @@ setUnauthorizedHandler(() => {
     status === "signed-in" && expiresAt
       ? { reason: endReason({ expiresAt, absoluteExpiresAt }, serverNow()), idleTimeoutSec }
       : null;
-  writeStoredSession(null);
-  writeSignOutNotice(notice);
-  usePermissionsStore.getState().clear();
-  useAuthStore.setState({ ...SIGNED_OUT, signOutNotice: notice });
-  refreshWorld();
+  forgetSession(notice);
 });
 
 /* A poll's `/auth/me` may have left before a touch and answer after it, with

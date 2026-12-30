@@ -12,8 +12,9 @@
  *
  * So the events behind Settings → Notifications live here instead: raised by
  * `useEventNotifications` when it sees a run reach a terminal state, kept in
- * localStorage so they survive the reload that re-derives everything else, and
- * merged into the bell alongside the appliance's list.
+ * localStorage for the signed-in user so they survive the reload that
+ * re-derives everything else, and merged into the bell alongside the
+ * appliance's list.
  *
  * Text is translated at the moment the alert is raised and stored as literal
  * strings, the same shape `listAlerts` produces. A later language switch
@@ -21,39 +22,29 @@
  * are timestamped records of something that already happened, not live views.
  */
 import { create } from "zustand";
+import { dropSharedBell, readBell, setBellOwner, writeBell } from "@/store/notifications.owner";
 import type { Alert } from "@/types";
 
 const STORAGE_KEY = "basalt.event-alerts";
+dropSharedBell(STORAGE_KEY);
+
 /** Newest-first cap. The bell is a recent-activity feed, not an audit log —
  *  Activity and the appliance's audit trail are the durable records. */
 const MAX_ALERTS = 100;
 
 function load(): Alert[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    if (!Array.isArray(parsed)) return [];
-    // Persisted by a previous (possibly older) build — keep only entries that
-    // still satisfy the shape the bell renders.
-    return parsed.filter(
-      (a): a is Alert =>
-        !!a &&
-        typeof a === "object" &&
-        typeof (a as Alert).id === "string" &&
-        typeof (a as Alert).createdAt === "string",
-    );
-  } catch {
-    return [];
-  }
+  // Persisted by a previous (possibly older) build — keep only entries that
+  // still satisfy the shape the bell renders.
+  return readBell(STORAGE_KEY).filter(
+    (a): a is Alert =>
+      !!a &&
+      typeof a === "object" &&
+      typeof (a as Alert).id === "string" &&
+      typeof (a as Alert).createdAt === "string",
+  );
 }
 
-function save(alerts: Alert[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(alerts));
-  } catch {
-    /* storage unavailable (private mode / quota) — the bell still works this session */
-  }
-}
+const save = (alerts: Alert[]) => writeBell(STORAGE_KEY, alerts);
 
 interface EventAlertsState {
   alerts: Alert[];
@@ -63,7 +54,6 @@ interface EventAlertsState {
   raise(alert: Alert): void;
   markRead(id: string): void;
   markAllRead(): void;
-  clear(): void;
 }
 
 export const useEventAlertsStore = create<EventAlertsState>((set, get) => ({
@@ -87,9 +77,11 @@ export const useEventAlertsStore = create<EventAlertsState>((set, get) => ({
     save(alerts);
     set({ alerts });
   },
-
-  clear: () => {
-    save([]);
-    set({ alerts: [] });
-  },
 }));
+
+/** Shows the events of the user who signed in; none for null, at the end of
+ *  the session and in the demo world. */
+export function openBell(userId: string | null): void {
+  setBellOwner(userId);
+  useEventAlertsStore.setState({ alerts: load() });
+}

@@ -198,8 +198,11 @@ function isVersionMismatchError(err: unknown): boolean {
 /** The orchestrator's structured error `code` (e.g. "target_vm_exists"), so
  *  callers can react to a specific failure instead of only its message text. */
 function apiErrorCode(err: unknown): string | null {
-  if (!(err instanceof ApiError)) return null;
-  const body = err.body as { error?: unknown } | null;
+  return err instanceof ApiError ? errorCode(err.body) : null;
+}
+
+function errorCode(answer: unknown): string | null {
+  const body = answer as { error?: unknown } | null;
   const e = body?.error;
   if (e && typeof e === "object" && typeof (e as { code?: unknown }).code === "string") {
     return (e as { code: string }).code;
@@ -363,12 +366,13 @@ async function requestFile(path: string, init: RequestInit, fallback: string): P
 
 /** Sends a request with the console's headers; rejects with an ApiError on an error status. */
 async function send(path: string, { background, limitMs, ...init }: RequestOptions = {}): Promise<Response> {
+  const token = authToken;
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "x-client-type": "web",
     [API_VERSION_HEADER]: `${__ABR_API_MAJOR__}.${__ABR_API_MINOR__}`,
   };
-  if (authToken) headers.authorization = `Bearer ${authToken}`;
+  if (token) headers.authorization = `Bearer ${token}`;
   // A read the role does not allow is logged as denied even so.
   if (background) headers["x-abr-refresh"] = "1";
   const limit = limitMs ?? (background ? BACKGROUND_LIMIT_MS : init.method ? CHANGE_LIMIT_MS : READ_LIMIT_MS);
@@ -377,14 +381,17 @@ async function send(path: string, { background, limitMs, ...init }: RequestOptio
   const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers, signal });
   noteServerClock(res);
   checkApiVersion(res);
-  if (res.status === 401 && authToken) {
-    // A previously-valid session no longer is (expired or revoked elsewhere) —
-    // drop it now so nothing keeps acting on the app's behalf as it.
-    authToken = null;
-    unauthorizedHandler?.();
-  }
   if (!res.ok) {
     const body: unknown = await res.json().catch(() => null);
+    // A previously-valid session no longer is (expired or revoked elsewhere) —
+    // drop it now so nothing keeps acting on the app's behalf as it. Not for a
+    // wrong password typed into a signed-in page, which is a 401 as well, nor
+    // for a late answer to a session that was signed out of.
+    const ended = res.status === 401 && errorCode(body) !== "invalid_credentials";
+    if (ended && token && token === authToken) {
+      authToken = null;
+      unauthorizedHandler?.();
+    }
     // The server says what went wrong with every error status. A 5xx without
     // that is from a proxy in front of a server that did not answer.
     if (res.status >= 500 && body === null) throw new Error(`no answer from the server (HTTP ${res.status})`);
@@ -1903,7 +1910,10 @@ export function isPermissionDenied(err: unknown): boolean {
   return apiErrorCode(err) === "permission_denied";
 }
 
-export const logout = () => request<void>("/auth/logout", { method: "POST", body: "{}" });
+/** Tells the server that the session is over. The console does not wait for it,
+ *  so it also goes out while the page closes, and gives up soon. */
+export const logout = () =>
+  request<void>("/auth/logout", { method: "POST", body: "{}", keepalive: true, limitMs: 10_000 });
 
 /** Changes the current session's inactivity timeout in place (Settings ->
  *  Security's slider) -- takes effect immediately rather than waiting for the

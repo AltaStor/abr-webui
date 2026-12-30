@@ -123,6 +123,12 @@ All notable changes to the AltaStor WebUI are documented in this file.
   count when the selection changes. What a running download refuses is asked for once more when it has ended.
 - A search in the file browser that ends after another folder or volume was opened no longer shows its results there,
   where a selected file was taken from the wrong volume.
+- A wrong current password in Settings → Security and on the page that asks for a new password is told there. It signed
+  the user out.
+- Signing out takes effect at once, also when the server does not answer, and leaves nothing that was read in the
+  session behind for the next user of the browser. Events of the bell are kept per user.
+- On the sign-in page, Back from the two-factor step clears the password and hides it again. The step goes back by
+  itself after a minute without input.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
