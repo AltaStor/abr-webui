@@ -692,7 +692,7 @@
     },
     "inBin": {
       "label": "Im Papierkorb",
-      "tip": "Er wurde gelöscht und liegt im Papierkorb. Er kann erst wiederhergestellt werden, wenn abr backup undelete ihn zurückholt."
+      "tip": "Er wurde gelöscht und liegt im Papierkorb. Er kann erst wiederhergestellt werden, wenn ein Administrator des Backup-Servers ihn zurückholt."
     },
     "deleting": {
       "label": "Wird gelöscht",
@@ -701,8 +701,8 @@
     "purgeAfter": "Endgültig gelöscht nach {{when}}"
   },
   "recycleBin": {
-    "moves_one": "Die Wiederherstellungspunkte kommen in den Papierkorb, der sie nach {{count}} Tag endgültig löscht. Bis dahin lässt sich <1>{{name}}</1> nicht daraus wiederherstellen, aber abr backup undelete holt sie zurück.",
-    "moves_other": "Die Wiederherstellungspunkte kommen in den Papierkorb, der sie nach {{count}} Tagen endgültig löscht. Bis dahin lässt sich <1>{{name}}</1> nicht daraus wiederherstellen, aber abr backup undelete holt sie zurück.",
+    "moves_one": "Die Wiederherstellungspunkte kommen in den Papierkorb, der sie nach {{count}} Tag endgültig löscht. Bis dahin lässt sich <1>{{name}}</1> nicht daraus wiederherstellen, aber ein Administrator des Backup-Servers kann sie zurückholen.",
+    "moves_other": "Die Wiederherstellungspunkte kommen in den Papierkorb, der sie nach {{count}} Tagen endgültig löscht. Bis dahin lässt sich <1>{{name}}</1> nicht daraus wiederherstellen, aber ein Administrator des Backup-Servers kann sie zurückholen.",
     "binned_one": "{{count}} Wiederherstellungspunkt, der schon im Papierkorb liegt, wird jetzt endgültig gelöscht.",
     "binned_other": "{{count}} Wiederherstellungspunkte, die schon im Papierkorb liegen, werden jetzt endgültig gelöscht."
   },

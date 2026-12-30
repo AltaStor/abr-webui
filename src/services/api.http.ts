@@ -408,6 +408,9 @@ const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : 
 const num = (v: unknown, fallback = 0): number =>
   typeof v === "number" && Number.isFinite(v) ? v : fallback;
 const strOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+/** A sentence of the server, as the console shows it. */
+const sentence = (v: unknown): string => readableApplianceText(str(v));
+const sentenceOrNull = (v: unknown): string | null => sentence(v) || null;
 const GB = 1_000_000_000;
 /** Matches the appliance's DEFAULT_COMPRESSION_LEVEL (vcenter_backup.py). */
 const DEFAULT_COMPRESSION_LEVEL = 3;
@@ -552,8 +555,8 @@ function mapEnvironment(inv: Dict): Environment {
     // edit, such as a Proxmox VE cluster that could not be set up again), else
     // the last discovery's failure.
     statusError:
-      (str(inv.status) !== "available" ? strOrNull(inv.status_error) : null) ??
-      strOrNull(discovery.last_scan_error),
+      (str(inv.status) !== "available" ? sentenceOrNull(inv.status_error) : null) ??
+      sentenceOrNull(discovery.last_scan_error),
     hostCount: num(inv.host_count),
     vmCount: num(inv.vm_count),
     ...(hypervisor === "vmware" && vsphereApiOf(inv.effective_api) ? { vsphere: mapEnvironmentVsphere(inv) } : {}),
@@ -750,7 +753,7 @@ function mapQuickVerify(raw: unknown): QuickVerifyReport | undefined {
       pointId: str(item.point_id),
       // A disk's number or name, whichever its platform keys it by.
       disk: item.disk_key == null ? "" : String(item.disk_key),
-      reason: str(item.message),
+      reason: sentence(item.message),
     })),
     corruptPoints: Array.isArray(corrupt) ? corrupt.length : 0,
   };
@@ -837,11 +840,11 @@ function mapSession(s: Dict): Session {
   // vcenter_restore.py — the same text the CLI's --watch prints) and the
   // terminal error text once it isn't — `message` above already covers the
   // latter, so only pull this while still running.
-  const stageMessage = status === "running" ? strOrNull(s.message) ?? undefined : undefined;
+  const stageMessage = status === "running" ? sentenceOrNull(s.message) ?? undefined : undefined;
   // A finished run without an error still says how it went — for a backup
   // copy, which restore point it copied from where, or that nothing was new.
   const outcome =
-    status !== "running" && status !== "queued" && !errors.length ? strOrNull(s.message) ?? undefined : undefined;
+    status !== "running" && status !== "queued" && !errors.length ? sentenceOrNull(s.message) ?? undefined : undefined;
   // Folded into "running" by sessionStatusOf (it IS still running), so the
   // distinction has to travel on its own field or the console can't tell a run
   // that has been asked to stop from one that hasn't.
@@ -912,7 +915,7 @@ function mapSession(s: Dict): Session {
       : [],
     message,
     consistency: consistencyOf(s.consistency, s.consistency_reason),
-    consistencyReason: strOrNull(s.consistency_reason),
+    consistencyReason: sentenceOrNull(s.consistency_reason),
     stageMessage,
     outcome,
     stopping,
@@ -1082,7 +1085,7 @@ function mapLastRun(raw: unknown): JobLastRun | null {
         vmName: str(vm.vm_name) || str(vm.vm_id),
         result: RUN_RESULTS.includes(vmResult) ? vmResult : "running",
         sessionIds: Array.isArray(vm.session_ids) ? vm.session_ids.map((id) => str(id)) : [],
-        message: str(vm.message) || undefined,
+        message: sentence(vm.message) || undefined,
       };
     }),
   };
@@ -1162,7 +1165,7 @@ function mapJob(job: Dict): BackupJob {
     lastRun: configBackup || inventoryBackup ? null : lastRun,
     lastRunAt: strOrNull(job.last_run_at),
     clockWarnings: (Array.isArray(job.clock_anomalies) ? job.clock_anomalies : [])
-      .map((anomaly) => str(asDict(anomaly).message))
+      .map((anomaly) => sentence(asDict(anomaly).message))
       .filter(Boolean),
     nextRunAt: enabled ? strOrNull(job.next_run_at) : null,
     createdAt: str(job.created_at) || new Date(0).toISOString(),
@@ -1188,7 +1191,7 @@ function mapConfigBackup(job: Dict): ConfigBackupSettings {
         repositoryId: str(entry.repository_id),
         repositoryName: strOrNull(entry.repository_name),
         ok: str(entry.status) === "ok",
-        message: strOrNull(entry.message),
+        message: sentenceOrNull(entry.message),
         name: strOrNull(entry.name),
         location: strOrNull(entry.location),
         removed: strList(entry.removed),
@@ -1219,7 +1222,7 @@ function mapInventoryBackupSettings(job: Dict): InventoryBackupSettings {
         repositoryId: str(entry.repository_id),
         repositoryName: strOrNull(entry.repository_name),
         ok: str(entry.status) === "ok",
-        message: strOrNull(entry.message),
+        message: sentenceOrNull(entry.message),
         name: strOrNull(entry.name),
         location: strOrNull(entry.location),
         sizeBytes: num(entry.size_bytes),
@@ -1278,7 +1281,7 @@ function mapRepository(r: Dict): Repository {
     dedupRatio: 1,
     status: repositoryStatusOf(r, status, warnings),
     warnings,
-    unavailableReason: status === "unavailable" ? strOrNull(storage.error) : null,
+    unavailableReason: status === "unavailable" ? sentenceOrNull(storage.error) : null,
     usageTrend: [usedGB, usedGB],
     lastScanAt: strOrNull(r.last_scan_at),
     immutability: mapImmutability(r.immutability),
@@ -1309,7 +1312,7 @@ function mapRepository(r: Dict): Repository {
               return { id: str(j.id), name: str(j.name) || str(j.id) };
             }),
             restorePointCount: num(r.restore_point_count),
-            reason: strOrNull(r.delete_disabled_reason),
+            reason: sentenceOrNull(r.delete_disabled_reason),
           }
         : null,
   };
@@ -1328,7 +1331,7 @@ function mapRepositorySessionLock(raw: unknown): RepositorySessionLock | null {
     sessions: sessions
       ? { locked: num(sessions.locked), pending: num(sessions.pending), failed: num(sessions.failed) }
       : null,
-    message: strOrNull(lock.message),
+    message: sentenceOrNull(lock.message),
   };
 }
 
@@ -1339,7 +1342,7 @@ function mapPointSessionLock(raw: unknown): RestorePointSessionLock | null {
   const lock = asDict(raw);
   const state = str(lock.state);
   if (state === "locked") return { state, at: strOrNull(lock.locked_at), error: null };
-  if (state === "failed") return { state, at: strOrNull(lock.failed_at), error: strOrNull(lock.error) };
+  if (state === "failed") return { state, at: strOrNull(lock.failed_at), error: sentenceOrNull(lock.error) };
   return null;
 }
 
@@ -1349,7 +1352,7 @@ function mapPointCorruption(point: Dict): RestorePointCorruption | null {
   return {
     kind: str(corruption.kind) === "dependent" ? "dependent" : "damaged",
     foundAt: strOrNull(corruption.found_at),
-    message: strOrNull(corruption.message),
+    message: sentenceOrNull(corruption.message),
   };
 }
 
@@ -1389,7 +1392,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     compressionLevel: point.compression_level == null ? null : num(point.compression_level),
     encrypted: typeof point.encryption_enabled === "boolean" ? point.encryption_enabled : null,
     consistency: consistencyOf(point.consistency, point.consistency_reason),
-    consistencyReason: strOrNull(point.consistency_reason),
+    consistencyReason: sentenceOrNull(point.consistency_reason),
     gfsProtected: Boolean(point.gfs_protected),
     // "SyntheticFull" is a full point (the /inc/ test above already types it
     // as one) that was merged from the chain rather than read off the VM.
@@ -1398,7 +1401,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     sessionLock: mapPointSessionLock(point.session_lock),
     lockedUntil: strOrNull(point.immutability_expires_at),
     manifestPending: point.manifest_pending === true,
-    manifestError: strOrNull(point.manifest_error),
+    manifestError: sentenceOrNull(point.manifest_error),
     corruption: mapPointCorruption(point),
     withheld: mapPointWithheld(point),
     environmentId: strOrNull(inventory.id),
@@ -1862,7 +1865,7 @@ function mapAuditRecord(r: Dict): AuditRecord {
     interface: str(r.interface, "api"),
     command: strOrNull(r.command),
     client: strOrNull(r.client),
-    error: error ? { code: str(error.code), message: str(error.message) } : null,
+    error: error ? { code: str(error.code), message: sentence(error.message) } : null,
     parameters: r.parameters ? asDict(r.parameters) : null,
     details: r.details ? asDict(r.details) : null,
   };
@@ -2168,8 +2171,8 @@ export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
     id: str(p.id) || `alert-${Math.abs(hashString(str(p.message)))}`,
     severity: str(p.type) === "error" ? "critical" : "warning",
     category: "system",
-    title: str(p.message).slice(0, 64) || "System notice",
-    message: str(p.message),
+    title: sentence(p.message).slice(0, 64) || "System notice",
+    message: sentence(p.message),
     createdAt: now,
     read: false,
   }));
@@ -2628,7 +2631,7 @@ export interface JobDeleteOutcome {
 export async function deleteJob(id: string, opts: { deleteReplica?: boolean } = {}): Promise<JobDeleteOutcome> {
   const query = opts.deleteReplica ? "?delete_replica=true" : "";
   const res = asDict(await request<Dict>(`/jobs/${id}${query}`, { method: "DELETE" }));
-  return { replicaDeleted: res.replica_deleted === true, message: strOrNull(res.message) };
+  return { replicaDeleted: res.replica_deleted === true, message: sentenceOrNull(res.message) };
 }
 
 export interface RunJobOptions {
@@ -2721,7 +2724,7 @@ function mapRetentionRun(res: Dict): RetentionRunResult {
       })),
       failed: ids(chain.failed),
       keptForChain: ids(chain.kept_for_chain),
-      skippedReason: str(chain.skipped_reason) || null,
+      skippedReason: sentence(chain.skipped_reason) || null,
       keptMinFulls: ids(chain.kept_min_fulls),
       clockBlocked: str(chain.clock_blocked) || null,
     })),
@@ -2773,7 +2776,7 @@ export async function stopSession(
       body: JSON.stringify(opts.force ? { force: true } : {}),
     }),
   );
-  return { state: str(res.state), message: str(res.message) };
+  return { state: str(res.state), message: sentence(res.message) };
 }
 
 /**
@@ -3051,7 +3054,7 @@ export async function deleteRestorePoint(chainId: string, segmentId?: string, fo
     heldUntil: strOrNull(res.delete_after),
     dataKept: res.artifacts_removed === false,
     recycleBin: Boolean(res.recycle_bin),
-    message: strOrNull(res.message),
+    message: sentenceOrNull(res.message),
   };
 }
 
@@ -3130,7 +3133,7 @@ function mapChecks(raw: unknown): S3ConnectionCheck[] {
     return {
       name: str(check.name),
       status: str(check.status, "failed") as S3ConnectionCheck["status"],
-      message: strOrNull(check.message) ?? undefined,
+      message: sentenceOrNull(check.message) ?? undefined,
     };
   });
 }
@@ -3201,7 +3204,7 @@ export async function createRepository(
     immutabilityEffect: mapImmutabilityEffect(created.immutability_effect),
     // A new local repository is shared right away; when that fails it is
     // still added, unshared, and this says why.
-    shareError: strOrNull(created.share_error),
+    shareError: sentenceOrNull(created.share_error),
     foundSessions: num(asDict(created.found).sessions),
     foundServer: strOrNull(asDict(created.found).server_name),
   };
@@ -3234,7 +3237,7 @@ export async function setRepositoryShareProtected(
   );
   return {
     repository: mapRepository(asDict(await request<Dict>(`/repositories/${id}`))),
-    message: strOrNull(res.message),
+    message: sentenceOrNull(res.message),
     warnings: (Array.isArray(res.warnings) ? res.warnings : []).map((w) => str(w)).filter(Boolean),
   };
 }
@@ -3270,7 +3273,7 @@ export async function testS3RepositoryConnection(s3: S3RepositoryConfig): Promis
   );
   return {
     ok: str(res.status) === "success",
-    message: str(res.message) || (str(res.status) === "success" ? "S3 connection succeeded" : "S3 connection failed"),
+    message: sentence(res.message) || (str(res.status) === "success" ? "S3 connection succeeded" : "S3 connection failed"),
     checks: mapChecks(res.checks),
   };
 }
@@ -3288,7 +3291,7 @@ export async function testSmbRepositoryConnection(input: SmbConnectionTestInput)
   const res = asDict(await request<Dict>("/repositories/test-smb", { method: "POST", body: JSON.stringify(body) }));
   return {
     ok: str(res.status) === "success",
-    message: str(res.message) || (str(res.status) === "success" ? "SMB share checked" : "SMB check failed"),
+    message: sentence(res.message) || (str(res.status) === "success" ? "SMB share checked" : "SMB check failed"),
     checks: mapChecks(res.checks),
   };
 }
@@ -3311,7 +3314,7 @@ export async function testS3RepositoryImmutability(
   );
   return {
     ok: str(res.status) === "success",
-    message: str(res.message) || (str(res.status) === "success" ? "Immutability verified" : "Immutability check failed"),
+    message: sentence(res.message) || (str(res.status) === "success" ? "Immutability verified" : "Immutability check failed"),
     checks: mapChecks(res.checks),
   };
 }
@@ -3389,7 +3392,7 @@ function mapManifestOutcome(res: Dict): ManifestOutcome | null {
     const outcome = asDict(res[key]);
     saved += Array.isArray(outcome.saved) ? outcome.saved.length : 0;
     for (const item of Array.isArray(outcome.failed) ? outcome.failed : []) {
-      const message = str(asDict(item).message);
+      const message = sentence(asDict(item).message);
       reasons.set(message, (reasons.get(message) ?? 0) + 1);
     }
   }
@@ -3442,11 +3445,11 @@ function mapRebuildReport(raw: Dict): RebuildReport {
     jobs: list(raw.jobs).map(record),
     inventories: list(raw.inventories).map(record),
     chainsWithoutKeys: texts(raw.encrypted_chains_without_keys),
-    brokenLinks: list(raw.broken_links).map((item) => ({ session: str(item.session), reason: str(item.reason) })),
+    brokenLinks: list(raw.broken_links).map((item) => ({ session: str(item.session), reason: sentence(item.reason) })),
     skipped: list(raw.skipped).map((item) => ({
       session: str(item.session),
       kind: str(item.class),
-      reason: str(item.reason),
+      reason: sentence(item.reason),
     })),
     foreignServers: Object.entries(asDict(asDict(raw.server).foreign)).map(([serverId, count]) => ({
       serverId,
@@ -3537,7 +3540,7 @@ export async function verifyRepository(id: string): Promise<RepositoryValidation
   const res = asDict(await request<Dict>(`/repositories/${id}/verify`, { method: "POST", body: "{}" }));
   return {
     ok: str(res.status) === "success",
-    message: str(res.message) || (str(res.status) === "success" ? "Repository verified" : "Repository check failed"),
+    message: sentence(res.message) || (str(res.status) === "success" ? "Repository verified" : "Repository check failed"),
     checks: mapChecks(res.checks),
     manifests: mapManifestOutcome(res),
     warnings: strList(res.warnings),
@@ -3562,7 +3565,7 @@ export async function verifyRepositoryImmutability(id: string): Promise<Reposito
   return {
     ok: str(res.status) === "success",
     message:
-      str(res.message) ||
+      sentence(res.message) ||
       (str(res.status) === "success" ? "Immutability verified" : "Immutability check failed"),
     checks: mapChecks(res.checks),
     immutabilityEffect: mapImmutabilityEffect(res.immutability_effect),
@@ -3586,7 +3589,7 @@ export async function applyRepositoryImmutability(id: string): Promise<ApplyImmu
   const days = Array.isArray(res.actual_retention_days) ? res.actual_retention_days : [];
   return {
     ok: str(res.status) === "success",
-    message: str(res.message),
+    message: sentence(res.message),
     immutability: mapImmutability(res.immutability) ?? { mode: "none", retentionDays: 0 },
     restorePointCount: num(res.restore_point_count),
     updatedRestorePoints: num(res.updated_restore_points),
@@ -3875,7 +3878,7 @@ function mapInventoryBackup(raw: Dict): InventoryBackup {
     archiveBytes: num(sizes.archive_bytes),
     partial: raw.partial === true,
     opensWith: strList(raw.opens_with),
-    error: strOrNull(raw.error),
+    error: sentenceOrNull(raw.error),
   };
 }
 
@@ -3897,7 +3900,7 @@ export async function listInventoryBackups(
       name: strOrNull(r.name),
       ok: str(r.status, "ok") === "ok",
       backups: num(r.backups),
-      error: strOrNull(r.error),
+      error: sentenceOrNull(r.error),
     })),
   };
 }
@@ -4000,7 +4003,7 @@ export async function diffInventoryBackup(
         owners: pair(m.owner_from, m.owner_to, isStr),
         eachRun: m.each_run === true,
         diff: strListOrNull(m.diff),
-        diffNote: strOrNull(m.diff_note),
+        diffNote: sentenceOrNull(m.diff_note),
       }),
     ),
     unchanged: num(res.unchanged),
@@ -4063,7 +4066,7 @@ export async function listConfigBackups(repositoryId: string, read?: ReadOptions
       (copy): ConfigBackupCopy => ({
         name: str(copy.name),
         copy: copy.copy === "current" || copy.copy === "previous" ? copy.copy : null,
-        error: strOrNull(copy.error),
+        error: sentenceOrNull(copy.error),
         createdAt: strOrNull(copy.created_at),
         serverId: str(copy.server_id),
         serverName: strOrNull(copy.server_name),
@@ -4227,7 +4230,7 @@ function mapSystemClock(res: Dict): SystemClockStatus {
     thresholdHours: num(res.threshold_hours),
     confirmedAt: str(res.confirmed_at) || null,
     confirmedBy: str(res.confirmed_by) || null,
-    message: str(res.message) || null,
+    message: sentence(res.message) || null,
     timezone: strOrNull(res.timezone),
   };
 }
@@ -4341,7 +4344,7 @@ function mapTlsCertificate(raw: unknown): TlsCertificate {
       const d = asDict(w);
       return {
         code: str(d.code),
-        message: str(d.message),
+        message: sentence(d.message),
         daysRemaining: typeof d.days_remaining === "number" ? d.days_remaining : undefined,
         applianceNames: Array.isArray(d.appliance_names) ? strList(d.appliance_names) : undefined,
       };
@@ -4551,7 +4554,7 @@ function mapEmailDelivery(d: Dict): EmailDelivery {
     attempts: num(d.attempts),
     nextAttemptAt: strOrNull(d.next_attempt_at),
     refused: strList(d.refused),
-    error: error ? { code: str(error.code), message: str(error.message), stage: str(error.stage) } : null,
+    error: error ? { code: str(error.code), message: sentence(error.message), stage: str(error.stage) } : null,
   };
 }
 
@@ -4862,7 +4865,7 @@ function mapFileSession(raw: unknown): FileSession {
         size: numOrNull(d.size),
         used: numOrNull(d.used),
         state: VOLUME_STATES.includes(volumeState) ? volumeState : "unreadable",
-        reason: strOrNull(d.reason),
+        reason: sentenceOrNull(d.reason),
         mountpoint: strOrNull(d.mountpoint),
         drive: strOrNull(d.drive),
         subvolume: strOrNull(d.subvolume),
@@ -4876,7 +4879,7 @@ function mapFileSession(raw: unknown): FileSession {
     busy: mapFileBusy(fb.busy),
     openedAt: str(s.started_at),
     finishedAt: strOrNull(s.finished_at),
-    message: strOrNull(s.message),
+    message: sentenceOrNull(s.message),
     errors,
   };
 }

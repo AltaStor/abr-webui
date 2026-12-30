@@ -692,7 +692,7 @@
     },
     "inBin": {
       "label": "Dans la corbeille",
-      "tip": "Il a été supprimé et reste dans la corbeille. Il ne peut pas être restauré tant que abr backup undelete ne l’a pas récupéré."
+      "tip": "Il a été supprimé et reste dans la corbeille. Il ne peut pas être restauré tant qu’un administrateur du serveur de sauvegarde ne l’a pas récupéré."
     },
     "deleting": {
       "label": "En cours de suppression",
@@ -701,8 +701,8 @@
     "purgeAfter": "Supprimé définitivement après le {{when}}"
   },
   "recycleBin": {
-    "moves_one": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jour. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais abr backup undelete les récupère.",
-    "moves_other": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jours. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais abr backup undelete les récupère.",
+    "moves_one": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jour. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais un administrateur du serveur de sauvegarde peut les récupérer.",
+    "moves_other": "Les points de restauration vont dans la corbeille, qui les supprime définitivement après {{count}} jours. D’ici là, <1>{{name}}</1> ne peut pas être restaurée à partir d’eux, mais un administrateur du serveur de sauvegarde peut les récupérer.",
     "binned_one": "{{count}} point de restauration déjà dans la corbeille est supprimé définitivement maintenant.",
     "binned_other": "{{count}} points de restauration déjà dans la corbeille sont supprimés définitivement maintenant."
   },

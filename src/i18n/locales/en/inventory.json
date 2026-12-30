@@ -707,7 +707,7 @@
     },
     "inBin": {
       "label": "In the recycle bin",
-      "tip": "It was deleted and is kept in the recycle bin. It cannot be restored until abr backup undelete brings it back."
+      "tip": "It was deleted and is kept in the recycle bin. It cannot be restored unless an administrator of the backup server brings it back."
     },
     "deleting": {
       "label": "Being deleted",
@@ -716,8 +716,8 @@
     "purgeAfter": "Deleted for good after {{when}}"
   },
   "recycleBin": {
-    "moves_one": "The restore points go to the recycle bin, which deletes them for good after {{count}} day. Until then <1>{{name}}</1> can't be restored from them, but abr backup undelete brings them back.",
-    "moves_other": "The restore points go to the recycle bin, which deletes them for good after {{count}} days. Until then <1>{{name}}</1> can't be restored from them, but abr backup undelete brings them back.",
+    "moves_one": "The restore points go to the recycle bin, which deletes them for good after {{count}} day. Until then <1>{{name}}</1> can't be restored from them, but an administrator of the backup server can bring them back.",
+    "moves_other": "The restore points go to the recycle bin, which deletes them for good after {{count}} days. Until then <1>{{name}}</1> can't be restored from them, but an administrator of the backup server can bring them back.",
     "binned_one": "{{count}} restore point that is in the recycle bin already is deleted for good now.",
     "binned_other": "{{count}} restore points that are in the recycle bin already are deleted for good now."
   },

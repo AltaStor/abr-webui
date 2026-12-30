@@ -938,7 +938,7 @@
       "hypervRepository": "Les VMs Hyper-V ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : abr-vhdx-tool écrit leurs disques depuis l’hôte Hyper-V, qui ne peut pas atteindre {{repository}}, un dossier non partagé de ce serveur de sauvegarde. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
       "pveRepository": "Les VMs Proxmox VE ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : les nœuds PVE écrivent eux-mêmes les sauvegardes et n’atteignent pas {{repository}}, que seule ce serveur de sauvegarde atteint. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
       "repositoryWithoutAccount": "{{repository}} n’a aucun compte avec lequel les hôtes Hyper-V et les nœuds Proxmox VE ouvrent son partage, et ils n’en reçoivent aucun autre. Donnez-lui-en un dans ses paramètres, sous Référentiels, ou choisissez un autre référentiel.",
-      "s3Keys": "{{repository}} n’a ni clé d’accès ni clé secrète, ce serveur de sauvegarde ne peut donc pas l’utiliser. Donnez-lui les deux sur la ligne de commande du serveur de sauvegarde (abr repo edit --name \"{{repository}}\" --access-key <clé> --secret-key), ou choisissez un autre référentiel.",
+      "s3Keys": "{{repository}} n’a ni clé d’accès ni clé secrète, ce serveur de sauvegarde ne peut donc pas l’utiliser. Saisissez les deux dans les paramètres du référentiel, ou choisissez un autre référentiel.",
       "pveBandwidth": "La limite de bande passante doit être un nombre entier de Mio/s, de 0 à {{max}}.",
       "gfsCount": "Le nombre GFS {{period}} doit être un nombre entier de 0 à {{max}}."
     },

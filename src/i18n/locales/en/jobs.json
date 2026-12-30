@@ -966,7 +966,7 @@
       "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this backup server. Pick another repository, or share this one in its settings under Repositories.",
       "pveRepository": "Proxmox VE VMs need an S3 repository, an SMB repository or a shared local one: the PVE nodes write the backups themselves and cannot reach {{repository}}, which only this backup server reaches. Pick another repository, or share this one in its settings under Repositories.",
       "repositoryWithoutAccount": "{{repository}} has no account for the Hyper-V hosts and Proxmox VE nodes to open its share with, and they are lent no other. Give it one in its settings under Repositories, or pick another repository.",
-      "s3Keys": "{{repository}} has no access key and secret key, so this backup server cannot use it. Give it both on the server's command line (abr repo edit --name \"{{repository}}\" --access-key <key> --secret-key), or pick another repository.",
+      "s3Keys": "{{repository}} has no access key and secret key, so this backup server cannot use it. Enter both in the repository's settings, or pick another repository.",
       "pveBandwidth": "The bandwidth limit must be a whole number of MiB/s, from 0 to {{max}}.",
       "gfsCount": "The {{period}} GFS count must be a whole number from 0 to {{max}}."
     },

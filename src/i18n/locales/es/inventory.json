@@ -692,7 +692,7 @@
     },
     "inBin": {
       "label": "En la papelera",
-      "tip": "Se eliminó y se conserva en la papelera. No se puede restaurar hasta que abr backup undelete lo recupere."
+      "tip": "Se eliminó y se conserva en la papelera. No se puede restaurar hasta que un administrador del servidor de copias lo recupere."
     },
     "deleting": {
       "label": "Eliminándose",
@@ -701,8 +701,8 @@
     "purgeAfter": "Se elimina definitivamente después del {{when}}"
   },
   "recycleBin": {
-    "moves_one": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} día. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero abr backup undelete los recupera.",
-    "moves_other": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} días. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero abr backup undelete los recupera.",
+    "moves_one": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} día. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero un administrador del servidor de copias puede recuperarlos.",
+    "moves_other": "Los puntos de restauración van a la papelera, que los elimina definitivamente después de {{count}} días. Hasta entonces <1>{{name}}</1> no se puede restaurar desde ellos, pero un administrador del servidor de copias puede recuperarlos.",
     "binned_one": "{{count}} punto de restauración que ya está en la papelera se elimina definitivamente ahora.",
     "binned_other": "{{count}} puntos de restauración que ya están en la papelera se eliminan definitivamente ahora."
   },

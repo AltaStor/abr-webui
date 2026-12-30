@@ -107,6 +107,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - A backup that is tried again after a failure is marked "Retry". It was marked as started by hand.
 - The end of a run of several VMs is told once, as a message and in the notifications, with how many of its VMs failed or
   were stopped. It was told once for each VM.
+- No command of the CLI is left in the console's texts or in the answers of the server it shows. Where a server message
+  names a command in the sentence itself, the console says what to use instead, such as Rebuild from repository or a
+  rescan of the environment. Only commands in brackets were left out before.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
