@@ -777,7 +777,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     },
 
     createJob: async (input) => {
-      // payload = input verbatim (incl. runNow); a manual job sends no schedule.
+      // A manual job sends no schedule.
       const job = await api.createJob(input.manual ? { ...input, schedule: undefined } : input);
       addJob(job);
       return job;

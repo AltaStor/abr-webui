@@ -1094,13 +1094,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         ...(input.type === "backup-copy" && input.copy ? { copy: input.copy } : {}),
       };
       handle.set({ jobs: [job, ...state.jobs], revision: state.revision + 1 });
-      if (input.runNow) {
-        // Guarded by the interval handle: a mode switch clears the driver, and
-        // this deferred run must not fire into the successor world.
-        setTimeout(() => {
-          if (intervalId !== null) void actions.runJob(job.id, "manual");
-        }, 400);
-      }
       return Promise.resolve(job);
     },
 

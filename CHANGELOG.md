@@ -129,6 +129,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   session behind for the next user of the browser. Events of the bell are kept per user.
 - On the sign-in page, Back from the two-factor step clears the password and hides it again. The step goes back by
   itself after a minute without input.
+- A new job that is created with Create & run and does not start says so, with the reason. It was reported as running.
+  Starting a selection of jobs names the ones that did not start and why, instead of "Started 0 jobs" as a success.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

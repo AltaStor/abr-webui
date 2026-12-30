@@ -82,6 +82,7 @@ import {
   retentionLabel,
   scheduleLabel,
   uniqueJobName,
+  runRefusedReason,
 } from "./lib";
 import {
   copySettingsOf,
@@ -255,6 +256,7 @@ function JobWizard({
   const sessions = useWorldStore((s) => s.sessions);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const createJob = useWorldStore((s) => s.createJob);
+  const runJob = useWorldStore((s) => s.runJob);
   const updateJob = useWorldStore((s) => s.updateJob);
 
   const editMode = !!jobId;
@@ -956,9 +958,9 @@ function JobWizard({
         schedule,
         ...(manual ? { manual: true } : {}),
         accent: pickAccent(jobCount),
-        runNow,
       });
-      toast.success(runNow ? t("create.toast.createdRun", { name: job.name }) : t("create.toast.created", { name: job.name }), {
+      const run = runNow ? await runJob(job.id) : null;
+      toast.success(t(run?.sessionId ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
         description: isReplication
           ? t("repl.toast.createdDesc", { replica: replicaName.trim(), target: targetEnv?.name ?? "", schedule: whenLabel })
           : t("create.toast.createdDesc", {
@@ -967,6 +969,8 @@ function JobWizard({
               retention: retentionLabel(settings.retention),
             }),
       });
+      if (run && !run.sessionId)
+        toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
       navigate(`/jobs/${job.id}`);
     } catch (err) {
       if (apiErrorCode(err) === "repository_without_account")

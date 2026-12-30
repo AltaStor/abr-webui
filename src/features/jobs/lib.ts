@@ -52,6 +52,21 @@ export function runRefusedReason(job: Pick<BackupJob, "state" | "type">, run: Ru
   return i18n.t(job.type === "backup-copy" ? "jobs:toast.copyNothingStarted" : "jobs:toast.runRefusedDesc");
 }
 
+/** Why jobs of a selection did not start: each reason once, after the jobs it
+ *  is about, and for a long selection the first of them. */
+export function runsRefusedReason(refused: { job: Pick<BackupJob, "name" | "state" | "type">; run: RunOutcome }[]): string {
+  const shown = refused.slice(0, 5);
+  const byReason = new Map<string, string[]>();
+  for (const { job, run } of shown) {
+    const reason = runRefusedReason(job, run);
+    byReason.set(reason, [...(byReason.get(reason) ?? []), job.name]);
+  }
+  const lines = [...byReason].map(([reason, names]) => `${names.join(", ")}: ${reason}`);
+  if (refused.length > shown.length)
+    lines.push(i18n.t("jobs:toast.bulkMoreRefused", { count: refused.length - shown.length }));
+  return lines.join("\n");
+}
+
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 /** Short day label ("Sun".."Sat"), resolved through i18next. */

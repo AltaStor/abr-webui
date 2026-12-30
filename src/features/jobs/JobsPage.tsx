@@ -58,7 +58,7 @@ import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
 import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "./lib";
+import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runRefusedReason, runsRefusedReason } from "./lib";
 import { JobActionsMenu } from "./components/JobActionsMenu";
 import { CancelRunDialog } from "@/components/CancelRunButton";
 import { DeleteJobDialog } from "./components/DeleteJobDialog";
@@ -284,13 +284,23 @@ export default function JobsPage() {
 
   const [bulkStarting, setBulkStarting] = useState(false);
   const bulkRun = async () => {
-    let started = 0;
+    const refused: Parameters<typeof runsRefusedReason>[0] = [];
     setBulkStarting(true);
-    for (const job of selectedJobs) if ((await runJob(job.id)).sessionId) started += 1;
+    for (const job of selectedJobs) {
+      const run = await runJob(job.id);
+      if (!run.sessionId) refused.push({ job, run });
+    }
     setBulkStarting(false);
-    toast.success(t("toast.bulkStarted", { count: started }), {
-      description: started < selectedJobs.length ? t("toast.bulkStartedSome") : t("toast.bulkStartedAll"),
-    });
+    const [total, started] = [selectedJobs.length, selectedJobs.length - refused.length];
+    if (refused.length === 0) {
+      toast.success(t("toast.bulkStarted", { count: started }), { description: t("toast.bulkStartedAll") });
+    } else {
+      const title = started ? t("toast.bulkStartedPartial", { started, total }) : t("toast.bulkNotStarted", { count: total });
+      (started ? toast.warning : toast.error)(title, {
+        description: <span className="whitespace-pre-line">{runsRefusedReason(refused)}</span>,
+        duration: 12000,
+      });
+    }
     setRowSelection({});
   };
   // Disable acts on the selection as a whole or not at all: an already-disabled

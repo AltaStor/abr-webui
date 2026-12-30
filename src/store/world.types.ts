@@ -304,7 +304,6 @@ export interface CreateJobInput {
   retention: Retention;
   options: JobOptions;
   accent: AccentKey;
-  runNow?: boolean;
   /** For backup copy jobs — what they copy, how and when. */
   copy?: BackupCopySettings;
   /** For replication jobs — what they replicate, where to and when. */

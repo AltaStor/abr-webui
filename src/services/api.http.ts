@@ -2225,7 +2225,6 @@ export interface CreateJobPayload {
   retention: Retention;
   options: JobOptions;
   accent?: BackupJob["accent"];
-  runNow?: boolean;
   /** Backup copy jobs: their sources, mode, window and retries. Its
    *  `scheduled` decides whether `schedule` is sent at all. */
   copy?: BackupCopySettings;
@@ -2449,9 +2448,6 @@ export async function createJob(payload: CreateJobPayload): Promise<BackupJob> {
       body: JSON.stringify(jobBodyFor(payload.type, payload)),
     }),
   );
-  if (payload.runNow && created.id) {
-    await request(`/jobs/${str(created.id)}/start`, { method: "POST", body: "{}" }).catch(() => undefined);
-  }
   return mapJob(created);
 }
 
