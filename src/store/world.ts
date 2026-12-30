@@ -26,13 +26,14 @@ import {
   EMPTY_WORLD,
   retentionRefused,
   type RepositoryWriteResult,
+  type RunOutcome,
   type WorldDriver,
   type WorldHandle,
   type WorldMode,
   type WorldState,
 } from "./world.types";
 
-export type { CreateJobInput, JobDeleteOutcome, JobPatch, RestoreInput, WorldMode } from "./world.types";
+export type { CreateJobInput, JobDeleteOutcome, JobPatch, RestoreInput, RunOutcome, WorldMode } from "./world.types";
 
 const STORAGE_KEY = "basalt.world-mode";
 
@@ -56,6 +57,24 @@ function resolveInitialMode(): WorldMode {
 }
 
 let driver: WorldDriver | null = null;
+/** The starts of jobs the server has not answered yet, by job. */
+const starting = new Map<string, Promise<RunOutcome>>();
+
+/** Starts a job, once: until the server has answered, another start of the
+ *  same job is that one. */
+function startJob(jobId: string, start: () => Promise<RunOutcome>): Promise<RunOutcome> {
+  const running = starting.get(jobId);
+  if (running) return running;
+  const note = () => useWorldStore.setState({ startingJobIds: [...starting.keys()] });
+  const outcome = start().finally(() => {
+    starting.delete(jobId);
+    note();
+  });
+  starting.set(jobId, outcome);
+  note();
+  return outcome;
+}
+
 /** Bumped by every activation; a superseded activate's continuations bail. */
 let generation = 0;
 
@@ -69,11 +88,15 @@ export const useWorldStore = create<WorldState>(() => ({
   ready: false,
   repositoriesReady: false,
   apiVersionError: null,
+  startingJobIds: [],
 
   /* Mutations delegate to the active driver; before startWorld() they are
    * harmless no-ops so a stray early call can't crash the app. */
   runJob: (jobId, triggeredBy, forceFull) =>
-    driver?.actions.runJob(jobId, triggeredBy, forceFull) ?? Promise.resolve(null),
+    startJob(
+      jobId,
+      async () => (await driver?.actions.runJob(jobId, triggeredBy, forceFull)) ?? { sessionId: null, message: null },
+    ),
   stopSession: (sessionId) => driver?.actions.stopSession(sessionId) ?? Promise.resolve(false),
   createJob: (input) =>
     driver

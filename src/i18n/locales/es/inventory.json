@@ -192,8 +192,6 @@
     "notFoundDesc": "Es posible que esta máquina virtual se haya quitado del inventario.",
     "backupToast": "Haciendo copia de seguridad de {{name}}",
     "backupToastDesc": "Se inició «{{job}}». Sigue su progreso en directo en la página de actividad.",
-    "alreadyRunning": "{{job}} ya está en ejecución",
-    "alreadyRunningDesc": "Se está haciendo una copia de seguridad de esta VM en este momento.",
     "location": "Ubicación",
     "topology": "Inventario",
     "specs": "Especificaciones",

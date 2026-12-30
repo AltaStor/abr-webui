@@ -55,7 +55,7 @@ import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
 import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta } from "./lib";
+import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "./lib";
 import { JobActionsMenu } from "./components/JobActionsMenu";
 import { CancelRunDialog } from "@/components/CancelRunButton";
 import { DeleteJobDialog } from "./components/DeleteJobDialog";
@@ -118,6 +118,7 @@ export default function JobsPage() {
   const vms = useWorldStore((s) => s.vms);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);
+  const startingJobIds = useWorldStore((s) => s.startingJobIds);
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canViewJobs = useCan("job.view");
@@ -261,20 +262,14 @@ export default function JobsPage() {
 
   /* ------------------------------- actions ------------------------------- */
   const handleRun = async (job: BackupJob, forceFull = false) => {
-    const sessionId = await runJob(job.id, undefined, forceFull);
-    if (sessionId) {
+    const run = await runJob(job.id, undefined, forceFull);
+    if (run.sessionId) {
       toast.success(t("toast.started", { name: job.name }), {
         description: forceFull ? t("toast.startedFullDesc") : t("toast.startedDesc"),
         action: { label: t("toast.watch"), onClick: () => navigate(`/jobs/${job.id}`) },
       });
-    } else if (job.type === "backup-copy" && job.state !== "disabled") {
-      // A copy job starts a session per VM its sources hold restore points of.
-      toast.error(t("toast.runRefused", { name: job.name }), { description: t("toast.copyNothingStarted") });
     } else {
-      toast.info(
-        job.state === "disabled" ? t("toast.jobDisabled", { name: job.name }) : t("toast.jobAlreadyRunning", { name: job.name }),
-        { description: job.state === "disabled" ? t("toast.enableToRun") : t("toast.letFinish") },
-      );
+      toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
     }
   };
 
@@ -312,9 +307,12 @@ export default function JobsPage() {
   const runningSelected = selectedJobs.filter((j) => jobHasActiveRun(j, sessions)).length;
   const liveDeleteTarget = deleteTarget ? (jobs.find((j) => j.id === deleteTarget.id) ?? deleteTarget) : null;
 
+  const [bulkStarting, setBulkStarting] = useState(false);
   const bulkRun = async () => {
     let started = 0;
-    for (const job of selectedJobs) if (await runJob(job.id)) started += 1;
+    setBulkStarting(true);
+    for (const job of selectedJobs) if ((await runJob(job.id)).sessionId) started += 1;
+    setBulkStarting(false);
     toast.success(t("toast.bulkStarted", { count: started }), {
       description: started < selectedJobs.length ? t("toast.bulkStartedSome") : t("toast.bulkStartedAll"),
     });
@@ -590,6 +588,7 @@ export default function JobsPage() {
           <div className="flex justify-end">
             <JobActionsMenu
               job={row.original}
+              starting={startingJobIds.includes(row.original.id)}
               onRun={canStart ? () => handleRun(row.original) : undefined}
               onRunFull={canStart ? () => handleRun(row.original, true) : undefined}
               onStopRun={
@@ -610,7 +609,7 @@ export default function JobsPage() {
     ];
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoById, repositoriesReady, lastRunByJob, runningByJob, vmCountByJob, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+  }, [repoById, repositoriesReady, lastRunByJob, runningByJob, vmCountByJob, startingJobIds, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
 
   if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
@@ -780,7 +779,7 @@ export default function JobsPage() {
           </span>
           <span className="h-4 w-px bg-border" />
           {canStart && (
-            <Button variant="ghost" size="sm" onClick={bulkRun}>
+            <Button variant="ghost" size="sm" onClick={bulkRun} disabled={bulkStarting}>
               <Play className="h-3.5 w-3.5" />
               {t("bulk.run")}
             </Button>

@@ -944,9 +944,9 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     runJob: (jobId, triggeredBy = "manual", forceFull = false) => {
       const state = handle.get();
       const job = state.jobs.find((j) => j.id === jobId);
-      if (!job || job.state === "running") return Promise.resolve(null);
+      if (!job || job.state === "running") return Promise.resolve({ sessionId: null, message: null });
       const existing = state.sessions.find((s) => s.jobId === jobId && s.status === "running");
-      if (existing) return Promise.resolve(existing.id);
+      if (existing) return Promise.resolve({ sessionId: existing.id, message: null });
 
       // A copy job that picked no VMs copies every VM of its sources.
       const inScope = copyJobVmIds(job, state);
@@ -1007,7 +1007,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         liveLogs: { ...state.liveLogs, [id]: startLog },
         revision: state.revision + 1,
       });
-      return Promise.resolve(id);
+      return Promise.resolve({ sessionId: id, message: null });
     },
 
     /* -------------------------- stopSession ---------------------------- */

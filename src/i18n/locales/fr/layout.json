@@ -21,13 +21,7 @@
     "currentLanguage": "Utilisée",
     "runJobLabel": "Exécuter · {{name}}",
     "started": "« {{name}} » démarré",
-    "startedDescription": "Suivez sa progression en direct dans Activité.",
-    "alreadyRunning": "« {{name}} » est déjà en cours d’exécution.",
-    "alreadyRunningDescription": "Laissez d’abord l’exécution en cours se terminer.",
-    "jobDisabled": "« {{name}} » est désactivée",
-    "jobDisabledDescription": "Activez la tâche pour l’exécuter.",
-    "runRefused": "Impossible de démarrer « {{name}} »",
-    "runRefusedDescription": "Le serveur de sauvegarde n’a pas démarré l’exécution et n’a donné aucune raison. Réessayez depuis la page de la tâche."
+    "startedDescription": "Suivez sa progression en direct dans Activité."
   },
   "topbar": {
     "openMenu": "Ouvrir le menu",

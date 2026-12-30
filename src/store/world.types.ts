@@ -291,6 +291,14 @@ export type JobPatch = Partial<Omit<BackupJob, "replication" | "type" | "configB
   replication?: ReplicationInput;
 };
 
+/** What came of starting a job. */
+export interface RunOutcome {
+  /** Null when the job did not start. */
+  sessionId: string | null;
+  /** Why not, in the server's words; null when it gave no reason. */
+  message: string | null;
+}
+
 /** What deleting a job did beyond removing it. */
 export interface JobDeleteOutcome {
   /** Replication jobs: the replica VM was deleted with the job. */
@@ -362,7 +370,11 @@ export interface WorldState extends WorldData {
    *  instead of the demo-world fallback. Cleared by the next activation. */
   apiVersionError: string | null;
 
-  runJob(jobId: string, triggeredBy?: Session["triggeredBy"], forceFull?: boolean): Promise<string | null>;
+  /** Jobs whose start the server has not answered yet: they cannot be started
+   *  again until it has. */
+  startingJobIds: readonly string[];
+
+  runJob(jobId: string, triggeredBy?: Session["triggeredBy"], forceFull?: boolean): Promise<RunOutcome>;
   /** Ask the appliance to stop one in-flight run. Resolves false when the
    *  request didn't reach it — the run keeps going and the caller says so. */
   stopSession(sessionId: string): Promise<boolean>;

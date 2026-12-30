@@ -21,13 +21,7 @@
     "currentLanguage": "En uso",
     "runJobLabel": "Ejecutar · {{name}}",
     "started": "«{{name}}» iniciado",
-    "startedDescription": "Sigue su progreso en vivo en Actividad.",
-    "alreadyRunning": "«{{name}}» ya se está ejecutando.",
-    "alreadyRunningDescription": "Deja que termine primero la ejecución actual.",
-    "jobDisabled": "«{{name}}» está desactivado",
-    "jobDisabledDescription": "Habilita el trabajo para ejecutarlo.",
-    "runRefused": "No se pudo iniciar «{{name}}»",
-    "runRefusedDescription": "El servidor de copias no inició la ejecución ni indicó el motivo. Vuelve a intentarlo desde la página del trabajo."
+    "startedDescription": "Sigue su progreso en vivo en Actividad."
   },
   "topbar": {
     "openMenu": "Abrir menú",

@@ -192,8 +192,6 @@
     "notFoundDesc": "Diese virtuelle Maschine wurde möglicherweise aus dem Inventar entfernt.",
     "backupToast": "{{name}} wird gesichert",
     "backupToastDesc": "„{{job}}“ gestartet. Verfolgen Sie den Verlauf live auf der Aktivitätsseite.",
-    "alreadyRunning": "{{job}} läuft bereits",
-    "alreadyRunningDesc": "Diese VM wird gerade gesichert.",
     "location": "Standort",
     "topology": "Bestand",
     "specs": "Spezifikationen",

@@ -892,21 +892,17 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         // The sim and server worlds share entity ids — a continuation landing
         // after a mode switch would corrupt the successor world. A start that
         // created no session (a copy job with nothing to copy yet) ran nothing.
-        if (stopped || !sessionId) return sessionId || null;
+        if (stopped || !sessionId) return { sessionId: sessionId || null, message: null };
         handle.set((s) => ({
           jobs: s.jobs.map((j) =>
             j.id === jobId ? { ...j, state: "running" as const, lastStatus: "running" as const } : j,
           ),
           revision: s.revision + 1,
         }));
-        return sessionId;
+        return { sessionId, message: null };
       } catch (err) {
-        // Whatever the reason — 409 already-running, 404 unknown, 5xx, or a
-        // dead network — the run did NOT start, and null is the call sites'
-        // contract for that. Rethrowing would only produce unhandled
-        // rejections in handlers that (correctly) don't expect network errors.
         console.warn("[world.live] runJob failed:", err);
-        return null;
+        return { sessionId: null, message: api.apiErrorMessage(err) };
       }
     },
 

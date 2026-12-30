@@ -50,7 +50,7 @@ import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
 import { repositoryIsDown, SESSION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
-import { accentColor, jobScheduleLabel, jobTypeMeta } from "@/features/jobs/lib";
+import { accentColor, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "@/features/jobs/lib";
 import { jobCoversVm } from "@/lib/backup-copy";
 import { ENVIRONMENT_PARAM, findVm, isPointOf, isVm, newBackupJobPath } from "@/lib/vm-ref";
 import { vmLocation } from "./topology";
@@ -99,6 +99,7 @@ export default function VmDetailPage() {
   const repositories = useWorldStore((s) => s.repositories);
   const sessions = useWorldStore((s) => s.sessions);
   const runJob = useWorldStore((s) => s.runJob);
+  const startingJobIds = useWorldStore((s) => s.startingJobIds);
   const canRestore = useCan("restore.start");
   const canStartJob = useCan("job.start");
   const canCreateJob = useCan("job.create");
@@ -191,14 +192,14 @@ export default function VmDetailPage() {
       navigate(newBackupJobPath(vm));
       return;
     }
-    const id = await runJob(primaryJob.id);
-    if (id) {
+    const run = await runJob(primaryJob.id);
+    if (run.sessionId) {
       toast.success(t("vmDetail.backupToast", { name: vm.name }), {
         description: t("vmDetail.backupToastDesc", { job: primaryJob.name }),
       });
     } else {
-      toast.info(t("vmDetail.alreadyRunning", { job: primaryJob.name }), {
-        description: t("vmDetail.alreadyRunningDesc"),
+      toast.error(t("jobs:toast.runRefused", { name: primaryJob.name }), {
+        description: runRefusedReason(primaryJob, run),
       });
     }
   };
@@ -242,7 +243,7 @@ export default function VmDetailPage() {
             )}
             {primaryJob ? (
               canStartJob && (
-                <Button onClick={onBackUpNow} disabled={isRunning}>
+                <Button onClick={onBackUpNow} disabled={isRunning || startingJobIds.includes(primaryJob.id)}>
                   <Play className="h-4 w-4" />
                   {isRunning ? t("actions.running") : t("actions.backUpNow")}
                 </Button>

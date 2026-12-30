@@ -29,7 +29,7 @@ import { FormCard, RepositoryOption, ScheduleFields } from "./ConfigBackupJobPag
 import { ToggleRow, WizardSkeleton } from "./components/FormBits";
 import { fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./components/FullScheduleFields";
 import { SummaryRow } from "./components/JobSummaryPanel";
-import { fullScheduleLabel, uniqueJobName } from "./lib";
+import { fullScheduleLabel, runRefusedReason, uniqueJobName } from "./lib";
 
 /** Plain ASCII in every language: the appliance refuses accents in a name. */
 const DEFAULT_NAME = "Cluster configuration";
@@ -185,12 +185,13 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
       }
       const saved = await createJob({ ...input, inventoryId: form.inventoryId, recoveryKey: form.recoveryKey });
       const { job } = saved;
-      const started = runNow ? await runJob(job.id) : null;
-      toast.success(tJobs(started ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
+      const run = runNow ? await runJob(job.id) : null;
+      toast.success(tJobs(run?.sessionId ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
         description: `${job.scopeSummary} · ${schedule ? fullScheduleLabel(schedule) : tJobs("schedule.manual")}`,
       });
       if (saved.warning) toast.warning(t("form.scheduleKept"), { description: saved.warning });
-      if (runNow && !started) toast.error(tJobs("toast.runRefused", { name: job.name }), { description: tJobs("toast.runRefusedDesc") });
+      if (run && !run.sessionId)
+        toast.error(tJobs("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
       const then = `/jobs/${job.id}`;
       if (saved.recoveryKey) setShownKey({ key: saved.recoveryKey, then });
       else navigate(then);

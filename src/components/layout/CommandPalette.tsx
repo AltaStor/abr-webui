@@ -25,6 +25,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { StatusPill } from "@/components/StatusPill";
 import { SESSION_META } from "@/lib/status";
+import { runRefusedReason } from "@/features/jobs/lib";
 import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
 import { useCan, useCanAny } from "@/store/permissions";
@@ -104,26 +105,14 @@ export function CommandPalette() {
 
   const onRun = async (jobId: string, name: string) => {
     setCommandOpen(false);
-    const id = await runJob(jobId);
-    if (id) {
+    const run = await runJob(jobId);
+    if (run.sessionId) {
       toast.success(t("cmdPalette.started", { name }), { description: t("cmdPalette.startedDescription") });
       navigate("/activity");
       return;
     }
-    // `runJob` only ever answers "a session id, or nothing" — the reason lives
-    // in the job's own state, which is exactly how the Jobs page tells the two
-    // refusals apart. Anything else (a 404, a dead network) is neither, and
-    // saying so is more honest than guessing at one of the two.
     const job = jobs.find((j) => j.id === jobId);
-    if (job?.state === "disabled") {
-      toast.info(t("cmdPalette.jobDisabled", { name }), { description: t("cmdPalette.jobDisabledDescription") });
-    } else if (job?.state === "running") {
-      toast.info(t("cmdPalette.alreadyRunning", { name }), {
-        description: t("cmdPalette.alreadyRunningDescription"),
-      });
-    } else {
-      toast.error(t("cmdPalette.runRefused", { name }), { description: t("cmdPalette.runRefusedDescription") });
-    }
+    toast.error(t("jobs:toast.runRefused", { name }), { description: job && runRefusedReason(job, run) });
   };
 
   const onPickLanguage = (code: Language) => {

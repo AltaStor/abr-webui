@@ -192,8 +192,6 @@
     "notFoundDesc": "This virtual machine may have been removed from inventory.",
     "backupToast": "Backing up {{name}}",
     "backupToastDesc": "Started “{{job}}”. Watch it stream on the activity page.",
-    "alreadyRunning": "{{job}} is already running",
-    "alreadyRunningDesc": "This VM is being backed up right now.",
     "location": "Location",
     "topology": "Inventory",
     "specs": "Specs",

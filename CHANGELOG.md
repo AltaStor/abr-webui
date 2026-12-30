@@ -65,6 +65,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Two VMs with the same ID in two environments are told apart: every Proxmox VE cluster numbers its VMs from 100. A
   backup of one marked the other as protected too, and their restore points, jobs and sizes were mixed on the Inventory,
   Backup and Restore pages.
+- Run now starts a job once, however often it is clicked, and when the job does not start the message gives the server's
+  reason. It said "already running" for every refusal: a repository that is offline, a missing key, a VM that is gone.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

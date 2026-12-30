@@ -192,8 +192,6 @@
     "notFoundDesc": "Cette machine virtuelle a peut-être été retirée de l’inventaire.",
     "backupToast": "Sauvegarde de {{name}}",
     "backupToastDesc": "« {{job}} » démarrée. Suivez son déroulement en direct sur la page d’activité.",
-    "alreadyRunning": "{{job}} est déjà en cours d’exécution",
-    "alreadyRunningDesc": "Cette VM est en cours de sauvegarde en ce moment.",
     "location": "Emplacement",
     "topology": "Inventaire",
     "specs": "Caractéristiques",

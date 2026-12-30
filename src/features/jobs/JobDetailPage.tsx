@@ -49,6 +49,7 @@ import {
   copyWindowLabel,
   fullScheduleLabel,
   jobHasActiveRun,
+  runRefusedReason,
   jobScheduleLabel,
   jobTypeMeta,
   retentionLabel,
@@ -87,6 +88,7 @@ export default function JobDetailPage() {
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
+  const starting = useWorldStore((s) => !!jobId && s.startingJobIds.includes(jobId));
   const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
   const deleteJob = useWorldStore((s) => s.deleteJob);
   const canStart = useCan("job.start");
@@ -208,26 +210,12 @@ export default function JobDetailPage() {
   );
 
   const handleRun = async (forceFull = false) => {
-    const sessionId = await runJob(job.id, undefined, forceFull);
-    if (sessionId) {
+    const run = await runJob(job.id, undefined, forceFull);
+    if (run.sessionId) {
       toast.success(t("toast.started", { name: job.name }), { description: t("toast.startedBelow") });
       return;
     }
-    /* A copy job starts a session per VM its sources hold restore points of;
-     * with none yet there is nothing to copy, which is the likelier reason. */
-    if (copy && !disabled) {
-      toast.error(t("toast.runRefused", { name: job.name }), { description: t("toast.copyNothingStarted") });
-      return;
-    }
-    /* `runJob` reports every failure as a null session — a 409, a 404, a 5xx
-     * and a dead network are indistinguishable here (see world.live.ts, which
-     * swallows the error). This used to announce "{{name}} is already
-     * running", which is a diagnosis the console cannot make and was simply
-     * false whenever the appliance was unreachable. Only `disabled` is known
-     * locally and true, so only that is claimed. */
-    toast.error(t("toast.runRefused", { name: job.name }), {
-      description: disabled ? t("toast.runRefusedDisabledDesc") : t("toast.runRefusedDesc"),
-    });
+    toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
   };
   const handleToggle = async () => {
     try {
@@ -275,7 +263,7 @@ export default function JobDetailPage() {
                 <Button
                   variant="default"
                   onClick={() => handleRun()}
-                  disabled={running}
+                  disabled={running || starting}
                   title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
                 >
                   <Play className="h-4 w-4" />
@@ -285,7 +273,7 @@ export default function JobDetailPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="default"
-                      disabled={running}
+                      disabled={running || starting}
                       aria-label={t("actions.runOptions")}
                       className="border-l border-primary-foreground/20 px-2"
                     >
@@ -320,7 +308,7 @@ export default function JobDetailPage() {
               <Button
                 variant="default"
                 onClick={() => handleRun()}
-                disabled={running}
+                disabled={running || starting}
                 title={config ? t("actions.runNowConfigHint") : inventory ? t("inventoryBackups:details.runNowHint") : t("actions.runNowHint")}
               >
                 <Play className="h-4 w-4" />

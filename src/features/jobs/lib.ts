@@ -20,6 +20,7 @@ import type {
   Schedule,
   Session,
 } from "@/types";
+import type { RunOutcome } from "@/store/world.types";
 import i18n from "@/i18n";
 import { WEEK_ORDER } from "@/lib/backup-copy";
 import { displayPreferences, formatWallClock, isDisplayZone, scheduleZoneName } from "@/lib/time";
@@ -41,6 +42,14 @@ export function jobHasActiveRun(job: BackupJob, sessions: readonly Session[]): b
     job.lastStatus === "running" ||
     sessions.some((s) => s.jobId === job.id && !s.finishedAt && (s.status === "running" || s.status === "queued"))
   );
+}
+
+/** Why a job did not start: the server's reason, else what the console knows. */
+export function runRefusedReason(job: Pick<BackupJob, "state" | "type">, run: RunOutcome): string {
+  if (run.message) return run.message;
+  if (job.state === "disabled") return i18n.t("jobs:toast.runRefusedDisabledDesc");
+  // A copy job starts a session per VM its sources hold restore points of.
+  return i18n.t(job.type === "backup-copy" ? "jobs:toast.copyNothingStarted" : "jobs:toast.runRefusedDesc");
 }
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
