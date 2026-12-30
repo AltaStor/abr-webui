@@ -105,6 +105,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - During a run of several VMs, the job's page shows all of them, with their progress, speed and data together, and
   "Cancel run" there and in the jobs list stops the whole run. It showed and stopped one VM.
 - A backup that is tried again after a failure is marked "Retry". It was marked as started by hand.
+- The end of a run of several VMs is told once, as a message and in the notifications, with how many of its VMs failed or
+  were stopped. It was told once for each VM.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

@@ -11,13 +11,13 @@
  * immediacy, and a bell entry (see `notifications.local`) so it survives being
  * missed.
  *
- * Detection is by *transition*, not by state: the poll re-hydrates the whole
- * world every couple of seconds, so "this session is failed" is true on every
- * pass and would notify forever. We keep the last status seen per session and
- * fire only when it changes into a terminal one.
+ * Detection is by *transition*, not by state: the poll reads the lists every
+ * couple of seconds, so "this run is failed" is true on every pass and would
+ * notify forever. We keep the last status seen per run and fire only when it
+ * changes into a terminal one.
  *
  * The first pass after connecting seeds that baseline **without** notifying —
- * otherwise every historical run in the hydrated list would look like it had
+ * otherwise every historical run in the list would look like it had
  * just finished, and connecting would spray a hundred toasts.
  *
  * A run the console has never seen before is judged by when it *started*, not
@@ -31,6 +31,8 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/sonner";
 import { capacityLevel, type CapacityLevel } from "@/lib/capacity";
+import { countOf } from "@/lib/count";
+import { runsByJob, type JobRun } from "@/lib/job-runs";
 import { useSettingsStore } from "@/store/settings";
 import { useEventAlertsStore } from "@/store/notifications.local";
 import { useWorldStore } from "@/store/world";
@@ -77,7 +79,7 @@ function startedSinceBaseline(session: Session, baselineAt: number): boolean {
 
 /** Stable id, so the same finished run can never produce two bell entries even
  *  across a reload (the store de-duplicates on it). */
-const sessionAlertId = (session: Session) => `event:session:${session.id}:${session.status}`;
+const runAlertId = (run: JobRun) => `event:session:${run.id}:${run.status}`;
 const capacityAlertId = (repoId: string, level: CapacityLevel, pct: number) =>
   `event:capacity:${repoId}:${level}:${Math.round(pct)}`;
 
@@ -85,9 +87,10 @@ export function useEventNotifications(): void {
   const { t } = useTranslation("layout");
   const ready = useWorldStore((s) => s.ready);
   const sessions = useWorldStore((s) => s.sessions);
+  const jobs = useWorldStore((s) => s.jobs);
   const repositories = useWorldStore((s) => s.repositories);
 
-  /** Last status seen per session id; empty until the baseline is seeded. */
+  /** Last status seen per run; empty until the baseline is seeded. */
   const seenStatus = useRef<Map<string, SessionStatus>>(new Map());
   /** Last capacity tier seen per repository id. */
   const seenLevel = useRef<Map<string, CapacityLevel>>(new Map());
@@ -121,56 +124,64 @@ export function useEventNotifications(): void {
     if (firstPass) baselineAt.current = Date.now();
 
     /* ------------------------------ runs ------------------------------- */
-    for (const session of sessions) {
-      const previous = seenStatus.current.get(session.id);
-      seenStatus.current.set(session.id, session.status);
+    /* A run of several VMs ends once, not once for each of them. */
+    const runs = [...runsByJob(sessions, jobs).values()].flat();
+    for (const run of runs) {
+      const previous = seenStatus.current.get(run.id);
+      seenStatus.current.set(run.id, run.status);
       if (firstPass) continue; // baseline only
-      if (previous === session.status) continue;
-      if (!isTerminal(session.status)) continue;
+      if (!isTerminal(run.status)) continue;
+      // It has ended before. The result can still change when "Load older"
+      // brings the rest of its VMs.
+      if (previous !== undefined && isTerminal(previous)) continue;
       // Never seen before: only news if it began after we started watching.
       // Anything older arrived from "Load older runs", not from the appliance
       // finishing something.
-      if (previous === undefined && !startedSinceBaseline(session, baselineAt.current)) continue;
+      if (previous === undefined && !startedSinceBaseline(run, baselineAt.current)) continue;
 
       // A verification has no job behind it (the appliance runs it against a
       // stored chain), so the bell's job routing below would deep-link to an
       // empty job id. It is also already reported where it was asked for — the
       // Backups tab toasts each run's verdict — and the Activity feed keeps the
       // record either way, so it does not belong in this loop.
-      if (session.type === "verify") continue;
+      if (run.type === "verify") continue;
       // Same for a deletion: no job behind it either, so the routing below
       // would deep-link to an empty job id, and the bell would announce the
       // removal of a chain under the job placeholder name.
-      if (session.type === "delete") continue;
+      if (run.type === "delete") continue;
       // A file-level restore session only ends: closed by its user, after its
       // idle time or with the server. Nothing was restored or backed up.
-      if (session.type === "file_browse") continue;
+      if (run.type === "file_browse") continue;
       // A rebuild has no job, and is reported in the dialog that started it.
-      if (session.type === "repository-rebuild") continue;
+      if (run.type === "repository-rebuild") continue;
 
-      const key = eventKeyFor(session);
+      const key = eventKeyFor(run);
       if (!events[key]) continue;
 
-      const severity = severityOf(session.status);
-      const name = session.jobName;
+      const severity = severityOf(run.status);
+      const name = run.jobName;
       const title =
         key === "restoreCompleted"
-          ? t(`notifications.event.restore.${session.status === "failed" || session.status === "stopped" ? session.status : "done"}`, { name })
-          : t(`notifications.event.job.${session.status}`, { name });
-      const body = session.message?.trim() || t(`notifications.event.body.${session.status}`, { name });
+          ? t(`notifications.event.restore.${run.status === "failed" || run.status === "stopped" ? run.status : "done"}`, { name })
+          : t(`notifications.event.job.${run.status}`, { name });
+      const affected = run.vmResults.filter((vm) => vm.status === run.status).length;
+      const body =
+        run.status !== "success" && affected > 1
+          ? t(`jobs:runResult.${run.status}`, { count: affected, total: run.vmCount, vms: countOf("vm", run.vmCount) })
+          : run.message?.trim() || t(`notifications.event.body.${run.status}`, { name });
 
       const alert: Alert = {
-        id: sessionAlertId(session),
+        id: runAlertId(run),
         severity,
         // Restores have no category of their own; they are runs, and the bell
         // routes them by `entityType` instead.
         category: "job",
         title,
         message: body,
-        createdAt: session.finishedAt ?? new Date().toISOString(),
+        createdAt: run.finishedAt ?? new Date().toISOString(),
         read: false,
-        entityType: session.type === "restore" ? "session" : "job",
-        entityId: session.type === "restore" ? session.id : session.jobId,
+        entityType: run.type === "restore" ? "session" : "job",
+        entityId: run.type === "restore" ? run.sessions[0].id : run.jobId,
       };
       raise(alert);
 
@@ -179,10 +190,10 @@ export function useEventNotifications(): void {
       notify(title, { description: body });
     }
 
-    // Sessions that fell out of the hydrated window can't transition again;
-    // dropping them keeps the map from growing without bound on a long session.
-    if (seenStatus.current.size > sessions.length) {
-      const live = new Set(sessions.map((s) => s.id));
+    // Runs the store no longer holds can't end again; dropping them keeps the
+    // map from growing without bound on a long session.
+    if (seenStatus.current.size > runs.length) {
+      const live = new Set(runs.map((run) => run.id));
       for (const id of seenStatus.current.keys()) if (!live.has(id)) seenStatus.current.delete(id);
     }
 
@@ -216,5 +227,5 @@ export function useEventNotifications(): void {
     }
 
     seeded.current = true;
-  }, [ready, sessions, repositories, t]);
+  }, [ready, sessions, jobs, repositories, t]);
 }
