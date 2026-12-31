@@ -32,7 +32,7 @@
     "navigation": "Navegación",
     "navigationMenu": "Menú de navegación principal",
     "reconnecting": "Reconectando…",
-    "reconnectingTip": "Se perdió el flujo de eventos del servidor de copias: reconectando.",
+    "reconnectingTip": "El servidor de copias no responde. Reconectando.",
     "role": "Rol: {{role}}",
     "demoAccount": "Usuario de demostración"
   },

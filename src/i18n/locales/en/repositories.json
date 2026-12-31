@@ -159,20 +159,6 @@
       "mounted": "Share mounted"
     }
   },
-  "compression": {
-    "none": {
-      "label": "None",
-      "hint": "Fastest writes, no space savings"
-    },
-    "optimal": {
-      "label": "Optimal",
-      "hint": "Balanced ratio and CPU (recommended)"
-    },
-    "high": {
-      "label": "High",
-      "hint": "Maximum ratio, higher CPU cost"
-    }
-  },
   "actions": {
     "manage": "Manage {{name}}",
     "editSettings": "Edit settings",

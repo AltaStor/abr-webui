@@ -640,8 +640,6 @@ export interface BackupJob {
   nextRunAt: string | null;
   createdAt: string;
   accent: AccentKey;
-  /** The demo world's replicas only (the hidden Replication page). */
-  replicaTarget?: ReplicaTarget;
   /** For replication jobs (type === "replication"): what they replicate,
    *  where to, and the replica as it stands. */
   replication?: ReplicationSettings;
@@ -1097,7 +1095,7 @@ export interface Session {
   stageMessage?: string;
   /**
    * The appliance has accepted a stop for this run and is winding it down
-   * (orchestrator state "stopping", see stop_session in abr_v41.py). It is
+   * (orchestrator state "stopping", see stop_session in session_records.py). It is
    * still a RUNNING session — `status` stays "running" until the engine
    * actually lets go — so this is the only thing that distinguishes a run
    * that was asked to stop from one that wasn't.
@@ -1173,44 +1171,6 @@ export interface Session {
      * LAN is. */
     bottleneck?: "source" | "network" | "target" | null;
   };
-}
-
-/* ------------------------------------------------------------------ */
-/* Cross-hypervisor restore — disk-format + guest conversion planning   */
-/* ------------------------------------------------------------------ */
-
-/** Native virtual-disk format of each platform (+ the intermediate raw image). */
-export type DiskFormat = "vhdx" | "vmdk" | "qcow2" | "raw";
-
-export type ConversionConfidence = "high" | "medium" | "low";
-
-export interface ConversionStep {
-  /** Stable key for progress mapping: reconstruct | convert-format | adapt-guest | provision. */
-  key: string;
-  label: string;
-  detail: string;
-}
-
-/**
- * The plan for restoring a VM captured on one hypervisor onto a different one:
- * which disk-format conversion runs, how the guest is adapted (drivers/firmware),
- * and how confident we are the result boots. Computed identically on the console
- * (to preview) and the appliance (to execute) via `@/lib/conversion`.
- */
-export interface ConversionPlan {
-  crossPlatform: boolean;
-  sourcePlatform: Hypervisor;
-  targetPlatform: Hypervisor;
-  sourceFormat: DiskFormat;
-  targetFormat: DiskFormat;
-  formatChange: boolean;
-  firmware: "bios" | "uefi";
-  osFamily: OsFamily;
-  /** Human description of the driver/boot adaptation. */
-  driverStrategy: string;
-  confidence: ConversionConfidence;
-  steps: ConversionStep[];
-  warnings: string[];
 }
 
 export type RestorePointType = "full" | "incremental";
@@ -1486,8 +1446,6 @@ export interface Repository {
   usageTrend: number[];
 
   /* ---- Advanced storage management (optional; live mode may omit) ---- */
-  /** Repository is in maintenance — reads only, jobs paused. */
-  maintenanceMode?: boolean;
   /** Sealed read-only (e.g. being decommissioned). */
   readOnly?: boolean;
   /** Last integrity scan / health check timestamp (ISO), null if never run. */
@@ -1833,61 +1791,6 @@ export interface ApplyImmutabilityResult {
 /* ------------------------------------------------------------------ */
 /* Async VM replication                                                 */
 /* ------------------------------------------------------------------ */
-
-/**
- * Where a replication job maintains its replica. Unlike a backup (which writes
- * restore points to a repository), replication keeps a ready-to-run copy of the
- * VM on a target host.
- */
-export interface ReplicaTarget {
-  environmentId: string;
-  hostId?: string;
-  /** Prefix for the replica VM name, e.g. "replica-". */
-  namePrefix: string;
-}
-
-export type ReplicaState =
-  | "seeding" // initial full copy in progress
-  | "ready" // in sync, powered off, waiting to fail over
-  | "syncing" // an incremental sync is running
-  | "failover" // powered on and serving (DR active)
-  | "failback" // returning control to the source
-  | "error";
-
-export interface ReplicaPoint {
-  id: string;
-  createdAt: string;
-  type: RestorePointType;
-}
-
-/** A ready-to-run replica of a source VM, maintained on a target host. */
-export interface Replica {
-  id: string;
-  jobId: string;
-  jobName: string;
-  sourceVmId: string;
-  sourceVmName: string;
-  guestOs: string;
-  osFamily: OsFamily;
-  sourcePlatform: Hypervisor;
-  targetEnvironmentId: string;
-  targetEnvironmentName: string;
-  targetHostId: string | null;
-  targetHostName: string | null;
-  targetPlatform: Hypervisor;
-  replicaName: string;
-  state: ReplicaState;
-  /** ISO of the last successful sync, or null while seeding. */
-  lastSyncAt: string | null;
-  /** Recovery points kept on the replica, newest last. */
-  points: ReplicaPoint[];
-  /** The recovery point the replica is running from after a failover. */
-  activePointId: string | null;
-  sizeGB: number;
-  createdAt: string;
-  /** True while the replica VM is powered on (during failover). */
-  poweredOn: boolean;
-}
 
 export type AlertSeverity = "info" | "success" | "warning" | "critical";
 export type AlertCategory = "job" | "threat" | "system" | "capacity";

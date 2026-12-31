@@ -34,7 +34,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Main navigation menu",
     "reconnecting": "Reconnecting…",
-    "reconnectingTip": "Lost the server's event stream — reconnecting.",
+    "reconnectingTip": "The server does not answer. Reconnecting.",
     "role": "Role: {{role}}",
     "demoAccount": "Demo user"
   },

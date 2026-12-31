@@ -2,27 +2,18 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 /**
- * Real-backend client for the AltaStor console — wired to the Python FastAPI
- * orchestrator (the "v4.1" API under /api/v1/*).
+ * The console's client of the backup server: the Python API of abr-core under
+ * `/api/v1/*`, on the address the console itself was loaded from (the dev
+ * server passes `/api` on).
  *
- * This is the single adapter seam between the console's domain model (@/types)
- * and the orchestrator's JSON. Every page reads from the zustand world store,
- * which the live driver (world.live.ts) fills purely through the functions
- * below — so wiring the whole console to VMware backup/restore is done here,
- * with no page changes.
+ * The one place that knows the server's JSON: every function here answers in
+ * the console's own types (@/types). The live driver (world.live.ts) fills the
+ * world store, which the pages read, through these functions; a few pages that
+ * need more than the store holds call them directly.
  *
- * What is REAL (backed end-to-end for vSphere): environments/inventories, the
- * VM tree, backup, backup copy and replication jobs (CRUD + run + stop),
- * sessions (poll + log + stop), repositories (list/create/rescan/delete),
- * restore points, and full-VM out-of-place restore.
- *
- * What is a graceful STUB (no orchestrator support yet — surfaced in the UI as
- * "Work in progress"): replica failover/failback, appliance settings,
- * first-boot provisioning, and the Hyper-V agent lifecycle. These keep their
- * export signatures so the WIP-gated pages still compile and render empty.
- *
- * Transport: same-origin `/api/v1/*` (the Vite dev server proxies to :443).
- * This backend pushes nothing: the live driver polls.
+ * The server pushes nothing, so the driver polls. What the server has no
+ * endpoint for: general settings (`SETTINGS_ARE_LOCAL_ONLY`, kept in the
+ * browser) and the check for a newer version (`checkForUpdates`).
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
@@ -787,7 +778,7 @@ function mapSession(s: Dict): Session {
   const backupType = /inc/i.test(resolvedBackupType) ? "incremental" : "full";
   // A full that merged the stored chain instead of re-reading the VM. Only
   // meaningful on a full, and only the orchestrator knows which kind it
-  // resolved to (see resolve_job_execution in abr_v41.py).
+  // resolved to (see resolve_job_execution in job_start.py).
   const synthetic = /synthetic/i.test(resolvedBackupType);
   const vmId = str(s.vm_id);
   const isRestore = str(s.type) === "restore";
@@ -816,7 +807,7 @@ function mapSession(s: Dict): Session {
   // named after the repository.
   const isRebuild = str(s.type) === "repository-rebuild";
   // The VM this run acts on, by name, straight from the orchestrator (see
-  // _session_vm_names in abr_v41.py). For a restore that's the VM being
+  // _session_vm_names in session_records.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
   const vmName = str(s.vm_name);
   const sourceVmName = str(s.source_vm_name);
@@ -1905,12 +1896,6 @@ export async function listAuditRecords(q: AuditLogQuery = {}): Promise<{ items: 
   return { items, total: num(res.total, items.length) };
 }
 
-/** True when the appliance refused the request because the signed-in user's
- *  role does not allow it. */
-export function isPermissionDenied(err: unknown): boolean {
-  return apiErrorCode(err) === "permission_denied";
-}
-
 /** Tells the server that the session is over. The console does not wait for it,
  *  so it also goes out while the page closes, and gives up soon. */
 export const logout = () =>
@@ -2081,7 +2066,7 @@ export async function deleteEnvironment(id: string): Promise<string[]> {
  * than something to carry. `total` says how much more there is; `loadOlder`
  * below fetches the next page when a screen actually needs it.
  *
- * The server caps `limit` at 500 (SESSION_PAGE_LIMIT_MAX in abr_v41.py).
+ * The server caps `limit` at 500 (SESSION_PAGE_LIMIT_MAX in engine/constants.py).
  */
 export const SESSION_PAGE_SIZE = 100;
 /** The longest page the server gives. */
@@ -2242,7 +2227,7 @@ function scheduleToWire(s: Schedule): Dict {
   switch (s.frequency) {
     case "weekly":
       // The API validates weekdays as "Mon".."Sun" names (DAY_ALIASES in
-      // abr_v41.py) and 422s on raw numbers — convert from the domain's
+      // engine/schedules.py) and 422s on raw numbers — convert from the domain's
       // 0 (Sun) – 6 (Sat) indices before sending.
       return {
         schedule_type: "weekly",
@@ -2680,7 +2665,7 @@ export interface RunJobOptions {
  * Start one run of a job (POST /jobs/{id}/start).
  *
  * The appliance fans this out to one session PER VM in the job (see
- * `start_job_record` in abr_v41.py) and answers with all of them. The single
+ * `start_job_record` in job_start.py) and answers with all of them. The single
  * `sessionId` returned here is the first, kept for the existing "run now"
  * call sites that only have one VM in view; `runJobSessions` below hands back
  * the whole set for callers that need to follow every VM the run touched.
@@ -2799,22 +2784,6 @@ export async function stopSession(
     }),
   );
   return { state: str(res.state), message: sentence(res.message) };
-}
-
-/**
- * Stop every active session of a job (no per-job stop route on the backend).
- *
- * The job DTO already reports its queued/running sessions (`active_sessions`,
- * built by _active_sessions_for_job in abr_v41.py), so this reads them from
- * the one job it is stopping instead of scanning the whole session history.
- */
-export async function stopJob(id: string): Promise<void> {
-  const job = asDict(await request<Dict>(`/jobs/${id}`));
-  // `active_sessions` is exactly {queued, running, stopping} — the same set the
-  // old whole-history scan covered, since sessionStatusOf folds "stopping" into
-  // "running". Re-stopping one already stopping is a no-op server-side.
-  const active = Array.isArray(job.active_sessions) ? (job.active_sessions as Dict[]) : [];
-  await Promise.all(active.map((s) => stopSession(str(s.id)).catch(() => undefined)));
 }
 
 /* ====================================================================== */
@@ -3232,14 +3201,6 @@ export async function createRepository(
   };
 }
 
-/** Share a local repository's folder over SMB from the appliance, or stop
- *  sharing it (`POST` / `DELETE /repositories/{id}/share`). The answer is a
- *  share summary, not the repository, so the repository is read back. */
-export async function setRepositoryShared(id: string, shared: boolean): Promise<Repository> {
-  await request(`/repositories/${id}/share`, shared ? { method: "POST", body: "{}" } : { method: "DELETE" });
-  return mapRepository(asDict(await request<Dict>(`/repositories/${id}`)));
-}
-
 /** Lock the backup sessions of a local repository's share against the hosts,
  *  or stop locking them (`PUT /repositories/{id}/share/protection`). In the
  *  protected mode the hosts open the share as its own account, which keeps
@@ -3347,7 +3308,6 @@ export interface RepositoryPatch {
   compression?: "none" | "optimal" | "high";
   ioThrottleMBps?: number;
   maxConcurrentTasks?: number;
-  maintenanceMode?: boolean;
   /** Object Lock. Sent as the appliance's strictly-paired block — mode "none"
    *  with 0 days turns it off, any other mode needs at least 1 day. */
   immutability?: RepositoryImmutability;
@@ -3382,7 +3342,7 @@ export async function patchRepository(
   patch: RepositoryPatch,
 ): Promise<{ repository: Repository; immutabilityEffect: ImmutabilityEffect | null }> {
   // Name and Object Lock round-trip to the backend; the storage-management
-  // fields (throttle, maintenance) have no orchestrator support yet.
+  // fields (throttle) have no orchestrator support yet.
   const body: Dict = {};
   if (patch.name !== undefined) body.name = patch.name;
   if (patch.immutability !== undefined) {
@@ -3439,10 +3399,6 @@ export async function rescanRepository(id: string): Promise<RepositoryScanReport
     sessionsNotInCatalog: num(res.sessions_not_in_catalog),
     warnings: strList(res.warnings),
   };
-}
-
-export async function getRepository(id: string): Promise<Repository> {
-  return mapRepository(asDict(await request<Dict>(`/repositories/${id}`)));
 }
 
 function mapRebuildReport(raw: Dict): RebuildReport {
@@ -3657,24 +3613,6 @@ export async function applyRepositoryImmutability(id: string): Promise<ApplyImmu
   };
 }
 
-export async function setRepositoryMaintenance(_id: string, _maintenance: boolean): Promise<Repository> {
-  throw new ApiError(501, { error: "Repository maintenance mode is not available yet" });
-}
-
-/* ====================================================================== */
-/* Mutations — alerts / threats / replication (WIP stubs)                  */
-/* ====================================================================== */
-
-export const failoverReplica = async (_id: string, _planned: boolean, _pointId?: string): Promise<{ ok: true }> => {
-  throw new ApiError(501, { error: "Replication is not available yet" });
-};
-export const failbackReplica = async (_id: string): Promise<{ ok: true }> => {
-  throw new ApiError(501, { error: "Replication is not available yet" });
-};
-export const undoFailover = async (_id: string): Promise<{ ok: true }> => {
-  throw new ApiError(501, { error: "Replication is not available yet" });
-};
-
 /* ====================================================================== */
 /* Appliance settings / system ops (WIP stubs — no orchestrator support)   */
 /* ====================================================================== */
@@ -3750,34 +3688,6 @@ export const SETTINGS_ARE_LOCAL_ONLY: boolean = true;
 export const getSettings = async (): Promise<ApplianceSettings> => EMPTY_SETTINGS;
 export const putSettings = async (settings: ApplianceSettings): Promise<ApplianceSettings> => settings;
 
-/**
- * True while the appliance has no notification delivery at all — no relay, no
- * webhook dispatch, nothing that turns a stored preference into a message.
- * `testNotification` below refuses for exactly this reason.
- *
- * This exists so the Notifications section can *say so*. The per-event
- * switches read as a subscription — flip "Job failure" on and you have been
- * told a failure will reach you — when in truth the choice is only recorded.
- * Flip this to `false` in the same commit that wires real delivery and every
- * notice keyed off it disappears.
- */
-export const NOTIFICATIONS_ARE_NOT_DELIVERED = true;
-
-export interface TestNotificationResult {
-  channel: "email" | "webhook";
-  ok: boolean;
-  detail: string;
-  status?: number;
-}
-export const testNotification = async (
-  channel: "email" | "webhook",
-  _webhookId?: string,
-): Promise<TestNotificationResult> => ({
-  channel,
-  ok: false,
-  detail: "Notifications are not available yet",
-});
-
 export interface UpdateCheckResult {
   current: string;
   latest: string | null;
@@ -3797,11 +3707,6 @@ export async function checkForUpdates(read?: ReadOptions): Promise<UpdateCheckRe
     note: "Update checks are not available yet",
   };
 }
-export const restartControlPlane = async (): Promise<{ ok: boolean; detail: string }> => ({
-  ok: false,
-  detail: "Not available yet",
-});
-export const resetAppliance = async (): Promise<{ status: string }> => ({ status: "unavailable" });
 export async function getSupportBundle(): Promise<{ blob: Blob; filename: string }> {
   const res = asDict(await request<Dict>("/system/support-bundle", { method: "POST", body: "{}" }));
   const archiveBase64 = str(res.archive_base64);
@@ -4193,14 +4098,7 @@ async function restoreCatalog(body: Dict): Promise<CatalogImportResult> {
   };
 }
 
-export interface AuditQuery {
-  category?: string;
-  severity?: string;
-  actor?: string;
-  limit?: number;
-}
-
-/* ---- Setup / provisioning (WIP: no first-boot flow on this backend) ---- */
+/* ------------------------- About this server ------------------------------ */
 
 export interface ApplianceServiceInfo {
   name: string;
@@ -4224,59 +4122,6 @@ export interface ApplianceInfo {
   services: ApplianceServiceInfo[];
   ntpSynced: boolean;
 }
-export type ProvisioningStage =
-  | "unconfigured"
-  | "network"
-  | "storage-layout"
-  | "pool"
-  | "repository"
-  | "hypervisors"
-  | "policies"
-  | "complete";
-export interface ProvisioningStatus {
-  stage: ProvisioningStage;
-  completedStages: ProvisioningStage[];
-  manifestApplied: boolean;
-  progress: number;
-  startedAt: string | null;
-  finishedAt: string | null;
-  log: LogLine[];
-}
-export type DiskMedia = "nvme" | "ssd" | "hdd";
-export type DiskStatus = "healthy" | "failing" | "failed" | "spare" | "unassigned";
-export interface PhysicalDisk {
-  id: string;
-  slot: string;
-  model: string;
-  serial: string;
-  media: DiskMedia;
-  capacityGB: number;
-  status: DiskStatus;
-  arrayId: string | null;
-  temperatureC: number;
-  powerOnHours: number;
-  smartErrors: number;
-}
-export type RaidLevel = "raid1" | "raid5" | "raid6" | "raid10";
-export interface ManifestArraySpec {
-  name: string;
-  level: RaidLevel;
-  media: DiskMedia;
-  diskCount: number;
-  spares: number;
-}
-export interface ApplianceManifest {
-  hostname: string;
-  network: { mode: "dhcp" } | { mode: "static"; address: string; gateway: string; dns: string[] };
-  storage: { layout: "auto" | ManifestArraySpec[] };
-  repository: {
-    name: string;
-    encryption: boolean;
-  };
-  hypervisors: Array<{ type: EnvironmentType; endpoint: string; username: string; credentialRef: string }>;
-  defaultPolicy: { scheduleAt: string; keepPoints: number; tag?: string } | null;
-}
-
 function mapSystemClock(res: Dict): SystemClockStatus {
   return {
     blocked: res.blocked === true,
@@ -4445,23 +4290,6 @@ export function tlsCertificateErrorField(err: unknown): "certificate" | "private
       return null;
   }
 }
-
-// The console is already provisioned against a running orchestrator, so the
-// setup wizard never engages (stage is always "complete").
-export const getProvisioning = async (): Promise<ProvisioningStatus> => ({
-  stage: "complete",
-  completedStages: ["network", "storage-layout", "pool", "repository", "hypervisors", "policies", "complete"],
-  manifestApplied: true,
-  progress: 100,
-  startedAt: null,
-  finishedAt: null,
-  log: [],
-});
-export const getProvisionPlan = async (): Promise<{ layout: ManifestArraySpec[]; notes?: string[] }> => ({ layout: [] });
-export const applyProvisioning = async (_manifest: ApplianceManifest): Promise<{ status: string }> => ({
-  status: "complete",
-});
-export const listStorageDisks = async (): Promise<PhysicalDisk[]> => [];
 
 /** Re-scan a vSphere inventory (maps to the orchestrator's rescan). */
 export async function refreshEnvironment(

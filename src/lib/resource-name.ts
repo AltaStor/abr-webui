@@ -5,7 +5,7 @@
  * Name validation for the resources the API names the same way — jobs,
  * repositories and environments (inventories).
  *
- * This mirrors `_ensure_ascii_name` (abr_v41.py), check for check and in the
+ * This mirrors `_ensure_ascii_name` (engine/common.py), check for check and in the
  * same order, so the console rejects exactly what the appliance rejects and
  * says why before the round trip:
  *
@@ -21,10 +21,10 @@
  * below and send the raw field value on the wire.
  */
 
-/** `MAX_NAME_LENGTH` in abr_v41.py. */
+/** `MAX_NAME_LENGTH` in engine/common.py. */
 export const RESOURCE_NAME_MAX_LENGTH = 125;
 
-/** `ASCII_NAME_PATTERN` in abr_v41.py. Note it allows an inner space, so a
+/** `ASCII_NAME_PATTERN` in engine/common.py. Note it allows an inner space, so a
  *  trailing one passes it — that is what check 1 above is for. */
 export const RESOURCE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._-]*$/;
 
@@ -37,11 +37,6 @@ export function resourceNameProblem(value: string): ResourceNameProblem | null {
   if (value.length > RESOURCE_NAME_MAX_LENGTH) return "tooLong";
   if (!RESOURCE_NAME_PATTERN.test(value)) return "charset";
   return null;
-}
-
-/** True when the API would accept this name as typed. */
-export function isValidResourceName(value: string): boolean {
-  return resourceNameProblem(value) === null;
 }
 
 /**

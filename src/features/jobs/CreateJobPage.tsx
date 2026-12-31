@@ -51,7 +51,7 @@ import {
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { encryptionKeyProblem } from "@/lib/encryption-key";
 import { apiErrorCode, apiErrorMessage } from "@/services/api.http";
-import { NotPermitted } from "@/components/FeatureUnavailable";
+import { NotPermitted } from "@/components/NotPermitted";
 import { useCan } from "@/store/permissions";
 import { hasRead } from "@/store/selectors";
 import { useServerClockStore } from "@/store/serverClock";
@@ -157,7 +157,7 @@ const FORM_ERROR_TOAST = "job-form-error";
 const NO_JOB = "none";
 
 // The API constrains job names (`_ensure_ascii_name` + `job_name_exists` in
-// abr_v41.py): ^[A-Za-z0-9][A-Za-z0-9 ._-]*$, max 125 chars, and unique across
+// services/engine): ^[A-Za-z0-9][A-Za-z0-9 ._-]*$, max 125 chars, and unique across
 // jobs case-insensitively — anything else is a 400 `invalid_job` / 409
 // `job_name_exists` at create time.
 //

@@ -21,7 +21,7 @@ import { VmwareSection } from "./components/sections/VmwareSection";
 import { HistorySection } from "./components/sections/HistorySection";
 import { AboutSection } from "./components/sections/AboutSection";
 import { UsersSection } from "./components/sections/UsersSection";
-import { NotPermitted } from "@/components/FeatureUnavailable";
+import { NotPermitted } from "@/components/NotPermitted";
 import { SECTIONS, resolveSection, useVisibleSections, type SectionKey } from "./lib";
 
 const SECTION_VIEW: Record<SectionKey, React.ComponentType> = {

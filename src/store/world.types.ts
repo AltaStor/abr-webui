@@ -43,7 +43,6 @@ import type {
   JobOptions,
   LogLine,
   MetricSnapshot,
-  Replica,
   ReplicationInput,
   Repository,
   RepositoryImmutability,
@@ -122,16 +121,6 @@ export interface WorldData {
   auditEvents: AuditEvent[];
   /** Daily estate-wide metric snapshots for Reports. */
   metricsHistory: MetricSnapshot[];
-  /** Ready-to-run replicas maintained by replication jobs. */
-  replicas: Replica[];
-}
-
-/** Failover options for a replica. */
-export interface FailoverInput {
-  /** Planned = graceful (final sync, then power off source); unplanned = DR now. */
-  planned: boolean;
-  /** Recovery point to fail over to; defaults to the latest. */
-  pointId?: string;
 }
 
 /** Editable repository fields for the edit dialog / world action. */
@@ -141,7 +130,6 @@ export interface RepositoryEdit {
   compression?: "none" | "optimal" | "high";
   ioThrottleMBps?: number;
   maxConcurrentTasks?: number;
-  maintenanceMode?: boolean;
   /** Object Lock. Omitted leaves the repository's setting untouched; included,
    *  it replaces it — mode "none" turns the lock off for future backups. */
   immutability?: RepositoryImmutability;
@@ -428,7 +416,6 @@ export interface WorldState extends WorldData {
   deleteJob(jobId: string, opts?: { deleteReplica?: boolean }): Promise<JobDeleteOutcome>;
   markAllAlertsRead(): Promise<void>;
   markAlertRead(id: string): Promise<void>;
-  dismissThreat(id: string): Promise<void>;
   /* --------------- hypervisor environment lifecycle --------------- */
   /** Register a vSphere/ESXi/Hyper-V environment. Resolves once the record
    *  exists — discovery is the separate `rescanEnvironment` call, which the
@@ -488,8 +475,6 @@ export interface WorldState extends WorldData {
    *  replaced for good. Answers the appliance's warnings, such as how many
    *  restore points are not on this disk. Never rejects. */
   takeRepositoryDisk(id: string): Promise<{ ok: true; warnings: string[] } | { ok: false; message: string }>;
-  /** Share a local repository over SMB from the appliance, or stop sharing it. */
-  setRepositoryShared(id: string, shared: boolean): Promise<RepositoryWriteResult>;
   /** Lock the backup sessions of a local repository's share against the
    *  hosts (protected mode), or stop locking them. */
   setRepositoryShareProtected(id: string, protectedShare: boolean): Promise<ShareProtectionResult>;
@@ -546,7 +531,6 @@ export interface WorldState extends WorldData {
   followRebuild(sessionId: string): Promise<RebuildResult>;
   /** Try encryption keys on the restore points of a chain that have none. */
   addBackupKeys(backupId: string, keys: string[]): Promise<KeyResult>;
-  setRepositoryMaintenance(id: string, maintenance: boolean): Promise<void>;
   /** Real S3 connectivity test before a repository exists — probes the given
    *  credentials/endpoint, it doesn't just check the fields are non-empty. */
   testS3Connection(config: S3RepositoryConfig): Promise<S3ConnectionTestResult>;
@@ -563,10 +547,6 @@ export interface WorldState extends WorldData {
   /** Put the backups already stored in this repository under its current
    *  Object Lock setting. Changing the setting alone never touches them. */
   applyRepositoryImmutability(id: string): Promise<ApplyImmutabilityResult>;
-  /* ----------------------- VM replication ------------------------ */
-  failoverReplica(id: string, input: FailoverInput): Promise<void>;
-  failbackReplica(id: string): Promise<void>;
-  undoFailover(id: string): Promise<void>;
 }
 
 /** The mutation surface a driver provides; the facade store delegates to it. */
@@ -585,7 +565,6 @@ export type WorldActions = Pick<
   | "deleteJob"
   | "markAllAlertsRead"
   | "markAlertRead"
-  | "dismissThreat"
   | "createEnvironment"
   | "editEnvironment"
   | "reloadEnvironments"
@@ -605,7 +584,6 @@ export type WorldActions = Pick<
   | "createRepository"
   | "setDefaultRepository"
   | "takeRepositoryDisk"
-  | "setRepositoryShared"
   | "setRepositoryShareProtected"
   | "editRepository"
   | "deleteRepository"
@@ -622,15 +600,11 @@ export type WorldActions = Pick<
   | "rebuildRepository"
   | "followRebuild"
   | "addBackupKeys"
-  | "setRepositoryMaintenance"
   | "testS3Connection"
   | "testSmbConnection"
   | "verifyRepository"
   | "verifyRepositoryImmutability"
   | "applyRepositoryImmutability"
-  | "failoverReplica"
-  | "failbackReplica"
-  | "undoFailover"
 >;
 
 /** Narrow store handle handed to drivers — no zustand types leak in. */
@@ -681,5 +655,4 @@ export const EMPTY_WORLD: WorldData = {
   threats: [],
   auditEvents: [],
   metricsHistory: [],
-  replicas: [],
 };

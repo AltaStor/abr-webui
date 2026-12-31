@@ -138,8 +138,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     dns: [],
     ntpServers: ["time.cloudflare.com", "pool.ntp.org"],
     proxyUrl: "",
-    // 443, matching api.http.ts's EMPTY_SETTINGS and the orchestrator the dev
-    // proxy targets. 4980 was the other appliance line's control plane.
+    // 443, matching api.http.ts's EMPTY_SETTINGS and the server the dev proxy
+    // targets.
     managementPort: 443,
   },
   updates: {
@@ -368,7 +368,7 @@ function persist(get: () => SettingsStore) {
 export async function hydrateSettingsFromServer(): Promise<void> {
   // There is no GET /settings yet: `getSettingsHttp` answers a module constant
   // (see SETTINGS_ARE_LOCAL_ONLY). Merging that constant in is not a hydrate,
-  // it is an overwrite — every connect, and every SSE reconnect, replaced the
+  // it is an overwrite — every connect and every reconnect replaced the
   // operator's saved preferences with shipped defaults. The four notification
   // switches reverted on the next load, and `jobSuccess`, whose default is off,
   // could never be made to stay on at all: it was flipped back before the next

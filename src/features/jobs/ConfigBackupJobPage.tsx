@@ -7,7 +7,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, AlertTriangle, Clock, Database, KeyRound, Layers, Lock, Play, ServerCog } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { NO_PASSWORD, NewPasswordFields, newPasswordProblem } from "@/components/NewPasswordFields";
-import { NotPermitted } from "@/components/FeatureUnavailable";
+import { NotPermitted } from "@/components/NotPermitted";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";

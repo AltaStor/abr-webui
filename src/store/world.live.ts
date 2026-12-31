@@ -53,7 +53,7 @@ const CATALOG_BUSY_MS = 15_000;
 const LOG_CAP = 400;
 
 /** Extracts the blocking-job list from a 409 `{error:{details:{jobs}}}` body
- *  (see remove_inventory_record / remove_repository_record in abr_v41.py). */
+ *  (see remove_inventory_record / remove_repository_record in services/engine). */
 function blockingJobsFromApiError(body: unknown): BlockingJobRef[] {
   const details = (body as { error?: { details?: { jobs?: unknown } } } | null)?.error?.details;
   const rawJobs = details?.jobs;
@@ -132,7 +132,7 @@ function toLogLine(raw: RawLogLine): LogLine {
  * Fallback naming for restore sessions the orchestrator couldn't name itself.
  *
  * A restore carries no job, so mapSession names it from the task's own
- * `vm_name`/`source_vm_name` (see _session_vm_names in abr_v41.py). Sessions
+ * `vm_name`/`source_vm_name` (see _session_vm_names in session_records.py). Sessions
  * recorded before those fields existed have neither, and fall back to the
  * bare "Restore" label — for those, resolve the VM name from the hydrated
  * inventory here, where both the session and the vms list are in hand.
@@ -858,7 +858,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     },
 
     // The server reports no threats.
-    dismissThreat: async () => undefined,
 
     /* --------------- hypervisor environment lifecycle --------------- */
     createEnvironment: async (input) => {
@@ -1141,7 +1140,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       try {
         // The appliance has no per-VM start: `force_synthetic` on the JOB
         // resolves every VM the job covers to a SyntheticFull execution and
-        // creates a session for each (start_job_record in abr_v41.py). The
+        // creates a session for each (start_job_record in job_start.py). The
         // dialog says so; here we keep every id, and single out this VM's so
         // the caller can follow the run it actually opened.
         const { sessionIds } = await api.runJobSessions(jobId, {
@@ -1196,17 +1195,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
         if (taken.ok) void catalog.again();
       }
       return taken.ok ? { ok: true, warnings: taken.value } : { ok: false, message: taken.message };
-    },
-
-    setRepositoryShared: async (id, shared) => {
-      try {
-        const repository = await api.setRepositoryShared(id, shared);
-        replaceRepository(repository);
-        return { ok: true, repository, immutabilityEffect: null };
-      } catch (err) {
-        if (!stopped) await repositories.again();
-        return repositoryWriteFailure(err);
-      }
     },
 
     setRepositoryShareProtected: async (id, protectedShare) => {
@@ -1296,15 +1284,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       }
     },
 
-    setRepositoryMaintenance: async (id, maintenance) => {
-      try {
-        replaceRepository(await api.setRepositoryMaintenance(id, maintenance));
-      } catch (err) {
-        if (!stopped) await repositories.again();
-        throw err;
-      }
-    },
-
     testS3Connection: async (config) => {
       try {
         const connection = await api.testS3RepositoryConnection(config);
@@ -1381,17 +1360,6 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
           actualRetentionDays: [],
         };
       }
-    },
-
-    /* --------------------------- replication --------------------------- */
-    failoverReplica: async (id, input) => {
-      await api.failoverReplica(id, input.planned, input.pointId);
-    },
-    failbackReplica: async (id) => {
-      await api.failbackReplica(id);
-    },
-    undoFailover: async (id) => {
-      await api.undoFailover(id);
     },
   };
 

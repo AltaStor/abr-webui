@@ -280,7 +280,7 @@ function fullNextRun(schedule: FullBackupSchedule | null | undefined): string | 
 /* ------------------ restore placement (networks/datastores) ------------------
  * Neither is stored on Environment/Host/VM — the real appliance resolves them
  * on demand from separate inventory resources (get_restore_context in
- * abr_v41.py), not from the host/VM records themselves. This mirrors that: a
+ * restore_listing.py), not from the host/VM records themselves. This mirrors that: a
  * deterministic catalog keyed by id, computed on request rather than seeded
  * once, so it stays in sync with whatever environments/hosts exist. */
 function hashId(id: string): number {
@@ -554,9 +554,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     const newAlerts: Alert[] = [];
     const vmPatches: Record<string, { lastBackupAt: string }> = {};
     const newRestorePoints: RestorePoint[] = [];
-    // jobId → the VM ids that actually synced this run (the run's scoped VMs),
-    // so we only resync/create replicas for VMs the run touched (as the server does).
-    const syncedReplicaJobs = new Map<string, Set<string>>();
     const configResults = new Map<string, ConfigBackupResult[]>();
     const inventoryResults = new Map<string, InventoryBackupResult[]>();
 
@@ -734,13 +731,8 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         liveLogs[s.id] = log.slice(-400);
 
         if (job && !isRestore) {
-          if (job.type === "replication") {
-            // Replication resyncs the replica — no repo restore points.
-            // Record which VMs actually ran so we don't touch out-of-scope VMs.
-            const synced = syncedReplicaJobs.get(job.id) ?? new Set<string>();
-            for (const r of s.vmResults) synced.add(r.vmId);
-            syncedReplicaJobs.set(job.id, synced);
-          } else if (job.type === "backup") {
+          // A replication run writes no restore points.
+          if (job.type === "backup") {
             // Create restore points + mark VMs protected.
             for (const r of s.vmResults) {
               const vm = state.vms.find((v) => v.id === r.vmId);
@@ -850,69 +842,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     const sqlFinished = finishedAny && sessions.some((s) => s.jobId === "job-sql-hourly" && s.progress === 100 && s.status !== "running");
     if (sqlFinished) autoRunAt = Date.now() + 22_000;
 
-    // A completed replication run resyncs its replicas (new point) and
-    // materializes a replica for any of the job's VMs that don't have one yet —
-    // mirroring the server's commitReplication (create-or-resync per source VM).
-    // A failed-over replica is left untouched — the source isn't syncing it.
-    let replicas = state.replicas;
-    if (syncedReplicaJobs.size > 0) {
-      replicas = replicas.map((r) => {
-        // Resync only the VMs this run actually synced (not the whole job) — the
-        // same per-VM scope the create loop uses and the server's per-plan commit.
-        const syncedVmIds = syncedReplicaJobs.get(r.jobId);
-        if (!syncedVmIds || !syncedVmIds.has(r.sourceVmId) || r.state === "failover") return r;
-        const job = state.jobs.find((j) => j.id === r.jobId);
-        const keep = Math.max(1, Math.min(job?.retention.keepDays ?? 24, 24));
-        return {
-          ...r,
-          lastSyncAt: nowIso(),
-          state: "ready" as const,
-          points: [...r.points, { id: uid("rpl"), createdAt: nowIso(), type: "incremental" as const }].slice(-keep),
-        };
-      });
-      for (const [jobId, syncedVmIds] of syncedReplicaJobs) {
-        const job = state.jobs.find((j) => j.id === jobId);
-        if (!job?.replicaTarget) continue;
-        const target = job.replicaTarget;
-        const targetEnv = state.environments.find((e) => e.id === target.environmentId);
-        // Only the VMs this run actually synced — not the whole job scope.
-        for (const vmId of syncedVmIds) {
-          if (replicas.some((r) => r.jobId === jobId && r.sourceVmId === vmId)) continue;
-          const vm = state.vms.find((v) => v.id === vmId);
-          if (!vm) continue;
-          const targetHost = target.hostId
-            ? state.hosts.find((h) => h.id === target.hostId)
-            : state.hosts.find((h) => h.environmentId === targetEnv?.id);
-          replicas = [
-            {
-              id: uid("replica"),
-              jobId: job.id,
-              jobName: job.name,
-              sourceVmId: vm.id,
-              sourceVmName: vm.name,
-              guestOs: vm.guestOs,
-              osFamily: vm.osFamily,
-              sourcePlatform: state.environments.find((e) => e.id === vm.environmentId)?.hypervisor ?? "hyperv",
-              targetEnvironmentId: targetEnv?.id ?? "",
-              targetEnvironmentName: targetEnv?.name ?? "target",
-              targetHostId: targetHost?.id ?? null,
-              targetHostName: targetHost?.name ?? null,
-              targetPlatform: targetEnv?.hypervisor ?? "hyperv",
-              replicaName: `${target.namePrefix ?? "replica-"}${vm.name}`,
-              state: "ready" as const,
-              lastSyncAt: nowIso(),
-              points: [{ id: uid("rpl"), createdAt: nowIso(), type: "full" as const }],
-              activePointId: null,
-              sizeGB: Math.round(vm.usedGB),
-              createdAt: nowIso(),
-              poweredOn: false,
-            },
-            ...replicas,
-          ];
-        }
-      }
-    }
-
     // The lock counts of a locked repository take in the sessions just written.
     const repositories = finishedAny
       ? state.repositories.map((repo) =>
@@ -928,7 +857,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       restorePoints,
       repositories,
       alerts,
-      replicas,
       revision: finishedAny ? state.revision + 1 : state.revision,
     });
   };
@@ -1099,11 +1027,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
 
     updateJob: (jobId, patch) => {
       handle.set((state) => {
-        const existing = state.jobs.find((j) => j.id === jobId);
-        // Flipping a replication job to a non-replication type reaps its standby
-        // replicas + clears the now-meaningless target (mirrors the server).
-        const flippedOff =
-          existing?.type === "replication" && patch.type !== undefined && patch.type !== "replication";
         const jobs = state.jobs.map((j) => {
           if (j.id !== jobId) return j;
           const { replication, ...rest } = patch;
@@ -1112,7 +1035,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
             ...rest,
             ...(replication ? { replication: simReplicationSettings(state, replication, j.replication) } : {}),
           };
-          if (flippedOff) delete next.replicaTarget;
           // Like the appliance, only a schedule that was sent gets a new next
           // run, and a disabled job keeps none.
           const live = next.state !== "disabled";
@@ -1126,13 +1048,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           }
           return next;
         });
-        return {
-          jobs,
-          replicas: flippedOff
-            ? state.replicas.filter((r) => r.jobId !== jobId || r.state === "failover")
-            : state.replicas,
-          revision: state.revision + 1,
-        };
+        return { jobs, revision: state.revision + 1 };
       });
       return Promise.resolve();
     },
@@ -1223,18 +1139,10 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     },
 
     deleteJob: (jobId, opts) => {
-      handle.set((state) => {
-        // A replication job's standby replicas are reaped on delete; a serving
-        // (failover) replica is kept so it can still be failed back (mirrors the server).
-        const reap = state.jobs.find((j) => j.id === jobId)?.type === "replication";
-        return {
-          jobs: state.jobs.filter((j) => j.id !== jobId),
-          replicas: reap
-            ? state.replicas.filter((r) => r.jobId !== jobId || r.state === "failover")
-            : state.replicas,
-          revision: state.revision + 1,
-        };
-      });
+      handle.set((state) => ({
+        jobs: state.jobs.filter((j) => j.id !== jobId),
+        revision: state.revision + 1,
+      }));
       return Promise.resolve({ replicaDeleted: Boolean(opts?.deleteReplica), message: null });
     },
 
@@ -1248,14 +1156,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     markAlertRead: (id) => {
       persistAlertRead(id);
       handle.set((state) => ({ alerts: state.alerts.map((a) => (a.id === id ? { ...a, read: true } : a)) }));
-      return Promise.resolve();
-    },
-
-    dismissThreat: (id) => {
-      handle.set((state) => ({
-        threats: state.threats.map((t) => (t.id === id ? { ...t, status: "dismissed" } : t)),
-        revision: state.revision + 1,
-      }));
       return Promise.resolve();
     },
 
@@ -1545,7 +1445,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
             hostUsername: before.share?.hostUsername ?? null,
           },
         }),
-        ...(patch.maintenanceMode !== undefined && { maintenanceMode: patch.maintenanceMode }),
         ...(patch.immutability !== undefined && { immutability: patch.immutability }),
         ...(patch.s3 !== undefined &&
           before.s3 && {
@@ -2016,23 +1915,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       });
     },
 
-    setRepositoryShared: (id, shared) => {
-      const before = handle.get().repositories.find((r) => r.id === id);
-      if (!before || before.type !== "local") {
-        return Promise.resolve<RepositoryWriteResult>({
-          ok: false,
-          message: "Only a local repository is shared from this backup server",
-          checks: [],
-        });
-      }
-      const repository: Repository = { ...before, shared, share: shared ? (before.share ?? simShare()) : null };
-      handle.set((s) => ({
-        repositories: s.repositories.map((r) => (r.id === id ? repository : r)),
-        revision: s.revision + 1,
-      }));
-      return Promise.resolve<RepositoryWriteResult>({ ok: true, repository, immutabilityEffect: null });
-    },
-
     setRepositoryShareProtected: (id, protectedShare) => {
       const state = handle.get();
       const before = state.repositories.find((r) => r.id === id);
@@ -2197,14 +2079,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           800,
         ),
       );
-    },
-
-    setRepositoryMaintenance: (id, maintenance) => {
-      handle.set((state) => ({
-        repositories: state.repositories.map((r) => (r.id === id ? { ...r, maintenanceMode: maintenance } : r)),
-        revision: state.revision + 1,
-      }));
-      return Promise.resolve();
     },
 
     // Sim has no appliance to actually dial out to, so this only replays the
@@ -2433,49 +2307,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           1100,
         ),
       );
-    },
-
-    /* --------------------------- replication --------------------------- */
-    failoverReplica: (id, input) => {
-      handle.set((s) => ({
-        replicas: s.replicas.map((r) =>
-          r.id === id && r.state !== "failover"
-            ? {
-                ...r,
-                state: "failover" as const,
-                poweredOn: true,
-                activePointId:
-                  (input.pointId && r.points.some((p) => p.id === input.pointId)
-                    ? input.pointId
-                    : r.points.at(-1)?.id) ?? null,
-              }
-            : r,
-        ),
-        revision: s.revision + 1,
-      }));
-      return Promise.resolve();
-    },
-    failbackReplica: (id) => {
-      handle.set((s) => ({
-        replicas: s.replicas.map((r) =>
-          r.id === id && r.state === "failover"
-            ? { ...r, state: "ready" as const, poweredOn: false, activePointId: null, lastSyncAt: nowIso() }
-            : r,
-        ),
-        revision: s.revision + 1,
-      }));
-      return Promise.resolve();
-    },
-    undoFailover: (id) => {
-      handle.set((s) => ({
-        replicas: s.replicas.map((r) =>
-          r.id === id && r.state === "failover"
-            ? { ...r, state: "ready" as const, poweredOn: false, activePointId: null }
-            : r,
-        ),
-        revision: s.revision + 1,
-      }));
-      return Promise.resolve();
     },
   };
 

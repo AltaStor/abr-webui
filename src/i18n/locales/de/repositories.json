@@ -159,20 +159,6 @@
       "mounted": "Freigabe eingehängt"
     }
   },
-  "compression": {
-    "none": {
-      "label": "Keine",
-      "hint": "Schnellste Schreibvorgänge, keine Platzersparnis"
-    },
-    "optimal": {
-      "label": "Optimal",
-      "hint": "Ausgewogenes Verhältnis und CPU-Last (empfohlen)"
-    },
-    "high": {
-      "label": "Hoch",
-      "hint": "Maximales Verhältnis, höhere CPU-Last"
-    }
-  },
   "actions": {
     "manage": "{{name}} verwalten",
     "editSettings": "Einstellungen bearbeiten",

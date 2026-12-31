@@ -32,13 +32,6 @@ export function inventoryBackupScopeSummary(settings: InventoryBackupSettings): 
     : i18n.t("inventoryBackups:scope.single", { inventory, repository });
 }
 
-/** A backup's creation time in its name, `abr-inventory-<id>-<YYYYMMDDTHHMMSSZ>`, as
- *  the server writes it: a short, sortable label for a list. */
-export function inventoryBackupShortName(name: string): string {
-  const stamp = /-(\d{8}T\d{6}Z)$/.exec(name)?.[1];
-  return stamp ?? name;
-}
-
 /** A folder of a backup's members: what the files tree shows. */
 export interface MemberFolder {
   name: string;

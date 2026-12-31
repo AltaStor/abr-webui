@@ -16,13 +16,12 @@ import { initReactI18next } from "react-i18next";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "./languages";
 import { readInitialLanguage } from "./storage";
 
-/* Only the languages the console actually offers are bundled.
+/* Only the languages the console actually offers are bundled: English.
  *
- * `locales/` holds complete, parity-checked de, fr and es translations — the
- * fork trimmed `LANGUAGES` to English but left every file globbed in, so all
- * four shipped in the chunk while three of them were unreachable from the UI.
- * Re-enabling a language is two lines: add its entry to `languages.ts`, and add
- * its folder to the glob below. Vite needs the pattern to be a literal, so this
+ * `locales/` also holds de, fr and es, which are not complete: they lack
+ * hundreds of the English keys, and no native speaker has checked them. Offering
+ * one, once it is, takes two lines: its entry in `languages.ts`, and its
+ * folder in the glob below. Vite needs the pattern to be a literal, so this
  * cannot derive itself from LANGUAGES. */
 const modules = import.meta.glob("./locales/en/*.json", { eager: true }) as Record<
   string,

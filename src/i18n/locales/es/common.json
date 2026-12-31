@@ -86,15 +86,9 @@
       "reload": "Recargar consola"
     }
   },
-  "featureUnavailable": {
-    "replication": {
-      "title": "La replicación no está disponible en este servidor de copias",
-      "description": "Esta versión hace copias de seguridad y restauraciones; no mantiene una réplica activa en un segundo host. El enlace que ha seguido procede de una consola que sí lo hace. No hay nada roto ni perdido: sus trabajos de copia y sus puntos de restauración no se ven afectados."
-    },
-    "notPermitted": {
-      "title": "Tu rol no incluye esta página",
-      "description": "El servidor de copias solo permite a cada rol las funciones que tiene asignadas, y nada de lo que muestra esta página está asignado al tuyo. Si lo necesitas, pide a un administrador que cambie tu rol."
-    }
+  "notPermitted": {
+    "title": "Tu rol no incluye esta página",
+    "description": "El servidor de copias solo permite a cada rol las funciones que tiene asignadas, y nada de lo que muestra esta página está asignado al tuyo. Si lo necesitas, pide a un administrador que cambie tu rol."
   },
   "experimental": {
     "label": "Experimental",

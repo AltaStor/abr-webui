@@ -10,7 +10,6 @@ import { KpiCard } from "@/components/KpiCard";
 import { KpiBand } from "@/components/KpiBand";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboard } from "@/services/api";
 import { qk } from "@/lib/query";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
@@ -23,6 +22,7 @@ import { ActivityTimeline } from "./components/ActivityTimeline";
 import { LiveActivityPanel } from "./components/LiveActivityPanel";
 import { StorageCard } from "./components/StorageCard";
 import { countOf } from "@/lib/count";
+import { getDashboard } from "./summary";
 
 /** Time-of-day greeting key in the `dashboard` namespace, by the display
  *  zone's clock. */

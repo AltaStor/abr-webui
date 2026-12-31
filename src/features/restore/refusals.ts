@@ -14,7 +14,7 @@
  *
  * The codes below are the ones `POST /restore/start` can actually answer with
  * on THIS orchestrator — read off `restore_start` in
- * `python/srv/services/abr_v41.py` and the helpers it calls
+ * `python/srv/services/engine/restore_start.py` and the helpers it calls
  * (`_resolve_restore_source_point`, `_resolve_host`,
  * `_resolve_restore_target_datastore`, `_ensure_restore_target_capacity`,
  * `_resolve_restore_network_selection`, `resolve_selector`). Anything not

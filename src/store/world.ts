@@ -111,7 +111,6 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.deleteJob(jobId, opts) ?? Promise.resolve({ replicaDeleted: false, message: null }),
   markAllAlertsRead: () => driver?.actions.markAllAlertsRead() ?? Promise.resolve(),
   markAlertRead: (id) => driver?.actions.markAlertRead(id) ?? Promise.resolve(),
-  dismissThreat: (id) => driver?.actions.dismissThreat(id) ?? Promise.resolve(),
   createEnvironment: (input) => driver?.actions.createEnvironment(input) ?? Promise.resolve(null),
   editEnvironment: (id, patch) => driver?.actions.editEnvironment(id, patch) ?? Promise.resolve(),
   reloadEnvironments: () => driver?.actions.reloadEnvironments() ?? Promise.resolve(),
@@ -161,8 +160,6 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.setDefaultRepository(id) ?? Promise.resolve({ ok: false, message: "world not started" } as const),
   takeRepositoryDisk: (id) =>
     driver?.actions.takeRepositoryDisk(id) ?? Promise.resolve({ ok: false, message: "world not started" } as const),
-  setRepositoryShared: (id, shared) =>
-    driver?.actions.setRepositoryShared(id, shared) ?? Promise.resolve(NO_WORLD_WRITE),
   setRepositoryShareProtected: (id, protectedShare) =>
     driver?.actions.setRepositoryShareProtected(id, protectedShare) ??
     Promise.resolve({ ok: false as const, message: "world not started", checks: [] }),
@@ -197,8 +194,6 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.followRebuild(sessionId) ?? Promise.resolve({ ok: false, message: "world not started" }),
   addBackupKeys: (backupId, keys) =>
     driver?.actions.addBackupKeys(backupId, keys) ?? Promise.resolve({ ok: false, message: "world not started" }),
-  setRepositoryMaintenance: (id, maintenance) =>
-    driver?.actions.setRepositoryMaintenance(id, maintenance) ?? Promise.resolve(),
   testS3Connection: (config) =>
     driver?.actions.testS3Connection(config) ??
     Promise.resolve({ ok: false, message: "world not started", checks: [] }),
@@ -222,9 +217,6 @@ export const useWorldStore = create<WorldState>(() => ({
       failedRestorePoints: 0,
       actualRetentionDays: [],
     }),
-  failoverReplica: (id, input) => driver?.actions.failoverReplica(id, input) ?? Promise.resolve(),
-  failbackReplica: (id) => driver?.actions.failbackReplica(id) ?? Promise.resolve(),
-  undoFailover: (id) => driver?.actions.undoFailover(id) ?? Promise.resolve(),
 }));
 
 const handle: WorldHandle = {

@@ -15,8 +15,6 @@ import { DemoBanner } from "@/components/layout/DemoBanner";
 import { ReadFailedBanner } from "@/components/layout/ReadFailedBanner";
 import { IntroOverlay } from "@/components/brand/IntroOverlay";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isSetupSkipped } from "@/features/setup/skip";
-import { getProvisioning } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
 import { useServerClockStore } from "@/store/serverClock";
@@ -28,7 +26,7 @@ import { useAutoUpdateCheck } from "@/app/useAutoUpdateCheck";
 import { useEventNotifications } from "@/app/useEventNotifications";
 import { useSessionKeepAlive } from "@/app/useSessionKeepAlive";
 import { navItemFor } from "@/app/nav";
-import { NotPermitted } from "@/components/FeatureUnavailable";
+import { NotPermitted } from "@/components/NotPermitted";
 import { usePermissionsStore } from "@/store/permissions";
 
 function PageFallback() {
@@ -111,25 +109,6 @@ export function AppShell() {
     } else if (mustChangePassword) navigate("/change-password", { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, authStatus, mustChangePassword, navigate]);
-
-  /* First-boot gate — live appliances only, never in sim mode (the demo
-   * world is always "configured"). An unconfigured appliance has no world
-   * worth showing, so the session goes on to the setup wizard, unless it was
-   * skipped in this session. The VMware API and VDDK library are not asked:
-   * a new appliance starts on LibreVDDK, and Settings → VMware changes it. */
-  useEffect(() => {
-    if (mode !== "live" || !ready || authStatus !== "signed-in" || mustChangePassword) return;
-    let cancelled = false;
-    void (async () => {
-      if (isSetupSkipped()) return;
-      // Appliance unreachable — the world driver surfaces that itself.
-      const provisioning = await getProvisioning().catch(() => null);
-      if (!cancelled && provisioning?.stage === "unconfigured") navigate("/setup", { replace: true });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, ready, authStatus, mustChangePassword, navigate]);
 
   return (
     /* `dvh`, not `vh`: on mobile browsers `100vh` is the viewport *with the URL

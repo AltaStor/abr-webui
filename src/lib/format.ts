@@ -79,22 +79,10 @@ export function formatThroughput(mbps: number): string {
   return `${mbps.toFixed(0)}${NBSP}MB/s`;
 }
 
-/** Compact integer formatting (1.2k, 3.4M). */
-export function formatNumber(n: number): string {
-  return new Intl.NumberFormat("en-US", {
-    notation: n >= 10000 ? "compact" : "standard",
-    maximumFractionDigits: 1,
-  }).format(n);
-}
-
 /** Full grouped integer (e.g. "1,234"). Locale-aware replacement for stray
  *  `Number.prototype.toLocaleString()` call sites. */
 export function formatInt(n: number): string {
   return new Intl.NumberFormat("en-US").format(n);
-}
-
-export function formatPercent(value: number, digits = 0): string {
-  return `${value.toFixed(digits)}%`;
 }
 
 /** Duration in seconds → "1h 12m", "4m 03s", "38s". */

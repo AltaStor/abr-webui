@@ -54,7 +54,7 @@ export function isLeaving(point: Pick<RestorePoint, "withheld">): boolean {
 }
 
 /** One full backup and the incrementals chained onto it — the deletable unit.
- *  Mirrors the orchestrator's own grouping (`_segment_points` in abr_v41.py):
+ *  Mirrors the orchestrator's own grouping (`_segment_points` in point_records.py):
  *  within one chain, split chronologically at every "full" point. */
 export interface RestorePointSegment {
   /** id of the segment's oldest point — normally the full backup; only an

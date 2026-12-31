@@ -108,8 +108,3 @@ export function computeDashboardSummary(world: World): DashboardSummary {
     activityTimeline: buildActivityTimeline(sessions),
   };
 }
-
-export function jobSuccessSeries(statuses: string[]): number[] {
-  // Map status history to a 0..1 health series for sparklines.
-  return statuses.map((s) => (s === "success" ? 1 : s === "warning" ? 0.55 : s === "running" ? 0.8 : 0.15));
-}

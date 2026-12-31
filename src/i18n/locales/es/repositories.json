@@ -159,20 +159,6 @@
       "mounted": "Recurso montado"
     }
   },
-  "compression": {
-    "none": {
-      "label": "Ninguna",
-      "hint": "Escrituras más rápidas, sin ahorro de espacio"
-    },
-    "optimal": {
-      "label": "Óptima",
-      "hint": "Ratio y CPU equilibrados (recomendado)"
-    },
-    "high": {
-      "label": "Alta",
-      "hint": "Ratio máximo, mayor coste de CPU"
-    }
-  },
   "actions": {
     "manage": "Gestionar {{name}}",
     "editSettings": "Editar ajustes",

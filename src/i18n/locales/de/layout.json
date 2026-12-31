@@ -32,7 +32,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Hauptnavigationsmenü",
     "reconnecting": "Verbindung wird wiederhergestellt…",
-    "reconnectingTip": "Der Ereignisstream des Backup-Servers ist unterbrochen – Verbindung wird wiederhergestellt.",
+    "reconnectingTip": "Der Backup-Server antwortet nicht. Die Verbindung wird wiederhergestellt.",
     "role": "Rolle: {{role}}",
     "demoAccount": "Demo-Benutzer"
   },

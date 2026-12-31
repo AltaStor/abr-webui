@@ -161,6 +161,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The console loads about a quarter less before the first page, 1.3 MB instead of 1.8 MB: the charts are loaded with the
   first page that shows one.
 - The page holds no script of its own any more, so a server can allow only the scripts it serves itself.
+- The page `/replication`, which only said that failing over to a replica is not in the console, is gone; its address
+  leads to the dashboard. Replication jobs stay on the Backup page.
+- The setup wizard at `/setup` is gone. No server ever opened it by itself, and it stopped at its Storage step. A new
+  server is set up on the pages of the console: Repositories, Inventory and Settings.
 
 ## [v26.12] - 2026-12-25
 

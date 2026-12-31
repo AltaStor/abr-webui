@@ -51,7 +51,7 @@ interface EditEnvironmentDialogProps {
  * Edit a registered environment's connection details. Seeded from the
  * environment; the appliance never returns credentials back over GET, so
  * username/password start blank and are only sent when the user actually
- * types a replacement (see `edit_inventory_record` in abr_v41.py).
+ * types a replacement (see `edit_inventory_record` in inventory_admin.py).
  */
 export function EditEnvironmentDialog({ environment, open, onOpenChange }: EditEnvironmentDialogProps) {
   return (

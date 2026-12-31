@@ -216,17 +216,6 @@ export function latestDot(color: string, lastIndex: number) {
   };
 }
 
-/** Index of the last point whose `key` value is a finite number (skips a null
- *  forecast tail), for placing the latest-point marker on real data. */
-export function lastRealIndex<T>(data: T[], key: keyof T): number {
-  let idx = -1;
-  data.forEach((d, i) => {
-    const v = d[key] as unknown;
-    if (typeof v === "number" && Number.isFinite(v)) idx = i;
-  });
-  return idx;
-}
-
 /* ------------------------------- tooltip -------------------------------- */
 
 export interface ChartTipItem {
@@ -285,21 +274,6 @@ export function ChartTooltip({
           <span className="nums font-display font-semibold text-foreground">{foot.value}</span>
         </div>
       )}
-    </div>
-  );
-}
-
-/* ------------------------------- legend --------------------------------- */
-
-export function ChartLegend({ items }: { items: { color: string; label: string }[] }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground">
-      {items.map((it) => (
-        <span key={it.label} className="flex items-center gap-1.5">
-          <span className="h-2 w-2.5 shrink-0" style={{ backgroundColor: it.color }} />
-          {it.label}
-        </span>
-      ))}
     </div>
   );
 }

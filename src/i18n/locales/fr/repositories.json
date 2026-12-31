@@ -159,20 +159,6 @@
       "mounted": "Partage monté"
     }
   },
-  "compression": {
-    "none": {
-      "label": "Aucune",
-      "hint": "Écritures les plus rapides, aucun gain d'espace"
-    },
-    "optimal": {
-      "label": "Optimale",
-      "hint": "Ratio et CPU équilibrés (recommandé)"
-    },
-    "high": {
-      "label": "Élevée",
-      "hint": "Ratio maximal, coût CPU plus élevé"
-    }
-  },
   "actions": {
     "manage": "Gérer {{name}}",
     "editSettings": "Modifier les paramètres",

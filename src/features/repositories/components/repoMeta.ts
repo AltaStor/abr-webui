@@ -103,34 +103,6 @@ export const REPO_INTEGRITY_META: Record<
   },
 };
 
-/** Resolve integrity meta with a graceful fallback for live-mode omissions. */
-export function integrityMeta(status: Repository["integrityStatus"]) {
-  return REPO_INTEGRITY_META[status ?? "never"];
-}
-
-type CompressionMode = NonNullable<Repository["compression"]>;
-
-/** Per-repo compression mode → label + one-liner. */
-export const REPO_COMPRESSION_META: Record<
-  CompressionMode,
-  { label: string; hint: string }
-> = {
-  none: {
-    get label() { return i18n.t("repositories:compression.none.label"); },
-    get hint() { return i18n.t("repositories:compression.none.hint"); },
-  },
-  optimal: {
-    get label() { return i18n.t("repositories:compression.optimal.label"); },
-    get hint() { return i18n.t("repositories:compression.optimal.hint"); },
-  },
-  high: {
-    get label() { return i18n.t("repositories:compression.high.label"); },
-    get hint() { return i18n.t("repositories:compression.high.hint"); },
-  },
-};
-
-export const COMPRESSION_OPTIONS: CompressionMode[] = ["none", "optimal", "high"];
-
 /** A repository's Object Lock state as one short line, or null when there is
  *  nothing to say — a backend without Object Lock, or one that has it off.
  *  Same words on the card badge and in the detail dialog. */

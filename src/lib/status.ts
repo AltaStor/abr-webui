@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  DatabaseLock,
   HelpCircle,
   Loader2,
   MinusCircle,
@@ -212,6 +211,3 @@ export function toneBg(tone: Tone): string {
       return "bg-muted-foreground";
   }
 }
-
-/** Figma `Object/Immutable storage` — a store under lock, not a bare shield. */
-export const ImmutableIcon = DatabaseLock;

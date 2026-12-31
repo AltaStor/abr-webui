@@ -15,9 +15,6 @@ import type {
   FullBackupSchedule,
   Host,
   ProxmoxDisk,
-  Replica,
-  ReplicaPoint,
-  ReplicaState,
   Repository,
   RestorePoint,
   Session,
@@ -38,7 +35,6 @@ export interface World {
   repositories: Repository[];
   alerts: Alert[];
   threats: Threat[];
-  replicas: Replica[];
 }
 
 /* ----------------------------- time helpers ----------------------------- */
@@ -90,11 +86,6 @@ const TEMPLATES: VmTemplate[] = [
   { base: "build-runner-", count: 3, osFamily: "linux", guestOs: "Debian 12", size: [40, 80], tags: ["dev"] },
 ];
 
-const TAG_POOL = [
-  "production", "staging", "dev", "critical", "tier-1",
-  "sql", "web", "k8s", "dmz", "finance", "files", "vdi",
-  "security", "pci", "infra",
-];
 
 /* ----------------------------- environments ----------------------------- */
 
@@ -302,7 +293,6 @@ function buildRepositories(): Repository[] {
       dedupRatio: 3.2,
       status: "healthy",
       usageTrend: trend(22500, 100),
-      maintenanceMode: false,
       readOnly: false,
       lastScanAt: hoursAgo(6),
       integrityStatus: "verified",
@@ -334,7 +324,6 @@ function buildRepositories(): Repository[] {
       dedupRatio: 2.6,
       status: "healthy",
       usageTrend: trend(36000, 160),
-      maintenanceMode: false,
       readOnly: false,
       lastScanAt: daysAgo(1),
       integrityStatus: "verified",
@@ -361,7 +350,6 @@ function buildRepositories(): Repository[] {
       dedupRatio: 1.8,
       status: "warning",
       usageTrend: trend(15200, 120),
-      maintenanceMode: false,
       readOnly: false,
       lastScanAt: daysAgo(9),
       integrityStatus: "issues",
@@ -382,7 +370,6 @@ function buildRepositories(): Repository[] {
       dedupRatio: 1.4,
       status: "healthy",
       usageTrend: trend(1100, 6),
-      maintenanceMode: false,
       readOnly: false,
       lastScanAt: hoursAgo(30),
       integrityStatus: "verified",
@@ -410,7 +397,6 @@ function buildRepositories(): Repository[] {
       dedupRatio: 1.9,
       status: "healthy",
       usageTrend: trend(4900, 30),
-      maintenanceMode: false,
       readOnly: false,
       lastScanAt: hoursAgo(20),
       integrityStatus: "verified",
@@ -588,7 +574,6 @@ function buildJobs(vms: VM[]): BackupJob[] {
       id: "job-dr-repl", name: "Replication — DR Site", type: "replication",
       description: "Continuous replication of tier-1 workloads to the West DR vCenter for fast failover.",
       scopeSummary: "Tag: tier-1", repositoryId: "repo-objlock",
-      replicaTarget: { environmentId: "env-dr", namePrefix: "replica-" },
       schedule: { frequency: "hourly", everyHours: 6 },
       retention: { keepDays: 7 },
       options: { appAware: false, encryption: true, compression: 3, dedup: false },
@@ -887,15 +872,14 @@ function withReplicationSettings(
   const source = jobs.find((j) => j.id === "job-sql-hourly");
   const vm = vms.find((v) => v.id === source?.vmIds[0]);
   return jobs.map((job) => {
-    const target = job.replicaTarget;
-    const env = environments.find((e) => e.id === target?.environmentId);
-    if (job.type !== "replication" || !target || !source || !vm || !env) return job;
+    const env = environments.find((e) => e.id === "env-dr");
+    if (job.type !== "replication" || !source || !vm || !env) return job;
     const host = hosts.find((h) => h.environmentId === env.id);
     const point = restorePoints
       .filter((p) => p.jobId === source.id && p.vmId === vm.id)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       .at(-1);
-    const replicaName = `${target.namePrefix}${vm.name}`;
+    const replicaName = `replica-${vm.name}`;
     return {
       ...job,
       vmIds: [vm.id],
@@ -923,68 +907,6 @@ function withReplicationSettings(
       },
     };
   });
-}
-
-/** Ready-to-run replicas for replication jobs, in varied states (demo). */
-function buildReplicas(jobs: BackupJob[], vms: VM[], environments: Environment[], hosts: Host[]): Replica[] {
-  const out: Replica[] = [];
-  for (const job of jobs.filter((j) => j.type === "replication" && j.replicaTarget)) {
-    const target = job.replicaTarget!;
-    const targetEnv = environments.find((e) => e.id === target.environmentId);
-    const targetHosts = hosts.filter((h) => h.environmentId === target.environmentId);
-    const syncIntervalSec =
-      job.schedule.frequency === "hourly" ? (job.schedule.everyHours ?? 1) * 3600 : 86_400;
-    const sources = job.vmIds
-      .map((vid) => vms.find((v) => v.id === vid))
-      .filter((v): v is VM => !!v)
-      .slice(0, 6);
-    sources.forEach((vm, i) => {
-      let state: ReplicaState = "ready";
-      let lagSec = Math.round(syncIntervalSec * (0.15 + 0.5 * seededRandom(i + 3)()));
-      let poweredOn = false;
-      if (i === 0) {
-        state = "failover";
-        poweredOn = true;
-        lagSec = 0;
-      } else if (i === 1) {
-        lagSec = Math.round(syncIntervalSec * 1.8);
-      } else if (i === 2) {
-        state = "syncing";
-        lagSec = 300;
-      }
-      const pointCount = 3 + Math.floor(seededRandom(i + 11)() * Math.min(job.retention.keepDays, 5));
-      const points: ReplicaPoint[] = Array.from({ length: pointCount }, (_, k) => ({
-        id: `rpl-${job.id}-${vm.id}-${k}`,
-        createdAt: hoursAgo((pointCount - k) * (syncIntervalSec / 3600)),
-        type: k === 0 ? "full" : "incremental",
-      }));
-      const targetHost = targetHosts[i % Math.max(1, targetHosts.length)];
-      out.push({
-        id: `replica-${job.id}-${vm.id}`,
-        jobId: job.id,
-        jobName: job.name,
-        sourceVmId: vm.id,
-        sourceVmName: vm.name,
-        guestOs: vm.guestOs,
-        osFamily: vm.osFamily,
-        sourcePlatform: environments.find((e) => e.id === vm.environmentId)?.hypervisor ?? "vmware",
-        targetEnvironmentId: target.environmentId,
-        targetEnvironmentName: targetEnv?.name ?? "DR Site",
-        targetHostId: targetHost?.id ?? null,
-        targetHostName: targetHost?.name ?? null,
-        targetPlatform: targetEnv?.hypervisor ?? "vmware",
-        replicaName: `${target.namePrefix}${vm.name}`,
-        state,
-        lastSyncAt: minsAgo(Math.round(lagSec / 60)),
-        points,
-        activePointId: state === "failover" ? points.at(-1)?.id ?? null : null,
-        sizeGB: Math.round(vm.usedGB),
-        createdAt: daysAgo(20 + Math.floor(seededRandom(i + 5)() * 14)),
-        poweredOn,
-      });
-    });
-  }
-  return out;
 }
 
 /** The repository whose bucket did not answer when the last backups in it
@@ -1021,9 +943,6 @@ export function createSeedWorld(): World {
   const sessions = buildSessions(jobs, vms);
   const alerts = buildAlerts();
   const threats = buildThreats();
-  const replicas = buildReplicas(jobs, vms, environments, hosts);
 
-  return { environments, hosts, vms, jobs, sessions, restorePoints, repositories, alerts, threats, replicas };
+  return { environments, hosts, vms, jobs, sessions, restorePoints, repositories, alerts, threats };
 }
-
-export const ALL_TAGS = TAG_POOL;

@@ -32,7 +32,7 @@
     "navigation": "Navigation",
     "navigationMenu": "Menu de navigation principal",
     "reconnecting": "Reconnexion…",
-    "reconnectingTip": "Le flux d’événements du serveur de sauvegarde est interrompu — reconnexion en cours.",
+    "reconnectingTip": "Le serveur de sauvegarde ne répond pas. Reconnexion en cours.",
     "role": "Rôle : {{role}}",
     "demoAccount": "Utilisateur de démonstration"
   },
