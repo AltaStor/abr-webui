@@ -68,7 +68,7 @@ shows whether it is on.
 
 ## Prerequisites
 
-- **Node.js** v18.x or higher; `npm test` needs one that runs TypeScript as it
+- **Node.js** v20.19 or higher; `npm test` needs one that runs TypeScript as it
   is (v22.18 or higher)
 - **npm** (or `yarn`/`pnpm`)
 - A running AltaStor orchestrator (`python/srv`) to talk to — see the main
@@ -123,8 +123,7 @@ The demo world, with invented data and no backup server, opens at
 src/
   app/         App shell, routing, providers, navigation
   features/    One directory per feature area (dashboard, jobs, activity,
-               restore, inventory, repositories, settings, auth, setup, logs,
-               replication)
+               restore, inventory, repositories, settings, auth, logs)
   components/  Shared UI (brand, layout, calendar, shadcn/ui-style primitives)
   services/    API client and data-fetching hooks
   store/       Zustand stores

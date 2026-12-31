@@ -20,7 +20,7 @@ installModulePreloadRecovery();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Providers>
-      <RouterProvider router={router} future={{ v7_startTransition: true }} />
+      <RouterProvider router={router} />
     </Providers>
   </StrictMode>,
 );
