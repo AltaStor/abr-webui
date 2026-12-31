@@ -40,6 +40,15 @@ import type { Language, VM } from "@/types";
 /** The most VMs drawn at once; the search goes through all of them. */
 const MAX_VMS_SHOWN = 80;
 
+/** What a letter goes to by itself: a field to type in, and a list, menu or
+ *  choice field, which look for an entry that starts with it. */
+const TAKES_KEYS =
+  'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="radiogroup"], [role="tree"], [role="dialog"]';
+/** An open dialog, menu or list, wherever the focus is. */
+const OPEN_LAYER = '[role="dialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]';
+
+const takesKeys = (target: EventTarget | null) => target instanceof Element && target.closest(TAKES_KEYS) !== null;
+
 export function CommandPalette() {
   const navigate = useNavigate();
   const { t } = useTranslation("layout");
@@ -65,17 +74,15 @@ export function CommandPalette() {
         setCommandOpen(!commandOpen);
         return;
       }
-      // Bare "N"/"/" shortcuts, but never while typing in a field or with the
-      // palette / a modifier engaged.
-      const target = e.target as HTMLElement | null;
-      const typing =
-        !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      // Bare "N"/"/" shortcuts, but never while a dialog is open (the palette
+      // is one), with a modifier, or where the key means something already.
+      const taken = takesKeys(e.target) || document.querySelector(OPEN_LAYER) !== null;
       // "/" opens the palette — a Ctrl/Cmd+K fallback. Chrome and Edge reserve
       // Ctrl+K on Windows/Linux for their own address-bar search and don't let
       // page JS override it (preventDefault has no effect), so it silently
       // never reaches this handler in those browsers; "/" isn't reserved and
       // is the same fallback GitHub/Notion/etc. ship for this exact conflict.
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !commandOpen && !typing) {
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !commandOpen && !taken) {
         e.preventDefault();
         setCommandOpen(true);
         return;
@@ -87,7 +94,7 @@ export function CommandPalette() {
         !e.ctrlKey &&
         !e.altKey &&
         !commandOpen &&
-        !typing
+        !taken
       ) {
         e.preventDefault();
         navigate("/jobs/new/backup");

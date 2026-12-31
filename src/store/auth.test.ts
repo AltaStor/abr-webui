@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 
+import { saveIdleTimeout, savedIdleTimeout } from "@/lib/idle-timeout";
 import { queryClient } from "@/lib/query";
 import { getSystemClock } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
@@ -80,4 +81,27 @@ test("the bell is the user's own", async () => {
   useEventAlertsStore.getState().raise(alert("run-2"));
   await signIn("anna");
   assert.deepEqual(bell(), ["run-1"]);
+});
+
+test("a session the computer's clock calls over is used until the server says so", async () => {
+  // The computer is hours ahead: by its clock the stored session ran out.
+  const stored = { ...JSON.parse(sessionStorage.getItem("basalt.session")!), expiresAt: new Date(Date.now() - 3_600_000).toISOString() };
+  sessionStorage.setItem("basalt.session", JSON.stringify(stored));
+  auth().adoptUser({ ...auth().user!, name: "Anna B." });
+  assert.equal(auth().user?.name, "Anna B.");
+  assert.equal(JSON.parse(sessionStorage.getItem("basalt.session")!).user.name, "Anna B.");
+  assert.equal(auth().status, "signed-in");
+});
+
+test("an inactivity timeout the server refuses does not keep anyone out", async () => {
+  await auth().logout();
+  saveIdleTimeout("anna", 7200);
+  server.on("POST /auth/login", ({ body }) =>
+    (body as { duration_seconds?: number }).duration_seconds
+      ? refusal(422, "invalid_session_duration", "Session duration must be between 300 and 3600 seconds.")
+      : { token: "token", expires_at: new Date(Date.now() + 1_800_000).toISOString(), user: account("anna") },
+  );
+  assert.equal(await auth().login("anna", "right", savedIdleTimeout("anna")), true);
+  assert.equal(auth().idleTimeoutSec, 1800);
+  assert.equal(savedIdleTimeout("anna"), undefined);
 });

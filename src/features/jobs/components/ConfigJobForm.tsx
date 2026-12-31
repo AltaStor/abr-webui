@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Clock, Database, KeyRound, Layers, Lock, Play } from "@/lib/icons";
+import { useInputBeforeSignIn, useKeepInput, useUnsavedInput } from "@/app/unsaved";
 import { PageHeader } from "@/components/PageHeader";
 import { NO_PASSWORD, NewPasswordFields, newPasswordProblem } from "@/components/NewPasswordFields";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,12 @@ interface FormState {
   enabled: boolean;
 }
 
+/** What of the form outlives the end of the session: all but the password. */
+export interface KeptInput {
+  form: FormState;
+  own?: unknown;
+}
+
 /**
  * The form of a job that stores a configuration, encrypted, in repositories:
  * this backup server's own (config-backup) or a cluster's (inventory-backup).
@@ -68,6 +75,7 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
   texts,
   what,
   problem,
+  own,
   repositories,
   secrets,
   summary,
@@ -86,6 +94,8 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
   what?: ReactNode;
   /** What is still missing in the fields of its own. */
   problem?: string | false;
+  /** What is in them, no secret among it, and what was when the form opened. */
+  own?: { input: unknown; opened: unknown };
   repositories: {
     /** At least one has to be chosen. */
     required: boolean;
@@ -116,7 +126,7 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
   const runJob = useWorldStore((s) => s.runJob);
   const canStart = useCan("job.start");
 
-  const [form, setForm] = useState<FormState>(() => ({
+  const [opened] = useState<FormState>(() => ({
     name: existing?.name ?? uniqueJobName(defaults.name, new Set(jobs.map((j) => j.name.trim().toLowerCase()))),
     description: existing?.description ?? "",
     repositoryIds: stored?.repositories.map((r) => r.id) ?? [],
@@ -133,12 +143,18 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
     },
     enabled: existing ? existing.state !== "disabled" : true,
   }));
+  const before = useInputBeforeSignIn<KeptInput>();
+  const [form, setForm] = useState<FormState>(before?.form ?? opened);
   const [secret, setSecret] = useState(NO_PASSWORD);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
   const setSchedule = (patch: Partial<FullScheduleForm>) =>
     setForm((f) => ({ ...f, schedule: { ...f.schedule, ...patch } }));
+
+  const changed = JSON.stringify([form, own?.input]) !== JSON.stringify([opened, own?.opened]);
+  const inputIsSaved = useUnsavedInput(changed || Boolean(secret.password || secret.confirm));
+  useKeepInput(changed, { form, own: own?.input } satisfies KeptInput);
 
   /* A repository the job writes to that the list does not have still shows,
    * so that it can be taken off. */
@@ -195,6 +211,7 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
       enabled: form.enabled,
     };
     const finish = (saved: Saved | void, jobId: string) => {
+      inputIsSaved();
       const leave = () => navigate(`/jobs/${jobId}`);
       if (onSaved) onSaved(saved, leave);
       else leave();

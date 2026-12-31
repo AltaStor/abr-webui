@@ -116,5 +116,11 @@
       "alerts": "Alertes",
       "repositories": "Dépôts"
     }
+  },
+  "leave": {
+    "title": "Quitter sans enregistrer ?",
+    "description": "Ce que vous avez saisi sur cette page n’est pas enregistré et sera perdu.",
+    "leave": "Quitter",
+    "stay": "Rester sur cette page"
   }
 }

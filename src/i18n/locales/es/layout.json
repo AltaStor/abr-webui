@@ -116,5 +116,11 @@
       "alerts": "Alertas",
       "repositories": "Repositorios"
     }
+  },
+  "leave": {
+    "title": "¿Salir sin guardar?",
+    "description": "Lo que ha introducido en esta página no está guardado y se perderá.",
+    "leave": "Salir",
+    "stay": "Quedarse en esta página"
   }
 }

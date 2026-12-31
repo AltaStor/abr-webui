@@ -18,6 +18,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The keys and the endpoint of an S3 repository can be changed in its Edit dialog, and tested there before they are
   saved. A repository that was added without keys got them on the command line only. The saved keys are not shown; one
   left empty stays as it is.
+- Leaving a page with unsaved input asks first: the job forms, the third step of the restore wizard and the settings, by
+  a link, the browser's back button or closing the tab. When the session ends while a job form is open, the input is
+  there again after the same user has signed in. An encryption password is not kept and has to be entered again.
 
 ### Fixed
 - A cluster that the first scan of a new environment finds opens by itself in the inventory tree.
@@ -160,6 +163,12 @@ All notable changes to the AltaStor WebUI are documented in this file.
   running, and a second click started another one.
 - The errors and warnings on the Logs page say what they cover. A busy server writes more in 24 hours than the lines the
   page reads, and the count of those was shown as the count of the whole day.
+- Reloading the page no longer signs out on a computer whose clock is ahead. Only the server says whether a session is
+  over.
+- An inactivity timeout that the server does not allow no longer keeps anyone out. It is remembered once the server has
+  accepted it, and one that is refused at the sign-in, as the limits were changed meanwhile, is forgotten.
+- The keys N and "/" no longer act while a dialog, a list or a menu is open, or while the focus is in one. Choosing an
+  entry of a list by its first letter could open the form for a new job.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

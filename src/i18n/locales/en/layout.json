@@ -143,5 +143,11 @@
       "alerts": "Alerts",
       "repositories": "Repositories"
     }
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "description": "What you entered on this page is not saved and will be lost.",
+    "leave": "Leave",
+    "stay": "Stay on this page"
   }
 }

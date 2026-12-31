@@ -19,6 +19,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "@/lib/icons";
+import { useUnsavedInput } from "@/app/unsaved";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -550,7 +551,9 @@ function PlatformDialog({
   const [showErrors, setShowErrors] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const dirty = adding || JSON.stringify(draft) !== JSON.stringify(draftOf(platform, false));
+  const changed = JSON.stringify(draft) !== JSON.stringify(draftOf(platform, adding));
+  const dirty = adding || changed;
+  useUnsavedInput(changed);
 
   const save = useMutation({
     mutationFn: (d: Draft) => updateMessagingPlatform(id, patchOf(id, d)),

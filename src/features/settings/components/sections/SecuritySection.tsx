@@ -77,14 +77,18 @@ function SessionCard() {
   const commit = async (value: number) => {
     setDraft(value);
     // Remembered for the signed-in account only, never for whoever signs in
-    // next on this browser (ABR-542).
-    if (userName) saveIdleTimeout(userName, value);
-    if (mode !== "live") return;
+    // next on this browser (ABR-542), and only once the server accepted it: a
+    // refused one would go along with the next sign-in and have it refused too.
+    const remember = () => userName && saveIdleTimeout(userName, value);
+    if (mode !== "live") return void remember();
     setApplying(true);
     try {
-      noteExpiry(await extendSession(value), value);
+      const expiry = await extendSession(value);
+      remember();
+      noteExpiry(expiry, value);
       toast.success(t("saved.title"), { description: t("security.session.savedDescription") });
     } catch (err) {
+      setDraft(idleTimeout);
       toast.error(t("security.session.applyFailed.title"), {
         description: apiErrorMessage(err) ?? t("security.session.applyFailed.description"),
       });

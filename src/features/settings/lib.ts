@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useCallback, useEffect, useState } from "react";
+import { useUnsavedInput } from "@/app/unsaved";
 import { Bell, History, Info, Palette, ServerCog, ShieldCheck, Users, type LucideIcon } from "@/lib/icons";
 import type { AccentKey } from "@/types";
 import i18n from "@/i18n";
@@ -108,5 +109,6 @@ export function useDraft<T>(committed: T): {
   const reset = useCallback(() => setDraft(committed), [committedKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = JSON.stringify(draft) !== committedKey;
+  useUnsavedInput(dirty);
   return { draft, setDraft, patch, dirty, reset };
 }

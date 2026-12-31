@@ -22,6 +22,7 @@ import {
   Settings2,
   Sliders,
 } from "@/lib/icons";
+import { useInputBeforeSignIn, useKeepInput, useUnsavedInput } from "@/app/unsaved";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -222,6 +223,25 @@ export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice
   return <JobWizard kindProp={kindProp} jobId={jobId} existingJob={existingJob} />;
 }
 
+/** What of the form outlives the end of the session (see `useKeepInput`): all
+ *  but the encryption key. */
+interface KeptJobInput {
+  /** The job as the form opened with it, which a save is compared with. */
+  opened?: BackupJob;
+  form: FormState;
+  selected: string[];
+  scope: string[];
+  nameEdited: boolean;
+  replicaNameEdited: boolean;
+  bandwidth: string;
+  gfs: Record<GfsPeriod, string>;
+  quiesceTouched: boolean;
+  onServerTime: boolean;
+}
+
+const sameItems = (now: ReadonlySet<string>, before: readonly string[]) =>
+  now.size === before.length && before.every((item) => now.has(item));
+
 function JobWizard({
   kindProp,
   jobId,
@@ -242,7 +262,8 @@ function JobWizard({
   const preselectEnvId = searchParams.get("env");
   /* The job as the form opened with it: what a save is compared with, so that
    * it sends the user's changes and nothing else. */
-  const [opened] = useState(existingJob);
+  const before = useInputBeforeSignIn<KeptJobInput>();
+  const [opened] = useState(before ? before.opened : existingJob);
 
   const vms = useWorldStore((s) => s.vms);
   const repositories = useWorldStore((s) => s.repositories);
@@ -281,15 +302,15 @@ function JobWizard({
   // A copy job's destination is picked, never assumed: it has to differ from
   // every source, and none are picked yet. A backup job starts on the default
   // repository ("Set as default" on the Repositories page).
-  const [form, setForm] = useState<FormState>(() =>
-    formOf(existingJob, isCopy ? "" : repositories.find((r) => r.isDefault)?.id),
-  );
+  const defaultRepositoryId = isCopy ? undefined : repositories.find((r) => r.isDefault)?.id;
+  const [form, setForm] = useState<FormState>(() => before?.form ?? formOf(opened, defaultRepositoryId));
   const ownSchedule = ownScheduleOf(opened);
   const storedZone = storedZoneOf(opened);
 
   /* A copy job's VMs, by ID: it picks from what its sources hold, and starts
    * with every VM. */
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(isCopy ? existingJob?.vmIds : []));
+  const selectedBefore = isCopy ? (opened?.vmIds ?? []) : [];
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(before?.selected ?? selectedBefore));
   /* A backup job's VMs, each with its environment (`vmKey`): VM 100 of one
    * cluster is not VM 100 of another. */
   const scopeBefore = useMemo(
@@ -298,15 +319,16 @@ function JobWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kind, opened],
   );
-  const [scope, setScope] = useState<Set<string>>(() => {
-    if (kind !== "backup") return new Set();
-    if (opened) return new Set(scopeBefore.map((vm) => vmKey(vm)));
+  const [scopeOpened] = useState<string[]>(() => {
+    if (kind !== "backup") return [];
+    if (opened) return scopeBefore.map((vm) => vmKey(vm));
     const linked = preselectVmId ? findVm(vms, preselectVmId, preselectEnvId) : undefined;
-    if (linked) return new Set([vmKey(linked)]);
+    if (linked) return [vmKey(linked)];
     // Default: pre-select the 'production' tag, in one environment.
     const tagged = vms.filter((v) => v.tags.includes("production"));
-    return new Set(tagged.filter((v) => v.environmentId === tagged[0].environmentId).map(vmKey));
+    return tagged.filter((v) => v.environmentId === tagged[0].environmentId).map(vmKey);
   });
+  const [scope, setScope] = useState<Set<string>>(() => new Set(before?.scope ?? scopeOpened));
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   /* The appliance's refusal of the repository (`repository_without_account`,
@@ -323,19 +345,18 @@ function JobWizard({
   // message): this tracks whether the user has actually typed a name, which is
   // what freezes the derived default. Edit mode starts frozen so a saved name is
   // never overwritten.
-  const [nameEdited, setNameEdited] = useState(!!existingJob);
+  const [nameEdited, setNameEdited] = useState(before?.nameEdited ?? !!opened);
   // Likewise for the replica's name, which follows the source VM until typed.
-  const [replicaNameEdited, setReplicaNameEdited] = useState(!!existingJob);
+  const [replicaNameEdited, setReplicaNameEdited] = useState(before?.replicaNameEdited ?? !!opened);
   const [replicaNameTouched, setReplicaNameTouched] = useState(false);
   const getRestorePlacementOptions = useWorldStore((s) => s.getRestorePlacementOptions);
 
   // Opened straight from its URL, the page can be up before the repositories
   // are: take the default once it arrives, unless one was picked already.
-  const defaultRepositoryId = repositories.find((r) => r.isDefault)?.id;
   useEffect(() => {
-    if (existingJob || isCopy || !defaultRepositoryId) return;
+    if (existingJob || !defaultRepositoryId) return;
     setForm((f) => (f.repositoryId ? f : { ...f, repositoryId: defaultRepositoryId }));
-  }, [existingJob, isCopy, defaultRepositoryId]);
+  }, [existingJob, defaultRepositoryId]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -363,9 +384,8 @@ function JobWizard({
   const onlyPveSelected = pveSelected && selectedPlatforms.size === 1;
   /* The bandwidth limit as typed: whole MiB/s, empty for none. The job's
    * options take it only once it is a valid number. */
-  const [bandwidthDraft, setBandwidthDraft] = useState(() =>
-    existingJob?.options.pveBandwidthLimit ? String(existingJob.options.pveBandwidthLimit) : "",
-  );
+  const bandwidthOpened = opened?.options.pveBandwidthLimit ? String(opened.options.pveBandwidthLimit) : "";
+  const [bandwidthDraft, setBandwidthDraft] = useState(before?.bandwidth ?? bandwidthOpened);
   const bandwidthValue = bandwidthDraft.trim() === "" ? 0 : Number(bandwidthDraft);
   const bandwidthValid =
     Number.isInteger(bandwidthValue) && bandwidthValue >= 0 && bandwidthValue <= PVE_MAX_BANDWIDTH_LIMIT_MIB;
@@ -376,11 +396,12 @@ function JobWizard({
   /* The GFS counts as typed. The form (and the summary that reads it) takes a
    * count only once the appliance would accept it, so "-1", "1.5" or "9999"
    * mark their field instead of reaching the summary or the request. */
-  const [gfsDrafts, setGfsDrafts] = useState<Record<GfsPeriod, string>>(() => ({
-    weekly: existingJob?.retention.gfs?.weekly ? String(existingJob.retention.gfs.weekly) : "",
-    monthly: existingJob?.retention.gfs?.monthly ? String(existingJob.retention.gfs.monthly) : "",
-    yearly: existingJob?.retention.gfs?.yearly ? String(existingJob.retention.gfs.yearly) : "",
-  }));
+  const gfsOpened: Record<GfsPeriod, string> = {
+    weekly: opened?.retention.gfs?.weekly ? String(opened.retention.gfs.weekly) : "",
+    monthly: opened?.retention.gfs?.monthly ? String(opened.retention.gfs.monthly) : "",
+    yearly: opened?.retention.gfs?.yearly ? String(opened.retention.gfs.yearly) : "",
+  };
+  const [gfsDrafts, setGfsDrafts] = useState(before?.gfs ?? gfsOpened);
   const gfsInvalid = GFS_PERIODS.filter((period) => gfsCount(gfsDrafts[period], period) === null);
   const setGfsDraft = (period: GfsPeriod, draft: string) => {
     setGfsDrafts((d) => ({ ...d, [period]: draft }));
@@ -392,7 +413,7 @@ function JobWizard({
    * default differs by platform (fail on VMware, crash-consistent on Hyper-V),
    * so a new job follows the platform of its VMs until the operator picks a
    * value; an edited job keeps the value it has. */
-  const [quiesceTouched, setQuiesceTouched] = useState(Boolean(existingJob));
+  const [quiesceTouched, setQuiesceTouched] = useState(before?.quiesceTouched ?? Boolean(opened));
   const quiesceFailure: QuiesceFailureAction = quiesceTouched
     ? (form.options.onQuiesceFailure ?? "fail")
     : hypervSelected
@@ -426,10 +447,33 @@ function JobWizard({
    * into one on the browser's zone (ABR-575). So a job on server time moves
    * with the zone when it arrives, or when the appliance's own changes. */
   const serverZone = useServerClockStore((s) => s.zone);
-  const [onServerTime, setOnServerTime] = useState(!storedZone);
+  const [onServerTime, setOnServerTime] = useState(before?.onServerTime ?? !storedZone);
   useEffect(() => {
     if (onServerTime) setTimezone(displayTimeZone());
   }, [onServerTime, serverZone]);
+
+  /* Whether the user changed anything: against the form as it would open now,
+   * so that the default repository and the server's zone, which can arrive
+   * after it opened, are no changes. */
+  const changed =
+    JSON.stringify([form, bandwidthDraft, gfsDrafts, quiesceTouched]) !==
+      JSON.stringify([formOf(opened, defaultRepositoryId), bandwidthOpened, gfsOpened, Boolean(opened)]) ||
+    !sameItems(scope, scopeOpened) ||
+    !sameItems(selected, selectedBefore);
+  const inputIsSaved = useUnsavedInput(changed || encryptionKey !== "");
+  useKeepInput(changed, {
+    opened,
+    form,
+    selected: [...selected],
+    scope: [...scope],
+    nameEdited,
+    replicaNameEdited,
+    bandwidth: bandwidthDraft,
+    gfs: gfsDrafts,
+    quiesceTouched,
+    onServerTime,
+  } satisfies KeptJobInput);
+
   /* The retries follow the mode's defaults until the operator sets their own,
    * so switching a new job to immediate gives it the appliance's 3 × 10 min. */
   const setCopyMode = (mode: CopyMode) =>
@@ -945,6 +989,7 @@ function JobWizard({
         toast.success(t("create.toast.updated"), {
           description: t("create.toast.updatedDesc", { name: settings.name, objects: objectsLabel(settings.vmIds.length) }),
         });
+        inputIsSaved();
         navigate(`/jobs/${opened.id}`);
         return;
       }
@@ -969,6 +1014,7 @@ function JobWizard({
       });
       if (run && !run.sessionId)
         toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
+      inputIsSaved();
       navigate(`/jobs/${job.id}`);
     } catch (err) {
       if (apiErrorCode(err) === "repository_without_account")

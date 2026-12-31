@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { IDLE_WARNING_MS } from "@/app/useSessionKeepAlive";
 import { formatTime } from "@/lib/time";
 import { sessionDurationLabel } from "@/lib/session";
-import { serverNow } from "@/lib/server-now";
+import { serverNow, serverTimeKnown } from "@/lib/server-now";
 import { whoami } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
@@ -70,7 +70,9 @@ export function SessionExpiryWarning() {
     whoami({ background: true }).catch(() => undefined);
   }, [watching, left, limitFirst, expiresAt, absoluteExpiresAt]);
 
-  if (!watching) return null;
+  // By this computer's clock, which stands in until the server has answered,
+  // a session just opened could look hours over.
+  if (!watching || !serverTimeKnown()) return null;
 
   // The idle warning when it is due (it can be answered); otherwise the limit
   // from sign-in once it is near, until dismissed.

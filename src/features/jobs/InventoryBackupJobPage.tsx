@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 import { AlertTriangle, Cluster, Lock } from "@/lib/icons";
+import { useInputBeforeSignIn } from "@/app/unsaved";
 import { NotPermitted } from "@/components/NotPermitted";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RecoveryKeyDialog } from "@/features/inventory-backups/RecoveryKeyDialog";
@@ -14,7 +15,7 @@ import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, InventoryBackupJobSaved } from "@/types";
-import { ConfigJobForm } from "./components/ConfigJobForm";
+import { ConfigJobForm, type KeptInput } from "./components/ConfigJobForm";
 import { FormCard, ToggleRow, WizardSkeleton } from "./components/FormBits";
 import { SummaryRow } from "./components/JobSummaryPanel";
 
@@ -45,6 +46,14 @@ export default function InventoryBackupJobPage() {
   return <InventoryBackupForm existing={existing} />;
 }
 
+/** What only this form asks for. */
+interface OwnInput {
+  inventoryId: string;
+  /** On creation: make a recovery key. */
+  recoveryKey: boolean;
+  keyChoice: KeyChoice;
+}
+
 function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
   const { t } = useTranslation("inventoryBackups");
   const { t: tCommon } = useTranslation("common");
@@ -54,10 +63,15 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
   const stored = existing?.inventoryBackup;
   const inventories = environments.filter(hasInventoryBackups);
 
-  const [inventoryId, setInventoryId] = useState(stored?.inventory.id ?? (inventories.length === 1 ? inventories[0].id : ""));
-  /** On creation: make a recovery key. */
-  const [recoveryKey, setRecoveryKey] = useState(false);
-  const [keyChoice, setKeyChoice] = useState<KeyChoice>("keep");
+  const [opened] = useState<OwnInput>(() => ({
+    inventoryId: stored?.inventory.id ?? (inventories.length === 1 ? inventories[0].id : ""),
+    recoveryKey: false,
+    keyChoice: "keep",
+  }));
+  const before = useInputBeforeSignIn<KeptInput>()?.own as OwnInput | undefined;
+  const [own, setOwn] = useState<OwnInput>(before ?? opened);
+  const { inventoryId, recoveryKey, keyChoice } = own;
+  const set = (patch: Partial<OwnInput>) => setOwn((o) => ({ ...o, ...patch }));
   /** The recovery key a save made, and how to leave once it is kept. */
   const [shownKey, setShownKey] = useState<{ key: string; leave: () => void } | null>(null);
 
@@ -82,6 +96,7 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
           secrets: t("form.secrets"),
           keepHint: t("form.keepHint"),
         }}
+        own={{ input: own, opened }}
         problem={!existing && !inventoryId && t("form.errors.inventory")}
         what={
           <FormCard icon={Cluster} title={t("form.inventory")} hint={t(existing ? "form.inventoryFixed" : "form.inventoryHint")}>
@@ -90,7 +105,7 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
             ) : inventories.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("form.noInventory")}</p>
             ) : (
-              <Select value={inventoryId} onValueChange={setInventoryId}>
+              <Select value={inventoryId} onValueChange={(id) => set({ inventoryId: id })}>
                 <SelectTrigger className="sm:w-80" aria-label={t("form.inventory")}>
                   <SelectValue placeholder={t("form.chooseInventory")} />
                 </SelectTrigger>
@@ -122,13 +137,13 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
           more: (keepsPassword) =>
             existing ? (
               <>
-                <RecoveryKeyChoice has={Boolean(stored?.recoveryKey)} value={keyChoice} onChange={setKeyChoice} />
+                <RecoveryKeyChoice has={Boolean(stored?.recoveryKey)} value={keyChoice} onChange={(choice) => set({ keyChoice: choice })} />
                 {(!keepsPassword || keyChoice !== "keep") && (
                   <p className="text-xs text-muted-foreground">{t("form.oldBackups")}</p>
                 )}
               </>
             ) : (
-              <ToggleRow label={t("form.recoveryKey")} hint={t("form.recoveryKeyHint")} checked={recoveryKey} onChange={setRecoveryKey} />
+              <ToggleRow label={t("form.recoveryKey")} hint={t("form.recoveryKeyHint")} checked={recoveryKey} onChange={(on) => set({ recoveryKey: on })} />
             ),
         }}
         summary={{

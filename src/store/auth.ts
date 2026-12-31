@@ -42,7 +42,8 @@ import { refreshWorld, useWorldStore } from "@/store/world";
 import { openBell } from "@/store/notifications.local";
 import { roleRef, usePermissionsStore } from "@/store/permissions";
 import { demo } from "@/store/demo";
-import { idleTimeoutFromExpiry } from "@/lib/idle-timeout";
+import { forgetIdleTimeout, idleTimeoutFromExpiry } from "@/lib/idle-timeout";
+import { dropInputOfOthers } from "@/lib/kept-input";
 import { queryClient } from "@/lib/query";
 import { serverNow } from "@/lib/server-now";
 
@@ -112,6 +113,9 @@ function writeSignOutNotice(notice: SignOutNotice | null): void {
   }
 }
 
+/** The session as stored, also one past its expiry: only the server's clock
+ *  says that, and it is not known yet when the page opens. The server's first
+ *  answer ends a session that is over, and /login then says why. */
 function readStoredSession(): StoredSession | null {
   if (typeof window === "undefined") return null;
   try {
@@ -119,14 +123,7 @@ function readStoredSession(): StoredSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredSession> | null;
     if (!parsed?.token || !parsed.expiresAt || !parsed.user) return null;
-    const session = parsed as StoredSession;
-    if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      // Reopened after it ran out: say why on /login, as a live tab would.
-      window.sessionStorage.removeItem(STORAGE_KEY);
-      writeSignOutNotice({ reason: endReason(session, Date.now()), idleTimeoutSec: session.idleTimeoutSec ?? null });
-      return null;
-    }
-    return session;
+    return parsed as StoredSession;
   } catch {
     return null;
   }
@@ -139,6 +136,22 @@ function writeStoredSession(session: StoredSession | null): void {
     else window.sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     /* storage full / disabled — the session just won't survive a reload */
+  }
+}
+
+/**
+ * Signs in with the inactivity timeout this account chose on this browser. A
+ * server that no longer allows it, as its limits were changed, refuses the
+ * whole sign-in: the choice is then forgotten and the server's default taken.
+ */
+async function signInWithTimeout(name: string, password: string, timeoutSec?: number, secondFactor?: SecondFactor) {
+  const signIn = (seconds?: number) => loginHttp(name.trim(), password, seconds, secondFactor);
+  try {
+    return { ...(await signIn(timeoutSec)), askedTimeout: timeoutSec };
+  } catch (err) {
+    if (timeoutSec === undefined || apiErrorCode(err) !== "invalid_session_duration") throw err;
+    forgetIdleTimeout(name);
+    return { ...(await signIn()), askedTimeout: undefined };
   }
 }
 
@@ -206,14 +219,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // The demo world has no server to ask, so it answers the form itself.
       const inDemo = useWorldStore.getState().mode === "sim" && demo;
       const result = inDemo
-        ? inDemo.signIn(name, password, durationSeconds)
-        : await loginHttp(name.trim(), password, durationSeconds, secondFactor);
+        ? { ...inDemo.signIn(name, password, durationSeconds), askedTimeout: durationSeconds }
+        : await signInWithTimeout(name, password, durationSeconds, secondFactor);
       setAuthToken(result.token);
       queryClient.clear(); // what was read while signed out
+      dropInputOfOthers(result.user.id);
       openBell(inDemo ? null : result.user.id);
       usePermissionsStore.getState().setGrants(result.permissions, roleRef(result.user.role));
       // Asked for, or the appliance's default, which only the expiry tells.
-      const idleTimeoutSec = durationSeconds ?? idleTimeoutFromExpiry(result, serverNow());
+      const idleTimeoutSec = result.askedTimeout ?? idleTimeoutFromExpiry(result, serverNow());
       // A demo session is over with the visit, as the demo world is: a server
       // would refuse its token.
       if (!inDemo)

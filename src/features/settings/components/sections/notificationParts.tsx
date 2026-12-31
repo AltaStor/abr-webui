@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { History } from "@/lib/icons";
+import { useUnsavedInput } from "@/app/unsaved";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -40,6 +41,7 @@ export function useSettingsDraft<S, D>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   const dirty = draft !== null && state !== undefined && JSON.stringify(draft) !== JSON.stringify(draftOf(state));
+  useUnsavedInput(dirty);
   return [draft, setDraft, dirty];
 }
 

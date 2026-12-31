@@ -25,6 +25,7 @@ import { useSidebarAutoCollapse } from "@/app/useSidebarAutoCollapse";
 import { useAutoUpdateCheck } from "@/app/useAutoUpdateCheck";
 import { useEventNotifications } from "@/app/useEventNotifications";
 import { useSessionKeepAlive } from "@/app/useSessionKeepAlive";
+import { LeaveGuard } from "@/app/LeaveGuard";
 import { navItemFor } from "@/app/nav";
 import { NotPermitted } from "@/components/NotPermitted";
 import { usePermissionsStore } from "@/store/permissions";
@@ -155,6 +156,7 @@ export function AppShell() {
       </div>
       <CommandPalette />
       <SessionExpiryWarning />
+      <LeaveGuard />
       <IntroOverlay />
     </div>
   );

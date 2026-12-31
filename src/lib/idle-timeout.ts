@@ -14,7 +14,7 @@
 
 const STORAGE_KEY = "abr.idleTimeout";
 
-/** The appliance's own bounds (`ABR_WEB_SESSION_MIN/MAX_SECONDS`). */
+/** The bounds the server ships with (`ABR_WEB_SESSION_MIN/MAX_SECONDS`). One set up with others refuses what is outside. */
 export const IDLE_TIMEOUT_MIN_SECONDS = 300;
 export const IDLE_TIMEOUT_MAX_SECONDS = 7200;
 /** The appliance's shipped default (`ABR_WEB_SESSION_TTL_SECONDS`), for when
@@ -51,6 +51,16 @@ export function saveIdleTimeout(name: string, seconds: number): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readAll(), [accountKey(name)]: seconds }));
   } catch {
     /* private window or blocked storage: it still applies to this session */
+  }
+}
+
+/** Drops the account's choice, which the server refused. */
+export function forgetIdleTimeout(name: string): void {
+  try {
+    const { [accountKey(name)]: _refused, ...rest } = readAll();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
+  } catch {
+    /* as above: nothing is stored then */
   }
 }
 

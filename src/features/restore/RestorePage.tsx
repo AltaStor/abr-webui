@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, FolderOpen, Loader2, RotateCcw, Rocket, Server } from "@/lib/icons";
+import { useUnsavedInput } from "@/app/unsaved";
 import { PageHeader } from "@/components/PageHeader";
 import { ListSkeleton } from "@/components/ListSkeleton";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,19 @@ export default function RestorePage() {
   /* From the click until the server has answered: a second click started a
    * second restore of the same VM. */
   const [starting, setStarting] = useState(false);
+
+  /* Something was chosen or typed for the restore itself. The VM and the point
+   * alone are two clicks, and a link brings them along. */
+  const entered =
+    vm !== null &&
+    ((destination === "new-location" && !isRemovedSource(vm, vms)) ||
+      targetEnvId !== "" ||
+      newName !== "" ||
+      powerOn ||
+      disconnectNics ||
+      overwriteConfirmed ||
+      encryptionKey !== "");
+  const inputIsUsed = useUnsavedInput(entered);
 
   // Changing the target environment invalidates any host chosen in the old one.
   const onTargetEnvChange = useCallback((id: string) => {
@@ -399,6 +413,7 @@ export default function RestorePage() {
       toast.success(t("toast.started.title"), {
         description: t("toast.started.desc", { name: vm.name }),
       });
+      inputIsUsed();
       navigate("/activity");
     } catch (err) {
       // A name collision on a New-location restore is shown right next to the
@@ -431,6 +446,7 @@ export default function RestorePage() {
         encryptionKey: encryptionKey.trim() || undefined,
       });
       void queryClient.invalidateQueries({ queryKey: FILE_SESSIONS_KEY });
+      inputIsUsed();
       navigate(fileSessionPath(session.id));
     } catch (err) {
       const refusal = flrRefusal(err);
