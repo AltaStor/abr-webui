@@ -19,6 +19,7 @@
     "whatItHolds": "Each backup holds the cluster's settings and keys, not the VMs' disks: those are in the VM backups.",
     "repositoriesHint": "Each run stores one backup in every repository you select. Leave all of them clear to use the repositories of the inventory's backup jobs.",
     "repositoriesEditHint": "Each run stores one backup in every repository you select.",
+    "noRepository": "There is no repository yet. Add one under Repositories first.",
     "ofBackupJobs": "Those of the inventory's backup jobs",
     "secrets": "Password and recovery key",
     "warnings": {
@@ -37,18 +38,10 @@
       "none": "No recovery key"
     },
     "oldBackups": "Backups already stored still open only with the password and recovery key they were made with.",
-    "keep": "Backups to keep",
     "keepHint": "How many backups each repository keeps. Older ones are removed after each run, unless Object Lock still holds them.",
-    "keepUnit_one": "backup per repository",
-    "keepUnit_other": "backups per repository",
-    "keepValue_one": "{{count}} per repository",
-    "keepValue_other": "{{count}} per repository",
     "opensWith": "Opens with",
-    "scheduleKept": "The job was created with a daily schedule",
     "errors": {
-      "inventory": "Choose an inventory.",
-      "repository": "Select at least one repository.",
-      "keep": "Keep between {{min}} and {{max}} backups."
+      "inventory": "Choose an inventory."
     }
   },
   "recoveryKey": {
@@ -59,23 +52,11 @@
     "kept": "I have kept the recovery key"
   },
   "details": {
-    "keepHint_one": "Keeps {{count}} backup per repository",
-    "keepHint_other": "Keeps {{count}} backups per repository",
-    "repositories": "Repositories",
     "lastBackups": "Last backups",
     "lastBackupsHint": "In the last run",
-    "stored": "{{taken}} of {{total}} stored",
     "noPassword": "No password",
     "secretsHint": "Encrypts every backup",
-    "resultsTitle": "Last result in each repository",
     "resultsDescription": "The backups are listed under Backups, and in each repository's details.",
-    "noRun": "No run yet",
-    "ok": "Stored",
-    "failed": "Not stored",
-    "removed_one": "{{count}} older backup removed",
-    "removed_other": "{{count}} older backups removed",
-    "held_one": "{{count}} older backup kept by Object Lock",
-    "held_other": "{{count}} older backups kept by Object Lock",
     "objectLock": "Protected by Object Lock",
     "backupsTab": "Backups",
     "runNowHint": "Back up the inventory's configuration now"

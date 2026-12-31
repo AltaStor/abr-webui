@@ -69,7 +69,7 @@ function sameGrants(a: Grants, b: Grants): boolean {
   return a.size === b.size && [...a].every((id) => b.has(id));
 }
 
-function allows(grants: Grants, functionId: string): boolean {
+export function allows(grants: Grants, functionId: string): boolean {
   return grants === "all" || grants.has(functionId);
 }
 

@@ -143,6 +143,10 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Times such as "5 minutes ago", the length of a running session, the next run, the copy window and whether a VM's last
   backup is older than 24 hours are counted from the server's clock everywhere. On a computer whose clock was off, they
   were off by as much.
+- The console offers an action on a job only to a role the server lets do it: the jobs that back up the configuration of
+  a cluster take the right to open inventory backups, and a change of a configuration backup job the right to export the
+  configuration. Selecting such a job with others leaves it out of the action and says so. Before, the button was there
+  and the server refused.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

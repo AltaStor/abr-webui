@@ -37,12 +37,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hint } from "@/components/ui/tooltip";
-import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatFullDateTime, formatRelative } from "@/lib/format";
 import { useMinute } from "@/lib/useMinute";
 import { lastRunMeta, rateTone } from "@/lib/status";
-import { apiErrorMessage } from "@/services/api.http";
 import { hasRead } from "@/store/selectors";
+import { useMayDo } from "@/lib/job-rights";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
@@ -52,7 +51,6 @@ import {
   copyWindowLabel,
   fullScheduleLabel,
   jobHasActiveRun,
-  runRefusedReason,
   jobScheduleLabel,
   jobTypeMeta,
   retentionLabel,
@@ -65,9 +63,9 @@ import { ThroughputChart } from "./components/ThroughputChart";
 import { RunHistoryTable } from "./components/RunHistoryTable";
 import { JobObjectsTab } from "./components/JobObjectsTab";
 import { JobSettingsTab } from "./components/JobSettingsTab";
-import { DeleteJobDialog, deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { ConfigBackupResults, ConfigBackupRuns, ConfigBackupTiles } from "./components/ConfigBackupJobDetails";
-import { InventoryBackupResults, InventoryBackupTiles } from "./components/InventoryBackupJobDetails";
+import { useJobActions } from "./useJobActions";
+import { DeleteJobDialog, replicaOf } from "./components/DeleteJobDialog";
+import { ConfigJobResults, ConfigJobRuns, ConfigJobTiles } from "./components/ConfigJobDetails";
 import { InventoryBackupList } from "@/features/inventory-backups/InventoryBackupList";
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
@@ -93,19 +91,12 @@ export default function JobDetailPage() {
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const vms = useWorldStore((s) => s.vms);
-  const runJob = useWorldStore((s) => s.runJob);
   const starting = useWorldStore((s) => !!jobId && s.startingJobIds.includes(jobId));
-  const setJobEnabled = useWorldStore((s) => s.setJobEnabled);
   const readJobHistory = useWorldStore((s) => s.readJobHistory);
-  const deleteJob = useWorldStore((s) => s.deleteJob);
-  const canStart = useCan("job.start");
+  const mayDo = useMayDo();
+  const { run: startJob, setEnabled, remove } = useJobActions("page");
   const canSeeRuns = useCan("session.view");
-  const mayEdit = useCan("job.edit");
-  const mayExport = useCan("system.export");
-  const mayOpenInventoryBackups = useCan("inventory_backup.open");
   const mayListInventoryBackups = useCan("inventory_backup.view");
-  const canDelete = useCan("job.delete");
-  const canRetention = useCan("job.retention");
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [retentionOpen, setRetentionOpen] = useState(false);
@@ -203,56 +194,16 @@ export default function JobDetailPage() {
   const runsFull = job.type === "backup" || job.type === "backup-copy";
   /* A replication job keeps no backups: its tiles are about the replica. */
   const repl = job.replication;
-  /* A config-backup job has no VMs, retention or options either, and changing
-   * one takes the right to export the configuration it writes (ABR-786). */
+  /* A config-backup job has no VMs, retention or options either. */
   const config = job.configBackup;
-  /* An inventory-backup job (ABR-813) has none of them either, and changing
-   * one takes the right to open inventory backups, which hold a cluster's keys. */
+  /* Nor has an inventory-backup job (ABR-813). */
   const inventory = job.inventoryBackup;
+  /** Either: what the page of a job that stores a configuration reads. */
+  const stores = config ?? inventory;
   /** A job that backs up configuration, not VMs. */
-  const noVms = Boolean(config || inventory);
-  const canEdit = mayEdit && (!config || mayExport) && (!inventory || mayOpenInventoryBackups);
-
-  /* ------------------------------- actions ------------------------------- */
-  /* Console-owned sentence first, the appliance's own words underneath — they
-   * arrive as UI-ready English the console doesn't own, so they are evidence,
-   * never the verdict. */
-  const failureBody = (body: string, detail?: string | null) => (
-    <span className="block">
-      {body}
-      {detail && <span className="mt-1 block">{detail}</span>}
-    </span>
-  );
-
-  const handleRun = async (forceFull = false) => {
-    const run = await runJob(job.id, undefined, forceFull);
-    if (run.sessionId) {
-      toast.success(t("toast.started", { name: job.name }), { description: t("toast.startedBelow") });
-      return;
-    }
-    toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
-  };
-  const handleToggle = async () => {
-    try {
-      await setJobEnabled(job.id, disabled);
-      toast.success(disabled ? t("toast.enabled", { name: job.name }) : t("toast.disabled", { name: job.name }));
-    } catch (err) {
-      toast.error(disabled ? t("toast.enableFailed", { name: job.name }) : t("toast.disableFailed", { name: job.name }), {
-        description: failureBody(t("toast.enableDisableFailedDesc"), apiErrorMessage(err)),
-      });
-    }
-  };
-  const handleDelete = async (deleteReplica = false) => {
-    try {
-      const outcome = await deleteJob(job.id, { deleteReplica });
-      toast.success(t("toast.deleted", { name: job.name }), { description: deletedDescription(job, outcome) });
-      navigate("/jobs");
-    } catch (err) {
-      toast.error(t("toast.deleteFailed", { name: job.name }), {
-        description: failureBody(t("toast.deleteFailedDesc"), apiErrorMessage(err)),
-      });
-    }
-  };
+  const noVms = Boolean(stores);
+  const canEdit = mayDo("edit", job);
+  const canRetention = runsFull && mayDo("retention", job);
 
   return (
     <div className="space-y-4">
@@ -273,11 +224,11 @@ export default function JobDetailPage() {
         }
         actions={
           <>
-            {!canStart ? null : runsFull ? (
+            {!mayDo("run", job) ? null : runsFull ? (
               <div className="flex">
                 <Button
                   variant="default"
-                  onClick={() => handleRun()}
+                  onClick={() => startJob(job)}
                   disabled={running || starting}
                   title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
                 >
@@ -298,7 +249,7 @@ export default function JobDetailPage() {
                   {/* Each says what it does: "Run now", "Run full backup" and
                       "Apply retention now" read alike to a newcomer (ABR-691). */}
                   <DropdownMenuContent align="end" className="max-w-xs">
-                    <DropdownMenuItem onSelect={() => handleRun(true)} className="items-start">
+                    <DropdownMenuItem onSelect={() => startJob(job, true)} className="items-start">
                       <DatabaseBackup className="mt-0.5 h-4 w-4" />
                       <span>
                         <span className="block">{copy ? t("actions.runFullCopy") : t("actions.runFull")}</span>
@@ -322,7 +273,7 @@ export default function JobDetailPage() {
             ) : (
               <Button
                 variant="default"
-                onClick={() => handleRun()}
+                onClick={() => startJob(job)}
                 disabled={running || starting}
                 title={config ? t("actions.runNowConfigHint") : inventory ? t("inventoryBackups:details.runNowHint") : t("actions.runNowHint")}
               >
@@ -339,14 +290,14 @@ export default function JobDetailPage() {
               </Button>
             )}
             {canEdit && (
-              <Button variant="outline" onClick={handleToggle}>
+              <Button variant="outline" onClick={() => setEnabled(job, disabled)}>
                 {/* Power, not Play/Pause: transport belongs to "Run now" / "Stop run".
                     The wire protocol has always called this enable/disable. */}
                 <Power className="h-4 w-4" />
                 {disabled ? t("common:actions.enable") : t("common:actions.disable")}
               </Button>
             )}
-            {canDelete && (
+            {mayDo("delete", job) && (
               /* A labelled outline button like Edit and Enable beside it — same
                  height, padding and border — in danger ink. Disabled while a run
                  is in flight; the wrapper carries the reason, since a disabled
@@ -423,10 +374,8 @@ export default function JobDetailPage() {
           value={<span className="nums">{success?.rate == null ? "—" : `${success.rate}%`}</span>}
           hint={success?.runs ? t("detailStats.ratedRuns", { count: success.runs }) : undefined}
         />
-        {config ? (
-          <ConfigBackupTiles settings={config} />
-        ) : inventory ? (
-          <InventoryBackupTiles settings={inventory} />
+        {stores ? (
+          <ConfigJobTiles settings={stores} />
         ) : repl ? (
           <>
             <KpiCard
@@ -549,10 +498,8 @@ export default function JobDetailPage() {
           )}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              {config ? (
-                <ConfigBackupResults settings={config} />
-              ) : inventory ? (
-                <InventoryBackupResults settings={inventory} />
+              {stores ? (
+                <ConfigJobResults settings={stores} />
               ) : (
                 <ThroughputChart runs={runs} accent={job.accent} />
               )}
@@ -595,7 +542,7 @@ export default function JobDetailPage() {
                         label={t("configBackup.summary.repositories")}
                         value={inventory.repositories.map((r) => r.name ?? r.id).join(", ")}
                       />
-                      <Detail label={t("inventoryBackups:form.keep")} value={t("inventoryBackups:form.keepValue", { count: inventory.keep })} />
+                      <Detail label={t("configBackup.form.keep")} value={t("configBackup.summary.keepValue", { count: inventory.keep })} />
                       <Detail
                         label={t("about.encryption")}
                         value={t(inventory.recoveryKey ? "inventoryBackups:facts.opensWithBoth" : "inventoryBackups:facts.opensWithPassword")}
@@ -639,7 +586,7 @@ export default function JobDetailPage() {
         )}
 
         <TabsContent value="history">
-          {noVms ? <ConfigBackupRuns runs={runs} /> : <RunHistoryTable runs={runs} />}
+          {noVms ? <ConfigJobRuns runs={runs} /> : <RunHistoryTable runs={runs} />}
           {history.data?.complete === false && (
             <p className="mt-3 text-xs text-muted-foreground">{t("history.newestOnly", { count: runs.length })}</p>
           )}
@@ -650,7 +597,7 @@ export default function JobDetailPage() {
             <JobSettingsTab
               job={job}
               repository={repository}
-              onApplyRetention={runsFull && canRetention ? () => setRetentionOpen(true) : undefined}
+              onApplyRetention={canRetention ? () => setRetentionOpen(true) : undefined}
             />
           )}
         </TabsContent>
@@ -664,7 +611,9 @@ export default function JobDetailPage() {
         replica={replicaOf(job)}
         configBackup={Boolean(config)}
         inventoryBackup={Boolean(inventory)}
-        onConfirm={({ deleteReplica }) => handleDelete(deleteReplica)}
+        onConfirm={async ({ deleteReplica }) => {
+          if (await remove(job, deleteReplica)) navigate("/jobs");
+        }}
       />
       {runsFull && <RetentionDialog job={job} open={retentionOpen} onOpenChange={setRetentionOpen} />}
     </div>

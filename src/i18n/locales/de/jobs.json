@@ -269,7 +269,8 @@
     "deleteAllRunning_one": "Der ausgewählte Auftrag wird gerade ausgeführt – stoppen Sie den Lauf oder warten Sie, bis er fertig ist",
     "deleteAllRunning_other": "Alle ausgewählten Aufträge werden gerade ausgeführt – stoppen Sie die Läufe oder warten Sie, bis sie fertig sind",
     "deleteSomeRunning_one": "{{count}} der {{total}} ausgewählten Aufträge wird gerade ausgeführt – heben Sie die Auswahl auf oder warten Sie, bis der Lauf fertig ist",
-    "deleteSomeRunning_other": "{{count}} der {{total}} ausgewählten Aufträge werden gerade ausgeführt – heben Sie deren Auswahl auf oder warten Sie, bis die Läufe fertig sind"
+    "deleteSomeRunning_other": "{{count}} der {{total}} ausgewählten Aufträge werden gerade ausgeführt – heben Sie deren Auswahl auf oder warten Sie, bis die Läufe fertig sind",
+    "leftOut": "Nicht für {{names}}: Ihre Rolle erlaubt es nicht."
   },
   "empty": {
     "noJobs": {
@@ -1230,7 +1231,8 @@
       "noScheduleHint": "Der Job läuft nur, wenn Sie ihn starten.",
       "enabled": "Job aktiviert",
       "enabledHint": "Er läuft nach Zeitplan und wenn Sie ihn starten.",
-      "disabledHint": "Er läuft erst, wenn Sie ihn aktivieren."
+      "disabledHint": "Er läuft erst, wenn Sie ihn aktivieren.",
+      "scheduleKept": "Der Job wurde mit einem täglichen Zeitplan angelegt"
     },
     "passwordWarning": "Die Sicherung enthält die Anmeldedaten und Verschlüsselungsschlüssel des Katalogs, geschützt nur durch dieses Kennwort. Es lässt sich nicht wiederherstellen, und ohne das Kennwort ist die Sicherung nicht wiederherstellbar. Bewahren Sie es außerhalb dieses Backup-Servers auf.",
     "confirmLabel": "Kennwort wiederholen",

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-/* What a config-backup job's page shows in place of VMs, retention and byte
- * figures (ABR-786): the copy each repository took or refused. */
+/* What the page of a job that stores a configuration shows in place of VMs,
+ * retention and byte figures: what each repository took or refused. The same
+ * for the configuration of this backup server and for a cluster's. */
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Database, History, KeyRound, Lock, XCircle } from "@/lib/icons";
+import { AlertTriangle, CheckCircle2, Cluster, Database, History, KeyRound, Lock, XCircle } from "@/lib/icons";
 import { DateTime } from "@/components/DateTime";
 import { EmptyState } from "@/components/EmptyState";
 import { KpiCard } from "@/components/KpiCard";
@@ -15,16 +16,37 @@ import { formatBytes } from "@/features/restore/files/lib";
 import { formatDuration } from "@/lib/format";
 import { SESSION_META } from "@/lib/status";
 import type { JobRun } from "@/lib/job-runs";
-import type { ConfigBackupResult, ConfigBackupSettings } from "@/types";
+import type { ConfigBackupResult, ConfigBackupSettings, InventoryBackupResult, InventoryBackupSettings } from "@/types";
 
-/** Its tiles: how many repositories it writes to, and whether it has the
- *  password its copies are encrypted with. */
-export function ConfigBackupTiles({ settings }: { settings: ConfigBackupSettings }) {
-  const { t } = useTranslation("jobs");
+type Settings = ConfigBackupSettings | InventoryBackupSettings;
+type Result = ConfigBackupResult | InventoryBackupResult;
+
+const inventoryOf = (settings: Settings): InventoryBackupSettings | null => ("inventory" in settings ? settings : null);
+
+/** Its tiles: a cluster's name, the repositories, the last run's backups and what they open with. */
+export function ConfigJobTiles({ settings }: { settings: Settings }) {
+  const { t } = useTranslation(["jobs", "inventoryBackups"]);
+  const cluster = inventoryOf(settings);
   const names = settings.repositories.map((r) => r.name ?? r.id).join(", ");
-  const taken = settings.lastResults.filter((r) => r.ok).length;
+  const total = settings.lastResults.length;
+  const taken = [...settings.lastResults].filter((r) => r.ok).length;
+  const keeps = t("configBackup.stats.keepHint", { count: settings.keep });
   return (
     <>
+      {cluster && (
+        <KpiCard
+          density="compact"
+          icon={Cluster}
+          tone={cluster.inventory.name ? "neutral" : "muted"}
+          label={t("inventoryBackups:form.inventory")}
+          value={
+            <span className="truncate text-base font-semibold" title={cluster.inventory.name ?? undefined}>
+              {cluster.inventory.name ?? cluster.inventory.id ?? t("common:generic.na")}
+            </span>
+          }
+          hint={keeps}
+        />
+      )}
       <KpiCard
         density="compact"
         icon={Database}
@@ -36,42 +58,49 @@ export function ConfigBackupTiles({ settings }: { settings: ConfigBackupSettings
       />
       <KpiCard
         density="compact"
-        icon={taken === settings.lastResults.length ? CheckCircle2 : XCircle}
-        tone={!settings.lastResults.length ? "muted" : taken === settings.lastResults.length ? "success" : "warning"}
-        label={t("configBackup.stats.lastCopies")}
+        icon={taken === total ? CheckCircle2 : XCircle}
+        tone={!total ? "muted" : taken === total ? "success" : "warning"}
+        label={cluster ? t("inventoryBackups:details.lastBackups") : t("configBackup.stats.lastCopies")}
         value={
           <span className="nums text-base font-semibold">
-            {settings.lastResults.length
-              ? t("configBackup.stats.stored", { taken, total: settings.lastResults.length })
-              : t("common:generic.na")}
+            {total ? t("configBackup.stats.stored", { taken, total }) : t("common:generic.na")}
           </span>
         }
-        hint={t("configBackup.stats.keepHint", { count: settings.keep })}
+        hint={cluster ? t("inventoryBackups:details.lastBackupsHint") : keeps}
       />
       <KpiCard
         density="compact"
         icon={KeyRound}
         tone={settings.passwordSet ? "neutral" : "warning"}
-        label={t("configBackup.form.password")}
+        label={cluster ? t("inventoryBackups:form.opensWith") : t("configBackup.form.password")}
         value={
           <span className="text-base font-semibold">
-            {t(settings.passwordSet ? "configBackup.stats.passwordSet" : "configBackup.stats.passwordMissing")}
+            {cluster
+              ? !cluster.passwordSet
+                ? t("inventoryBackups:details.noPassword")
+                : cluster.recoveryKey
+                  ? t("inventoryBackups:facts.opensWithBoth")
+                  : t("inventoryBackups:facts.opensWithPassword")
+              : t(settings.passwordSet ? "configBackup.stats.passwordSet" : "configBackup.stats.passwordMissing")}
           </span>
         }
-        hint={t("configBackup.stats.passwordHint")}
+        hint={cluster ? t("inventoryBackups:details.secretsHint") : t("configBackup.stats.passwordHint")}
       />
     </>
   );
 }
 
 /** How the last run went, repository by repository. */
-export function ConfigBackupResults({ settings }: { settings: ConfigBackupSettings }) {
-  const { t } = useTranslation("jobs");
-  const byRepository = new Map(settings.lastResults.map((r) => [r.repositoryId, r]));
+export function ConfigJobResults({ settings }: { settings: Settings }) {
+  const { t } = useTranslation(["jobs", "inventoryBackups"]);
+  const cluster = inventoryOf(settings);
+  const byRepository = new Map([...settings.lastResults].map((r): [string, Result] => [r.repositoryId, r]));
   return (
-    <Card className="flex h-full flex-col p-5" data-testid="config-backup-results">
+    <Card className="flex h-full flex-col p-5" data-testid={cluster ? "inventory-backup-results" : "config-backup-results"}>
       <h3 className="text-sm font-semibold">{t("configBackup.results.title")}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{t("configBackup.results.description")}</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {cluster ? t("inventoryBackups:details.resultsDescription") : t("configBackup.results.description")}
+      </p>
       <ul className="mt-3 divide-y divide-border border-y border-border">
         {settings.repositories.map((repo) => (
           <li key={repo.id} className="py-3">
@@ -83,7 +112,7 @@ export function ConfigBackupResults({ settings }: { settings: ConfigBackupSettin
   );
 }
 
-function RepositoryResult({ name, result }: { name: string; result?: ConfigBackupResult }) {
+function RepositoryResult({ name, result }: { name: string; result?: Result }) {
   const { t } = useTranslation("jobs");
   // The appliance's message opens with the repository this row is headed by.
   const prefix = `Repository ${name}: `;
@@ -120,23 +149,44 @@ function RepositoryResult({ name, result }: { name: string; result?: ConfigBacku
             {result.removed.length > 0 && ` · ${t("configBackup.removed", { count: result.removed.length })}`}
           </p>
           {result.location && <p className="break-all font-mono text-[11px] text-muted-foreground">{result.location}</p>}
+          <Held result={result} />
           {result.held.length > 0 && (
             <p className="text-xs text-immutable-text">{t("configBackup.held", { count: result.held.length })}</p>
           )}
-          {result.heldUntil && (
-            <p className="flex items-center gap-1 text-xs text-immutable-text">
-              <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-              {t("configBackup.lockedUntil")} <DateTime value={result.heldUntil} />
-            </p>
-          )}
+          {"warnings" in result &&
+            result.warnings.map((warning) => (
+              <p key={warning} className="flex items-start gap-1 break-words text-xs text-warning-text">
+                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                {warning}
+              </p>
+            ))}
         </>
       )}
     </div>
   );
 }
 
+/** The Object Lock on the backup: until when, or that there is one where the server does not say it. */
+function Held({ result }: { result: Result }) {
+  const { t } = useTranslation(["jobs", "inventoryBackups"]);
+  const until = "heldUntil" in result ? result.heldUntil : null;
+  if (!until && !("objectLock" in result && result.objectLock)) return null;
+  return (
+    <p className="flex items-center gap-1 text-xs text-immutable-text">
+      <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+      {until ? (
+        <>
+          {t("configBackup.lockedUntil")} <DateTime value={until} />
+        </>
+      ) : (
+        t("inventoryBackups:details.objectLock")
+      )}
+    </p>
+  );
+}
+
 /** Its runs: when, how long, and what the appliance said about each. */
-export function ConfigBackupRuns({ runs }: { runs: JobRun[] }) {
+export function ConfigJobRuns({ runs }: { runs: JobRun[] }) {
   const { t } = useTranslation("jobs");
   if (runs.length === 0) {
     return (

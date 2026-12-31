@@ -28,6 +28,7 @@ import { SESSION_META } from "@/lib/status";
 import { runRefusedReason } from "@/features/jobs/lib";
 import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
+import { useMayDo } from "@/lib/job-rights";
 import { useCan, useCanAny } from "@/store/permissions";
 import { useSettingsStore } from "@/store/settings";
 import { vmPath } from "@/lib/vm-ref";
@@ -47,7 +48,7 @@ export function CommandPalette() {
   const vms = useWorldStore((s) => s.vms);
   const runJob = useWorldStore((s) => s.runJob);
   const canCreateJob = useCan("job.create");
-  const canStartJob = useCan("job.start");
+  const mayDo = useMayDo();
   const canSeeJobs = useCanAny("job.view", "backup.view");
   const canSeeActivity = useCan("session.view");
   const canRestore = useCan("restore.view");
@@ -194,7 +195,7 @@ export function CommandPalette() {
 
             <Command.Group heading={t("cmdPalette.group.runJob")}>
               {jobs
-                .filter((j) => canStartJob && j.state !== "disabled")
+                .filter((j) => mayDo("run", j) && j.state !== "disabled")
                 .map((j) => (
                   <Item
                     key={j.id}

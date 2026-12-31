@@ -269,7 +269,8 @@
     "deleteAllRunning_one": "El trabajo seleccionado tiene una ejecución en curso: detenla o espera a que termine",
     "deleteAllRunning_other": "Todos los trabajos seleccionados tienen ejecuciones en curso: detenlas o espera a que terminen",
     "deleteSomeRunning_one": "{{count}} de los {{total}} trabajos seleccionados tiene una ejecución en curso: deselecciónalo o espera a que termine",
-    "deleteSomeRunning_other": "{{count}} de los {{total}} trabajos seleccionados tienen ejecuciones en curso: deselecciónalos o espera a que terminen"
+    "deleteSomeRunning_other": "{{count}} de los {{total}} trabajos seleccionados tienen ejecuciones en curso: deselecciónalos o espera a que terminen",
+    "leftOut": "No para {{names}}: su rol no lo permite."
   },
   "empty": {
     "noJobs": {
@@ -1230,7 +1231,8 @@
       "noScheduleHint": "El trabajo solo se ejecuta cuando usted lo inicia.",
       "enabled": "Trabajo habilitado",
       "enabledHint": "Se ejecuta según su programación y cuando usted lo inicia.",
-      "disabledHint": "No se ejecuta hasta que lo habilite."
+      "disabledHint": "No se ejecuta hasta que lo habilite.",
+      "scheduleKept": "El trabajo se creó con una programación diaria"
     },
     "passwordWarning": "La copia contiene las credenciales y las claves de cifrado del catálogo, protegidas solo por esta contraseña. La contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Guárdela fuera de este dispositivo.",
     "confirmLabel": "Repita la contraseña",

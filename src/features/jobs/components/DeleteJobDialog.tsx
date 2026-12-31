@@ -58,6 +58,8 @@ interface DeleteJobDialogProps {
   inventoryBackup?: boolean;
   /** Bulk: how many of the jobs are replication jobs, whose replicas stay. */
   replicationCount?: number;
+  /** What else to know, such as the selected jobs that are left out. */
+  note?: string | null;
   onConfirm: (opts: { deleteReplica: boolean }) => void;
 }
 
@@ -73,6 +75,7 @@ export function DeleteJobDialog({
   configBackup = false,
   inventoryBackup = false,
   replicationCount = 0,
+  note = null,
   onConfirm,
 }: DeleteJobDialogProps) {
   const { t } = useTranslation("jobs");
@@ -131,6 +134,7 @@ export function DeleteJobDialog({
             </span>
           </label>
         )}
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
         {blocked && (
           <p role="status" className="flex items-start gap-2 border border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-warning-text">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

@@ -269,7 +269,8 @@
     "deleteAllRunning_one": "La tâche sélectionnée a une exécution en cours — arrêtez-la ou attendez qu’elle se termine",
     "deleteAllRunning_other": "Toutes les tâches sélectionnées ont des exécutions en cours — arrêtez-les ou attendez qu’elles se terminent",
     "deleteSomeRunning_one": "{{count}} des {{total}} tâches sélectionnées a une exécution en cours — désélectionnez-la ou attendez qu’elle se termine",
-    "deleteSomeRunning_other": "{{count}} des {{total}} tâches sélectionnées ont des exécutions en cours — désélectionnez-les ou attendez qu’elles se terminent"
+    "deleteSomeRunning_other": "{{count}} des {{total}} tâches sélectionnées ont des exécutions en cours — désélectionnez-les ou attendez qu’elles se terminent",
+    "leftOut": "Pas pour {{names}} : votre rôle ne le permet pas."
   },
   "empty": {
     "noJobs": {
@@ -1230,7 +1231,8 @@
       "noScheduleHint": "La tâche ne s’exécute que lorsque vous la lancez.",
       "enabled": "Tâche activée",
       "enabledHint": "Elle s’exécute selon sa planification et quand vous la lancez.",
-      "disabledHint": "Elle ne s’exécute pas tant que vous ne l’activez pas."
+      "disabledHint": "Elle ne s’exécute pas tant que vous ne l’activez pas.",
+      "scheduleKept": "La tâche a été créée avec une planification quotidienne"
     },
     "passwordWarning": "La sauvegarde contient les identifiants et les clés de chiffrement du catalogue, protégés uniquement par ce mot de passe. Il est impossible de le récupérer et, sans lui, la sauvegarde ne peut pas être restaurée. Conservez-le ailleurs que sur ce serveur de sauvegarde.",
     "confirmLabel": "Répéter le mot de passe",

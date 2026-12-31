@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -18,6 +18,7 @@ import {
   Search,
   Trash2,
   X,
+  type LucideIcon,
 } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { ListSkeleton } from "@/components/ListSkeleton";
@@ -48,8 +49,8 @@ import { JOB_DISABLED_META, JOB_NEVER_RUN_META, SESSION_META, lastRunMeta } from
 import { JobDisabledMark } from "./components/JobDisabledMark";
 import { ClockAheadMark } from "./components/ClockAheadMark";
 import { LastRunCounts } from "./components/RunOutcome";
-import { apiErrorMessage } from "@/services/api.http";
-import { useCan } from "@/store/permissions";
+import { useMayDo } from "@/lib/job-rights";
+import { useCan, useCanAny } from "@/store/permissions";
 import { hasRead } from "@/store/selectors";
 import { hasInventoryBackups } from "@/lib/inventory-backup";
 import { useWorldStore } from "@/store/world";
@@ -57,8 +58,9 @@ import type { BackupJob, JobType, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
-import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runRefusedReason, runsRefusedReason } from "./lib";
+import { replicaOf } from "./components/DeleteJobDialog";
+import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runsRefusedReason } from "./lib";
+import { useJobActions } from "./useJobActions";
 import { JobActionsMenu } from "./components/JobActionsMenu";
 import { CancelRunDialog } from "@/components/CancelRunButton";
 import { DeleteJobDialog } from "./components/DeleteJobDialog";
@@ -131,20 +133,15 @@ export default function JobsPage() {
   const canViewJobs = useCan("job.view");
   const canViewBackups = useCan("backup.view");
   const canCreate = useCan("job.create");
-  const canStart = useCan("job.start");
-  const canEdit = useCan("job.edit");
+  const mayDo = useMayDo();
+  const canSelect = useCanAny("job.start", "job.edit", "job.delete");
+  const { run: startJob, setEnabled, remove } = useJobActions("list");
   // A config-backup job writes the whole configuration under a password of
   // its editor's, so the appliance also asks for the right to export it.
   const canExport = useCan("system.export");
-  // An inventory-backup job's backups hold a cluster's keys: changing one
+  // The backups of an inventory-backup job hold a cluster's keys: making one
   // takes the right to open them (ABR-813).
   const canOpenInventoryBackups = useCan("inventory_backup.open");
-  const mayEdit = (job: BackupJob) =>
-    canEdit &&
-    (job.type !== "config-backup" || canExport) &&
-    (job.type !== "inventory-backup" || canOpenInventoryBackups);
-  const canDelete = useCan("job.delete");
-  const canStop = useCan("session.stop");
 
   // Two views on one page: the schedules ("Backup jobs") and the stored restore
   // points independent of any job ("Backups", formerly its own /backups page).
@@ -236,68 +233,43 @@ export default function JobsPage() {
     .sort((a, b) => a - b)[0];
 
   /* ------------------------------- actions ------------------------------- */
-  const handleRun = async (job: BackupJob, forceFull = false) => {
-    const run = await runJob(job.id, undefined, forceFull);
-    if (run.sessionId) {
-      toast.success(t("toast.started", { name: job.name }), {
-        description: forceFull ? t("toast.startedFullDesc") : t("toast.startedDesc"),
-        action: { label: t("toast.watch"), onClick: () => navigate(`/jobs/${job.id}`) },
-      });
-    } else {
-      toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
-    }
-  };
-
-  const handleToggle = async (job: BackupJob, enabled: boolean) => {
-    try {
-      await setJobEnabled(job.id, enabled);
-      toast.success(enabled ? t("toast.enabled", { name: job.name }) : t("toast.disabled", { name: job.name }), {
-        description: enabled
-          ? t("toast.enabledDesc", { when: jobScheduleLabel({ ...job, state: "idle" }) })
-          : t("toast.disabledDesc"),
-      });
-    } catch (err) {
-      toast.error(enabled ? t("toast.enableFailed", { name: job.name }) : t("toast.disableFailed", { name: job.name }), {
-        description: apiErrorMessage(err) ?? t("toast.enableDisableFailedDesc"),
-      });
-    }
-  };
-
-  const handleDelete = async (job: BackupJob, deleteReplica = false) => {
-    try {
-      const outcome = await deleteJob(job.id, { deleteReplica });
-      toast.success(t("toast.deleted", { name: job.name }), {
-        description: deletedDescription(job, outcome),
-      });
-    } catch (err) {
-      toast.error(t("toast.deleteFailed", { name: job.name }), {
-        description: apiErrorMessage(err) ?? t("toast.deleteFailedDesc"),
-      });
-    }
-  };
-
   const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
   const selectedJobs = jobs.filter((j) => selectedIds.includes(j.id));
+  /* Each action takes the jobs of the selection that the user's role allows it
+   * for, and says which it leaves out. */
+  const [runnable, switchable, deletable] = (["run", "edit", "delete"] as const).map((action) =>
+    selectedJobs.filter((j) => mayDo(action, j)),
+  );
+  const leftOut = (taken: BackupJob[]): string | null => {
+    const names = selectedJobs.filter((j) => !taken.includes(j)).map((j) => j.name);
+    return names.length ? t("bulk.leftOut", { names: names.join(", ") }) : null;
+  };
+  /** What came of it, and under it the jobs that were left out. */
+  const bulkNote = (said: string | undefined, taken: BackupJob[]) => (
+    <span className="whitespace-pre-line">{[said, leftOut(taken)].filter(Boolean).join("\n")}</span>
+  );
   // Read live, so a run that starts while a confirmation is open still blocks it.
-  const runningSelected = selectedJobs.filter((j) => jobHasActiveRun(j, sessions)).length;
+  const runningSelected = deletable.filter((j) => jobHasActiveRun(j, sessions)).length;
   const liveDeleteTarget = deleteTarget ? (jobs.find((j) => j.id === deleteTarget.id) ?? deleteTarget) : null;
 
   const [bulkStarting, setBulkStarting] = useState(false);
   const bulkRun = async () => {
     const refused: Parameters<typeof runsRefusedReason>[0] = [];
     setBulkStarting(true);
-    for (const job of selectedJobs) {
+    for (const job of runnable) {
       const run = await runJob(job.id);
       if (!run.sessionId) refused.push({ job, run });
     }
     setBulkStarting(false);
-    const [total, started] = [selectedJobs.length, selectedJobs.length - refused.length];
+    const [total, started] = [runnable.length, runnable.length - refused.length];
     if (refused.length === 0) {
-      toast.success(t("toast.bulkStarted", { count: started }), { description: t("toast.bulkStartedAll") });
+      toast.success(t("toast.bulkStarted", { count: started }), {
+        description: bulkNote(t("toast.bulkStartedAll"), runnable),
+      });
     } else {
       const title = started ? t("toast.bulkStartedPartial", { started, total }) : t("toast.bulkNotStarted", { count: total });
       (started ? toast.warning : toast.error)(title, {
-        description: <span className="whitespace-pre-line">{runsRefusedReason(refused)}</span>,
+        description: bulkNote(runsRefusedReason(refused), runnable),
         duration: 12000,
       });
     }
@@ -307,45 +279,47 @@ export default function JobsPage() {
   // job in the selection blocks the action (the bulk bar greys it out and names
   // the reason) rather than being silently skipped, so the toast can never
   // report a count that doesn't match what the user selected.
-  const alreadyDisabled = selectedJobs.filter((j) => j.state === "disabled");
-  const canEditSelection = selectedJobs.every(mayEdit);
+  const alreadyDisabled = switchable.filter((j) => j.state === "disabled");
   const disableBlocked = alreadyDisabled.length > 0;
   const bulkDisable = async () => {
-    if (disableBlocked || selectedJobs.length === 0) return;
-    const results = await Promise.allSettled(selectedJobs.map((job) => setJobEnabled(job.id, false)));
+    if (disableBlocked || switchable.length === 0) return;
+    const results = await Promise.allSettled(switchable.map((job) => setJobEnabled(job.id, false)));
     const disabled = results.filter((r) => r.status === "fulfilled").length;
-    if (disabled === selectedJobs.length) {
-      toast.success(t("toast.bulkDisabled", { count: disabled }));
+    if (disabled === switchable.length) {
+      toast.success(t("toast.bulkDisabled", { count: disabled }), { description: bulkNote(undefined, switchable) });
     } else {
-      toast.warning(t("toast.bulkDisabledPartial", { disabled, total: selectedJobs.length }), {
-        description: t("toast.bulkDisabledPartialDesc"),
+      toast.warning(t("toast.bulkDisabledPartial", { disabled, total: switchable.length }), {
+        description: bulkNote(t("toast.bulkDisabledPartialDesc"), switchable),
       });
     }
     setRowSelection({});
   };
   const bulkDelete = async () => {
     if (runningSelected > 0) return;
-    const results = await Promise.allSettled(selectedJobs.map((job) => deleteJob(job.id)));
+    const results = await Promise.allSettled(deletable.map((job) => deleteJob(job.id)));
     const deleted = results.filter((r) => r.status === "fulfilled").length;
-    if (deleted === selectedJobs.length) {
+    if (deleted === deletable.length) {
       toast.success(t("toast.bulkDeleted", { count: deleted }), {
-        description: t("toast.pointsSafe"),
+        description: bulkNote(t("toast.pointsSafe"), deletable),
       });
     } else {
-      toast.warning(t("toast.bulkDeletedPartial", { deleted, total: selectedJobs.length }), {
-        description: t("toast.bulkDeletedPartialDesc"),
+      toast.warning(t("toast.bulkDeletedPartial", { deleted, total: deletable.length }), {
+        description: bulkNote(t("toast.bulkDeletedPartialDesc"), deletable),
       });
     }
     setRowSelection({});
   };
 
   /* Where a job writes: one repository, or each of a config-backup or inventory-backup job's. */
-  const repositoryNames = (job: BackupJob): string[] => {
-    const settings = job.configBackup ?? job.inventoryBackup;
-    return settings
-      ? settings.repositories.map((r) => repoNames.get(r.id) ?? r.name ?? r.id)
-      : [repoNames.get(job.repositoryId) ?? ""].filter(Boolean);
-  };
+  const repositoryNames = useCallback(
+    (job: BackupJob): string[] => {
+      const settings = job.configBackup ?? job.inventoryBackup;
+      return settings
+        ? settings.repositories.map((r) => repoNames.get(r.id) ?? r.name ?? r.id)
+        : [repoNames.get(job.repositoryId) ?? ""].filter(Boolean);
+    },
+    [repoNames],
+  );
 
   /* ------------------------------- columns ------------------------------- */
   const columns = useMemo<ColumnDef<BackupJob, unknown>[]>(() => {
@@ -574,17 +548,17 @@ export default function JobsPage() {
             <JobActionsMenu
               job={row.original}
               starting={startingJobIds.includes(row.original.id)}
-              onRun={canStart ? () => handleRun(row.original) : undefined}
-              onRunFull={canStart ? () => handleRun(row.original, true) : undefined}
+              onRun={mayDo("run", row.original) ? () => startJob(row.original) : undefined}
+              onRunFull={mayDo("run", row.original) ? () => startJob(row.original, true) : undefined}
               onStopRun={
                 // Offered only against a real in-flight session: `job.state`
                 // alone would put a stop on a job whose run the appliance has
                 // already closed but whose row hasn't caught up.
-                running && canStop ? () => setCancelTarget(running) : undefined
+                running && mayDo("stop", row.original) ? () => setCancelTarget(running) : undefined
               }
-              onEdit={mayEdit(row.original) ? () => navigate(`/jobs/${row.original.id}/edit`) : undefined}
-              onToggleEnabled={mayEdit(row.original) ? (enabled) => handleToggle(row.original, enabled) : undefined}
-              onDelete={canDelete ? () => setDeleteTarget(row.original) : undefined}
+              onEdit={mayDo("edit", row.original) ? () => navigate(`/jobs/${row.original.id}/edit`) : undefined}
+              onToggleEnabled={mayDo("edit", row.original) ? (enabled) => setEnabled(row.original, enabled) : undefined}
+              onDelete={mayDo("delete", row.original) ? () => setDeleteTarget(row.original) : undefined}
               deleteBlocked={jobHasActiveRun(row.original, sessions)}
             />
           </div>
@@ -593,8 +567,7 @@ export default function JobsPage() {
       },
     ];
     return cols;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repoNames, repositoriesReady, runsOf, vmCountByJob, startingJobIds, t, canStart, canStop, canEdit, canExport, canOpenInventoryBackups, canDelete]);
+  }, [repositoryNames, repositoriesReady, runsOf, sessions, vmCountByJob, startingJobIds, t, navigate, mayDo, startJob, setEnabled]);
 
   if (!ready) return <ListSkeleton title={t("page.title")} description={t("page.description")} />;
 
@@ -763,23 +736,38 @@ export default function JobsPage() {
             {t("bulk.selected", { count: selectedIds.length })}
           </span>
           <span className="h-4 w-px bg-border" />
-          {canStart && (
-            <Button variant="ghost" size="sm" onClick={bulkRun} disabled={bulkStarting}>
-              <Play className="h-3.5 w-3.5" />
-              {t("bulk.run")}
-            </Button>
+          {runnable.length > 0 && (
+            <BulkButton icon={Play} label={t("bulk.run")} note={leftOut(runnable)} onClick={bulkRun} disabled={bulkStarting} />
           )}
-          {canEditSelection && (
-            <BulkDisableButton
-              blockedCount={alreadyDisabled.length}
-              selectedCount={selectedIds.length}
+          {switchable.length > 0 && (
+            <BulkButton
+              // Power, not Pause: Play/Pause is the transport pair, and Run sits beside it with Play.
+              icon={Power}
+              label={t("common:actions.disable")}
+              blocked={
+                !disableBlocked
+                  ? null
+                  : alreadyDisabled.length === switchable.length
+                    ? t("bulk.disableAllAlreadyDisabled", { count: switchable.length })
+                    : t("bulk.disableSomeAlreadyDisabled", { count: alreadyDisabled.length, total: switchable.length })
+              }
+              note={leftOut(switchable)}
               onClick={bulkDisable}
             />
           )}
-          {canDelete && (
-            <BulkDeleteButton
-              runningCount={runningSelected}
-              selectedCount={selectedIds.length}
+          {deletable.length > 0 && (
+            <BulkButton
+              icon={Trash2}
+              label={t("common:actions.delete")}
+              className="text-danger hover:text-danger"
+              blocked={
+                runningSelected === 0
+                  ? null
+                  : runningSelected === deletable.length
+                    ? t("bulk.deleteAllRunning", { count: deletable.length })
+                    : t("bulk.deleteSomeRunning", { count: runningSelected, total: deletable.length })
+              }
+              note={leftOut(deletable)}
               onClick={() => setBulkDeleteOpen(true)}
             />
           )}
@@ -800,7 +788,7 @@ export default function JobsPage() {
            a job does not rewrite the history of its runs. */
         rowClassName={(j) => (j.state === "disabled" ? "text-muted-foreground" : undefined)}
         globalFilter={search}
-        enableRowSelection={canStart || canEdit || canDelete}
+        enableRowSelection={canSelect}
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
         initialSorting={[{ id: "status", desc: false }]}
@@ -849,15 +837,16 @@ export default function JobsPage() {
         configBackup={liveDeleteTarget?.type === "config-backup"}
         inventoryBackup={liveDeleteTarget?.type === "inventory-backup"}
         runningCount={liveDeleteTarget && jobHasActiveRun(liveDeleteTarget, sessions) ? 1 : 0}
-        onConfirm={({ deleteReplica }) => deleteTarget && handleDelete(deleteTarget, deleteReplica)}
+        onConfirm={({ deleteReplica }) => deleteTarget && remove(deleteTarget, deleteReplica)}
       />
       <DeleteJobDialog
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        label={selectedJobs.length === 1 ? selectedJobs[0].name : ""}
-        count={selectedIds.length}
+        label={deletable.length === 1 ? deletable[0].name : ""}
+        count={deletable.length}
+        note={leftOut(deletable)}
         runningCount={runningSelected}
-        replicationCount={selectedJobs.filter((j) => j.type === "replication").length}
+        replicationCount={deletable.filter((j) => j.type === "replication").length}
         onConfirm={bulkDelete}
       />
       <CancelRunDialog
@@ -869,85 +858,49 @@ export default function JobsPage() {
   );
 }
 
-/* --------------------------- add job button ------------------------------ */
-/** Gated behind having somewhere to read from (an environment) and write to
- *  (a repository) — otherwise the wizard opens onto a dead end. */
-/* --------------------------- bulk disable -------------------------------- */
-/** Disable is an all-or-nothing action on the selection: one already-disabled
- *  job in it greys the button out, because "Disable" would otherwise report a
- *  count covering jobs it never touched. The tooltip names the reason -- the
- *  whole selection already disabled, or only part of it -- so the way out
- *  (deselect those rows) is obvious. */
-function BulkDisableButton({
-  blockedCount,
-  selectedCount,
+/* -------------------------- the selection's bar -------------------------- */
+/** An action on the selected jobs. `blocked` greys it out and says why: one
+ *  that skipped some of them in silence would report a count nobody asked for.
+ *  `note` names the jobs that the user's role leaves out of it. */
+function BulkButton({
+  icon: Icon,
+  label,
+  className,
+  blocked = null,
+  note,
   onClick,
+  disabled = false,
 }: {
-  blockedCount: number;
-  selectedCount: number;
+  icon: LucideIcon;
+  label: string;
+  className?: string;
+  blocked?: string | null;
+  note: string | null;
   onClick: () => void;
+  disabled?: boolean;
 }) {
-  const { t } = useTranslation("jobs");
-  const blocked = blockedCount > 0;
   const button = (
-    <Button variant="ghost" size="sm" onClick={onClick} disabled={blocked}>
-      {/* Power, not Pause: Play/Pause is the transport pair, and bulkRun
-          sits right beside this with Play. */}
-      <Power className="h-3.5 w-3.5" />
-      {t("common:actions.disable")}
+    <Button variant="ghost" size="sm" className={className} onClick={onClick} disabled={disabled || blocked !== null}>
+      <Icon className="h-3.5 w-3.5" />
+      {label}
     </Button>
   );
-
+  const hint = blocked ?? note;
+  if (!hint) return button;
   // A disabled <button> has pointer-events: none, so the tooltip trigger goes
   // on a wrapping span — the same treatment AddJobButton below uses.
-  if (!blocked) return button;
-  const reason =
-    blockedCount === selectedCount
-      ? t("bulk.disableAllAlreadyDisabled", { count: selectedCount })
-      : t("bulk.disableSomeAlreadyDisabled", { count: blockedCount, total: selectedCount });
   return (
-    <Hint label={reason}>
-      <span tabIndex={0} className="inline-flex cursor-not-allowed">
+    <Hint label={hint}>
+      <span tabIndex={blocked ? 0 : undefined} className={cn("inline-flex", blocked && "cursor-not-allowed")}>
         {button}
       </span>
     </Hint>
   );
 }
 
-/** Delete for the selection, greyed out with the reason while any selected
- *  job has a run in flight — the appliance would refuse those, and a bulk
- *  delete that silently skips some would report a count nobody asked for. */
-function BulkDeleteButton({
-  runningCount,
-  selectedCount,
-  onClick,
-}: {
-  runningCount: number;
-  selectedCount: number;
-  onClick: () => void;
-}) {
-  const { t } = useTranslation("jobs");
-  const blocked = runningCount > 0;
-  const button = (
-    <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={onClick} disabled={blocked}>
-      <Trash2 className="h-3.5 w-3.5" />
-      {t("common:actions.delete")}
-    </Button>
-  );
-  if (!blocked) return button;
-  const reason =
-    runningCount === selectedCount
-      ? t("bulk.deleteAllRunning", { count: selectedCount })
-      : t("bulk.deleteSomeRunning", { count: runningCount, total: selectedCount });
-  return (
-    <Hint label={reason}>
-      <span tabIndex={0} className="inline-flex cursor-not-allowed">
-        {button}
-      </span>
-    </Hint>
-  );
-}
-
+/* --------------------------- add job button ------------------------------ */
+/** Gated behind having somewhere to read from (an environment) and write to
+ *  (a repository) — otherwise the form opens onto a dead end. */
 function AddJobButton({
   blockedReason,
   onClick,
@@ -979,8 +932,6 @@ function AddJobButton({
     </Hint>
   );
 }
-
-/* ------------------------------ stat tile ------------------------------- */
 
 /* --------------------------- tab count badge ---------------------------- */
 function TabCount({ value, active }: { value: number; active: boolean }) {

@@ -279,7 +279,8 @@
     "deleteAllRunning_one": "The selected job has a run in progress — stop it or wait for it to finish first",
     "deleteAllRunning_other": "Every selected job has a run in progress — stop them or wait for them to finish first",
     "deleteSomeRunning_one": "{{count}} of the {{total}} selected jobs has a run in progress — deselect it or wait for it to finish",
-    "deleteSomeRunning_other": "{{count}} of the {{total}} selected jobs have runs in progress — deselect them or wait for them to finish"
+    "deleteSomeRunning_other": "{{count}} of the {{total}} selected jobs have runs in progress — deselect them or wait for them to finish",
+    "leftOut": "Not for {{names}}: your role does not allow it."
   },
   "empty": {
     "noJobs": {
@@ -1550,7 +1551,8 @@
       "noScheduleHint": "The job runs only when you start it.",
       "enabled": "Job enabled",
       "enabledHint": "It runs on its schedule, and when you start it.",
-      "disabledHint": "It does not run until you enable it."
+      "disabledHint": "It does not run until you enable it.",
+      "scheduleKept": "The job was created with a daily schedule"
     },
     "passwordWarning": "The backup holds the credentials and encryption keys in the catalog, protected only by this password. The password cannot be recovered, and without it the backup cannot be restored. Keep it somewhere other than this backup server.",
     "confirmLabel": "Repeat the password",

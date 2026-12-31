@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-/* Small pieces of the job forms, shared by the backup job and the backup copy
- * job fields so the two read and behave alike. */
+/* Small pieces of the job forms, shared by them so that they read and behave alike. */
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Clock, HelpCircle } from "@/lib/icons";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,32 @@ export function HelpHint({ label, term }: { label: string; term: string }) {
         <HelpCircle className="h-3.5 w-3.5" />
       </button>
     </Hint>
+  );
+}
+
+/** A card of a job form: its title, what it asks for, and the fields. */
+export function FormCard({
+  icon: Icon,
+  title,
+  hint,
+  children,
+}: {
+  icon: typeof Clock;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Icon className="h-4 w-4 text-muted-foreground" />
+          {title}
+        </CardTitle>
+        {hint && <CardDescription className="text-xs">{hint}</CardDescription>}
+      </CardHeader>
+      <CardContent className="space-y-4 pt-0">{children}</CardContent>
+    </Card>
   );
 }
 
