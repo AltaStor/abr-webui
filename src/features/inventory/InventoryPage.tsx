@@ -54,10 +54,11 @@ import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
 import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
 import { buildTree, collectVmKeys, findNode, type TreeNode } from "./topology";
-import { byVm, newBackupJobPath, pointsByVm, vmKey, vmPath } from "@/lib/vm-ref";
+import { byVm, newBackupJobPath, vmKey, vmPath } from "@/lib/vm-ref";
 import { restoreLink } from "@/features/restore/link";
 import { useCan } from "@/store/permissions";
 import { countOf } from "@/lib/count";
+import { pointIndex } from "@/lib/point-index";
 
 type PowerFilter = "all" | VM["powerState"];
 type OsFilter = "all" | VM["osFamily"];
@@ -168,8 +169,8 @@ export default function InventoryPage() {
 
   // The total size of a VM's restore points, for the Backup size column.
   const backupSizeOf = useMemo(() => {
-    const pointsOf = pointsByVm(restorePoints);
-    return (vm: VM) => pointsOf(vm).reduce((total, point) => total + point.sizeGB, 0);
+    const { ofVm } = pointIndex(restorePoints);
+    return (vm: VM) => ofVm(vm).reduce((total, point) => total + point.sizeGB, 0);
   }, [restorePoints]);
 
   const filtered = useMemo(() => {

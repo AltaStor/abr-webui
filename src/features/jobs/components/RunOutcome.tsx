@@ -16,7 +16,7 @@ function useRunSummary(run: JobLastRun | null | undefined): string | null {
   const { t } = useTranslation("jobs");
   if (!run) return null;
   if (run.result === "running") {
-    return t("runResult.running", {
+    return t("domain:runResult.running", {
       done: run.vmCount - run.running,
       total: run.vmCount,
       vms: countOf("vm", run.vmCount),
@@ -24,7 +24,7 @@ function useRunSummary(run: JobLastRun | null | undefined): string | null {
   }
   const worst = PROBLEMS.find((result) => run[result] > 0);
   return worst
-    ? t(`runResult.${worst}`, { count: run[worst], total: run.vmCount, vms: countOf("vm", run.vmCount) })
+    ? t(`domain:runResult.${worst}`, { count: run[worst], total: run.vmCount, vms: countOf("vm", run.vmCount) })
     : null;
 }
 
@@ -66,14 +66,14 @@ export function LastRunProblems({ run }: { run?: JobLastRun | null }) {
       )}
       <div className="min-w-0 space-y-1 text-xs text-foreground">
         <p className={cn("font-medium", severe ? "text-danger-text" : "text-warning-text")}>
-          {t("runResult.title", { summary })}
+          {t("domain:runResult.title", { summary })}
         </p>
         <ul className="max-h-40 space-y-1 overflow-y-auto">
           {problems.map((vm) => (
             <li key={vm.vmId ?? vm.vmName} className="break-words">
               <span className="font-medium">{vm.vmName}</span>
               {" — "}
-              {t(`runResult.vmResult.${vm.result}`)}
+              {t(`domain:runResult.vmResult.${vm.result}`)}
               {vm.message ? `: ${vm.message}` : null}
               {vm.sessionIds.length ? (
                 <>
@@ -82,7 +82,7 @@ export function LastRunProblems({ run }: { run?: JobLastRun | null }) {
                     to={`/activity?session=${vm.sessionIds[vm.sessionIds.length - 1]}`}
                     className="text-primary underline-offset-2 hover:underline"
                   >
-                    {t("runResult.openSession")}
+                    {t("domain:runResult.openSession")}
                   </Link>
                 </>
               ) : null}

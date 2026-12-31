@@ -73,18 +73,9 @@
     "backup": "Sauvegarde",
     "configBackup": "Sauvegarde de configuration"
   },
-  "runType": {
-    "full": "Complète",
-    "incremental": "Incrémentielle",
-    "syntheticFull": "Complète synthétique"
-  },
   "state": {
     "on": "Activé",
     "off": "Désactivé"
-  },
-  "status": {
-    "disabled": "Désactivée",
-    "neverRun": "Jamais exécutée"
   },
   "objects": {
     "disks": "Disques",
@@ -330,10 +321,7 @@
     "bulkDeleted_one": "{{count}} tâche supprimée",
     "bulkDeleted_other": "{{count}} tâches supprimées",
     "bulkDeletedPartial": "{{deleted}} tâche(s) sur {{total}} supprimée(s)",
-    "bulkDeletedPartialDesc": "Le serveur de sauvegarde n’a pas confirmé les autres — elles sont inchangées.",
-    "runRefused": "Impossible de démarrer {{name}}",
-    "runRefusedDesc": "Le serveur de sauvegarde n’a pas démarré l’exécution et n’a donné aucune raison. Réessayez dans un instant.",
-    "runRefusedDisabledDesc": "La tâche est désactivée — activez-la pour l’exécuter."
+    "bulkDeletedPartialDesc": "Le serveur de sauvegarde n’a pas confirmé les autres — elles sont inchangées."
   },
   "delete": {
     "titleOne": "Supprimer cette tâche ?",
@@ -804,6 +792,7 @@
     "selectAllCountIn_other": "Sélectionner les {{count}} VM de {{env}}, y compris celles non affichées",
     "selectVm": "Sélectionner {{name}}",
     "showingFirstOfVms": "Affichage des {{count}} premières VM sur {{total}} — effectuez une recherche pour affiner la liste. La case à côté d’un environnement sélectionne toutes ses VM, affichées ou non.",
+    "showingFirstOfMatches": "Affichage des {{count}} premiers résultats sur {{total}} — saisissez davantage du nom pour affiner la liste. La case à côté d’un environnement sélectionne tous ses résultats, affichés ou non.",
     "vmsSelected_one": "VM sélectionnée",
     "vmsSelected_other": "VM sélectionnées",
     "searchServersPlaceholder": "Rechercher des serveurs par nom ou par OS…",
@@ -1201,12 +1190,6 @@
     }
   },
   "configBackup": {
-    "scope": {
-      "none": "Configuration, aucun référentiel",
-      "single": "Configuration vers {{repository}}",
-      "more_one": "Configuration vers {{repository}} et {{count}} autre",
-      "more_other": "Configuration vers {{repository}} et {{count}} autres"
-    },
     "form": {
       "title": "Nouvelle tâche de sauvegarde de configuration",
       "editTitle": "Modifier la tâche de sauvegarde de configuration",

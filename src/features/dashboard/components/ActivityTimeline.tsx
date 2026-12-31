@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useState } from "react";
-import { motion, useReducedMotionConfig } from "framer-motion";
+import { m, useReducedMotionConfig } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTranslation } from "react-i18next";
 import { IconBackup } from "@/lib/icons";
@@ -115,7 +115,7 @@ export function ActivityTimeline({ data }: Props) {
       </CardHeader>
       <CardContent className="flex-1 pt-2">
         <div className="relative mb-1 min-h-8">
-          <motion.div
+          <m.div
             aria-hidden={activeMetric ? true : undefined}
             className="absolute inset-0 flex items-baseline gap-2"
             initial={false}
@@ -131,10 +131,10 @@ export function ActivityTimeline({ data }: Props) {
             <span className="text-xs text-muted-foreground">
               {rate === null ? t("activity.noRuns") : t("activity.successRate")}
             </span>
-          </motion.div>
+          </m.div>
 
           {activeMetric && (
-            <motion.div
+            <m.div
               key={activeMetric.key}
               aria-hidden="true"
               className="absolute inset-0 flex items-baseline gap-2"
@@ -149,7 +149,7 @@ export function ActivityTimeline({ data }: Props) {
                 <span className="text-foreground">{activeMetric.label}</span>
                 {` · ${activeMetric.percent}%`}
               </span>
-            </motion.div>
+            </m.div>
           )}
         </div>
         <div role="img" aria-label={chartLabel}>

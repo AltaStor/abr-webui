@@ -39,6 +39,7 @@
  */
 
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { loadTexts, type PageTexts } from "@/i18n";
 
 /** The prop type `React.lazy` itself is declared with. Route components have
  *  unrelated prop shapes (`CreateJobPage` takes a `kind`, most take nothing),
@@ -69,7 +70,8 @@ const RELOAD_COOLDOWN_MS = 30_000;
  * with its own message, not be papered over by a reload. Browsers disagree on
  * the wording, so all four families are matched — Chrome's "Failed to fetch",
  * Firefox's "error loading", Safari's "Importing a module script failed", and
- * the MIME-type refusal that this appliance's JSON 404 actually produces.
+ * the MIME-type refusal that this appliance's JSON 404 actually produces —
+ * and Vite's own message about the styles of a page.
  */
 export function isModuleLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? "");
@@ -79,7 +81,8 @@ export function isModuleLoadError(error: unknown): boolean {
     /importing a module script failed/i.test(message) ||
     /dynamically imported module/i.test(message) ||
     /disallowed mime type/i.test(message) ||
-    /failed to load module script/i.test(message)
+    /failed to load module script/i.test(message) ||
+    /unable to preload css/i.test(message)
   );
 }
 
@@ -158,30 +161,12 @@ export async function importWithRecovery<T>(factory: () => Promise<T>): Promise<
 /**
  * `React.lazy` for route components, with chunk-load recovery.
  *
- * Drop-in for `lazy(() => import("..."))` — same signature, same Suspense
- * behaviour, minus the upgrade-shaped crash.
+ * `lazy(() => import("..."))` with the same Suspense behaviour, minus the
+ * upgrade-shaped crash. The texts the page and its components use come with it.
  */
 export function lazyRoute<T extends ComponentType<AnyProps>>(
   factory: () => Promise<{ default: T }>,
+  texts: readonly PageTexts[] = [],
 ): LazyExoticComponent<T> {
-  return lazy(() => importWithRecovery(factory));
-}
-
-/**
- * Catch the *other* way a stale chunk surfaces: Vite's `<link rel="modulepreload">`
- * warm-up for a route's dependencies. Those failures are reported through the
- * `vite:preloadError` event rather than the import's own rejection, and the
- * default behaviour is to rethrow — which would take the console down before
- * `importWithRecovery` ever saw it.
- *
- * Calling `preventDefault()` hands the failure back to the import that triggered
- * the preload, where the retry-then-reload path handles it properly.
- *
- * Installed from `main.tsx`, once, before the first render.
- */
-export function installModulePreloadRecovery(): void {
-  if (typeof window === "undefined") return;
-  window.addEventListener("vite:preloadError", (event) => {
-    event.preventDefault();
-  });
+  return lazy(() => importWithRecovery(async () => (await Promise.all([factory(), loadTexts(texts)]))[0]));
 }

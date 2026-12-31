@@ -5,7 +5,7 @@
  * sends. Kept apart from the page so that tests can open a job and save it. */
 import { COPY_RETRY_DEFAULTS } from "@/lib/backup-copy";
 import { displayTimeZone } from "@/lib/time";
-import { findVm, type VmRef } from "@/lib/vm-ref";
+import { vmFinder, type VmRef } from "@/lib/vm-ref";
 import { fullScheduleKey } from "@/services/api.http";
 import type { CreateJobInput, JobPatch } from "@/store/world.types";
 import type {
@@ -129,8 +129,9 @@ export type ScopeVm = VmRef & { name: string };
 /** The VMs of a backup job, each with its environment and name, also the ones
  *  the inventory no longer has. */
 export function jobScope(job: BackupJob, vms: VM[]): ScopeVm[] {
+  const vmOf = vmFinder(vms);
   return job.vmIds.map((id, index) => {
-    const vm = findVm(vms, id, job.environmentId);
+    const vm = vmOf(id, job.environmentId);
     return {
       id,
       environmentId: vm?.environmentId ?? job.environmentId ?? "",

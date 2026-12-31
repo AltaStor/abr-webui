@@ -10,8 +10,9 @@
  */
 import i18n from "@/i18n";
 import { currentZoneName, instantAt, wallTime } from "@/lib/time";
-import { findVm, isPointOf, jobNamesVm, type VmRef } from "@/lib/vm-ref";
+import { findVm, jobNamesVm, type VmRef } from "@/lib/vm-ref";
 import { serverNow } from "@/lib/server-now";
+import { pointIndex } from "@/lib/point-index";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -122,8 +123,8 @@ export function mapCopySource(raw: unknown): RestorePointCopySource | null {
 /** "From nightly, Offsite-S3 · all VMs" — a copy job's scope in a line. */
 export function copyScopeSummary(copy: BackupCopySettings, vmCount: number): string {
   const sources = [...copy.sourceJobs, ...copy.sourceRepositories].map((s) => s.name).join(", ");
-  const vms = vmCount ? i18n.t("jobs:copy.scope.vms", { count: vmCount }) : i18n.t("jobs:copy.scope.allVms");
-  return sources ? i18n.t("jobs:copy.scope.summary", { sources, vms }) : vms;
+  const vms = vmCount ? i18n.t("domain:copyScope.vms", { count: vmCount }) : i18n.t("domain:copyScope.allVms");
+  return sources ? i18n.t("domain:copyScope.summary", { sources, vms }) : vms;
 }
 
 /* ------------------------------------------------------------ copy window -- */
@@ -201,14 +202,19 @@ interface CopyWorld {
   vms: VM[];
 }
 
-/** The restore points a copy job reads (`source_points`): those of its source
- *  jobs, and every job's in its source repositories, never its own. */
+/** Whether a copy job reads this restore point (`source_points`): one of its
+ *  source jobs, or any job's in its source repositories, never its own. */
+function isCopied(point: RestorePoint, sources: CopySources, copyJobId: string | undefined): boolean {
+  if (!point.jobId || point.jobId === copyJobId) return false;
+  return sources.jobIds.includes(point.jobId) || sources.repositoryIds.includes(point.repositoryId);
+}
+
+/** The restore points a copy job reads. */
 export function copySourcePoints(sources: CopySources, points: RestorePoint[], copyJobId?: string): RestorePoint[] {
-  const jobs = new Set(sources.jobIds);
-  const repositories = new Set(sources.repositoryIds);
-  return points.filter(
-    (p) => p.jobId && p.jobId !== copyJobId && (jobs.has(p.jobId) || repositories.has(p.repositoryId)),
-  );
+  const index = pointIndex(points);
+  const inRepositories = [...new Set(sources.repositoryIds)].flatMap((id) => index.ofRepository(id));
+  const ofJobs = [...new Set(sources.jobIds)].flatMap((id) => index.ofJob(id));
+  return [...new Set([...ofJobs, ...inRepositories])].filter((p) => isCopied(p, sources, copyJobId));
 }
 
 /**
@@ -250,7 +256,7 @@ export function jobCoversVm(job: BackupJob, vm: VmRef, world: CopyWorld): boolea
   const sources = copySourcesOf(job.copy);
   return (
     world.jobs.some((j) => sources.jobIds.includes(j.id) && j.id !== job.id && !j.copy && jobNamesVm(j, vm)) ||
-    copySourcePoints(sources, world.restorePoints, job.id).some((p) => isPointOf(p, vm))
+    pointIndex(world.restorePoints).ofVm(vm).some((p) => isCopied(p, sources, job.id))
   );
 }
 
@@ -260,12 +266,11 @@ export function jobCoversVm(job: BackupJob, vm: VmRef, world: CopyWorld): boolea
 export function copySourcesEncrypted(sources: CopySources, vmIds: string[], world: CopyWorld, copyJobId?: string): boolean {
   if (world.jobs.some((j) => sources.jobIds.includes(j.id) && j.options.encryption)) return true;
   const wanted = new Set(vmIds);
-  return world.restorePoints.some(
-    (p) =>
-      sources.repositoryIds.includes(p.repositoryId) &&
-      p.jobId !== copyJobId &&
-      (!wanted.size || wanted.has(p.vmId)) &&
-      p.encrypted === true,
+  const { ofRepository } = pointIndex(world.restorePoints);
+  return sources.repositoryIds.some((id) =>
+    ofRepository(id).some(
+      (p) => p.jobId !== copyJobId && (!wanted.size || wanted.has(p.vmId)) && p.encrypted === true,
+    ),
   );
 }
 

@@ -3,7 +3,8 @@
 
 import type { BackupJob, RestorePoint, RestorePointType, VM } from "@/types";
 import i18n from "@/i18n";
-import { findVm } from "@/lib/vm-ref";
+import { vmFinder } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 
 /** The demo world has no real orchestrator-issued chain id, so it synthesizes
  *  one from the same (job, VM, repository) triple the appliance keys a backup
@@ -223,8 +224,9 @@ export function groupRestorePointsByJob(
   world: { vms: VM[]; jobs: BackupJob[] },
 ): RestorePointJobGroup[] {
   const jobById = new Map(world.jobs.map((j) => [j.id, j]));
+  const vmOf = vmFinder(world.vms);
   const byJob = new Map<string, RestorePoint[]>();
-  for (const p of points) {
+  for (const p of pointIndex(points).all) {
     const arr = byJob.get(p.jobId) ?? [];
     arr.push(p);
     byJob.set(p.jobId, arr);
@@ -239,12 +241,9 @@ export function groupRestorePointsByJob(
         byVm.set(key, arr);
       }
       const vms = [...byVm.entries()]
-        .map(([key, vmPoints]) => {
-          const sorted = [...vmPoints].sort(
-            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-          );
+        .map(([key, sorted]) => {
           const { vmId, environmentId } = sorted[0];
-          const vm = findVm(world.vms, vmId, environmentId);
+          const vm = vmOf(vmId, environmentId);
           return {
             key,
             vmId,

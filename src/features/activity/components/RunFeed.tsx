@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Inbox } from "@/lib/icons";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -76,17 +76,16 @@ export function RunFeed({ sessions, filtered, onReset, onOpen }: RunFeedProps) {
           <div role="list" aria-label={t("feed.listLabel")} className="divide-y divide-border/40">
             <AnimatePresence initial={false}>
               {visible.map((s) => (
-                <motion.div
+                <m.div
                   key={s.id}
                   role="listitem"
-                  layout
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18 }}
                 >
                   <RunRow session={s} onOpen={onOpen} />
-                </motion.div>
+                </m.div>
               ))}
             </AnimatePresence>
           </div>
@@ -95,11 +94,11 @@ export function RunFeed({ sessions, filtered, onReset, onOpen }: RunFeedProps) {
 
       <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
         <span className="nums">
-          {t("feed.showing", { visible: visible.length, total: sessions.length })}
+          {t("common:list.showing", { visible: visible.length, total: sessions.length })}
         </span>
         {hasMore && (
           <Button variant="ghost" size="sm" onClick={() => setLimit((l) => l + PAGE)}>
-            {t("feed.showMore")}
+            {t("common:list.showMore")}
           </Button>
         )}
       </div>

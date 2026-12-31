@@ -8,8 +8,8 @@ export function sessionDurationLabel(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
   return [
-    hours > 0 ? i18n.t("settings:security.session.hours", { count: hours }) : null,
-    minutes > 0 || hours === 0 ? i18n.t("settings:security.session.minutes", { count: minutes }) : null,
+    hours > 0 ? i18n.t("domain:duration.hours", { count: hours }) : null,
+    minutes > 0 || hours === 0 ? i18n.t("domain:duration.minutes", { count: minutes }) : null,
   ]
     .filter(Boolean)
     .join(" ");

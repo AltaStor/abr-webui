@@ -169,6 +169,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   accepted it, and one that is refused at the sign-in, as the limits were changed meanwhile, is forgotten.
 - The keys N and "/" no longer act while a dialog, a list or a menu is open, or while the focus is in one. Choosing an
   entry of a list by its first letter could open the form for a new job.
+- The console stays quick with thousands of VMs and restore points. The restore wizard, the page of a VM and the Backups
+  tab show the first 50 rows of a long list and more on request, and the VM picker of a job keeps to 60 rows while a
+  name is typed. Before, every row was drawn again at each key press and each update.
+- A page opened for the first time after the server was upgraded reloads the console and shows, as it was meant to.
+  Instead of that, the page ended in an error until the console was reloaded by hand.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is
@@ -194,6 +199,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   leads to the dashboard. Replication jobs stay on the Backup page.
 - The setup wizard at `/setup` is gone. No server ever opened it by itself, and it stopped at its Storage step. A new
   server is set up on the pages of the console: Repositories, Inventory and Settings.
+- The console opens faster: the first page loads 1.0 MB instead of 1.3 MB (336 kB instead of 424 kB on the wire). The
+  texts of a page come with the page, and only the animations in use are loaded.
 
 ## [v26.12] - 2026-12-25
 

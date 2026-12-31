@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { toneBg, type Tone } from "@/lib/status";
@@ -30,7 +30,7 @@ export function ProgressBar({ value, tone = "info", className, active, size = "m
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <motion.div
+      <m.div
         className={cn("relative h-full overflow-hidden", toneBg(tone))}
         initial={false}
         animate={{ width: `${Math.min(100, Math.max(0, value))}%` }}
@@ -56,7 +56,7 @@ export function ProgressBar({ value, tone = "info", className, active, size = "m
             />
           </>
         )}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

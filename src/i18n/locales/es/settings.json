@@ -143,10 +143,6 @@
         "title": "Tiempo de inactividad no aplicado",
         "description": "Se guardó localmente, pero no se pudo contactar con el equipo — se aplicará en el próximo inicio de sesión."
       },
-      "hours_one": "{{count}} hora",
-      "hours_other": "{{count}} horas",
-      "minutes_one": "{{count}} minuto",
-      "minutes_other": "{{count}} minutos",
       "limit": "Haya actividad o no, esta sesión termina a las {{time}}: el límite del servidor de copias desde el inicio de sesión.",
       "noLimit": "El servidor de copias no fija un límite desde el inicio de sesión: una sesión activa sigue abierta."
     },

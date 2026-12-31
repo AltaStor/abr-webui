@@ -25,11 +25,11 @@ export function hasInventoryBackups(environment: Pick<Environment, "hypervisor">
 export function inventoryBackupScopeSummary(settings: InventoryBackupSettings): string {
   const inventory = settings.inventory.name ?? settings.inventory.id ?? "—";
   const [first, ...rest] = settings.repositories;
-  if (!first) return i18n.t("inventoryBackups:scope.none", { inventory });
+  if (!first) return i18n.t("domain:inventoryBackup.scope.none", { inventory });
   const repository = first.name ?? first.id;
   return rest.length
-    ? i18n.t("inventoryBackups:scope.more", { inventory, repository, count: rest.length })
-    : i18n.t("inventoryBackups:scope.single", { inventory, repository });
+    ? i18n.t("domain:inventoryBackup.scope.more", { inventory, repository, count: rest.length })
+    : i18n.t("domain:inventoryBackup.scope.single", { inventory, repository });
 }
 
 /** A folder of a backup's members: what the files tree shows. */

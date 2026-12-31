@@ -133,5 +133,9 @@
   },
   "runs": {
     "noByteCounters": "La source n'a encore signalé aucun octet : le pourcentage et le message ci-dessus indiquent sa progression."
+  },
+  "list": {
+    "showing": "Affichage de {{visible}} sur {{total}}",
+    "showMore": "Afficher plus"
   }
 }

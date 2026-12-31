@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { MotionConfig } from "framer-motion";
+import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { AlertTriangle } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -75,13 +75,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Respect prefers-reduced-motion across every Framer Motion animation. */}
-      <MotionConfig reducedMotion="user">
-        <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-          <ApiVersionBanner />
-          <ServerUnreachableGate>{children}</ServerUnreachableGate>
-          <Toaster />
-        </TooltipProvider>
-      </MotionConfig>
+      {/* `m` components with the small set of features: no `layout` animations. */}
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+            <ApiVersionBanner />
+            <ServerUnreachableGate>{children}</ServerUnreachableGate>
+            <Toaster />
+          </TooltipProvider>
+        </MotionConfig>
+      </LazyMotion>
     </QueryClientProvider>
   );
 }

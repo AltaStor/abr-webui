@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import i18n from "@/i18n";
+import i18n, { loadTexts } from "@/i18n";
 import { runsRefusedReason } from "./lib";
 
 const refused = (name: string, message: string | null, state: "idle" | "disabled" = "idle") => ({
@@ -15,6 +15,7 @@ const refused = (name: string, message: string | null, state: "idle" | "disabled
 
 test("each reason is given once, after its jobs", async () => {
   await i18n.changeLanguage("en");
+  await loadTexts(["jobs"]);
   assert.equal(
     runsRefusedReason([
       refused("Nightly", "The repository is full"),

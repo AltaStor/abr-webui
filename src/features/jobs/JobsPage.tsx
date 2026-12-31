@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ColumnDef, RowSelectionState } from "@tanstack/react-table";
 import {
   Activity,
@@ -727,7 +727,7 @@ export default function JobsPage() {
 
       {/* Bulk action bar */}
       {selectedIds.length > 0 && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-wrap items-center gap-2 border border-primary/30 bg-primary/[0.06] px-3 py-2"
@@ -774,7 +774,7 @@ export default function JobsPage() {
           <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label={t("bulk.clearSelection")} onClick={() => setRowSelection({})}>
             <X className="h-4 w-4" />
           </Button>
-        </motion.div>
+        </m.div>
       )}
 
       <DataTable

@@ -285,7 +285,7 @@ function CopySettingsCard({ job, copy }: { job: BackupJob; copy: BackupCopySetti
           <Row
             icon={Server}
             label={t("objects.vms")}
-            value={job.vmIds.length ? t("copy.scope.vms", { count: job.vmIds.length }) : t("copy.scope.allVms")}
+            value={job.vmIds.length ? t("domain:copyScope.vms", { count: job.vmIds.length }) : t("domain:copyScope.allVms")}
           />
           <Row icon={RotateCw} label={t("copy.retry.title")} value={retries} />
         </div>

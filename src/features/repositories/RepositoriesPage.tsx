@@ -24,6 +24,7 @@ import { DeleteRepositoryDialog } from "./components/DeleteRepositoryDialog";
 import { StoreConfigBackupDialog } from "@/features/config-backup/CatalogExportForm";
 import { CatalogImportDialog } from "@/features/config-backup/CatalogImportDialog";
 import { jobRepositoryIds } from "@/lib/config-backup";
+import { pointIndex } from "@/lib/point-index";
 import { RebuildRepositoryDialog } from "./components/RebuildRepositoryDialog";
 import { TakeDiskDialog } from "./components/TakeDiskDialog";
 import type { RepositoryActions } from "./components/RepositoryActionsMenu";
@@ -57,13 +58,7 @@ export default function RepositoriesPage() {
   const threatLocks = useThreatLockedRepos();
 
   // Per-repository live counts.
-  const rpByRepo = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const rp of restorePoints) {
-      map.set(rp.repositoryId, (map.get(rp.repositoryId) ?? 0) + 1);
-    }
-    return map;
-  }, [restorePoints]);
+  const pointsIn = (repositoryId: string) => pointIndex(restorePoints).ofRepository(repositoryId).length;
 
   const jobsByRepo = useMemo(() => {
     const map = new Map<string, typeof jobs>();
@@ -210,7 +205,7 @@ export default function RepositoriesPage() {
             <RepositoryCard
               key={repo.id}
               repo={repo}
-              restorePointCount={rpByRepo.get(repo.id) ?? 0}
+              restorePointCount={pointsIn(repo.id)}
               jobCount={(jobsByRepo.get(repo.id) ?? []).length}
               onOpen={() => setSelectedId(repo.id)}
               actions={actionsFor(repo)}
@@ -226,7 +221,7 @@ export default function RepositoriesPage() {
       <RepositoryDetailDialog
         repo={selected}
         jobs={selected ? (jobsByRepo.get(selected.id) ?? []) : []}
-        restorePointCount={selected ? (rpByRepo.get(selected.id) ?? 0) : 0}
+        restorePointCount={selected ? pointsIn(selected.id) : 0}
         onClose={() => setSelectedId(null)}
         actions={selected ? actionsFor(selected) : NO_ACTIONS}
         scanning={selected ? mgmt.isScanning(selected) : false}
@@ -241,7 +236,7 @@ export default function RepositoriesPage() {
       {/* Management dialogs (shared across card + detail) */}
       <EditRepositoryDialog
         repo={dialogRepo}
-        restorePointCount={dialogRepo ? (rpByRepo.get(dialogRepo.id) ?? 0) : 0}
+        restorePointCount={dialogRepo ? pointsIn(dialogRepo.id) : 0}
         open={mgmt.dialog?.kind === "edit"}
         onOpenChange={(open) => !open && mgmt.closeDialog()}
       />

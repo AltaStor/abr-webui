@@ -124,5 +124,100 @@
       "system": "System library"
     },
     "override": "Override"
+  },
+  "runType": {
+    "full": "Full",
+    "incremental": "Incremental",
+    "syntheticFull": "Synthetic full",
+    "nothingCopied": "Nothing copied"
+  },
+  "runResult": {
+    "failed": "{{count}} of {{vms}} failed",
+    "stopped": "{{count}} of {{vms}} stopped",
+    "warning": "{{count}} of {{vms}} with warnings",
+    "running": "{{done}} of {{vms}} done",
+    "title": "Last run: {{summary}}",
+    "vmResult": {
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "warning": "Completed with warnings"
+    },
+    "openSession": "Open session"
+  },
+  "runRefused": {
+    "title": "Couldn’t start {{name}}",
+    "noReason": "The backup server didn’t start the run and gave no reason. Try again in a moment.",
+    "disabled": "The job is disabled — enable it to run it.",
+    "nothingToCopy": "A backup copy job starts a copy for each VM its sources hold restore points of. If they hold none yet, there is nothing to copy; otherwise the backup server may not have been reachable."
+  },
+  "jobStatus": {
+    "disabled": "Disabled",
+    "neverRun": "Never run"
+  },
+  "copyScope": {
+    "vms_one": "{{count}} VM",
+    "vms_other": "{{count}} VMs",
+    "allVms": "every VM of the sources",
+    "summary": "From {{sources}} · {{vms}}"
+  },
+  "replication": {
+    "scope": "{{vm}} → {{target}}",
+    "mode": {
+      "create": "Replica created",
+      "incremental": "Updated",
+      "rebuild": "Disks rebuilt",
+      "up_to_date": "Already up to date"
+    }
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Configuration, no repository",
+      "single": "Configuration to {{repository}}",
+      "more_one": "Configuration to {{repository}} and {{count}} more",
+      "more_other": "Configuration to {{repository}} and {{count}} more"
+    },
+    "serverById": "Server {{id}}",
+    "byHand": "By hand",
+    "byJob": "By a job"
+  },
+  "inventoryBackup": {
+    "scope": {
+      "none": "{{inventory}}, no repository",
+      "single": "{{inventory}} to {{repository}}",
+      "more_one": "{{inventory}} to {{repository}} and {{count}} more",
+      "more_other": "{{inventory}} to {{repository}} and {{count}} more"
+    }
+  },
+  "duration": {
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "syntheticFull": {
+    "refusal": {
+      "no-job": "No backup job has produced restore points for this VM yet, so there is no chain to merge.",
+      "job-deleted": "The job that wrote this chain was deleted. A synthetic full runs as a run of its job, so this chain can't be merged. Its restore points can still be restored, until you delete them.",
+      "no-chain": "This job hasn't produced any restore points for this VM yet, so there is no chain to merge.",
+      "chain-not-anchored": "This chain's oldest restore point is an incremental, with no full backup beneath it. A synthetic full needs a full backup to merge onto.",
+      "no-incrementals": "The chain holds only a full backup with no incrementals, so a synthetic full would copy it unchanged.",
+      "source-repository-unsupported": "{{repository}} can't merge a backup chain. Synthetic fulls need a local, SMB or S3 repository.",
+      "source-repository-offline": "{{repository}} is unreachable, so the chain stored in it can't be read.",
+      "target-repository-unsupported": "{{repository}} can't hold a merged backup. Pick a local, SMB or S3 repository.",
+      "target-repository-offline": "{{repository}} is unreachable, so the merged full can't be written to it.",
+      "job-running": "{{job}} is running. Wait for it to finish — a merge started now would read a chain that is still being written to."
+    },
+    "failure": {
+      "generic": "The merge failed. The run's log has the backup server's account of it.",
+      "mismatchedDisks": "The restore points in this chain describe different disks — a disk was added to or removed from the VM partway through it. Run a full backup to start a new chain, then merge that.",
+      "missingArtifacts": "Some restore points in this chain no longer have their stored backup files, so the chain can't be merged. Verify the repository, then run a full backup to start a fresh chain.",
+      "outOfSpace": "The target repository ran out of space. A synthetic full needs room for a whole new full backup before the old points age out.",
+      "permissionDenied": "The backup server couldn't write to the target repository. Check the repository's credentials and the permissions on its storage.",
+      "repositoryGone": "A repository this merge needed is no longer registered on the backup server.",
+      "destinationCollision": "The merged full would be written exactly where the chain it reads from is stored. Pick a different target repository.",
+      "repositoryUnsupported": "The repository can't merge a backup chain. Synthetic fulls need a local, SMB or S3 repository.",
+      "invalidChain": "The chain isn't in a state that can be merged: it has to start with a full backup and hold only incrementals after it.",
+      "noIncrementals": "The chain holds only a full backup with no incrementals, so a synthetic full would copy it unchanged."
+    }
   }
 }

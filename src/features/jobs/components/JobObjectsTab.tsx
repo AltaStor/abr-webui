@@ -17,7 +17,8 @@ import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
 import { copyJobVmIds, jobCoversVm } from "@/lib/backup-copy";
-import { pointsByVm, vmKey, vmPath } from "@/lib/vm-ref";
+import { vmKey, vmPath } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 import type { BackupJob, ProtectionStatus, VM } from "@/types";
 import type { VmDetailOrigin } from "@/features/inventory/VmDetailPage";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
@@ -75,15 +76,15 @@ export function JobObjectsTab({ job }: Props) {
 
   // Total size of each VM's restore points, for the Backup size column.
   const backupSizeByVm = useMemo(() => {
-    const pointsOf = pointsByVm(restorePoints);
-    return new Map(scopeVms.map((vm) => [vmKey(vm), pointsOf(vm).reduce((sum, rp) => sum + rp.sizeGB, 0)]));
+    const { ofVm } = pointIndex(restorePoints);
+    return new Map(scopeVms.map((vm) => [vmKey(vm), ofVm(vm).reduce((sum, rp) => sum + rp.sizeGB, 0)]));
   }, [restorePoints, scopeVms]);
 
   // Each VM's points of this job that their repository's Object Lock still
   // protects, and when the last of those locks ends (ABR-740).
   const lockByVm = useMemo(() => {
-    const pointsOf = pointsByVm(restorePoints.filter((rp) => rp.jobId === job.id));
-    return new Map(scopeVms.map((vm) => [vmKey(vm), lockSummary(pointsOf(vm))]));
+    const { ofVm } = pointIndex(restorePoints);
+    return new Map(scopeVms.map((vm) => [vmKey(vm), lockSummary(ofVm(vm).filter((rp) => rp.jobId === job.id))]));
   }, [restorePoints, job.id, scopeVms]);
 
   const columns = useMemo<ColumnDef<VM, unknown>[]>(

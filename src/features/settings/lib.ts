@@ -65,23 +65,6 @@ export const ACCENT_SWATCHES: AccentSwatch[] = [
   { key: "blue", get label() { return i18n.t("settings:appearance.swatch.blue"); }, hsl: "211 60% 48%" },
 ];
 
-/* --------------------------------- people --------------------------------- */
-
-/**
- * The short, familiar form of a name, for greeting the signed-in person.
- *
- * The first whitespace-delimited part, which is a heuristic and not a rule: a
- * mononym has no part to drop, and plenty of names put the family name first.
- * Both cases degrade to something the person still recognises as themselves,
- * which is the bar here — this is a greeting, not an identity claim. Anywhere
- * the exact account matters (the account menu, audit records) shows the full
- * stored name instead.
- */
-export function displayFirstName(name: string): string {
-  const [first] = name.trim().split(/\s+/).filter(Boolean);
-  return first ?? "";
-}
-
 /* ------------------------------- draft hook ------------------------------- */
 
 /**

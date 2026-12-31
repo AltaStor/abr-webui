@@ -3,7 +3,7 @@
 
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown } from "@/lib/icons";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -131,7 +131,7 @@ export function RunHistoryTable({ runs }: { runs: JobRun[] }) {
                       <Badge variant={s.backupType === "full" && !s.typeUnknown ? "info" : "outline"}>
                         {/* A replication run says what it did to the replica,
                             and nothing before it has said so. */}
-                        {runTypeLabel(s) ?? (s.type === "replication" ? "—" : t("runType.full"))}
+                        {runTypeLabel(s) ?? (s.type === "replication" ? "—" : t("domain:runType.full"))}
                       </Badge>
                     </td>
                     <td className="nums hidden py-2.5 pr-3 text-muted-foreground md:table-cell">
@@ -145,7 +145,7 @@ export function RunHistoryTable({ runs }: { runs: JobRun[] }) {
                     {isOpen && (
                       <tr>
                         <td colSpan={8} className="p-0">
-                          <motion.div
+                          <m.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
@@ -206,7 +206,7 @@ export function RunHistoryTable({ runs }: { runs: JobRun[] }) {
                                 </table>
                               </div>
                             </div>
-                          </motion.div>
+                          </m.div>
                         </td>
                       </tr>
                     )}

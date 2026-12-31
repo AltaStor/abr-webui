@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useCallback, useState } from "react";
-import { motion, useReducedMotionConfig } from "framer-motion";
+import { m, useReducedMotionConfig } from "framer-motion";
 import {
   Cell,
   Pie,
@@ -49,7 +49,7 @@ const STATUS_ORDER: KnownStatus[] = [
 
 /** The original protection donut with linked pointer and keyboard inspection. */
 export function ProtectionDonut({ summary, onSegment }: Props) {
-  const { t } = useTranslation(["dashboard", "inventory"]);
+  const { t } = useTranslation("dashboard");
   const reduceMotion = useReducedMotionConfig() === true;
   const [hoveredStatus, setHoveredStatus] = useState<ProtectionStatus | null>(null);
   const [focusedStatus, setFocusedStatus] = useState<ProtectionStatus | null>(null);
@@ -73,7 +73,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
     : null;
   const nonZeroCount = data.filter((datum) => datum.value > 0).length;
   const chartLabel = total === 0
-    ? `${t("dashboard:donut.title")}: ${t("inventory:empty.vmsTitle")}.`
+    ? `${t("dashboard:donut.title")}: ${t("dashboard:donut.noVms")}.`
     : t("dashboard:donut.ariaLabel", {
         coverage: Math.round(coverage),
         total,
@@ -89,7 +89,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
       const quiet = activeStatus !== null && !active;
 
       return (
-        <motion.g
+        <m.g
           initial={false}
           animate={{
             opacity: quiet ? 0.28 : 1,
@@ -106,7 +106,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
           }}
         >
           <Sector {...props} />
-        </motion.g>
+        </m.g>
       );
     },
     [activeStatus, onSegment, reduceMotion],
@@ -184,7 +184,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex items-center justify-center text-center"
           >
-            <motion.div
+            <m.div
               className="absolute flex flex-col items-center"
               animate={{
                 opacity: activeMetric ? 0 : 1,
@@ -218,10 +218,10 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
                   total,
                 })}
               </span>
-            </motion.div>
+            </m.div>
 
             {activeMetric && (
-              <motion.div
+              <m.div
                 key={activeMetric.key}
                 className="absolute flex flex-col items-center"
                 initial={
@@ -249,7 +249,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
                 <span className="nums mt-0.5 text-[11px] text-muted-foreground">
                   {Math.round(activeMetric.percent)}%
                 </span>
-              </motion.div>
+              </m.div>
             )}
           </div>
         </div>
@@ -257,7 +257,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
         <div
           className="mt-3 space-y-0.5"
           role="group"
-          aria-label={`${t("inventory:page.title")} · ${t("dashboard:donut.title")}`}
+          aria-label={`${t("nav:inventory")} · ${t("dashboard:donut.title")}`}
         >
           {data.map((datum) => {
             const active = activeStatus === datum.key;
@@ -272,7 +272,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
                 onFocus={() => setFocusedStatus(datum.key)}
                 onBlur={() => setFocusedStatus(null)}
                 onClick={() => onSegment?.(datum.key)}
-                aria-label={`${datum.name} ${datum.value}, ${Math.round(datum.percent)}%${onSegment ? `. ${t("inventory:page.title")}` : ""}`}
+                aria-label={`${datum.name} ${datum.value}, ${Math.round(datum.percent)}%${onSegment ? `. ${t("nav:inventory")}` : ""}`}
                 className={cn(
                   "flex min-h-11 w-full items-center justify-between px-2 py-1.5 text-sm transition-colors duration-250 sm:min-h-0",
                   active

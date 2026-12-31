@@ -120,14 +120,14 @@ export function hasOutcome(status: SessionStatus): boolean {
  * "Enable". The wire protocol has always called this enable/disable.
  */
 export const JOB_DISABLED_META: StatusMeta = {
-  get label() { return i18n.t("jobs:status.disabled"); },
+  get label() { return i18n.t("domain:jobStatus.disabled"); },
   tone: "muted",
   icon: Power,
 };
 
 /** A job that has never run — `SESSION_META.queued` would claim a first run is pending. */
 export const JOB_NEVER_RUN_META: StatusMeta = {
-  get label() { return i18n.t("jobs:status.neverRun"); },
+  get label() { return i18n.t("domain:jobStatus.neverRun"); },
   tone: "muted",
   icon: Clock,
 };

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
@@ -40,6 +41,7 @@ import { PointStateBadge, pointStateTip } from "@/components/PointStateBadge";
 import { PointEncryptionBadge, VmEncryptionBadge } from "./EncryptionBadge";
 import { utcTitle } from "@/lib/time";
 import { DateTime } from "@/components/DateTime";
+import { ShowMore, useFirstRows } from "@/components/ShowMore";
 
 /** "full" reads all the stored data; "quick" reads none (ABR-1048). */
 export type VerifyKind = "full" | "quick";
@@ -109,7 +111,8 @@ export function BackupJobVmRow({
   const corrupt = vm.points.filter((p) => p.corruption).length;
   const withheld = vm.points.filter((p) => p.withheld).length;
   const restoreDisabled = allUnreachable;
-  const orderedPoints = sortDir === "asc" ? [...vm.points].reverse() : vm.points;
+  const orderedPoints = useMemo(() => (sortDir === "asc" ? [...vm.points].reverse() : vm.points), [sortDir, vm.points]);
+  const pointList = useFirstRows(orderedPoints, sortDir);
   /* The points don't all share one encryption state (some encrypted, or some
    * the appliance never reported), so each point row says which it is. */
   const mixedEncryption =
@@ -294,17 +297,20 @@ export function BackupJobVmRow({
         </div>
       </div>
       {isOpen && (
-        <ul className="ml-11 divide-y divide-border/60 border-t border-border pr-3">
-          {orderedPoints.map((point) => (
-            <BackupPointRow
-              key={point.id}
-              point={point}
-              mixedEncryption={mixedEncryption}
-              unavailable={offlineRepoIds.has(point.repositoryId)}
-              onRestore={() => onRestorePoint(point)}
-            />
-          ))}
-        </ul>
+        <div className="ml-11 border-t border-border pr-3">
+          <ul className="divide-y divide-border/60">
+            {pointList.rows.map((point) => (
+              <BackupPointRow
+                key={point.id}
+                point={point}
+                mixedEncryption={mixedEncryption}
+                unavailable={offlineRepoIds.has(point.repositoryId)}
+                onRestore={() => onRestorePoint(point)}
+              />
+            ))}
+          </ul>
+          <ShowMore list={pointList} />
+        </div>
       )}
     </li>
   );

@@ -133,5 +133,9 @@
   },
   "runs": {
     "noByteCounters": "El origen aún no ha informado de ningún byte: el porcentaje y el mensaje de arriba son su progreso."
+  },
+  "list": {
+    "showing": "Mostrando {{visible}} de {{total}}",
+    "showMore": "Mostrar más"
   }
 }

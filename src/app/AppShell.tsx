@@ -4,7 +4,7 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { DesktopSidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
@@ -142,14 +142,14 @@ export function AppShell() {
                   zone, and not every time on a page reads the zone through a hook,
                   so the page is drawn again once, when the zone becomes known
                   (ABR-579, ABR-615). */}
-              <motion.div
+              <m.div
                 key={`${location.pathname}::${i18n.language}::${serverZone ?? ""}`}
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
               >
                 <PermittedOutlet />
-              </motion.div>
+              </m.div>
             </Suspense>
           </div>
         </main>

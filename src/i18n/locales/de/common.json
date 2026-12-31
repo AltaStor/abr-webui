@@ -133,5 +133,9 @@
   },
   "runs": {
     "noByteCounters": "Die Quelle hat noch keine Bytes gemeldet: Der Prozentwert und die Meldung oben sind ihr Fortschritt."
+  },
+  "list": {
+    "showing": "{{visible}} von {{total}} werden angezeigt",
+    "showMore": "Mehr anzeigen"
   }
 }

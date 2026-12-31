@@ -143,10 +143,6 @@
         "title": "Inaktivitäts-Zeitlimit nicht übernommen",
         "description": "Lokal gespeichert, aber das Gerät war nicht erreichbar — wird bei der nächsten Anmeldung angewendet."
       },
-      "hours_one": "{{count}} Stunde",
-      "hours_other": "{{count}} Stunden",
-      "minutes_one": "{{count}} Minute",
-      "minutes_other": "{{count}} Minuten",
       "limit": "Unabhängig von der Aktivität endet diese Sitzung um {{time}}: das Limit des Backup-Servers ab der Anmeldung.",
       "noLimit": "Der Backup-Server setzt kein Limit ab der Anmeldung: Eine aktive Sitzung bleibt angemeldet."
     },

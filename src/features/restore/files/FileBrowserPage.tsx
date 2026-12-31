@@ -22,6 +22,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { serverNow } from "@/lib/server-now";
+import { pointIndex } from "@/lib/point-index";
 import { useWorldStore } from "@/store/world";
 import { restoreLink } from "../link";
 import type { FileSession, FileSessionStage } from "@/types/flr";
@@ -73,7 +74,7 @@ export default function FileBrowserPage() {
       const refusal = flrRefusal(err);
       // A key the server does not hold is typed in the restore wizard.
       if (refusal.code === "encryption_key_unavailable" && session.vmId) {
-        const point = useWorldStore.getState().restorePoints.find((p) => p.id === session.restorePointId);
+        const point = pointIndex(useWorldStore.getState().restorePoints).find(session.restorePointId);
         navigate(restoreLink({ id: session.vmId, environmentId: point?.environmentId }, session.restorePointId));
         return;
       }

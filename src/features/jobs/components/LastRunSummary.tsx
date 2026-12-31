@@ -87,7 +87,7 @@ export function LastRunSummary({ run }: { run: JobRun }) {
             (runTypeLabel(run) ?? t("lastRun.kindReplication"))
           ) : (
             <>
-              {runTypeLabel(run) ?? t("runType.full")}
+              {runTypeLabel(run) ?? t("domain:runType.full")}
               {/* "Nothing copied" is the whole story; "Full copy" needs its noun. */}
               {run.type === "backup-copy"
                 ? !run.typeUnknown && ` ${t("lastRun.kindCopy")}`

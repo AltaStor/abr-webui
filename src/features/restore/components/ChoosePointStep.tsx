@@ -14,13 +14,15 @@ import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
 import { PointStateBadge, pointStateTip } from "@/components/PointStateBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
+import { ShowMore, useFirstRows } from "@/components/ShowMore";
 import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
 import { useMinute } from "@/lib/useMinute";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
 import { compressionRatioLabel, isRestorable, pointTypeTooltip } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
-import { isPointOf } from "@/lib/vm-ref";
+import { vmKey } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 import { useWorldStore } from "@/store/world";
 import i18n from "@/i18n";
 import type { RestorePoint, VM } from "@/types";
@@ -56,17 +58,14 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
     [repositories],
   );
 
-  const points = useMemo(
-    () =>
-      allPoints
-        .filter((p) => isPointOf(p, vm))
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-    [allPoints, vm],
-  );
+  const points = useMemo(() => pointIndex(allPoints).ofVm(vm), [allPoints, vm]);
+  // The selected point is always in the list, however old it is.
+  const list = useFirstRows(points, vmKey(vm), points.findIndex((p) => p.id === selectedId) + 1);
+  const { rows } = list;
 
   const groups = useMemo(() => {
     const map = new Map<string, RestorePoint[]>();
-    for (const p of points) {
+    for (const p of rows) {
       const k = dayKeyIn(p.createdAt);
       const arr = map.get(k) ?? [];
       arr.push(p);
@@ -76,7 +75,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
       label: dayLabel(pts[0].createdAt),
       points: pts,
     }));
-  }, [points]);
+  }, [rows]);
 
   const unreachableCount = points.filter((p) => offlineRepoIds.has(p.repositoryId)).length;
   const allUnreachable = points.length > 0 && unreachableCount === points.length;
@@ -264,6 +263,7 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                 </div>
               ))}
             </div>
+            <ShowMore list={list} />
           </div>
         )}
       </CardContent>

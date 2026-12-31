@@ -168,7 +168,7 @@ export function useEventNotifications(): void {
       const affected = run.vmResults.filter((vm) => vm.status === run.status).length;
       const body =
         run.status !== "success" && affected > 1
-          ? t(`jobs:runResult.${run.status}`, { count: affected, total: run.vmCount, vms: countOf("vm", run.vmCount) })
+          ? t(`domain:runResult.${run.status}`, { count: affected, total: run.vmCount, vms: countOf("vm", run.vmCount) })
           : run.message?.trim() || t(`notifications.event.body.${run.status}`, { name });
 
       const alert: Alert = {

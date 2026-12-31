@@ -1,10 +1,4 @@
 {
-  "scope": {
-    "none": "{{inventory}}, no repository",
-    "single": "{{inventory}} to {{repository}}",
-    "more_one": "{{inventory}} to {{repository}} and {{count}} more",
-    "more_other": "{{inventory}} to {{repository}} and {{count}} more"
-  },
   "copyFailed": "Could not copy to the clipboard.",
   "form": {
     "title": "New inventory backup job",

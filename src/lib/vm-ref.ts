@@ -25,13 +25,21 @@ export function findVm<T extends VmRef>(vms: readonly T[], id: string, environme
   return vms.find((vm) => isVm(vm, id, environmentId));
 }
 
+/** `findVm` for many lookups in one list. */
+export function vmFinder<T extends VmRef>(vms: readonly T[]): (id: string, environmentId?: string | null) => T | undefined {
+  const byKey = new Map(vms.map((vm) => [vmKey(vm), vm]));
+  const byId = new Map<string, T>();
+  for (const vm of vms) if (!byId.has(vm.id)) byId.set(vm.id, vm);
+  return (id, environmentId) => (environmentId ? byKey.get(vmKey({ id, environmentId })) : byId.get(id));
+}
+
 /** Whether a restore point was made from this VM. */
 export function isPointOf(point: Pick<RestorePoint, "vmId" | "environmentId">, vm: VmRef): boolean {
   return isVm(vm, point.vmId, point.environmentId);
 }
 
-/** The items of each VM, for a lookup per VM: restore points by their VM ID
- *  and environment. */
+/** The items of each VM, for a lookup per VM. The restore points have an index
+ *  of their own, `pointIndex`. */
 export function byVm<T>(
   items: readonly T[],
   refOf: (item: T) => { id: string; environmentId: string | null | undefined },
@@ -50,10 +58,6 @@ export function byVm<T>(
     const loose = byId.get(vm.id);
     return loose ? [...own, ...loose] : own;
   };
-}
-
-export function pointsByVm(points: readonly RestorePoint[]): (vm: VmRef) => RestorePoint[] {
-  return byVm(points, (p) => ({ id: p.vmId, environmentId: p.environmentId }));
 }
 
 /** Whether the job names this VM itself. A backup copy job that names none

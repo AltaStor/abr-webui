@@ -199,10 +199,6 @@
         "title": "Inactivity timeout not applied",
         "description": "Saved locally, but the backup server couldn't be reached — it'll apply next time you sign in."
       },
-      "hours_one": "{{count}} hour",
-      "hours_other": "{{count}} hours",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
       "limit": "Whatever the activity, this session ends at {{time}}: the backup server's limit from sign-in.",
       "noLimit": "The backup server sets no limit from sign-in: an active session stays signed in."
     },

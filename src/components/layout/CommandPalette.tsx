@@ -25,7 +25,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { StatusPill } from "@/components/StatusPill";
 import { SESSION_META } from "@/lib/status";
-import { runRefusedReason } from "@/features/jobs/lib";
+import { runRefusedReason } from "@/lib/run-refused";
 import { useUiStore } from "@/store/ui";
 import { useWorldStore } from "@/store/world";
 import { useMayDo } from "@/lib/job-rights";
@@ -118,7 +118,7 @@ export function CommandPalette() {
       return;
     }
     const job = jobs.find((j) => j.id === jobId);
-    toast.error(t("jobs:toast.runRefused", { name }), { description: job && runRefusedReason(job, run) });
+    toast.error(t("domain:runRefused.title", { name }), { description: job && runRefusedReason(job, run) });
   };
 
   const onPickLanguage = (code: Language) => {

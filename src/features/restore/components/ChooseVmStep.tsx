@@ -19,6 +19,7 @@ import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
 import type { VM } from "@/types";
 import { DateTime } from "@/components/DateTime";
+import { ShowMore, useFirstRows } from "@/components/ShowMore";
 import { removedSourceEnvironmentName, removedSourceVms } from "../removed-sources";
 
 interface ChooseVmStepProps {
@@ -79,6 +80,7 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
         v.tags.some((t) => t.toLowerCase().includes(q)),
     );
   }, [restorable, query]);
+  const list = useFirstRows(filtered, query);
 
   return (
     <Card>
@@ -121,7 +123,7 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
         ) : (
           <ScrollArea ref={listRef} style={{ maxHeight }} className="-mx-1 px-1">
             <ul className="space-y-1.5">
-              {filtered.map((vm) => {
+              {list.rows.map((vm) => {
                 const key = vmKey(vm);
                 const isRemoved = removedIds.has(key);
                 return (
@@ -191,6 +193,7 @@ export function ChooseVmStep({ onSelect }: ChooseVmStepProps) {
                 );
               })}
             </ul>
+            <ShowMore list={list} />
           </ScrollArea>
         )}
       </CardContent>

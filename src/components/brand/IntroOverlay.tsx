@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import wordmarkOnDarkUrl from "@/assets/brand/altastor-wordmark-on-dark.svg";
 import { useSettingsStore } from "@/store/settings";
 
@@ -47,13 +47,13 @@ function consumePendingFlag(): boolean {
 /** A plate of the mark: the site's rhombus geometry at stage scale. */
 function Plate({ y, fill, from, delay }: { y: number; fill: string; from: { x: number; y: number }; delay: number }) {
   return (
-    <motion.g
+    <m.g
       initial={{ x: from.x, y: from.y, opacity: 0 }}
       animate={{ x: 0, y: 0, opacity: 1 }}
       transition={{ duration: 0.65, delay, ease: FLY }}
     >
       <rect width="22.6252" height="22.6252" transform={`matrix(0.866025 0.5 -0.866025 0.5 36.5 ${y})`} fill={fill} />
-    </motion.g>
+    </m.g>
   );
 }
 
@@ -96,7 +96,7 @@ export function IntroOverlay() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div
+        <m.div
           aria-hidden="true"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0C1013]"
           initial={{ opacity: 1 }}
@@ -110,7 +110,7 @@ export function IntroOverlay() {
               <Plate y={13.9978} fill="#EEF3F6" from={{ x: -42, y: -36 }} delay={PLATE_3} />
               {/* The hexagon seals itself around them — the drawn ring, not the
                   filled one; the intro is a schematic of the mark, not the mark. */}
-              <motion.path
+              <m.path
                 d="M36.5 0L68.1099 18.25V54.75L36.5 73L4.89007 54.75V18.25L36.5 0Z"
                 stroke="#EEF3F6"
                 strokeWidth="2"
@@ -119,7 +119,7 @@ export function IntroOverlay() {
                 transition={{ duration: 0.9, delay: RING, ease: SETTLE }}
               />
               {/* Six corner ticks, Signal Blue — the lock landing. */}
-              <motion.g
+              <m.g
                 stroke="#3179C4"
                 strokeWidth="2"
                 initial={{ opacity: 0 }}
@@ -132,9 +132,9 @@ export function IntroOverlay() {
                 <line x1="36.5" y1="77.5" x2="36.5" y2="81" />
                 <line x1="1" y1="57" x2="-2" y2="58.7" />
                 <line x1="1" y1="16" x2="-2" y2="14.3" />
-              </motion.g>
+              </m.g>
             </svg>
-            <motion.img
+            <m.img
               src={wordmarkOnDarkUrl}
               alt=""
               className="h-7 w-auto"
@@ -143,7 +143,7 @@ export function IntroOverlay() {
               transition={{ duration: 0.35, delay: WORDMARK, ease: SETTLE }}
             />
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

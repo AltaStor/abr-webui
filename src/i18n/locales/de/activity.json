@@ -98,8 +98,6 @@
       "sent": "Gesendet"
     },
     "listLabel": "Backup- und Wiederherstellungsläufe",
-    "showing": "{{visible}} von {{total}} werden angezeigt",
-    "showMore": "Mehr anzeigen",
     "empty": {
       "filteredTitle": "Keine Läufe entsprechen diesen Filtern",
       "filteredDescription": "Versuchen Sie einen anderen Status, Job oder Suchbegriff.",

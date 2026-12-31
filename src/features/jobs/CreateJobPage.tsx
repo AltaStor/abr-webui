@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   AlertTriangle,
   CalendarDays,
@@ -83,7 +83,6 @@ import {
   retentionLabel,
   scheduleLabel,
   uniqueJobName,
-  runRefusedReason,
 } from "./lib";
 import {
   copySettingsOf,
@@ -123,6 +122,7 @@ import {
   copyWindowRuleProblem,
 } from "./components/BackupCopyFields";
 import { qk } from "@/lib/query";
+import { runRefusedReason } from "@/lib/run-refused";
 import {
   defaultReplicaName,
   replicaCreated,
@@ -946,7 +946,7 @@ function JobWizard({
     : undefined;
   /** The VMs the job covers, as a count or "every VM of the sources". */
   const objectsLabel = (count: number) =>
-    isCopy && form.copyAllVms ? t("copy.scope.allVms") : t("create.scope.vmSummary", { count });
+    isCopy && form.copyAllVms ? t("domain:copyScope.allVms") : t("create.scope.vmSummary", { count });
 
   const extras: FormExtras = {
     kind,
@@ -963,7 +963,7 @@ function JobWizard({
   };
   const scopeSummaryOf = (vmCount: number) =>
     isReplication
-      ? t("repl.scope", { vm: replVmName || t("common:generic.na"), target: targetEnv?.name ?? t("common:generic.na") })
+      ? t("domain:replication.scope", { vm: replVmName || t("common:generic.na"), target: targetEnv?.name ?? t("common:generic.na") })
       : t("create.scope.vmSummary", { count: vmCount });
 
   const handleSubmit = async (runNow: boolean) => {
@@ -1013,7 +1013,7 @@ function JobWizard({
             }),
       });
       if (run && !run.sessionId)
-        toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
+        toast.error(t("domain:runRefused.title", { name: job.name }), { description: runRefusedReason(job, run) });
       inputIsSaved();
       navigate(`/jobs/${job.id}`);
     } catch (err) {
@@ -1893,7 +1893,7 @@ function JobWizard({
             </button>
             <AnimatePresence initial={false}>
               {advancedOpen && (
-                <motion.div
+                <m.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -2091,7 +2091,7 @@ function JobWizard({
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </Card>

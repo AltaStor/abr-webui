@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Rectangle, type RectangleProps } from "recharts";
 import { DUR, EASE_BRAND } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -86,7 +86,7 @@ export function inspectionBarShape({
     const height = typeof props.height === "number" ? props.height : 0;
 
     return (
-      <motion.g
+      <m.g
         initial={false}
         animate={{
           opacity: quiet ? 0.28 : 1,
@@ -102,7 +102,7 @@ export function inspectionBarShape({
         }}
       >
         <Rectangle {...props} isAnimationActive={false} />
-      </motion.g>
+      </m.g>
     );
   };
 }

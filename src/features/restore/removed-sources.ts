@@ -8,7 +8,8 @@
  * context lists those), so the wizard offers them too, to a new location only:
  * there is nothing left to restore over.
  */
-import { findVm, isPointOf, vmKey, type VmRef } from "@/lib/vm-ref";
+import { findVm, vmKey, type VmRef } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 import type { Environment, Hypervisor, RestorePoint, VM } from "@/types";
 
 /** A wizard VM stands for a removed source: it is not in the inventory. */
@@ -25,7 +26,7 @@ export function isRemovedSource(vm: VmRef, vms: readonly VM[]): boolean {
 export function removedSourceVms(vms: readonly VM[], points: readonly RestorePoint[]): VM[] {
   const live = new Set(vms.flatMap((v) => [vmKey(v), v.id]));
   const removed = new Map<string, RestorePoint[]>();
-  for (const point of points) {
+  for (const point of pointIndex(points).all) {
     if (!point.vmId) continue;
     const key = point.environmentId ? vmKey({ id: point.vmId, environmentId: point.environmentId }) : point.vmId;
     if (live.has(key)) continue;
@@ -34,7 +35,7 @@ export function removedSourceVms(vms: readonly VM[], points: readonly RestorePoi
     removed.set(key, list);
   }
   return [...removed.values()].map((list) => {
-    const newest = list.reduce((a, b) => (new Date(b.createdAt) > new Date(a.createdAt) ? b : a));
+    const [newest] = list;
     const vmId = newest.vmId;
     return {
       id: vmId,
@@ -66,10 +67,7 @@ export function removedSourceEnvironmentName(
 ): string | null {
   const own = environments.find((e) => e.id === vm.environmentId);
   if (own) return own.name;
-  const newest = points
-    .filter((p) => isPointOf(p, vm))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-  return newest?.environmentName ?? null;
+  return pointIndex(points).ofVm(vm)[0]?.environmentName ?? null;
 }
 
 /**

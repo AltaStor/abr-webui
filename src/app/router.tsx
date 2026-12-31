@@ -16,20 +16,43 @@ function LegacyBackupsRedirect() {
   return <Navigate to={`/jobs?${params.toString()}`} replace />;
 }
 
-const DashboardPage = lazyRoute(() => import("@/features/dashboard/DashboardPage"));
-const JobsPage = lazyRoute(() => import("@/features/jobs/JobsPage"));
-const JobDetailPage = lazyRoute(() => import("@/features/jobs/JobDetailPage"));
-const CreateJobPage = lazyRoute(() => import("@/features/jobs/CreateJobPage"));
-const ConfigBackupJobPage = lazyRoute(() => import("@/features/jobs/ConfigBackupJobPage"));
-const InventoryBackupJobPage = lazyRoute(() => import("@/features/jobs/InventoryBackupJobPage"));
-const ActivityPage = lazyRoute(() => import("@/features/activity/ActivityPage"));
-const RestorePage = lazyRoute(() => import("@/features/restore/RestorePage"));
-const FileBrowserPage = lazyRoute(() => import("@/features/restore/files/FileBrowserPage"));
-const InventoryPage = lazyRoute(() => import("@/features/inventory/InventoryPage"));
-const VmDetailPage = lazyRoute(() => import("@/features/inventory/VmDetailPage"));
-const RepositoriesPage = lazyRoute(() => import("@/features/repositories/RepositoriesPage"));
-const SettingsPage = lazyRoute(() => import("@/features/settings/SettingsPage"));
-const LogsPage = lazyRoute(() => import("@/features/logs/LogsPage"));
+/* Each page, and the texts that it and its components use besides those of the
+ * first load (src/i18n/index.ts). */
+const DashboardPage = lazyRoute(() => import("@/features/dashboard/DashboardPage"), ["activity", "dashboard"]);
+const JobsPage = lazyRoute(
+  () => import("@/features/jobs/JobsPage"),
+  ["inventory", "inventoryBackups", "jobs", "repositories"],
+);
+const JobDetailPage = lazyRoute(
+  () => import("@/features/jobs/JobDetailPage"),
+  ["activity", "inventory", "inventoryBackups", "jobs", "repositories"],
+);
+const CreateJobPage = lazyRoute(
+  () => import("@/features/jobs/CreateJobPage"),
+  ["inventory", "inventoryBackups", "jobs", "repositories", "restore", "settings"],
+);
+const ConfigBackupJobPage = lazyRoute(
+  () => import("@/features/jobs/ConfigBackupJobPage"),
+  ["jobs", "repositories", "settings"],
+);
+const InventoryBackupJobPage = lazyRoute(
+  () => import("@/features/jobs/InventoryBackupJobPage"),
+  ["inventoryBackups", "jobs", "repositories", "settings"],
+);
+const ActivityPage = lazyRoute(() => import("@/features/activity/ActivityPage"), ["activity", "settings"]);
+const RestorePage = lazyRoute(() => import("@/features/restore/RestorePage"), ["inventory", "repositories", "restore"]);
+const FileBrowserPage = lazyRoute(() => import("@/features/restore/files/FileBrowserPage"), ["restore"]);
+const InventoryPage = lazyRoute(() => import("@/features/inventory/InventoryPage"), ["inventory", "inventoryBackups"]);
+const VmDetailPage = lazyRoute(
+  () => import("@/features/inventory/VmDetailPage"),
+  ["inventory", "jobs", "repositories"],
+);
+const RepositoriesPage = lazyRoute(
+  () => import("@/features/repositories/RepositoriesPage"),
+  ["inventoryBackups", "jobs", "repositories", "settings"],
+);
+const SettingsPage = lazyRoute(() => import("@/features/settings/SettingsPage"), ["jobs", "repositories", "settings"]);
+const LogsPage = lazyRoute(() => import("@/features/logs/LogsPage"), ["logs", "settings"]);
 const LoginPage = lazyRoute(() => import("@/features/auth/LoginPage"));
 const ChangePasswordPage = lazyRoute(() => import("@/features/auth/ChangePasswordPage"));
 

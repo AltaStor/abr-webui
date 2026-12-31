@@ -80,7 +80,7 @@ export function ScopePicker({ selected, gone = [], onChange }: ScopePickerProps)
   const totalSize = useMemo(() => totalVmSizeGB(vms.filter((v) => selected.has(vmKey(v)))), [vms, selected]);
 
   let rendered = 0;
-  const capped = q ? false : matches.length > RENDER_CAP;
+  const capped = matches.length > RENDER_CAP;
 
   return (
     <div className="space-y-3">
@@ -193,7 +193,7 @@ export function ScopePicker({ selected, gone = [], onChange }: ScopePickerProps)
         )}
         {capped && rendered >= RENDER_CAP && (
           <div className="bg-muted/20 px-3 py-2 text-center text-xs text-muted-foreground">
-            {t("scope.showingFirstOfVms", { count: RENDER_CAP, total: matches.length })}
+            {t(q ? "scope.showingFirstOfMatches" : "scope.showingFirstOfVms", { count: RENDER_CAP, total: matches.length })}
           </div>
         )}
       </div>

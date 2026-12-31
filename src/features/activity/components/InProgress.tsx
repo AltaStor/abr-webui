@@ -3,7 +3,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CalendarClock, Gauge, Layers, Server, Timer } from "@/lib/icons";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Metric } from "@/components/Metric";
@@ -62,7 +62,7 @@ export function InProgress() {
 
       <AnimatePresence mode="popLayout" initial={false}>
         {running.length === 0 ? (
-          <motion.div
+          <m.div
             key="idle"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -81,7 +81,7 @@ export function InProgress() {
                 </span>
               )}
             </span>
-          </motion.div>
+          </m.div>
         ) : (
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
             {running.map((s) => (
@@ -114,8 +114,7 @@ function RunningCard({ session: s }: { session: Session }) {
   const doneVms = s.vmResults.filter((r) => r.status === "success").length;
 
   return (
-    <motion.div
-      layout
+    <m.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
@@ -219,7 +218,7 @@ function RunningCard({ session: s }: { session: Session }) {
         )}
         <Metric icon={Timer} label={t("inProgress.elapsed")} value={formatDuration(s.durationSec)} />
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

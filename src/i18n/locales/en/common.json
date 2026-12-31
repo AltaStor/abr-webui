@@ -133,5 +133,9 @@
   },
   "runs": {
     "noByteCounters": "No bytes reported by the source yet: the percent and the message above are its progress."
+  },
+  "list": {
+    "showing": "Showing {{visible}} of {{total}}",
+    "showMore": "Show more"
   }
 }

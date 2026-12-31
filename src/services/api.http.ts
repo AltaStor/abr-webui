@@ -20,7 +20,7 @@ import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { BYTES_PER_GB, deleteRunName, fileRestoreRunName, rebuildRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { isRestorable } from "@/lib/restore-points";
-import { pointsByVm } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { CONFIG_BACKUP_KEEP, configBackupScopeSummary } from "@/lib/config-backup";
 import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
@@ -1545,23 +1545,18 @@ function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
  *  a point that can be restored protects a VM. Null: nobody knows the points. */
 export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] {
   if (points === null) return vms.map((vm) => ({ ...vm, protection: "unknown" }));
-  const pointsOf = pointsByVm(points);
+  const { ofVm } = pointIndex(points);
   const DAY = 86_400_000;
   return vms.map((vm) => {
-    const all = pointsOf(vm);
+    const all = ofVm(vm); // newest first
     if (all.length === 0) return vm;
     const restorable = all.filter(isRestorable);
     const pts = restorable.length > 0 ? restorable : all;
-    const latest = pts.reduce((a, b) => (new Date(a.createdAt) > new Date(b.createdAt) ? a : b));
+    const latest = pts[0];
     const fresh = serverNow() - new Date(latest.createdAt).getTime() < DAY;
     // What the VM's disks hold is what its latest full backup read, before
     // compression. A server that did not record it leaves the size unknown.
-    const latestFull = pts
-      .filter((p) => p.type === "full")
-      .reduce<RestorePoint | null>(
-        (a, b) => (!a || new Date(b.createdAt) > new Date(a.createdAt) ? b : a),
-        null,
-      );
+    const latestFull = pts.find((p) => p.type === "full");
     const covered = {
       ...vm,
       restorePointCount: all.length,

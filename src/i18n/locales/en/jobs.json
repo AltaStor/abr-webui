@@ -73,19 +73,9 @@
     "configBackup": "Configuration backup",
     "inventoryBackup": "Inventory backup"
   },
-  "runType": {
-    "full": "Full",
-    "incremental": "Incremental",
-    "syntheticFull": "Synthetic full",
-    "nothingCopied": "Nothing copied"
-  },
   "state": {
     "on": "On",
     "off": "Off"
-  },
-  "status": {
-    "disabled": "Disabled",
-    "neverRun": "Never run"
   },
   "objects": {
     "disks": "Disks",
@@ -340,11 +330,7 @@
     "bulkDeleted_one": "Deleted {{count}} job",
     "bulkDeleted_other": "Deleted {{count}} jobs",
     "bulkDeletedPartial": "Deleted {{deleted}} of {{total}} jobs",
-    "bulkDeletedPartialDesc": "The backup server didn't confirm the rest — they are untouched.",
-    "runRefused": "Couldn’t start {{name}}",
-    "runRefusedDesc": "The backup server didn’t start the run and gave no reason. Try again in a moment.",
-    "runRefusedDisabledDesc": "The job is disabled — enable it to run it.",
-    "copyNothingStarted": "A backup copy job starts a copy for each VM its sources hold restore points of. If they hold none yet, there is nothing to copy; otherwise the backup server may not have been reachable."
+    "bulkDeletedPartialDesc": "The backup server didn't confirm the rest — they are untouched."
   },
   "delete": {
     "titleOne": "Delete this job?",
@@ -833,6 +819,7 @@
     "selectAllCountIn_other": "Select all {{count}} VMs in {{env}}, also those not listed",
     "selectVm": "Select {{name}}",
     "showingFirstOfVms": "Showing the first {{count}} of {{total}} VMs: search to narrow the list. The box beside an environment selects all of its VMs, listed or not.",
+    "showingFirstOfMatches": "Showing the first {{count}} of {{total}} matches: enter more of the name to narrow the list. The box beside an environment selects all of its matches, listed or not.",
     "vmsSelected_one": "VM selected",
     "vmsSelected_other": "VMs selected",
     "searchServersPlaceholder": "Search servers by name or OS…",
@@ -1218,26 +1205,7 @@
     "title": "This job's last run is ahead of the server clock",
     "mark": "Last run is ahead of the server clock"
   },
-  "runResult": {
-    "failed": "{{count}} of {{vms}} failed",
-    "stopped": "{{count}} of {{vms}} stopped",
-    "warning": "{{count}} of {{vms}} with warnings",
-    "running": "{{done}} of {{vms}} done",
-    "title": "Last run: {{summary}}",
-    "vmResult": {
-      "failed": "Failed",
-      "stopped": "Stopped",
-      "warning": "Completed with warnings"
-    },
-    "openSession": "Open session"
-  },
   "copy": {
-    "scope": {
-      "vms_one": "{{count}} VM",
-      "vms_other": "{{count}} VMs",
-      "allVms": "every VM of the sources",
-      "summary": "From {{sources}} · {{vms}}"
-    },
     "when": {
       "immediate": "After each source backup",
       "afterJob": "After {{job}}",
@@ -1382,13 +1350,6 @@
     "groupTip": "Restore points a backup copy job made: copies of other jobs' backups, kept in a chain of their own."
   },
   "repl": {
-    "scope": "{{vm}} → {{target}}",
-    "mode": {
-      "create": "Replica created",
-      "incremental": "Updated",
-      "rebuild": "Disks rebuilt",
-      "up_to_date": "Already up to date"
-    },
     "when": {
       "afterSource": "After {{job}}",
       "sourceJob": "the source backup",
@@ -1521,12 +1482,6 @@
     }
   },
   "configBackup": {
-    "scope": {
-      "none": "Configuration, no repository",
-      "single": "Configuration to {{repository}}",
-      "more_one": "Configuration to {{repository}} and {{count}} more",
-      "more_other": "Configuration to {{repository}} and {{count}} more"
-    },
     "form": {
       "title": "New configuration backup job",
       "editTitle": "Edit configuration backup job",

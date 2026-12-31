@@ -7,6 +7,7 @@
  * replicated. The appliance's own logic is `replication_settings.py` in
  * abr-core; the functions here mirror it and are named after what they mirror.
  */
+import { pointIndex } from "@/lib/point-index";
 import i18n from "@/i18n";
 import type {
   BackupJob,
@@ -100,7 +101,7 @@ export function mapReplicationReport(raw: unknown): ReplicationSessionReport | u
 
 /** "sql-01 → vCenter-DR" — a replication job's scope in a line. */
 export function replicationScopeSummary(r: ReplicationSettings): string {
-  return i18n.t("jobs:repl.scope", {
+  return i18n.t("domain:replication.scope", {
     vm: r.sourceVm?.name ?? i18n.t("common:generic.na"),
     target: r.targetEnvironment?.name ?? i18n.t("common:generic.na"),
   });
@@ -115,7 +116,7 @@ export function replicaCreated(job: Pick<BackupJob, "replication"> | undefined):
 /** "Created", "Updated", "Rebuilt", "Up to date" — what a run did to the replica. */
 export function replicationModeLabel(session: Pick<Session, "replication">): string | null {
   const mode = session.replication?.mode;
-  return mode ? i18n.t(`jobs:repl.mode.${mode}`) : null;
+  return mode ? i18n.t(`domain:replication.mode.${mode}`) : null;
 }
 
 /* ---------------------------------------------------------------- sources -- */
@@ -123,9 +124,10 @@ export function replicationModeLabel(session: Pick<Session, "replication">): str
 /** The restore points of a backup job's VM the job wrote, oldest first
  *  (`source_points`). */
 export function sourcePoints(job: BackupJob, points: RestorePoint[], vmId = job.vmIds[0]): RestorePoint[] {
-  return points
-    .filter((p) => p.jobId === job.id && p.vmId === vmId)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return pointIndex(points)
+    .ofJob(job.id)
+    .filter((p) => p.vmId === vmId)
+    .reverse();
 }
 
 export type SourceJobProblem = "notBackup" | "noVm" | "severalVms" | "platform" | "noPoints";

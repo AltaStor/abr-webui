@@ -73,18 +73,9 @@
     "backup": "Copia de seguridad",
     "configBackup": "Copia de configuración"
   },
-  "runType": {
-    "full": "Completa",
-    "incremental": "Incremental",
-    "syntheticFull": "Completo sintético"
-  },
   "state": {
     "on": "Activado",
     "off": "Desactivado"
-  },
-  "status": {
-    "disabled": "Deshabilitado",
-    "neverRun": "Nunca ejecutado"
   },
   "objects": {
     "disks": "Discos",
@@ -330,10 +321,7 @@
     "bulkDeleted_one": "{{count}} trabajo eliminado",
     "bulkDeleted_other": "{{count}} trabajos eliminados",
     "bulkDeletedPartial": "{{deleted}} de {{total}} trabajos eliminados",
-    "bulkDeletedPartialDesc": "El servidor de copias no confirmó el resto; no se han modificado.",
-    "runRefused": "No se pudo iniciar {{name}}",
-    "runRefusedDesc": "El servidor de copias no inició la ejecución ni indicó el motivo. Vuelve a intentarlo en un momento.",
-    "runRefusedDisabledDesc": "El trabajo está deshabilitado: habilítalo para ejecutarlo."
+    "bulkDeletedPartialDesc": "El servidor de copias no confirmó el resto; no se han modificado."
   },
   "delete": {
     "titleOne": "¿Eliminar este trabajo?",
@@ -804,6 +792,7 @@
     "selectAllCountIn_other": "Seleccionar las {{count}} VMs de {{env}}, también las no mostradas",
     "selectVm": "Seleccionar {{name}}",
     "showingFirstOfVms": "Mostrando las primeras {{count}} de {{total}} VMs; busca para acotar la lista. La casilla junto a un entorno selecciona todas sus VMs, mostradas o no.",
+    "showingFirstOfMatches": "Mostrando los primeros {{count}} de {{total}} resultados; escribe más del nombre para acotar la lista. La casilla junto a un entorno selecciona todos sus resultados, mostrados o no.",
     "vmsSelected_one": "VM seleccionada",
     "vmsSelected_other": "VMs seleccionadas",
     "searchServersPlaceholder": "Buscar servidores por nombre o SO…",
@@ -1201,12 +1190,6 @@
     }
   },
   "configBackup": {
-    "scope": {
-      "none": "Configuración, sin repositorio",
-      "single": "Configuración en {{repository}}",
-      "more_one": "Configuración en {{repository}} y {{count}} más",
-      "more_other": "Configuración en {{repository}} y {{count}} más"
-    },
     "form": {
       "title": "Nuevo trabajo de copia de configuración",
       "editTitle": "Editar trabajo de copia de configuración",

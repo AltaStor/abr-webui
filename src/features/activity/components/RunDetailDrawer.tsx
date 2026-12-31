@@ -31,6 +31,7 @@ import { SESSION_META } from "@/lib/status";
 import { syntheticFullFailureMessage } from "@/lib/synthetic-full";
 import { backupTypeLabel } from "@/lib/run-type";
 import { formatDuration, formatStorage, formatThroughput } from "@/lib/format";
+import { pointIndex } from "@/lib/point-index";
 import { DateTime } from "@/components/DateTime";
 import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
@@ -147,7 +148,7 @@ function QuickVerifyNotes({ report }: { report: QuickVerifyReport }) {
                 <p className="text-foreground">{t("drawer.quickVerify.reason", { reason })}</p>
                 <ul className="mt-0.5 space-y-0.5 text-muted-foreground">
                   {items.map((item) => {
-                    const point = restorePoints.find((p) => p.id === item.pointId);
+                    const point = pointIndex(restorePoints).find(item.pointId);
                     return (
                       <li key={`${item.pointId}:${item.disk}`} className="nums">
                         {point ? <DateTime value={point.createdAt} /> : item.pointId}

@@ -143,10 +143,6 @@
         "title": "Délai d’inactivité non appliqué",
         "description": "Enregistrée localement, mais le serveur de sauvegarde était injoignable — elle s'appliquera à la prochaine connexion."
       },
-      "hours_one": "{{count}} heure",
-      "hours_other": "{{count}} heures",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes",
       "limit": "Quelle que soit l’activité, cette session se termine à {{time}} : la limite du serveur de sauvegarde depuis la connexion.",
       "noLimit": "Le serveur de sauvegarde ne fixe aucune limite depuis la connexion : une session active reste connectée."
     },

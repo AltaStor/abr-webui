@@ -32,6 +32,7 @@
 import i18n from "@/i18n";
 import { isLeaving, segmentChainPoints } from "@/lib/restore-points";
 import { repositoryIsDown } from "@/lib/status";
+import { pointIndex } from "@/lib/point-index";
 import type { BackupJob, FullBackupSchedule, Repository, RestorePoint, Session } from "@/types";
 
 /**
@@ -139,7 +140,9 @@ export function resolveSyntheticFullChain(
   jobId: string,
   world: SyntheticFullWorld,
 ): SyntheticFullChain | null {
-  const jobVmPoints = world.restorePoints.filter((p) => p.vmId === vmId && p.jobId === jobId && !isLeaving(p));
+  const jobVmPoints = pointIndex(world.restorePoints)
+    .ofJob(jobId)
+    .filter((p) => p.vmId === vmId && !isLeaving(p));
   if (jobVmPoints.length === 0) return null;
 
   /* A job that was repointed at another repository mid-history leaves this VM
@@ -279,7 +282,7 @@ export function syntheticFullTargetRepositories(
  * for a log, and some of its cases — a disk added to the VM mid-chain,
  * a repository that filled up — are exactly the ones an operator needs told in
  * their own language, with the next step attached. Returns the i18n key under
- * `inventory:syntheticFull.failure`, or null to show the appliance's own
+ * `domain:syntheticFull.failure`, or null to show the appliance's own
  * sentence unchanged (always better than a wrong guess).
  */
 export function syntheticFullFailureKey(message: string): string | null {
@@ -425,8 +428,8 @@ export function syntheticFullOverride(
  */
 export function syntheticFullFailureMessage(message: string): string {
   const key = syntheticFullFailureKey(message);
-  if (key) return i18n.t(`inventory:syntheticFull.failure.${key}`);
-  return message || i18n.t("inventory:syntheticFull.failure.generic");
+  if (key) return i18n.t(`domain:syntheticFull.failure.${key}`);
+  return message || i18n.t("domain:syntheticFull.failure.generic");
 }
 
 /**
@@ -436,5 +439,5 @@ export function syntheticFullFailureMessage(message: string): string {
  * never gets two different explanations for the same "no".
  */
 export function syntheticFullRefusalMessage(refusal: SyntheticFullRefusal): string {
-  return i18n.t(`inventory:syntheticFull.refusal.${refusal.code}`, refusal.values ?? {});
+  return i18n.t(`domain:syntheticFull.refusal.${refusal.code}`, refusal.values ?? {});
 }

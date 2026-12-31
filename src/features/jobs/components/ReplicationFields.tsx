@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/time";
 import { sourceJobProblem, sourcePoints, jobPlatformLookup } from "@/lib/replication";
-import { findVm } from "@/lib/vm-ref";
+import { vmFinder } from "@/lib/vm-ref";
 import type { BackupJob, Environment, RestorePoint, VM } from "@/types";
 
 /** The select item for "no restore point picked": a select item can't be "". */
@@ -45,6 +45,7 @@ export function ReplicationSourcePicker({
 }) {
   const { t } = useTranslation("jobs");
   const platformOf = jobPlatformLookup(vms, environments);
+  const vmOf = vmFinder(vms);
   const rows = jobs
     .filter((j) => j.type === "backup")
     .map((job) => ({
@@ -61,7 +62,7 @@ export function ReplicationSourcePicker({
       {rows.map(({ job, problem, points }) => {
         const checked = job.id === value;
         const newest = points.at(-1);
-        const vm = job.vmIds.length === 1 ? (findVm(vms, job.vmIds[0], job.environmentId)?.name ?? newest?.vmName ?? job.vmIds[0]) : null;
+        const vm = job.vmIds.length === 1 ? (vmOf(job.vmIds[0], job.environmentId)?.name ?? newest?.vmName ?? job.vmIds[0]) : null;
         return (
           <li key={job.id}>
             <button
@@ -134,7 +135,7 @@ export function StartPointSelect({
             <SelectItem key={p.id} value={p.id}>
               {t("repl.form.startPointOption", {
                 when: formatDateTime(p.createdAt),
-                type: p.type === "incremental" ? t("runType.incremental") : t("runType.full"),
+                type: p.type === "incremental" ? t("domain:runType.incremental") : t("domain:runType.full"),
               })}
             </SelectItem>
           ))}

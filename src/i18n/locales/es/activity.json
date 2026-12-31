@@ -98,8 +98,6 @@
       "sent": "Enviado"
     },
     "listLabel": "Ejecuciones de copia de seguridad y restauración",
-    "showing": "Mostrando {{visible}} de {{total}}",
-    "showMore": "Mostrar más",
     "empty": {
       "filteredTitle": "Ninguna ejecución coincide con estos filtros",
       "filteredDescription": "Pruebe con otro estado, trabajo o término de búsqueda.",

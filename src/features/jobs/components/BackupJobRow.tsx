@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronRight, Copy, History } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ShowMore, useFirstRows } from "@/components/ShowMore";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative, formatStorage } from "@/lib/format";
 import {
@@ -63,6 +64,7 @@ export function BackupJobRow({
   const typeMeta = job ? jobTypeMeta(job.type) : copies ? jobTypeMeta("backup-copy") : null;
   const TypeIcon = typeMeta?.icon ?? History;
   const pointCount = group.points.length;
+  const vmList = useFirstRows(group.vms);
 
   return (
     <Card className="overflow-hidden">
@@ -141,7 +143,7 @@ export function BackupJobRow({
       {isOpen && (
         <CardContent className="pt-0">
           <ul className="divide-y divide-border/60 border-t border-border">
-            {group.vms.map((vm) => (
+            {vmList.rows.map((vm) => (
               <BackupJobVmRow
                 key={vm.key}
                 jobName={group.jobName}
@@ -160,6 +162,7 @@ export function BackupJobRow({
               />
             ))}
           </ul>
+          <ShowMore list={vmList} />
         </CardContent>
       )}
     </Card>

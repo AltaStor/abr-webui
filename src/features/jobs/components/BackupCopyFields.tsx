@@ -5,7 +5,6 @@
  * which of the sources' VMs, how it copies, its copy window and its retries.
  * The rest of the form (schedule, full backups, retention, encryption) is the
  * backup job's own, so the two jobs are set up the same way. */
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Plus, Repeat, Trash2, Zap } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -23,6 +22,7 @@ import {
   WEEK_ORDER,
   copyWindowState,
 } from "@/lib/backup-copy";
+import { pointIndex } from "@/lib/point-index";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, CopyMode, CopyWindowRule, NamedRef, Repository, RestorePoint } from "@/types";
@@ -59,8 +59,7 @@ export function CopySourcesPicker({
 }) {
   const { t } = useTranslation("jobs");
   const repositoriesReady = useWorldStore((s) => s.repositoriesReady);
-  const pointsByJob = useMemo(() => countBy(restorePoints, (p) => p.jobId), [restorePoints]);
-  const pointsByRepository = useMemo(() => countBy(restorePoints, (p) => p.repositoryId), [restorePoints]);
+  const { ofJob, ofRepository } = pointIndex(restorePoints);
   const repositoryName = new Map(repositories.map((r) => [r.id, r.name]));
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -90,7 +89,7 @@ export function CopySourcesPicker({
                       <span className="block truncate text-[11px] text-muted-foreground">
                         {t("copy.sources.jobDetail", {
                           repository: repositoryName.get(job.repositoryId) ?? t("common:generic.na"),
-                          count: pointsByJob.get(job.id) ?? 0,
+                          count: ofJob(job.id).length,
                         })}
                       </span>
                     </span>
@@ -126,7 +125,7 @@ export function CopySourcesPicker({
                     <span className="block truncate text-[11px] text-muted-foreground">
                       {t("copy.sources.repositoryDetail", {
                         type: REPO_TYPE_META[repo.type].short,
-                        count: pointsByRepository.get(repo.id) ?? 0,
+                        count: ofRepository(repo.id).length,
                       })}
                     </span>
                   </span>
@@ -148,12 +147,6 @@ function ClashMark({ label }: { label: string }) {
       {label}
     </span>
   );
-}
-
-function countBy<T>(items: T[], key: (item: T) => string): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
-  return counts;
 }
 
 /* ----------------------------------------------------------------- VMs -- */

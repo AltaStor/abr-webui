@@ -124,5 +124,62 @@
       "system": "Systembibliothek"
     },
     "override": "Überschrieben"
+  },
+  "runType": {
+    "full": "Vollständig",
+    "incremental": "Inkrementell",
+    "syntheticFull": "Synthetisches Vollbackup"
+  },
+  "runRefused": {
+    "title": "{{name}} konnte nicht gestartet werden",
+    "noReason": "Der Backup-Server hat die Ausführung nicht gestartet und keinen Grund genannt. Versuchen Sie es gleich noch einmal.",
+    "disabled": "Der Job ist deaktiviert — aktivieren Sie ihn, um ihn auszuführen."
+  },
+  "jobStatus": {
+    "disabled": "Deaktiviert",
+    "neverRun": "Noch nie ausgeführt"
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Konfiguration, kein Repository",
+      "single": "Konfiguration nach {{repository}}",
+      "more_one": "Konfiguration nach {{repository}} und {{count}} weiteres",
+      "more_other": "Konfiguration nach {{repository}} und {{count}} weitere"
+    },
+    "serverById": "Server {{id}}",
+    "byHand": "Von Hand",
+    "byJob": "Von einem Job"
+  },
+  "duration": {
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten"
+  },
+  "syntheticFull": {
+    "refusal": {
+      "no-job": "Für diese VM hat noch kein Sicherungsauftrag Wiederherstellungspunkte erzeugt, es gibt also keine Kette zum Zusammenführen.",
+      "job-deleted": "Der Auftrag, der diese Kette geschrieben hat, wurde gelöscht. Eine synthetische Vollsicherung läuft als Lauf ihres Auftrags, daher kann diese Kette nicht zusammengeführt werden. Ihre Wiederherstellungspunkte lassen sich weiterhin wiederherstellen, bis Sie sie löschen.",
+      "no-chain": "Dieser Auftrag hat für diese VM noch keine Wiederherstellungspunkte erzeugt, es gibt also keine Kette zum Zusammenführen.",
+      "chain-not-anchored": "Der älteste Wiederherstellungspunkt dieser Kette ist ein Inkrement ohne darunterliegendes Vollbackup. Ein synthetisches Vollbackup benötigt ein Vollbackup als Basis.",
+      "no-incrementals": "Die Kette enthält nur ein Vollbackup ohne Inkremente, ein synthetisches Vollbackup würde es also unverändert kopieren.",
+      "source-repository-unsupported": "{{repository}} kann keine Sicherungskette zusammenführen. Synthetische Vollbackups benötigen ein lokales, SMB- oder S3-Repository.",
+      "source-repository-offline": "{{repository}} ist nicht erreichbar, die dort gespeicherte Kette kann nicht gelesen werden.",
+      "target-repository-unsupported": "{{repository}} kann kein zusammengeführtes Backup aufnehmen. Wählen Sie ein lokales, SMB- oder S3-Repository.",
+      "target-repository-offline": "{{repository}} ist nicht erreichbar, das zusammengeführte Vollbackup kann dort nicht geschrieben werden.",
+      "job-running": "{{job}} läuft gerade. Warten Sie das Ende ab — eine jetzt gestartete Zusammenführung würde eine Kette lesen, in die noch geschrieben wird."
+    },
+    "failure": {
+      "generic": "Die Zusammenführung ist fehlgeschlagen. Das Protokoll des Laufs enthält die Darstellung des Backup-Servers.",
+      "mismatchedDisks": "Die Wiederherstellungspunkte dieser Kette beschreiben unterschiedliche Datenträger — mitten in der Kette wurde ein Datenträger hinzugefügt oder entfernt. Starten Sie mit einem Vollbackup eine neue Kette und führen Sie diese zusammen.",
+      "missingArtifacts": "Für einige Wiederherstellungspunkte dieser Kette fehlen die gespeicherten Sicherungsdateien, die Kette lässt sich daher nicht zusammenführen. Prüfen Sie das Repository und starten Sie mit einem Vollbackup eine neue Kette.",
+      "outOfSpace": "Im Ziel-Repository ist kein Speicherplatz mehr frei. Ein synthetisches Vollbackup braucht Platz für ein komplettes neues Vollbackup, bevor die alten Punkte auslaufen.",
+      "permissionDenied": "Der Backup-Server konnte nicht in das Ziel-Repository schreiben. Prüfen Sie die Zugangsdaten des Repositorys und die Berechtigungen seines Speichers.",
+      "repositoryGone": "Ein für diese Zusammenführung benötigtes Repository ist auf dem Backup-Server nicht mehr registriert.",
+      "destinationCollision": "Das zusammengeführte Vollbackup würde genau dort geschrieben, wo die gelesene Kette liegt. Wählen Sie ein anderes Ziel-Repository.",
+      "repositoryUnsupported": "Das Repository kann keine Sicherungskette zusammenführen. Synthetische Vollbackups benötigen ein lokales, SMB- oder S3-Repository.",
+      "invalidChain": "Die Kette ist nicht in einem zusammenführbaren Zustand: Sie muss mit einem Vollbackup beginnen und danach nur Inkremente enthalten.",
+      "noIncrementals": "Die Kette enthält nur ein Vollbackup ohne Inkremente, ein synthetisches Vollbackup würde es also unverändert kopieren."
+    }
   }
 }

@@ -41,6 +41,7 @@
   },
   "donut": {
     "title": "Protection status",
+    "noVms": "No virtual machines found",
     "center": "{{protected}} of {{total}} protected",
     "ariaLabel": "Protection: {{coverage}}% of {{vms}} protected, {{warning}} at risk, {{unprotected}} unprotected.",
     "unknown": "Your role may not see the backups, so the console does not know which VMs are protected."

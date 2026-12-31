@@ -2,7 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Gauge, IconActivity, Radio } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,7 +68,7 @@ export function LiveActivityPanel() {
             The default mode plus `layout` gives the same settling reflow. */}
         <AnimatePresence initial={false}>
           {running.length === 0 ? (
-            <motion.div
+            <m.div
               key="idle"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -86,14 +86,13 @@ export function LiveActivityPanel() {
                   </span>
                 )}
               </span>
-            </motion.div>
+            </m.div>
           ) : (
             running.map((s) => {
               const current = s.vmResults.find((r) => r.status === "running")?.vmName ?? s.vmResults[0]?.vmName;
               return (
-                <motion.div
+                <m.div
                   key={s.id}
-                  layout
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
@@ -134,7 +133,7 @@ export function LiveActivityPanel() {
                       </span>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               );
             })
           )}

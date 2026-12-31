@@ -13,7 +13,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { qk } from "@/lib/query";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
-import { displayFirstName } from "@/features/settings/lib";
 import type { ProtectionStatus } from "@/types";
 import { rateTone, type Tone } from "@/lib/status";
 import { displayTimeZone, wallTime } from "@/lib/time";
@@ -45,6 +44,12 @@ function greetingKey() {
 function pctKpi(value: number | null | undefined, tone: Tone) {
   if (typeof value !== "number") return { value: 0, format: () => "—", tone: "muted" as Tone };
   return { value, format: (n: number) => `${Math.round(n)}%`, tone };
+}
+
+/** The first part of a name, for the greeting. No more than that: not every name
+ *  has parts, or puts the given name first. */
+function displayFirstName(name: string): string {
+  return name.trim().split(/\s+/)[0];
 }
 
 export default function DashboardPage() {

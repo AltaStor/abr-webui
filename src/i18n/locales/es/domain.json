@@ -124,5 +124,62 @@
       "system": "Biblioteca del sistema"
     },
     "override": "Sobrescrito"
+  },
+  "runType": {
+    "full": "Completa",
+    "incremental": "Incremental",
+    "syntheticFull": "Completo sintético"
+  },
+  "runRefused": {
+    "title": "No se pudo iniciar {{name}}",
+    "noReason": "El servidor de copias no inició la ejecución ni indicó el motivo. Vuelve a intentarlo en un momento.",
+    "disabled": "El trabajo está deshabilitado: habilítalo para ejecutarlo."
+  },
+  "jobStatus": {
+    "disabled": "Deshabilitado",
+    "neverRun": "Nunca ejecutado"
+  },
+  "configBackup": {
+    "scope": {
+      "none": "Configuración, sin repositorio",
+      "single": "Configuración en {{repository}}",
+      "more_one": "Configuración en {{repository}} y {{count}} más",
+      "more_other": "Configuración en {{repository}} y {{count}} más"
+    },
+    "serverById": "Servidor {{id}}",
+    "byHand": "A mano",
+    "byJob": "De un trabajo"
+  },
+  "duration": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos"
+  },
+  "syntheticFull": {
+    "refusal": {
+      "no-job": "Ningún trabajo de copia ha producido todavía puntos de restauración para esta VM, así que no hay cadena que fusionar.",
+      "job-deleted": "El trabajo que escribió esta cadena se eliminó. Una copia completa sintética se ejecuta como una ejecución de su trabajo, así que esta cadena no se puede fusionar. Sus puntos de restauración se pueden seguir restaurando hasta que los elimine.",
+      "no-chain": "Este trabajo aún no ha producido puntos de restauración para esta VM, así que no hay cadena que fusionar.",
+      "chain-not-anchored": "El punto de restauración más antiguo de esta cadena es un incremental, sin una copia completa debajo. Un completo sintético necesita una copia completa sobre la que fusionar.",
+      "no-incrementals": "La cadena solo contiene una copia completa sin incrementales, así que un completo sintético la copiaría sin cambios.",
+      "source-repository-unsupported": "{{repository}} no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local, SMB o S3.",
+      "source-repository-offline": "{{repository}} no está accesible, así que no se puede leer la cadena almacenada en él.",
+      "target-repository-unsupported": "{{repository}} no puede albergar una copia fusionada. Elija un repositorio local, SMB o S3.",
+      "target-repository-offline": "{{repository}} no está accesible, así que no se puede escribir en él el completo fusionado.",
+      "job-running": "{{job}} se está ejecutando. Espera a que termine: una fusión iniciada ahora leería una cadena en la que todavía se está escribiendo."
+    },
+    "failure": {
+      "generic": "La fusión falló. El registro de la ejecución tiene la explicación del dispositivo.",
+      "mismatchedDisks": "Los puntos de restauración de esta cadena describen discos distintos: se añadió o se quitó un disco de la VM a mitad de la cadena. Ejecuta una copia completa para iniciar una cadena nueva y fusiona esa.",
+      "missingArtifacts": "Algunos puntos de restauración de esta cadena ya no tienen sus archivos de copia almacenados, así que la cadena no se puede fusionar. Verifica el repositorio y ejecuta una copia completa para empezar una cadena nueva.",
+      "outOfSpace": "El repositorio de destino se quedó sin espacio. Un completo sintético necesita sitio para una copia completa entera antes de que caduquen los puntos antiguos.",
+      "permissionDenied": "El dispositivo no pudo escribir en el repositorio de destino. Revisa las credenciales del repositorio y los permisos de su almacenamiento.",
+      "repositoryGone": "Un repositorio que esta fusión necesitaba ya no está registrado en el dispositivo.",
+      "destinationCollision": "El completo fusionado se escribiría justo donde está almacenada la cadena que lee. Elige otro repositorio de destino.",
+      "repositoryUnsupported": "El repositorio no puede fusionar una cadena de copias. Los completos sintéticos necesitan un repositorio local, SMB o S3.",
+      "invalidChain": "La cadena no está en un estado que se pueda fusionar: tiene que empezar con una copia completa y contener solo incrementales después.",
+      "noIncrementals": "La cadena solo contiene una copia completa sin incrementales, así que un completo sintético la copiaría sin cambios."
+    }
   }
 }

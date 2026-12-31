@@ -41,6 +41,7 @@
   },
   "donut": {
     "title": "Schutzstatus",
+    "noVms": "Keine virtuellen Maschinen gefunden",
     "center": "{{protected}} von {{total}} geschützt",
     "ariaLabel": "Schutz: {{coverage}} % von {{vms}} geschützt, {{warning}} außerhalb des RPO, {{unprotected}} ungeschützt.",
     "unknown": "Ihre Rolle darf die Backups nicht sehen, daher weiß die Konsole nicht, welche VMs geschützt sind."

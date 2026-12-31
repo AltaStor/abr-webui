@@ -26,7 +26,8 @@ import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob, ConfigBackupJobInput, ConfigBackupSettings, FullBackupSchedule, Repository } from "@/types";
-import { fullScheduleLabel, runRefusedReason, uniqueJobName } from "../lib";
+import { runRefusedReason } from "@/lib/run-refused";
+import { fullScheduleLabel, uniqueJobName } from "../lib";
 import { FormCard, ToggleRow } from "./FormBits";
 import { ScheduleWhenFields, fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./FullScheduleFields";
 import { SummaryRow } from "./JobSummaryPanel";
@@ -234,7 +235,7 @@ export function ConfigJobForm<Saved extends SavedConfigJob>({
       });
       if (saved.warning) toast.warning(t("configBackup.form.scheduleKept"), { description: saved.warning });
       if (run && !run.sessionId)
-        toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
+        toast.error(t("domain:runRefused.title", { name: job.name }), { description: runRefusedReason(job, run) });
       finish(saved, job.id);
     } catch (err) {
       toast.error(t("create.toast.rejected"), { description: apiErrorMessage(err) ?? t("create.toast.rejectedDesc") });

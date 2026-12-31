@@ -4,7 +4,7 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { AlertTriangle } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ export default function SettingsPage() {
 
         <div className="min-w-0">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div
+            <m.div
               key={active}
               initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -102,7 +102,7 @@ export default function SettingsPage() {
                 {t("rail.sectionAnnounce", { section: meta?.label })}
               </span>
               <View />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>

@@ -413,7 +413,7 @@ export default function JobDetailPage() {
           value={<span className="nums">{vmCount}</span>}
           hint={
             copy && !job.vmIds.length
-              ? t("copy.scope.allVms")
+              ? t("domain:copyScope.allVms")
               : t("detailStats.inScope", { noun: vmCount === 1 ? "VM" : "VMs" })
           }
         />

@@ -3,7 +3,6 @@
 
 import { useTranslation } from "react-i18next";
 import { Search, X } from "@/lib/icons";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -46,18 +45,11 @@ export function ActivityFilters({
               aria-pressed={active}
               onClick={() => onStatus(f.key)}
               className={cn(
-                "relative flex-1 px-3 py-1.5 font-display text-xs font-medium transition-colors duration-250 sm:flex-none",
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                "flex-1 px-3 py-1.5 font-display text-xs font-medium transition-colors duration-250 sm:flex-none",
+                active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId="activity-status-pill"
-                  className="absolute inset-0 bg-muted"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                />
-              )}
-              <span className="relative">{f.label}</span>
+              {f.label}
             </button>
           );
         })}

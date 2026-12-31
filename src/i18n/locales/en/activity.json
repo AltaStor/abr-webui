@@ -105,8 +105,6 @@
       "sent": "Sent"
     },
     "listLabel": "Backup and restore runs",
-    "showing": "Showing {{visible}} of {{total}}",
-    "showMore": "Show more",
     "empty": {
       "filteredTitle": "No runs match these filters",
       "filteredDescription": "Try a different status, job, or search term.",

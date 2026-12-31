@@ -18,13 +18,13 @@ export const CONFIG_BACKUP_KEEP = { min: 1, max: 3650, default: 14 } as const;
 
 /** A server by its host name, or by its ID when no backup of it says the name. */
 export function configServerName(server: { serverId: string; serverName: string | null }): string {
-  return server.serverName ?? i18n.t("repositories:configBackups.serverById", { id: server.serverId });
+  return server.serverName ?? i18n.t("domain:configBackup.serverById", { id: server.serverId });
 }
 
 /** Who made a backup: its job, or somebody by hand. */
 export function configBackupOrigin(copy: Pick<ConfigBackupCopy, "jobId" | "jobName">, jobs: readonly BackupJob[]): string {
-  if (!copy.jobId) return i18n.t("repositories:configBackups.byHand");
-  return copy.jobName ?? jobs.find((j) => j.id === copy.jobId)?.name ?? i18n.t("repositories:configBackups.byJob");
+  if (!copy.jobId) return i18n.t("domain:configBackup.byHand");
+  return copy.jobName ?? jobs.find((j) => j.id === copy.jobId)?.name ?? i18n.t("domain:configBackup.byJob");
 }
 
 /** The backup a restore starts at: the newest readable one of the server the
@@ -40,11 +40,11 @@ export function defaultConfigBackup(held: RepositoryConfigBackups): ConfigBackup
 /** "Configuration to Main and 1 more" — a config-backup job's scope in a line. */
 export function configBackupScopeSummary(settings: ConfigBackupSettings): string {
   const [first, ...rest] = settings.repositories;
-  if (!first) return i18n.t("jobs:configBackup.scope.none");
+  if (!first) return i18n.t("domain:configBackup.scope.none");
   const repository = first.name ?? first.id;
   return rest.length
-    ? i18n.t("jobs:configBackup.scope.more", { repository, count: rest.length })
-    : i18n.t("jobs:configBackup.scope.single", { repository });
+    ? i18n.t("domain:configBackup.scope.more", { repository, count: rest.length })
+    : i18n.t("domain:configBackup.scope.single", { repository });
 }
 
 /** Every repository a job writes to: one, or all of a config-backup or

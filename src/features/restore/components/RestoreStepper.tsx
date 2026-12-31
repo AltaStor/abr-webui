@@ -3,7 +3,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Check } from "@/lib/icons";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface StepDef {
@@ -60,9 +60,9 @@ export function RestoreStepper({ steps, current, onStepClick }: RestoreStepperPr
                 )}
               >
                 {done ? (
-                  <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                  <m.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
                     <Check className="h-4 w-4" />
-                  </motion.span>
+                  </m.span>
                 ) : (
                   step.id
                 )}

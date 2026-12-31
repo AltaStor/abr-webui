@@ -46,14 +46,17 @@ import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage, formatDuration } from "@/lib/format";
 import { TimeStamp } from "@/components/TimeStamp";
+import { ShowMore, useFirstRows } from "@/components/ShowMore";
 import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
 import { hasRead } from "@/store/selectors";
 import { repositoryIsDown, SESSION_META, toneFg } from "@/lib/status";
 import { useWorldStore } from "@/store/world";
-import { accentColor, jobScheduleLabel, jobTypeMeta, runRefusedReason } from "@/features/jobs/lib";
+import { accentColor, jobScheduleLabel, jobTypeMeta } from "@/features/jobs/lib";
 import { jobCoversVm } from "@/lib/backup-copy";
-import { ENVIRONMENT_PARAM, findVm, isPointOf, isVm, newBackupJobPath } from "@/lib/vm-ref";
+import { ENVIRONMENT_PARAM, findVm, isVm, newBackupJobPath, vmKey } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
+import { runRefusedReason } from "@/lib/run-refused";
 import { vmLocation } from "./topology";
 import { restoreLink } from "@/features/restore/link";
 import type { RestorePoint } from "@/types";
@@ -119,15 +122,8 @@ export default function VmDetailPage() {
     [jobs, restorePoints, vms, vm],
   );
 
-  const points = useMemo(
-    () =>
-      vm
-        ? restorePoints
-            .filter((rp) => isPointOf(rp, vm))
-            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        : [],
-    [restorePoints, vm],
-  );
+  const points = useMemo(() => (vm ? [...pointIndex(restorePoints).ofVm(vm)] : []), [restorePoints, vm]);
+  const pointList = useFirstRows(points, vm && vmKey(vm));
   const diskAway = useOnDiskAway(points);
 
   const recentSessions = useMemo(() => {
@@ -200,7 +196,7 @@ export default function VmDetailPage() {
         description: t("vmDetail.backupToastDesc", { job: primaryJob.name }),
       });
     } else {
-      toast.error(t("jobs:toast.runRefused", { name: primaryJob.name }), {
+      toast.error(t("domain:runRefused.title", { name: primaryJob.name }), {
         description: runRefusedReason(primaryJob, run),
       });
     }
@@ -485,7 +481,7 @@ export default function VmDetailPage() {
                         {selfContainedNote()}
                       </p>
                       <ul className="divide-y divide-border/60">
-                        {points.map((rp) => (
+                        {pointList.rows.map((rp) => (
                           <RestorePointItem
                             key={rp.id}
                             point={rp}
@@ -495,6 +491,7 @@ export default function VmDetailPage() {
                           />
                         ))}
                       </ul>
+                      <ShowMore list={pointList} />
                     </>
                   )}
                 </>

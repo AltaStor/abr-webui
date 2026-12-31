@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowLeft, ArrowRight, FolderOpen, Loader2, RotateCcw, Rocket, Server } from "@/lib/icons";
 import { useUnsavedInput } from "@/app/unsaved";
 import { PageHeader } from "@/components/PageHeader";
@@ -38,6 +38,7 @@ import {
 } from "./refusals";
 import { RESTORE_ENVIRONMENT_PARAM, RESTORE_POINT_PARAM, RESTORE_VM_PARAM } from "./link";
 import { findVm, isPointOf, vmKey } from "@/lib/vm-ref";
+import { pointIndex } from "@/lib/point-index";
 import { isRemovedSource, removedSourceVms } from "./removed-sources";
 import { useCan } from "@/store/permissions";
 import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
@@ -106,9 +107,7 @@ export default function RestorePage() {
   const latestRestorablePoint = useCallback(
     (target: VM): RestorePoint | null => {
       if (!repositoriesReady) return null;
-      const forVm = restorePoints
-        .filter((p) => isPointOf(p, target))
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      const forVm = pointIndex(restorePoints).ofVm(target);
       return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
     },
     [repositoriesReady, restorePoints, offlineRepoIds],
@@ -199,10 +198,9 @@ export default function RestorePage() {
      * point falls back to the normal newest-restorable choice rather than
      * stranding the wizard on nothing. */
     const named = preselectPointId
-      ? restorePoints.find(
+      ? pointIndex(restorePoints).ofVm(target).find(
           (p) =>
             p.id === preselectPointId &&
-            isPointOf(p, target) &&
             !offlineRepoIds.has(p.repositoryId) &&
             isRestorable(p),
         )
@@ -510,7 +508,7 @@ export default function RestorePage() {
 
       <div className="relative">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={step}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -604,7 +602,7 @@ export default function RestorePage() {
                 />
               </div>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 

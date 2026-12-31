@@ -67,15 +67,21 @@ globalThis.__ABR_API_MINOR__ = Number(version.ABR_API_MINOR);
 globalThis.__ABR_WEBUI_BUILD__ = "test";
 globalThis.__DEMO_WORLD__ = false;
 globalThis.__VITE_ENV__ = { DEV: false, PROD: true, MODE: "test" };
-globalThis.__VITE_GLOB__ = (from, pattern) => {
-  const directory = path.resolve(path.dirname(fileURLToPath(from)), path.dirname(pattern));
-  const files = readdirSync(directory).filter((name) => name.endsWith(path.extname(pattern)));
-  return Object.fromEntries(
-    files.map((name) => [
-      `${path.dirname(pattern)}/${name}`,
-      { default: JSON.parse(readFileSync(path.join(directory, name), "utf-8")) },
-    ]),
+globalThis.__VITE_GLOB__ = (from, patterns, { eager = false } = {}) => {
+  const directory = path.dirname(fileURLToPath(from));
+  const matches = (file, pattern) => {
+    const source = pattern.replace(/[.*{},]/g, (c) => ({ ".": "\\.", "*": "[^/]*", "{": "(", "}": ")", ",": "|" })[c]);
+    return new RegExp(`^${source}$`).test(file);
+  };
+  const [wanted, unwanted] = [[], []];
+  for (const pattern of [patterns].flat()) (pattern.startsWith("!") ? unwanted : wanted).push(pattern.replace(/^!/, ""));
+  const files = wanted.flatMap((pattern) =>
+    readdirSync(path.join(directory, path.dirname(pattern)))
+      .map((name) => `${path.dirname(pattern)}/${name}`)
+      .filter((file) => matches(file, pattern) && !unwanted.some((other) => matches(file, other))),
   );
+  const read = (file) => JSON.parse(readFileSync(path.join(directory, file), "utf-8"));
+  return Object.fromEntries(files.map((file) => [file, eager ? read(file) : async () => read(file)]));
 };
 
 /* The little of a browser the stores touch when they load. */

@@ -37,9 +37,9 @@ export function backupTypeLabel(session: Session): string | null {
   if (session.type === "replication") return replicationModeLabel(session);
   if (!producesBackup(session)) return null;
   // A copy that reports no type found nothing new and copied nothing.
-  if (session.type === "backup-copy" && session.typeUnknown) return i18n.t("jobs:runType.nothingCopied");
-  if (session.synthetic) return i18n.t("jobs:runType.syntheticFull");
+  if (session.type === "backup-copy" && session.typeUnknown) return i18n.t("domain:runType.nothingCopied");
+  if (session.synthetic) return i18n.t("domain:runType.syntheticFull");
   return session.backupType === "incremental"
-    ? i18n.t("jobs:runType.incremental")
-    : i18n.t("jobs:runType.full");
+    ? i18n.t("domain:runType.incremental")
+    : i18n.t("domain:runType.full");
 }

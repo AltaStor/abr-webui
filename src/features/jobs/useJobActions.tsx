@@ -10,7 +10,8 @@ import { apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
 import { deletedDescription } from "./components/DeleteJobDialog";
-import { jobScheduleLabel, runRefusedReason } from "./lib";
+import { runRefusedReason } from "@/lib/run-refused";
+import { jobScheduleLabel } from "./lib";
 
 /** What the console has to say, and under it the server's own words, which are
  *  the reason and never the verdict. */
@@ -41,7 +42,7 @@ export function useJobActions(on: "list" | "page") {
       run: async (job: BackupJob, forceFull = false): Promise<void> => {
         const run = await runJob(job.id, undefined, forceFull);
         if (!run.sessionId) {
-          toast.error(t("toast.runRefused", { name: job.name }), { description: runRefusedReason(job, run) });
+          toast.error(t("domain:runRefused.title", { name: job.name }), { description: runRefusedReason(job, run) });
         } else if (on === "page") {
           toast.success(t("toast.started", { name: job.name }), { description: t("toast.startedBelow") });
         } else {

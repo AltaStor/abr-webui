@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation, Trans } from "react-i18next";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Gauge, Radio, Timer } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -321,9 +321,9 @@ function VmRunRow({ r, hideBytes }: { r: VmRunResult; hideBytes?: boolean }) {
   }, [r.status]);
 
   return (
-    <motion.div layout className="relative flex items-center gap-2 overflow-hidden px-3 py-1.5">
+    <m.div layout className="relative flex items-center gap-2 overflow-hidden px-3 py-1.5">
       {flash && (
-        <motion.span
+        <m.span
           aria-hidden
           className="pointer-events-none absolute inset-0"
           initial={{ opacity: 0.6 }}
@@ -341,7 +341,7 @@ function VmRunRow({ r, hideBytes }: { r: VmRunResult; hideBytes?: boolean }) {
           {r.processedGB > 0 ? formatStorage(r.processedGB) : "—"}
         </span>
       )}
-      <motion.span
+      <m.span
         key={r.status}
         initial={{ opacity: 0, y: -3 }}
         animate={{ opacity: 1, y: 0 }}
@@ -357,7 +357,7 @@ function VmRunRow({ r, hideBytes }: { r: VmRunResult; hideBytes?: boolean }) {
         )}
       >
         {VM_LABEL[r.status]()}
-      </motion.span>
-    </motion.div>
+      </m.span>
+    </m.div>
   );
 }
