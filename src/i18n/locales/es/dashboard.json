@@ -66,6 +66,7 @@
     "ofFree": "de {{total}} · {{free}} libres",
     "usedAcross_one": "{{percent}} % utilizado en {{count}} repositorio",
     "usedAcross_other": "{{percent}} % utilizado en {{count}} repositorios",
+    "inS3": "{{size}} en almacenamiento S3",
     "capacityUnknown": "Capacidad no informada",
     "storedAcross_one": "Almacenado en {{count}} repositorio",
     "storedAcross_other": "Almacenado en {{count}} repositorios",

@@ -25,15 +25,14 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
   /* Which segment of the total bar the pointer is inspecting, so its
      siblings can quiet the way the activity chart's do. */
   const [inspected, setInspected] = useState<string | null>(null);
-  // An S3 bucket is elastic, so the orchestrator reports capacity 0 for it. With
-  // only such repositories the aggregate capacity is 0 too, and the percentage
-  // arithmetic below turns into fiction: "0% used" over stored terabytes, a
-  // negative free figure, and a `width: Infinity%` share bar. Where there is no
-  // capacity to divide by there is no verdict to give — so the card states the
-  // amount stored and says the capacity wasn't reported.
-  const hasCapacity = summary.capacityGB > 0;
-  const freeGB = Math.max(0, summary.capacityGB - summary.usedGB);
-  const overallPct = usagePercent(summary.usedGB, summary.capacityGB);
+  // An S3 bucket is elastic: it has data and no capacity. Its data stands beside
+  // the use of the others and takes no part in their percentage. With nothing
+  // but S3 there is no percentage at all, and the card states what is stored.
+  const { capacityGB, usedGB, s3GB, s3Repositories } = summary.storage;
+  const hasCapacity = capacityGB > 0;
+  const freeGB = Math.max(0, capacityGB - usedGB);
+  const overallPct = usagePercent(usedGB, capacityGB);
+  const sized = repositories.filter((r) => r.capacityGB > 0);
 
   // Not "0 B across 0 repositories" while the appliance still looks at them.
   if (!repositoriesReady) return <Skeleton className="h-64" />;
@@ -54,10 +53,10 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
       <CardContent className="flex flex-1 flex-col gap-4 pt-0">
         <div>
           <div className="flex items-end justify-between">
-            <span className="nums text-2xl font-semibold">{formatStorage(summary.usedGB, 0)}</span>
+            <span className="nums text-2xl font-semibold">{formatStorage(hasCapacity ? usedGB : s3GB, 0)}</span>
             <span className="nums text-xs text-muted-foreground">
               {hasCapacity
-                ? t("storage.ofFree", { total: formatStorage(summary.capacityGB, 0), free: formatStorage(freeGB, 0) })
+                ? t("storage.ofFree", { total: formatStorage(capacityGB, 0), free: formatStorage(freeGB, 0) })
                 : t("storage.capacityUnknown")}
             </span>
           </div>
@@ -70,16 +69,16 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
                focusably. */
             <div
               role="img"
-              aria-label={`${t("storage.tip.shareAria")}: ${repositories
+              aria-label={`${t("storage.tip.shareAria")}: ${sized
                 .map((r) => `${r.name} ${formatStorage(backupDataGB(r), 0)}`)
                 .join(", ")}`}
               className="mt-2 flex h-2.5 w-full gap-0.5 overflow-hidden bg-muted/70"
               onPointerLeave={() => setInspected(null)}
             >
-              {repositories.map((r) => {
+              {sized.map((r) => {
                 // Its backups, not its volume's use: repositories on one disk
                 // would each paint the whole disk (ABR-691).
-                const share = (backupDataGB(r) / summary.capacityGB) * 100;
+                const share = (backupDataGB(r) / capacityGB) * 100;
                 return (
                   <Hint
                     key={r.id}
@@ -89,7 +88,7 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
                           {t("storage.tip.share", {
                             used: formatStorage(backupDataGB(r), 0),
                             percent: Math.round(share),
-                            total: formatStorage(summary.capacityGB, 0),
+                            total: formatStorage(capacityGB, 0),
                           })}
                         </span>
                       </TipBody>
@@ -116,8 +115,11 @@ export function StorageCard({ summary }: { summary: DashboardSummary }) {
           )}
           <p className="mt-1.5 text-xs text-muted-foreground">
             {hasCapacity
-              ? t("storage.usedAcross", { count: repositories.length, percent: Math.round(overallPct) })
+              ? t("storage.usedAcross", { count: sized.length, percent: Math.round(overallPct) })
               : t("storage.storedAcross", { count: repositories.length })}
+            {hasCapacity && s3Repositories > 0 && (
+              <span className="nums"> · {t("storage.inS3", { size: formatStorage(s3GB, 0) })}</span>
+            )}
           </p>
         </div>
 

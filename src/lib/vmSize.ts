@@ -18,8 +18,8 @@ export function uniqueVms<T extends VmRef>(vms: readonly T[]): T[] {
   });
 }
 
-/** A VM's size: what it uses, or what it is provisioned with while the
- *  appliance does not report its use, as before a first full backup. */
+/** A VM's size: what its disks hold, or what it is provisioned with while
+ *  that is unknown, as before a first full backup. */
 export function vmSizeGB(vm: Pick<VM, "usedGB" | "provisionedGB">): number {
   return vm.usedGB || vm.provisionedGB;
 }

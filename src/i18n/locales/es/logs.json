@@ -16,7 +16,10 @@
   },
   "stats": {
     "systemErrors": "Errores · 24 h",
-    "systemWarnings": "Avisos · 24 h"
+    "systemWarnings": "Avisos · 24 h",
+    "systemErrorsOfLines": "Errores · últimas {{lines}} líneas",
+    "systemWarningsOfLines": "Avisos · últimas {{lines}} líneas",
+    "since": "Desde {{time}}; el registro llega más atrás"
   },
   "filters": {
     "clearSearch": "Borrar búsqueda"
@@ -33,6 +36,7 @@
     "lineCount_other": "{{formatted}} líneas",
     "filteredToSources_one": " · filtrado a {{count}} fuente",
     "filteredToSources_other": " · filtrado a {{count}} fuentes",
+    "olderLines": "el registro tiene líneas anteriores, que están en el paquete de soporte",
     "serverLogUnavailable": "Se muestran eventos derivados de los datos de esta consola: no se pudo leer el registro del servidor de copias ({{reason}}).",
     "serverLogUnreachable": "el servidor de copias no respondió",
     "serverLogMissing": "El servidor de copias no encontró ningún registro del servidor. Buscó en: {{paths}}."

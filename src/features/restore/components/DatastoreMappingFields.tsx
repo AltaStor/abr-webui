@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatStorage } from "@/lib/format";
+import { BYTES_PER_GB, formatStorage } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { RestoreDatastoreMapping, RestoreDatastoreOption } from "@/types";
 import type { RestoreTerms } from "../terms";
@@ -37,12 +37,7 @@ import {
   type SourceDatastoreGroup,
 } from "../datastore-mapping";
 
-/** Same decimal GB the rest of the console derives its sizes from (see `GB` in
- *  api.http.ts) — a byte figure from the wire must divide by this one or the
- *  comparison against a `*GB` field silently drifts. */
-const GB = 1_000_000_000;
-
-const size = (bytes: number) => formatStorage(bytes / GB);
+const size = (bytes: number) => formatStorage(bytes / BYTES_PER_GB);
 
 export function DatastoreMappingFields({
   groups,

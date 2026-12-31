@@ -12,7 +12,10 @@
     "volumes_one": "{{count}} Volume",
     "volumes_other": "{{count}} Volumes",
     "used": "Belegte Kapazität",
-    "usedHint": "{{pct}} % der Gesamtmenge"
+    "usedHint": "{{pct}} % der Gesamtmenge",
+    "s3": "Im S3-Speicher",
+    "s3Hint_one": "In {{count}} Repository, ohne Kapazitätsangabe",
+    "s3Hint_other": "In {{count}} Repositorys, ohne Kapazitätsangabe"
   },
   "health": {
     "title": "Speicherzustand",
@@ -336,6 +339,7 @@
     "smbNotMounted": "Ist die Freigabe unter {{path}} eingehängt? Eine nicht eingehängte Freigabe erscheint als Ordner, den es nicht gibt. Hängen Sie sie dort ein, oder schalten Sie „Die Freigabe ist auf diesem Server bereits eingehängt“ aus, dann hängt der Backup-Server sie selbst ein.",
     "sharedHint": "Dieser Backup-Server gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts und Proxmox-VE-Knoten dorthin sichern können.",
     "mountPathRequired": "Geben Sie den Ordner ein, unter dem die Freigabe eingehängt ist.",
+    "pathRequired": "Geben Sie den Ordner für die Sicherungen ein.",
     "shareCredentials": "Freigabe-Anmeldedaten",
     "username": "Benutzername",
     "password": "Passwort",
@@ -363,7 +367,8 @@
       "lockDays": "Korrigieren Sie die Aufbewahrungsdauer der Sperre.",
       "unc": "Geben Sie den Freigabepfad als \\\\server\\freigabe ein.",
       "accounts": "Vervollständigen Sie die Konten der Freigabe.",
-      "mountPath": "Geben Sie den Ordner ein, unter dem die Freigabe eingehängt ist."
+      "mountPath": "Geben Sie den Ordner ein, unter dem die Freigabe eingehängt ist.",
+      "path": "Geben Sie den Ordner für die Sicherungen ein."
     },
     "s3": {
       "bucketLabel": "Bucket",

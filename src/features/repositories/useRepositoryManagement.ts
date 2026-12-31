@@ -15,12 +15,25 @@ interface DialogState {
   repoId: string;
 }
 
+/** The repositories an action is on its way for, and the way to run one. */
+function useUnderWay(): [ReadonlySet<string>, <T>(id: string, action: () => Promise<T>) => Promise<T>] {
+  const [ids, setIds] = useState<ReadonlySet<string>>(() => new Set());
+  const track = useCallback(async <T,>(id: string, action: () => Promise<T>) => {
+    setIds((prev) => new Set(prev).add(id));
+    try {
+      return await action();
+    } finally {
+      setIds((prev) => new Set([...prev].filter((other) => other !== id)));
+    }
+  }, []);
+  return [ids, track];
+}
+
 /**
  * Centralises the transient management state for repositories: which management
- * dialog is open, and the last validation verdict per repository. Rescan is a
- * real mutation — it calls the world store, which drives `integrityStatus`
- * (→ "scanning" then settles) — so this hook derives that flag from the store
- * rather than tracking an optimistic override.
+ * dialog is open, which rescans and verifies are still on their way, and the
+ * last verdict per repository. The server answers either when it is over and
+ * reports nothing before, so what is on its way is known only here.
  *
  * Validation results live HERE rather than inside the detail dialog because the
  * dialog is unmounted whenever it is closed: an operator who runs a verify,
@@ -29,7 +42,8 @@ interface DialogState {
  */
 export function useRepositoryManagement() {
   const [dialog, setDialog] = useState<DialogState | null>(null);
-  const [verifying, setVerifying] = useState<Set<string>>(() => new Set());
+  const [verifying, trackVerify] = useUnderWay();
+  const [scanning, trackScan] = useUnderWay();
   const [verifications, setVerifications] = useState<Record<string, RepositoryValidationResult>>({});
 
   const [scans, setScans] = useState<Record<string, RepositoryScanReport>>({});
@@ -67,7 +81,7 @@ export function useRepositoryManagement() {
       toast.info(i18n.t("repositories:toast.rescanStarted.title"), {
         description: i18n.t("repositories:toast.rescanStarted.description", { name: repo.name }),
       });
-      const result = await rescanRepository(repo.id);
+      const result = await trackScan(repo.id, () => rescanRepository(repo.id));
       if (!result.ok) {
         toast.error(i18n.t("repositories:toast.rescanFailed.title"), { description: result.message });
         return;
@@ -79,7 +93,7 @@ export function useRepositoryManagement() {
         description: notes.map((note) => note.text).join(" ") || undefined,
       });
     },
-    [rescanRepository],
+    [rescanRepository, trackScan],
   );
 
   /**
@@ -92,30 +106,21 @@ export function useRepositoryManagement() {
    */
   const verify = useCallback(
     async (repo: Repository) => {
-      setVerifying((prev) => new Set(prev).add(repo.id));
-      try {
-        const result = await verifyRepository(repo.id);
-        setVerifications((prev) => ({ ...prev, [repo.id]: result }));
-        if (result.ok) {
-          const warnings = result.warnings ?? [];
-          const show = warnings.length ? toast.warning : toast.success;
-          show(i18n.t("repositories:toast.verifyOk.title", { name: repo.name }), {
-            description: [result.message, ...warnings].join(" "),
-          });
-        } else {
-          toast.error(i18n.t("repositories:toast.verifyFailed.title", { name: repo.name }), {
-            description: result.message,
-          });
-        }
-      } finally {
-        setVerifying((prev) => {
-          const next = new Set(prev);
-          next.delete(repo.id);
-          return next;
+      const result = await trackVerify(repo.id, () => verifyRepository(repo.id));
+      setVerifications((prev) => ({ ...prev, [repo.id]: result }));
+      if (result.ok) {
+        const warnings = result.warnings ?? [];
+        const show = warnings.length ? toast.warning : toast.success;
+        show(i18n.t("repositories:toast.verifyOk.title", { name: repo.name }), {
+          description: [result.message, ...warnings].join(" "),
+        });
+      } else {
+        toast.error(i18n.t("repositories:toast.verifyFailed.title", { name: repo.name }), {
+          description: result.message,
         });
       }
     },
-    [verifyRepository],
+    [verifyRepository, trackVerify],
   );
 
   /** "Set as default": where the job wizard starts. The appliance moves the
@@ -136,8 +141,7 @@ export function useRepositoryManagement() {
     [setDefaultRepository],
   );
 
-  /** A scan is in flight when the store has flipped integrity to "scanning". */
-  const isScanning = useCallback((repo: Repository) => repo.integrityStatus === "scanning", []);
+  const isScanning = useCallback((repo: Repository) => scanning.has(repo.id), [scanning]);
   const isVerifying = useCallback((repo: Repository) => verifying.has(repo.id), [verifying]);
   const verificationFor = useCallback(
     (repo: Repository): RepositoryValidationResult | null => verifications[repo.id] ?? null,

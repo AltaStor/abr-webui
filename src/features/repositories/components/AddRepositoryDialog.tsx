@@ -61,8 +61,8 @@ import { useCan } from "@/store/permissions";
 const TYPE_OPTIONS = ["object-lock-s3", "local", "smb"] as const satisfies readonly RepositoryType[];
 type OfferedRepositoryType = (typeof TYPE_OPTIONS)[number];
 
-/** Keyed on what's actually offered — a placeholder for a type the dialog
- *  can't create is dead text that outlives the reason it was written. */
+/** An example of a path, never a default: a folder nobody chose can be on the
+ *  system disk, and the backups with it. */
 const PATH_PLACEHOLDER: Record<OfferedRepositoryType, string> = {
   "object-lock-s3": "s3://your-bucket-name",
   local: "/var/vault/backups",
@@ -139,10 +139,10 @@ function AddRepositoryDialogBody() {
   const isS3 = type === "object-lock-s3";
   const isSmb = type === "smb";
   // The server mounts an SMB share itself unless the operator says that it is
-  // mounted already; that folder has no default, as only the operator knows it.
+  // mounted already. Otherwise only the operator knows the folder.
   const serverMounts = isSmb && !mountedByHand;
-  const mountPathValid = !isSmb || serverMounts || path.trim() !== "";
-  const showMountPathError = pathTouched && !mountPathValid;
+  const pathValid = isS3 || serverMounts || path.trim() !== "";
+  const showPathError = pathTouched && !pathValid;
   const bucketValid = bucket.trim().length > 0;
   const regionValid = region.trim().length > 0;
   const accessKeyValid = accessKey.trim().length > 0;
@@ -174,7 +174,7 @@ function AddRepositoryDialogBody() {
   // isn't asked for; local capacity is read from the filesystem after creation.
   const formValid = isS3
     ? bucketValid && regionValid && accessKeyValid && secretKeyValid && endpointWellFormed && lockDaysOk
-    : !isSmb || (mountPathValid && shareProblem === null);
+    : pathValid && shareProblem === null;
   const canSubmit = formValid && nameValid && !submitting;
   /* What keeps Add shut, said beside it: "not-a-unc" left a dead button and
    * nothing pointing at the field (ABR-691). The fields say it themselves once
@@ -196,15 +196,17 @@ function AddRepositoryDialogBody() {
           ? t("add.blocker.unc")
           : shareProblem
             ? t("add.blocker.accounts")
-            : !mountPathValid
+            : !pathValid
               ? t("add.blocker.mountPath")
               : null
-        : null;
+        : !pathValid
+          ? t("add.blocker.path")
+          : null;
   // The pre-create test goes through the same server-side validation, so it
   // needs the same fields before it can say anything useful.
   const canTest = bucketValid && regionValid && endpointWellFormed && lockDaysOk && !testing;
   // The SMB test runs the add's own check, so it needs what the add needs.
-  const smbFormValid = isSmb && mountPathValid && shareProblem === null;
+  const smbFormValid = isSmb && pathValid && shareProblem === null;
   const canTestSmb = smbFormValid && !testing;
   // The connection test and the add both name the folder check that failed.
   const folderMissing =
@@ -301,7 +303,7 @@ function AddRepositoryDialogBody() {
     const result = await createRepository({
       name: label,
       type,
-      path: isS3 ? `s3://${bucket.trim()}` : serverMounts ? "" : path.trim() || PATH_PLACEHOLDER[type],
+      path: isS3 ? `s3://${bucket.trim()}` : serverMounts ? "" : path.trim(),
       capacityGB: isS3 ? 0 : LOCAL_DEFAULT_CAPACITY_GB,
       s3: isS3
         ? {
@@ -662,12 +664,12 @@ function AddRepositoryDialogBody() {
                     }}
                     onBlur={() => setPathTouched(true)}
                     placeholder={PATH_PLACEHOLDER[type]}
-                    aria-invalid={showMountPathError}
-                    className={cn("nums", showMountPathError && "border-danger")}
+                    aria-invalid={showPathError}
+                    className={cn("nums", showPathError && "border-danger")}
                     spellCheck={false}
                   />
-                  {showMountPathError ? (
-                    <p className="text-xs text-danger">{t("add.mountPathRequired")}</p>
+                  {showPathError ? (
+                    <p className="text-xs text-danger">{t(isSmb ? "add.mountPathRequired" : "add.pathRequired")}</p>
                   ) : isSmb ? (
                     <p className="text-xs text-muted-foreground">{t("add.mountPathHint")}</p>
                   ) : (

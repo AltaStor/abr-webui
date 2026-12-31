@@ -12,7 +12,10 @@
     "volumes_one": "{{count}} volume",
     "volumes_other": "{{count}} volumes",
     "used": "Capacité utilisée",
-    "usedHint": "{{pct}} % du total"
+    "usedHint": "{{pct}} % du total",
+    "s3": "Dans le stockage S3",
+    "s3Hint_one": "Dans {{count}} référentiel, sans capacité indiquée",
+    "s3Hint_other": "Dans {{count}} référentiels, sans capacité indiquée"
   },
   "health": {
     "title": "État du stockage",
@@ -336,6 +339,7 @@
     "smbNotMounted": "Le partage est-il monté sur {{path}} ? Un partage non monté apparaît comme un dossier inexistant. Montez-le à cet endroit, ou désactivez « Le partage est déjà monté sur ce serveur » pour que le serveur de sauvegarde le monte lui-même.",
     "sharedHint": "Ce serveur de sauvegarde partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V et les nœuds Proxmox VE puissent y sauvegarder.",
     "mountPathRequired": "Saisissez le dossier où le partage est monté.",
+    "pathRequired": "Saisissez le dossier des sauvegardes.",
     "shareCredentials": "Identifiants du partage",
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
@@ -363,7 +367,8 @@
       "lockDays": "Corrigez la durée de rétention du verrou.",
       "unc": "Saisissez le chemin du partage sous la forme \\\\serveur\\partage.",
       "accounts": "Complétez les comptes du partage.",
-      "mountPath": "Saisissez le dossier où le partage est monté."
+      "mountPath": "Saisissez le dossier où le partage est monté.",
+      "path": "Saisissez le dossier des sauvegardes."
     },
     "s3": {
       "bucketLabel": "Bucket",

@@ -147,6 +147,19 @@ All notable changes to the AltaStor WebUI are documented in this file.
   a cluster take the right to open inventory backups, and a change of a configuration backup job the right to export the
   configuration. Selecting such a job with others leaves it out of the action and says so. Before, the button was there
   and the server refused.
+- Adding a local repository asks for its path. With the field left empty, the example shown in it was used, which can
+  put the backups on the system disk.
+- An environment, cluster or host chosen in the inventory tree keeps up with the scans: a new environment shows its VMs
+  as soon as they are found, and a VM that moved to another host leaves the list of the old one.
+- Used capacity and its percentage count only the repositories that have a capacity. Data in S3, which has none, is a
+  figure of its own on the Repositories page and on the Dashboard; before, it filled up the disks of the others.
+- Sizes are counted the same way on every page, with 1024 MB in a GB as the hypervisors do: a 100 GB disk is 100 GB here
+  too, not 107 GB. The size of a VM is what its latest full backup read, before compression, and not what the backup
+  takes in the repository.
+- The Rescan button of a repository stays busy until the server has answered. Nothing showed that the rescan was still
+  running, and a second click started another one.
+- The errors and warnings on the Logs page say what they cover. A busy server writes more in 24 hours than the lines the
+  page reads, and the count of those was shown as the count of the whole day.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

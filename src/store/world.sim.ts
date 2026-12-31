@@ -23,7 +23,7 @@ import {
   syntheticFullRefusalMessage,
   validateSyntheticFull,
 } from "@/lib/synthetic-full";
-import { formatDateTime, verifyRunName } from "@/lib/format";
+import { BYTES_PER_GB, formatDateTime, verifyRunName } from "@/lib/format";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
 import { jobRepositoryIds } from "@/lib/config-backup";
@@ -397,8 +397,8 @@ function vmSourceDisks(vm: VM): RestoreSourceDisk[] {
   const roll = seededRandom(hashId(`${vm.id}-disks`))();
   const diskCount = 1 + Math.round(roll * 2);
   const second = catalog.find((name) => name !== home) ?? home;
-  const provisionedBytes = Math.max(vm.provisionedGB, 1) * 1_000_000_000;
-  const usedBytes = Math.max(vm.usedGB, 1) * 1_000_000_000;
+  const provisionedBytes = Math.max(vm.provisionedGB, 1) * BYTES_PER_GB;
+  const usedBytes = Math.max(vm.usedGB, 1) * BYTES_PER_GB;
   return Array.from({ length: diskCount }, (_, index) => ({
     id: `${vm.id}::disk::${index + 1}`,
     label: `Hard disk ${index + 1}`,

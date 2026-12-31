@@ -12,7 +12,10 @@
     "volumes_one": "{{count}} volumen",
     "volumes_other": "{{count}} volúmenes",
     "used": "Capacidad utilizada",
-    "usedHint": "{{pct}} % del total"
+    "usedHint": "{{pct}} % del total",
+    "s3": "En almacenamiento S3",
+    "s3Hint_one": "En {{count}} repositorio, sin capacidad indicada",
+    "s3Hint_other": "En {{count}} repositorios, sin capacidad indicada"
   },
   "health": {
     "title": "Estado del almacenamiento",
@@ -336,6 +339,7 @@
     "smbNotMounted": "¿Está montado el recurso en {{path}}? Un recurso sin montar aparece como una carpeta que no existe. Móntelo ahí, o desactive «El recurso ya está montado en este servidor» y el servidor de copias lo montará por sí mismo.",
     "sharedHint": "Este servidor de copias comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V y los nodos Proxmox VE puedan hacer copias en ella.",
     "mountPathRequired": "Introduzca la carpeta donde está montado el recurso.",
+    "pathRequired": "Introduzca la carpeta para las copias.",
     "shareCredentials": "Credenciales del recurso compartido",
     "username": "Nombre de usuario",
     "password": "Contraseña",
@@ -363,7 +367,8 @@
       "lockDays": "Corrija el periodo de retención del bloqueo.",
       "unc": "Introduzca la ruta del recurso como \\\\servidor\\recurso.",
       "accounts": "Complete las cuentas del recurso compartido.",
-      "mountPath": "Introduzca la carpeta donde está montado el recurso."
+      "mountPath": "Introduzca la carpeta donde está montado el recurso.",
+      "path": "Introduzca la carpeta para las copias."
     },
     "s3": {
       "bucketLabel": "Bucket",

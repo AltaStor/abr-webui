@@ -66,6 +66,7 @@
     "ofFree": "sur {{total}} · {{free}} libres",
     "usedAcross_one": "{{percent}} % utilisés sur {{count}} référentiel",
     "usedAcross_other": "{{percent}} % utilisés sur {{count}} référentiels",
+    "inS3": "{{size}} dans le stockage S3",
     "capacityUnknown": "Capacité non communiquée",
     "storedAcross_one": "Stocké sur {{count}} référentiel",
     "storedAcross_other": "Stocké sur {{count}} référentiels",

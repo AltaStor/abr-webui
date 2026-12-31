@@ -16,7 +16,10 @@
   },
   "stats": {
     "systemErrors": "Errors · 24h",
-    "systemWarnings": "Warnings · 24h"
+    "systemWarnings": "Warnings · 24h",
+    "systemErrorsOfLines": "Errors · last {{lines}} lines",
+    "systemWarningsOfLines": "Warnings · last {{lines}} lines",
+    "since": "Since {{time}}; the log goes further back"
   },
   "filters": {
     "clearSearch": "Clear search"
@@ -33,6 +36,7 @@
     "lineCount_other": "{{formatted}} lines",
     "filteredToSources_one": " · filtered to {{count}} source",
     "filteredToSources_other": " · filtered to {{count}} sources",
+    "olderLines": "the log has older lines, which are in the support bundle",
     "serverLogUnavailable": "Showing events derived from this console's data: the backup server's own log couldn't be read ({{reason}}).",
     "serverLogUnreachable": "the backup server did not answer",
     "serverLogMissing": "The backup server found no server log to read. It looked in: {{paths}}."

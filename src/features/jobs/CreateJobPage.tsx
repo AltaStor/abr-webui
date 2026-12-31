@@ -40,7 +40,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
-import { formatStorage } from "@/lib/format";
+import { BYTES_PER_GB, formatStorage } from "@/lib/format";
 import { totalVmSizeGB } from "@/lib/vmSize";
 import { findVm, isVm, vmKey } from "@/lib/vm-ref";
 import { PLATFORM_META } from "@/lib/platform";
@@ -1347,7 +1347,7 @@ function JobWizard({
                                   {d.name}
                                   {d.freeBytes != null && (
                                     <span className="text-[11px] text-muted-foreground">
-                                      · {t("create.freeSuffix", { free: formatStorage(d.freeBytes / 1024 ** 3, 0) })}
+                                      · {t("create.freeSuffix", { free: formatStorage(d.freeBytes / BYTES_PER_GB, 0) })}
                                     </span>
                                   )}
                                 </span>

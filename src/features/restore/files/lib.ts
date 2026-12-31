@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 import { apiErrorCode, apiErrorDetails, apiErrorMessage, flrHttp } from "@/services/api.http";
 import { demo } from "@/store/demo";
 import { useWorldStore } from "@/store/world";
-import { formatStorage } from "@/lib/format";
+import { BYTES_PER_GB, formatStorage } from "@/lib/format";
 import type { FileItem, FileSession, FileVolume, FlrClient } from "@/types/flr";
 
 /** The appliance's file-level restore, or the demo world's. */
@@ -103,7 +103,7 @@ export const itemKey = (item: FileItem) => `${item.volume}:${item.path}`;
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes == null) return "—";
   if (bytes < 1024) return `${bytes}\u00a0B`;
-  return formatStorage(bytes / 1024 ** 3);
+  return formatStorage(bytes / BYTES_PER_GB);
 }
 
 /** "rwxr-xr-x", with the set-id and sticky bits as ls shows them. */

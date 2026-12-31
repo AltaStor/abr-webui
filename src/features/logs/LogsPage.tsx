@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { useShallow } from "zustand/react/shallow";
 import { AlertTriangle, Cpu, FileText, Loader2, Package, RotateCw, type LucideIcon } from "@/lib/icons";
 import { type Tone } from "@/lib/status";
 import { PageHeader } from "@/components/PageHeader";
@@ -16,11 +17,14 @@ import { toast } from "@/components/ui/sonner";
 import { downloadBlob } from "@/lib/download";
 import { qk } from "@/lib/query";
 import { serverNow } from "@/lib/server-now";
+import { formatInt } from "@/lib/format";
+import { formatDateTime } from "@/lib/time";
 import { apiErrorMessage, getSupportBundle, listSystemLog, type SystemLogRow } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import { demo } from "@/store/demo";
 import { derivedSystemLog } from "./derived";
+import { logStats } from "./stats";
 import type { SystemLogEntry } from "./types";
 import { SystemLogTab } from "./components/SystemLogTab";
 import { AuditLogTab } from "./components/AuditLogTab";
@@ -30,6 +34,7 @@ interface StatTile {
   value: number;
   tone: Tone;
   icon: LucideIcon;
+  hint?: string;
 }
 
 /** How much of the appliance's log to pull per refresh. Deep enough that a
@@ -46,15 +51,29 @@ function toSystemEntry(row: SystemLogRow): SystemLogEntry {
   return { id: row.id, ts: row.ts, level: row.level, source: row.source, message: row.message };
 }
 
+/**
+ * The log while there is none of the server: the demo's, or what the console
+ * itself knows, the alerts and the lines of the open sessions. That is strictly
+ * less than the server's own log, so it is only a stand-in for it. Once the
+ * server's is there, none of this is read or built.
+ */
+function useStandInLog(wanted: boolean): SystemLogEntry[] {
+  const world = useWorldStore(
+    useShallow((s) => {
+      if (!wanted) return null;
+      const { mode, sessions, threats, alerts, vms, liveLogs } = s;
+      return mode === "live" ? { mode, alerts, liveLogs } : { mode, sessions, threats, alerts, vms };
+    }),
+  );
+  return useMemo(() => {
+    if (!world) return NO_LINES;
+    return world.mode === "live" ? derivedSystemLog(world) : (demo?.systemLog(world) ?? NO_LINES);
+  }, [world]);
+}
+
 export default function LogsPage() {
   const { t } = useTranslation("logs");
-  const sessions = useWorldStore((s) => s.sessions);
-  const threats = useWorldStore((s) => s.threats);
-  const alerts = useWorldStore((s) => s.alerts);
-  const vms = useWorldStore((s) => s.vms);
-  const mode = useWorldStore((s) => s.mode);
-  const liveLogs = useWorldStore((s) => s.liveLogs);
-  const live = mode === "live";
+  const live = useWorldStore((s) => s.mode === "live");
   const canSystemLog = useCan("system.logs");
   const canAudit = useCan("audit.view");
   const canBundle = useCan("system.support_bundle");
@@ -87,16 +106,6 @@ export default function LogsPage() {
     refetchInterval: SYSTEM_LOG_REFRESH_MS,
   });
 
-  /* What the page showed before the appliance served its log: alerts plus the
-   * per-session backup lines. Strictly less than the real thing — it can only
-   * repeat what the API already returned elsewhere — so it is the FALLBACK for
-   * an appliance too old to answer /system/logs, not the primary source. */
-  const derived = useMemo(
-    () =>
-      live ? derivedSystemLog({ alerts, liveLogs }) : (demo?.systemLog({ sessions, threats, alerts, vms }) ?? NO_LINES),
-    [live, alerts, liveLogs, sessions, threats, vms],
-  );
-
   /* Mapped once per answer from the appliance, not per world refresh: the
    * query keeps the same `data` when a poll brings back the same log, so the
    * view below gets the very same array and has nothing to redraw or scroll.
@@ -104,34 +113,31 @@ export default function LogsPage() {
    * log view took each rebuild for new lines and jumped to the bottom. */
   const serverEntries = useMemo(() => serverLog.data?.entries.map(toSystemEntry), [serverLog.data]);
 
-  const system = serverEntries ?? derived;
+  const standIn = useStandInLog(serverEntries === undefined);
+  const system = serverEntries ?? standIn;
 
-  /* Two honest counts off whatever `system` holds. The page used to tile "agent
-   * events", which only meant anything while the log was assembled from session
-   * lines — the appliance's real log has no such source, and a tile pinned at
-   * zero is worse than no tile. */
-  const stats = useMemo<StatTile[]>(() => {
-    const dayAgo = serverNow() - 24 * 3_600_000;
-    const inDay = (iso: string) => new Date(iso).getTime() >= dayAgo;
-
-    const errors24 = system.filter((e) => inDay(e.ts) && e.level === "error").length;
-    const warnings24 = system.filter((e) => inDay(e.ts) && e.level === "warn").length;
-
+  const hasMore = serverLog.data?.hasMore ?? false;
+  const tiles = useMemo<StatTile[]>(() => {
+    const { errors, warnings, partial } = logStats(system, hasMore, serverNow());
+    const count = partial?.lines ?? 0;
+    const hint = partial ? t("stats.since", { time: formatDateTime(partial.since) }) : undefined;
     return [
       {
-        label: t("stats.systemErrors"),
-        value: errors24,
-        tone: errors24 > 0 ? "danger" : "neutral",
+        label: partial ? t("stats.systemErrorsOfLines", { lines: formatInt(count) }) : t("stats.systemErrors"),
+        value: errors,
+        tone: errors > 0 ? "danger" : "neutral",
         icon: AlertTriangle,
+        hint,
       },
       {
-        label: t("stats.systemWarnings"),
-        value: warnings24,
-        tone: warnings24 > 0 ? "warning" : "muted",
+        label: partial ? t("stats.systemWarningsOfLines", { lines: formatInt(count) }) : t("stats.systemWarnings"),
+        value: warnings,
+        tone: warnings > 0 ? "warning" : "muted",
         icon: FileText,
+        hint,
       },
     ];
-  }, [system, t]);
+  }, [system, hasMore, t]);
 
   /* The support bundle is built server-side (POST /system/support-bundle
    * collects logs, config and the catalog into one archive), so it can take a
@@ -170,8 +176,8 @@ export default function LogsPage() {
   const systemView = (
     <>
       <KpiBand className="sm:grid-cols-2 xl:grid-cols-2">
-        {stats.map((s) => (
-          <KpiCard key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.value} />
+        {tiles.map((s) => (
+          <KpiCard key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.value} hint={s.hint} />
         ))}
       </KpiBand>
 
@@ -182,7 +188,7 @@ export default function LogsPage() {
         </p>
       )}
 
-      <SystemLogTab entries={system} />
+      <SystemLogTab entries={system} hasMore={hasMore} />
     </>
   );
 

@@ -319,7 +319,7 @@ function buildRepositories(): Repository[] {
         verifyTls: true,
       },
       s3HasKeys: true,
-      capacityGB: 102400,
+      capacityGB: 0,
       usedGB: 38200,
       dedupRatio: 2.6,
       status: "healthy",

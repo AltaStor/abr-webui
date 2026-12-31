@@ -16,7 +16,10 @@
   },
   "stats": {
     "systemErrors": "Erreurs · 24 h",
-    "systemWarnings": "Avertissements · 24 h"
+    "systemWarnings": "Avertissements · 24 h",
+    "systemErrorsOfLines": "Erreurs · {{lines}} dernières lignes",
+    "systemWarningsOfLines": "Avertissements · {{lines}} dernières lignes",
+    "since": "Depuis {{time}} ; le journal remonte plus loin"
   },
   "filters": {
     "clearSearch": "Effacer la recherche"
@@ -33,6 +36,7 @@
     "lineCount_other": "{{formatted}} lignes",
     "filteredToSources_one": " · filtré sur {{count}} source",
     "filteredToSources_other": " · filtré sur {{count}} sources",
+    "olderLines": "le journal contient des lignes plus anciennes, incluses dans le dossier de support",
     "serverLogUnavailable": "Affichage d’événements déduits des données de cette console : le journal du serveur de sauvegarde n’a pas pu être lu ({{reason}}).",
     "serverLogUnreachable": "le serveur de sauvegarde n’a pas répondu",
     "serverLogMissing": "Le serveur de sauvegarde n’a trouvé aucun journal serveur. Il a cherché dans : {{paths}}."

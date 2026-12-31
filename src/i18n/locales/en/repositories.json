@@ -12,7 +12,10 @@
     "volumes_one": "{{count}} volume",
     "volumes_other": "{{count}} volumes",
     "used": "Used capacity",
-    "usedHint": "{{pct}}% of total"
+    "usedHint": "{{pct}}% of total",
+    "s3": "In S3 storage",
+    "s3Hint_one": "Across {{count}} repository, without a capacity",
+    "s3Hint_other": "Across {{count}} repositories, without a capacity"
   },
   "health": {
     "title": "Storage health",
@@ -336,6 +339,7 @@
     "smbNotMounted": "Is the share mounted at {{path}}? A share that is not mounted looks like a folder that does not exist. Mount it there, or turn off “The share is already mounted on this server” and the backup server mounts it itself.",
     "sharedHint": "This backup server shares a local repository's folder over SMB right away, so Hyper-V hosts and Proxmox VE nodes can back up into it.",
     "mountPathRequired": "Enter the folder the share is mounted at.",
+    "pathRequired": "Enter the folder for the backups.",
     "shareCredentials": "Share credentials",
     "username": "Username",
     "password": "Password",
@@ -363,7 +367,8 @@
       "lockDays": "Fix the retention period of the lock.",
       "unc": "Enter the share path as \\\\server\\share.",
       "accounts": "Complete the accounts of the share.",
-      "mountPath": "Enter the folder the share is mounted at."
+      "mountPath": "Enter the folder the share is mounted at.",
+      "path": "Enter the folder for the backups."
     },
     "s3": {
       "bucketLabel": "Bucket",

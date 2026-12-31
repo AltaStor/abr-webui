@@ -87,9 +87,6 @@ export function computeDashboardSummary(world: World): DashboardSummary {
   const success24h = last24h.filter((s) => s.status === "success").length;
   const failed24h = last24h.filter((s) => s.status === "failed").length;
 
-  // Each volume once: repositories on one disk report that disk each.
-  const { capacityGB, usedGB } = storageTotals(repositories);
-
   return {
     totalVms,
     protectedVms: counts.protected,
@@ -102,8 +99,7 @@ export function computeDashboardSummary(world: World): DashboardSummary {
     sessions24h: last24h.length,
     failed24h,
     totalRestorePoints: restorePoints.length,
-    capacityGB,
-    usedGB,
+    storage: storageTotals(repositories),
     activeThreats: threats.filter((t) => t.status === "active" || t.status === "investigating").length,
     dataProtectedGB: vms.filter((v) => v.protection === "protected").reduce((a, v) => a + v.usedGB, 0),
     activityTimeline: buildActivityTimeline(sessions),

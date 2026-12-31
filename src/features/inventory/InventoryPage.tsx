@@ -53,7 +53,7 @@ import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
 import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
-import { buildTree, collectVmKeys, type TreeNode } from "./topology";
+import { buildTree, collectVmKeys, findNode, type TreeNode } from "./topology";
 import { byVm, newBackupJobPath, pointsByVm, vmKey, vmPath } from "@/lib/vm-ref";
 import { restoreLink } from "@/features/restore/link";
 import { useCan } from "@/store/permissions";
@@ -124,8 +124,9 @@ export default function InventoryPage() {
 
   const protectionParam = searchParams.get("protection");
   // The estate tree's current selection — scopes the VM list below it. Null
-  // means the whole estate (no scope).
-  const [scope, setScope] = useState<TreeNode | null>(null);
+  // means the whole estate (no scope). Only its key: each scan builds the tree
+  // anew, and the VMs under the node are those of the tree as it is now.
+  const [scopeKey, setScopeKey] = useState<string | null>(null);
   const [protection, setProtection] = useState<ProtectionFilter>(
     isProtectionStatus(protectionParam) ? protectionParam : "all",
   );
@@ -143,6 +144,8 @@ export default function InventoryPage() {
 
   const tree = useMemo(() => buildTree(environments, hosts, vms), [environments, hosts, vms]);
 
+  // A node that is gone, such as a removed environment, leaves the whole estate.
+  const scope = useMemo(() => (scopeKey ? findNode(tree, scopeKey) : null), [tree, scopeKey]);
   const scopeVms = useMemo(() => (scope ? new Set(collectVmKeys(scope)) : null), [scope]);
 
   const envName = useMemo(
@@ -217,7 +220,7 @@ export default function InventoryPage() {
     setOs("all");
     setPower("all");
     setSearch("");
-    setScope(null);
+    setScopeKey(null);
     const params = new URLSearchParams(searchParams);
     params.delete("protection");
     setSearchParams(params, { replace: true });
@@ -623,12 +626,12 @@ export default function InventoryPage() {
       >
         {/* `relative` anchors the drag strip, which sits in the grid gap. */}
         <Card className="relative h-max overflow-visible">
-          <ScopeHeader scope={scope} onClear={() => setScope(null)} total={vms.length} />
+          <ScopeHeader scope={scope} onClear={() => setScopeKey(null)} total={vms.length} />
           <div className="max-h-[64vh] overflow-y-auto overflow-x-hidden p-2">
             <EstateTree
               tree={tree}
               selectedKey={scope?.key ?? null}
-              onSelectScope={setScope}
+              onSelectScope={(node) => setScopeKey(node.key)}
               onEditEnvironment={setEditEnvTarget}
               onRescanEnvironment={(env) => void handleRescanEnvironment(env)}
               onDeleteEnvironment={setDeleteEnvTarget}

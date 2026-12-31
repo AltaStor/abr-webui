@@ -16,6 +16,13 @@ import { serverNow } from "@/lib/server-now";
  */
 const NBSP = "\u00a0";
 
+/**
+ * Bytes in a GB of every `…GB` field and of every size the console shows:
+ * 1024³, as the hypervisors count a disk, so that a 100 GB disk there is
+ * 100 GB here. All conversions go through this one number.
+ */
+export const BYTES_PER_GB = 1024 ** 3;
+
 /** Format a GB value into a human storage string (KB/MB/GB/TB/PB). Sub-MB
  * values fall through to KB so a heavily-deduped incremental (a few hundred KB
  * stored) reads as e.g. "244 KB" rather than a misleading "0 MB". */

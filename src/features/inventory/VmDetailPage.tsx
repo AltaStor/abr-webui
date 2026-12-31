@@ -333,7 +333,7 @@ export default function VmDetailPage() {
                   <span className="nums">{formatStorage(vm.provisionedGB, 0)}</span>
                 </SpecRow>
                 <SpecRow label={t("vmDetail.used")} icon={DiskUsed}>
-                  <span className="nums">{formatStorage(vm.usedGB, 0)}</span>
+                  <span className="nums">{vm.usedGB > 0 ? formatStorage(vm.usedGB, 0) : t("common:generic.na")}</span>
                 </SpecRow>
                 <SpecRow label={t("vmDetail.ipAddress")} icon={IpAddress}>
                   <span className="nums">{vm.ipAddress || t("common:generic.na")}</span>

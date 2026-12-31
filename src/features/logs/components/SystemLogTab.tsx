@@ -16,6 +16,8 @@ import { KNOWN_LOG_SOURCES, type LogSource, type SystemLogEntry } from "../types
 
 interface SystemLogTabProps {
   entries: SystemLogEntry[];
+  /** The server's log goes further back than these lines. */
+  hasMore?: boolean;
 }
 
 function toLogLine(e: SystemLogEntry): LogLine {
@@ -40,7 +42,7 @@ function SourceCheck({ on }: { on: boolean }) {
   );
 }
 
-export function SystemLogTab({ entries }: SystemLogTabProps) {
+export function SystemLogTab({ entries, hasMore = false }: SystemLogTabProps) {
   const { t } = useTranslation("logs");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState<Set<LogSource>>(new Set());
@@ -193,6 +195,7 @@ export function SystemLogTab({ entries }: SystemLogTabProps) {
       <p className="text-xs text-muted-foreground">
         {t("system.lineCount", { count: filtered.length, formatted: formatInt(filtered.length) })}
         {active.size > 0 && t("system.filteredToSources", { count: active.size })}
+        {hasMore && ` · ${t("system.olderLines")}`}
       </p>
     </div>
   );

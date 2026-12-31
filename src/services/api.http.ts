@@ -17,7 +17,7 @@
  */
 import { fileStamp } from "@/lib/download";
 import { currentZoneName, displayTimeZone } from "@/lib/time";
-import { deleteRunName, fileRestoreRunName, rebuildRunName, restoreRunName, verifyRunName } from "@/lib/format";
+import { BYTES_PER_GB, deleteRunName, fileRestoreRunName, rebuildRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { isRestorable } from "@/lib/restore-points";
 import { pointsByVm } from "@/lib/vm-ref";
@@ -403,7 +403,6 @@ const strOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v
 /** A sentence of the server, as the console shows it. */
 const sentence = (v: unknown): string => readableApplianceText(str(v));
 const sentenceOrNull = (v: unknown): string | null => sentence(v) || null;
-const GB = 1_000_000_000;
 /** Matches the appliance's DEFAULT_COMPRESSION_LEVEL (vcenter_backup.py). */
 const DEFAULT_COMPRESSION_LEVEL = 3;
 
@@ -878,8 +877,8 @@ function mapSession(s: Dict): Session {
     // backups (see run_vcenter_backup's processed_bytes/transferred_bytes);
     // restores and non-vCenter engines have no byte telemetry and stay 0,
     // which the UI renders as "—" rather than a false "0 B".
-    processedGB: num(s.processed_bytes) / GB,
-    transferredGB: num(s.transferred_bytes) / GB,
+    processedGB: num(s.processed_bytes) / BYTES_PER_GB,
+    transferredGB: num(s.transferred_bytes) / BYTES_PER_GB,
     ...(s.processed_bytes == null && s.transferred_bytes == null ? { noByteCounters: true } : {}),
     // The orchestrator has no rate field, only cumulative bytes — a single
     // session record can't derive a rate on its own. world.live.ts fills
@@ -898,8 +897,8 @@ function mapSession(s: Dict): Session {
             // as "unnamed" and resolves against the hydrated inventory.
             vmName: vmName || sourceVmName || vmId,
             status: resultStatus,
-            processedGB: num(s.processed_bytes) / GB,
-            transferredGB: num(s.transferred_bytes) / GB,
+            processedGB: num(s.processed_bytes) / BYTES_PER_GB,
+            transferredGB: num(s.transferred_bytes) / BYTES_PER_GB,
             durationSec: durationSecOf(startedAt, finishedAt),
             message,
           },
@@ -1267,8 +1266,8 @@ function repositoryStatusOf(r: Dict, status: string, warnings: string[]): Reposi
 
 function mapRepository(r: Dict): Repository {
   const storage = asDict(r.storage);
-  const capacityGB = num(storage.capacity_bytes) / GB;
-  const usedGB = num(storage.used_bytes) / GB;
+  const capacityGB = num(storage.capacity_bytes) / BYTES_PER_GB;
+  const usedGB = num(storage.used_bytes) / BYTES_PER_GB;
   const status = str(r.status);
   const warnings = (Array.isArray(r.warnings) ? r.warnings : []).map((w) => str(w)).filter(Boolean);
   return {
@@ -1280,7 +1279,7 @@ function mapRepository(r: Dict): Repository {
     path: str(r.path) || str(r.address) || str(r.location),
     capacityGB,
     usedGB,
-    backupGB: storage.backup_bytes == null ? null : num(storage.backup_bytes) / GB,
+    backupGB: storage.backup_bytes == null ? null : num(storage.backup_bytes) / BYTES_PER_GB,
     pendingManifests: num(asDict(r.catalog).pending_manifests),
     volumeId: strOrNull(storage.volume_id),
     dedupRatio: 1,
@@ -1390,9 +1389,9 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     jobName: str(job.name),
     createdAt: str(point.created_at),
     type: /inc/i.test(execType) ? "incremental" : "full",
-    sizeGB: num(point.size_bytes) / GB,
+    sizeGB: num(point.size_bytes) / BYTES_PER_GB,
     repositoryId: str(point.repository_id) || str(repo.id),
-    logicalGB: point.logical_size_bytes == null ? null : num(point.logical_size_bytes) / GB,
+    logicalGB: point.logical_size_bytes == null ? null : num(point.logical_size_bytes) / BYTES_PER_GB,
     compressionRatio: point.compression_ratio == null ? null : num(point.compression_ratio),
     compressionLevel: point.compression_level == null ? null : num(point.compression_level),
     encrypted: typeof point.encryption_enabled === "boolean" ? point.encryption_enabled : null,
@@ -1483,9 +1482,9 @@ export async function readInventory(read?: ReadOptions): Promise<{ vms: VM[]; ho
         powerState: powerStateOf(str(n.power_state)),
         vcpus: num(n.cpu_count),
         memoryGB: num(n.memory_mb) / 1024,
-        // Sum of the VM's discovered disks; usedGB is filled in from real
-        // restore-point sizes once backup coverage is overlaid (applyProtection).
-        provisionedGB: num(n.disk_capacity_bytes) / GB,
+        // Sum of the VM's discovered disks; usedGB comes from its latest full
+        // backup, once the restore points are overlaid (applyProtection).
+        provisionedGB: num(n.disk_capacity_bytes) / BYTES_PER_GB,
         usedGB: 0,
         tags: [],
         protection: "unprotected",
@@ -1514,7 +1513,7 @@ function mapHyperVDetails(d: Dict): HyperVVmDetails {
       path: strOrNull(disk.path),
       format: strOrNull(disk.format),
       type: strOrNull(disk.type),
-      capacityGB: num(disk.capacity_bytes) / GB,
+      capacityGB: num(disk.capacity_bytes) / BYTES_PER_GB,
     })),
     networkAdapters: list(d.network_adapters).map((nic) => ({
       name: str(nic.name),
@@ -1535,7 +1534,7 @@ function mapProxmoxDetails(d: Dict): ProxmoxVmDetails {
       storage: strOrNull(disk.storage),
       path: strOrNull(disk.path),
       format: strOrNull(disk.format),
-      capacityGB: num(disk.capacity_bytes) / GB,
+      capacityGB: num(disk.capacity_bytes) / BYTES_PER_GB,
       backup: disk.backup !== false,
       passthrough: disk.passthrough === true,
     })),
@@ -1555,8 +1554,8 @@ export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] 
     const pts = restorable.length > 0 ? restorable : all;
     const latest = pts.reduce((a, b) => (new Date(a.createdAt) > new Date(b.createdAt) ? a : b));
     const fresh = serverNow() - new Date(latest.createdAt).getTime() < DAY;
-    // A full restore point captures the VM's real data footprint — use the most
-    // recent one as "used" so the size column isn't stuck at 0 in live mode.
+    // What the VM's disks hold is what its latest full backup read, before
+    // compression. A server that did not record it leaves the size unknown.
     const latestFull = pts
       .filter((p) => p.type === "full")
       .reduce<RestorePoint | null>(
@@ -1567,7 +1566,7 @@ export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] 
       ...vm,
       restorePointCount: all.length,
       lastBackupAt: latest.createdAt,
-      usedGB: (latestFull ?? latest).sizeGB,
+      usedGB: latestFull?.logicalGB ?? 0,
     };
     if (restorable.length === 0) {
       return { ...covered, protection: "unprotected", protectionNote: "None of its restore points can be restored" };

@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Database, RepositoryDrive, ShieldCheck, Trash2, type LucideIcon } from "@/lib/icons";
+import { Cloud, Database, RepositoryDrive, ShieldCheck, Trash2, type LucideIcon } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { KpiCard } from "@/components/KpiCard";
@@ -75,17 +75,13 @@ export default function RepositoriesPage() {
 
   // Summary KPIs.
   const summary = useMemo(() => {
-    // Each volume once: repositories on one disk report that disk each.
-    const { capacityGB, usedGB, volumes } = storageTotals(repositories);
-    return {
-      capacityGB,
-      usedGB,
-      volumes,
-      usedPct: usagePercent(usedGB, capacityGB),
-    };
+    const totals = storageTotals(repositories);
+    return { ...totals, usedPct: usagePercent(totals.usedGB, totals.capacityGB) };
   }, [repositories]);
 
   const usedLevel = useCapacityLevel(summary.usedPct);
+  /** S3 has no capacity, so there is none to show, nor a share of it. */
+  const onlyS3 = summary.s3Repositories > 0 && summary.repositories === 0;
 
   // Storage-health strip: reclaimable space, repos with integrity issues.
   const health = useMemo(() => {
@@ -127,32 +123,47 @@ export default function RepositoriesPage() {
       />
 
       {/* Summary KPIs */}
-      <KpiBand className="sm:grid-cols-2 xl:grid-cols-2">
-        <KpiCard
-          label={t("kpi.totalCapacity")}
-          loading={!repositoriesReady}
-          value={summary.capacityGB}
-          format={(n) => formatStorage(n, 0)}
-          icon={Database}
-          tone="neutral"
-          hint={
-            summary.volumes < repositories.length
-              ? t("kpi.totalCapacityVolumesHint", {
-                  count: repositories.length,
-                  volumes: t("kpi.volumes", { count: summary.volumes }),
-                })
-              : t("kpi.totalCapacityHint", { count: repositories.length })
-          }
-        />
-        <KpiCard
-          label={t("kpi.used")}
-          loading={!repositoriesReady}
-          value={summary.usedGB}
-          format={(n) => formatStorage(n, 0)}
-          icon={Database}
-          tone={usedLevel === "critical" ? "danger" : usedLevel === "warn" ? "warning" : "neutral"}
-          hint={t("kpi.usedHint", { pct: Math.round(summary.usedPct) })}
-        />
+      <KpiBand className={onlyS3 ? "" : summary.s3Repositories > 0 ? "sm:grid-cols-3 xl:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-2"}>
+        {!onlyS3 && (
+          <>
+            <KpiCard
+              label={t("kpi.totalCapacity")}
+              loading={!repositoriesReady}
+              value={summary.capacityGB}
+              format={(n) => formatStorage(n, 0)}
+              icon={Database}
+              tone="neutral"
+              hint={
+                summary.volumes < summary.repositories
+                  ? t("kpi.totalCapacityVolumesHint", {
+                      count: summary.repositories,
+                      volumes: t("kpi.volumes", { count: summary.volumes }),
+                    })
+                  : t("kpi.totalCapacityHint", { count: summary.repositories })
+              }
+            />
+            <KpiCard
+              label={t("kpi.used")}
+              loading={!repositoriesReady}
+              value={summary.usedGB}
+              format={(n) => formatStorage(n, 0)}
+              icon={Database}
+              tone={usedLevel === "critical" ? "danger" : usedLevel === "warn" ? "warning" : "neutral"}
+              hint={summary.capacityGB > 0 ? t("kpi.usedHint", { pct: Math.round(summary.usedPct) }) : undefined}
+            />
+          </>
+        )}
+        {summary.s3Repositories > 0 && (
+          <KpiCard
+            label={t("kpi.s3")}
+            loading={!repositoriesReady}
+            value={summary.s3GB}
+            format={(n) => formatStorage(n, 0)}
+            icon={Cloud}
+            tone="neutral"
+            hint={t("kpi.s3Hint", { count: summary.s3Repositories })}
+          />
+        )}
       </KpiBand>
 
       {/* Storage-health strip */}

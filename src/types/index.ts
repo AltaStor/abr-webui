@@ -6,6 +6,8 @@
  * Every entity in the mock world is typed here; nothing in the app uses `any`.
  */
 
+import type { StorageTotals } from "@/lib/storageTotals";
+
 export type Hypervisor = "vmware" | "proxmox" | "hyperv";
 
 export type EnvironmentType = "vcenter" | "esxi-standalone" | "proxmox" | "hyperv";
@@ -173,6 +175,7 @@ export interface VM {
   vcpus: number;
   memoryGB: number;
   provisionedGB: number;
+  /** What its disks hold, as its latest full backup read it; 0 while unknown. */
   usedGB: number;
   tags: string[];
   protection: ProtectionStatus;
@@ -1864,9 +1867,8 @@ export interface DashboardSummary {
   sessions24h: number;
   failed24h: number;
   totalRestorePoints: number;
-  /** Aggregate repo capacity. */
-  capacityGB: number;
-  usedGB: number;
+  /** The capacity of the repositories, what is used of it, and the data in S3 beside it. */
+  storage: StorageTotals;
   activeThreats: number;
   dataProtectedGB: number;
   activityTimeline: ActivityPoint[];

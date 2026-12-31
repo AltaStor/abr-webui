@@ -16,7 +16,10 @@
   },
   "stats": {
     "systemErrors": "Fehler · 24 Std.",
-    "systemWarnings": "Warnungen · 24 Std."
+    "systemWarnings": "Warnungen · 24 Std.",
+    "systemErrorsOfLines": "Fehler · letzte {{lines}} Zeilen",
+    "systemWarningsOfLines": "Warnungen · letzte {{lines}} Zeilen",
+    "since": "Seit {{time}}; das Protokoll reicht weiter zurück"
   },
   "filters": {
     "clearSearch": "Suche zurücksetzen"
@@ -33,6 +36,7 @@
     "lineCount_other": "{{formatted}} Zeilen",
     "filteredToSources_one": " · gefiltert nach {{count}} Quelle",
     "filteredToSources_other": " · gefiltert nach {{count}} Quellen",
+    "olderLines": "das Protokoll hat ältere Zeilen, sie sind im Support-Paket",
     "serverLogUnavailable": "Es werden aus den Daten dieser Konsole abgeleitete Ereignisse angezeigt: Das Protokoll des Backup-Servers konnte nicht gelesen werden ({{reason}}).",
     "serverLogUnreachable": "der Backup-Server hat nicht geantwortet",
     "serverLogMissing": "Der Backup-Server hat kein Serverprotokoll gefunden. Gesucht wurde in: {{paths}}."

@@ -165,6 +165,15 @@ export function buildTree(environments: Environment[], hosts: Host[], vms: VM[])
   return datacenters.sort((a, b) => a.label.localeCompare(b.label));
 }
 
+/** The node of a key, anywhere in the tree. */
+export function findNode(nodes: readonly TreeNode[], key: string): TreeNode | null {
+  for (const node of nodes) {
+    const found = node.key === key ? node : findNode(node.children, key);
+    if (found) return found;
+  }
+  return null;
+}
+
 /** VM ids under a node (its whole subtree) — the scope for the VM list when a
  *  tree node is selected in the estate navigator. */
 export function collectVmKeys(node: TreeNode, acc: string[] = []): string[] {
