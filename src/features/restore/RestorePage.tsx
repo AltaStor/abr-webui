@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -102,13 +102,16 @@ export default function RestorePage() {
    *  or one the appliance refuses to restore.
    *  None while the repositories are loading, when that is not known yet: the
    *  effect below selects it once they are. */
-  const latestRestorablePoint = (target: VM): RestorePoint | null => {
-    if (!repositoriesReady) return null;
-    const forVm = restorePoints
-      .filter((p) => isPointOf(p, target))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
-  };
+  const latestRestorablePoint = useCallback(
+    (target: VM): RestorePoint | null => {
+      if (!repositoriesReady) return null;
+      const forVm = restorePoints
+        .filter((p) => isPointOf(p, target))
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      return forVm.find((p) => !offlineRepoIds.has(p.repositoryId) && isRestorable(p)) ?? null;
+    },
+    [repositoriesReady, restorePoints, offlineRepoIds],
+  );
 
   const [step, setStep] = useState(1);
   const [vm, setVm] = useState<VM | null>(null);
@@ -157,10 +160,10 @@ export default function RestorePage() {
   const [starting, setStarting] = useState(false);
 
   // Changing the target environment invalidates any host chosen in the old one.
-  const onTargetEnvChange = (id: string) => {
+  const onTargetEnvChange = useCallback((id: string) => {
     setTargetEnvId(id);
     setTargetHostId("");
-  };
+  }, []);
 
   // Auto-advance when the page is deep-linked with ?vm=<id> (2-click restore).
   const handledPreselect = useRef(false);
@@ -196,16 +199,24 @@ export default function RestorePage() {
     // Preselect VM + a restorable point → jump straight to confirm. If every
     // point is on offline storage, stay on step 2 so the wizard shows why.
     setStep(chosen ? 3 : 2);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectVmId, preselectEnvId, preselectPointId, vms, removedSources, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [
+    preselectVmId,
+    preselectEnvId,
+    preselectPointId,
+    vms,
+    removedSources,
+    seesInventory,
+    restorePoints,
+    offlineRepoIds,
+    repositoriesReady,
+    latestRestorablePoint,
+  ]);
 
   // Default-select the most recent restore point whenever a VM is chosen.
-  const chosenKey = vm ? vmKey(vm) : "";
   useEffect(() => {
     if (!vm) return;
     setPoint((prev) => (prev && isPointOf(prev, vm) ? prev : latestRestorablePoint(vm)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosenKey, restorePoints, offlineRepoIds, repositoriesReady]);
+  }, [vm, latestRestorablePoint]);
 
   /** What was entered for one VM: none of it holds for another. */
   const clearChoices = () => {
@@ -286,6 +297,7 @@ export default function RestorePage() {
     if (sourceRemoved && destination === "original") setDestination("new-location");
   }, [sourceRemoved, destination]);
 
+  const chosenKey = vm ? vmKey(vm) : "";
   // Reset the typed confirmation whenever the thing it's confirming changes
   // underneath the user, so a stale "yes, overwrite" never survives a VM or
   // destination switch.

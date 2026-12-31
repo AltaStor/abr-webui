@@ -212,6 +212,7 @@ export function LogViewer({ lines, className, height = 320, live }: LogViewerPro
     }
     atBottomRef.current = distanceFromBottom(el) <= BOTTOM_SLACK_PX;
     captureAnchors();
+    // The helpers only read refs; new lines alone move the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtered]);
 

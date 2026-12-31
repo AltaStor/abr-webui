@@ -17,7 +17,8 @@ import { useMinute } from "@/lib/useMinute";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { Session } from "@/types";
-import { currentVmName, isRestore, movesNoVmData, runKind, runKindIcon } from "../lib";
+import { currentVmName, isRestore, movesNoVmData, runKind } from "../lib";
+import { RunKindIcon } from "./RunKindIcon";
 import { utcTitle } from "@/lib/time";
 
 /**
@@ -111,7 +112,6 @@ function RunningCard({ session: s }: { session: Session }) {
           ? `/jobs/${s.jobId}`
           : `/activity?session=${encodeURIComponent(s.id)}`;
   const doneVms = s.vmResults.filter((r) => r.status === "success").length;
-  const KindIcon = runKindIcon(s);
 
   return (
     <motion.div
@@ -129,7 +129,7 @@ function RunningCard({ session: s }: { session: Session }) {
             className="flex h-9 w-9 shrink-0 items-center justify-center bg-info/10 text-info"
             title={runKind(s)}
           >
-            <KindIcon className="h-4 w-4" />
+            <RunKindIcon session={s} className="h-4 w-4" />
           </span>
           <div className="min-w-0">
             <Link

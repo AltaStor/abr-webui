@@ -261,8 +261,7 @@ export function ChooseModeStep({
   const overwriteTypedConfirmed = overwriteTyped.trim() === vm.name;
   useEffect(() => {
     onOverwriteConfirmedChange(overwriteTypedConfirmed);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [overwriteTypedConfirmed]);
+  }, [overwriteTypedConfirmed, onOverwriteConfirmedChange]);
 
   const environments = useWorldStore((s) => s.environments);
   const hosts = useWorldStore((s) => s.hosts);
@@ -282,7 +281,7 @@ export function ChooseModeStep({
   /* Without them there is nothing to place the VM by, and the restore would
    * go out with no hosts, datastores or networks named. */
   const placementFailed = !placement && placementQuery.isError;
-  const sourceNics = placement?.sourceNics ?? [];
+  const sourceNics = useMemo(() => placement?.sourceNics ?? [], [placement]);
 
   /* A VM gone from the inventory can go only where the appliance offers its
    * point: the environments of the platform it was backed up from. They are
@@ -297,8 +296,7 @@ export function ChooseModeStep({
   useEffect(() => {
     if (!sourceRemoved || !targetEnvId || !offeredIds) return;
     if (!offeredIds.includes(targetEnvId)) onTargetEnvChange("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceRemoved, targetEnvId, offeredIds]);
+  }, [sourceRemoved, targetEnvId, offeredIds, onTargetEnvChange]);
 
   /* Keep MAC addresses (ABR-738): available only where the restore context
    * says this point can keep them (a VMware point that records them), with its
@@ -311,12 +309,10 @@ export function ChooseModeStep({
     if (!placement || macDefaultFor.current === point.id) return;
     macDefaultFor.current = point.id;
     if (macAvailable && placement.preserveMac?.default) onKeepMacChange(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placement, point.id]);
+  }, [placement, point.id, macAvailable, onKeepMacChange]);
   useEffect(() => {
     if (keepMac && placement && !macAvailable) onKeepMacChange(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keepMac, placement, macAvailable]);
+  }, [keepMac, placement, macAvailable, onKeepMacChange]);
   /* Two VMs with one MAC address on a network break each other's connections:
    * warn while the source VM is still in the inventory and running. */
   const sourceRunning = useWorldStore((s) => findVm(s.vms, vm.id, vm.environmentId)?.powerState === "running");
@@ -362,8 +358,7 @@ export function ChooseModeStep({
   const nameErrorMessage = nameSubmitError ?? (nameError ? t(`mode.restoredVmNameError.${nameError}`) : undefined);
   useEffect(() => {
     onNameConflictChange(nameError === "duplicate");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameError]);
+  }, [nameError, onNameConflictChange]);
 
   // "Automatic" is not "anywhere": the restore lands on exactly one host, and
   // a datastore or port group that host doesn't mount is not a choice the user
@@ -429,8 +424,16 @@ export function ChooseModeStep({
         targetDatastoreId: resolved.get(group.name) ?? "",
       })),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placement, point.id, targetEnvId, effectiveHostId]);
+  }, [
+    placement,
+    point.id,
+    targetEnvId,
+    effectiveHostId,
+    sourceGroups,
+    targetDatastoreOptions,
+    datastoreMappings,
+    onDatastoreMappingsChange,
+  ]);
 
   /* `target_datastore` on the wire is the default every disk falls back to, so
    * it follows the target of the one source datastore, or of the disks whose
@@ -444,8 +447,7 @@ export function ChooseModeStep({
   useEffect(() => {
     if (destination !== "new-location") return;
     if (primaryTargetName !== datastore) onDatastoreChange(primaryTargetName);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [primaryTargetName, destination]);
+  }, [primaryTargetName, destination, datastore, onDatastoreChange]);
 
   /* Adapters still waiting for a target network. The appliance takes the
    * mapping all-or-nothing — "Network mappings are required for all source
@@ -481,8 +483,7 @@ export function ChooseModeStep({
       ).length > 0);
   useEffect(() => {
     onPlacementBlockedChange(placementBlocked);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placementBlocked]);
+  }, [placementBlocked, onPlacementBlockedChange]);
 
   // Re-derive the mapping rows (one per real source NIC — never deduped by
   // network name, so two adapters sharing a source network still get their
@@ -511,8 +512,16 @@ export function ChooseModeStep({
         return { nicId: nic.id, source, target: autoId ?? "" };
       }),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placement, point.id, targetEnvId, effectiveHostId]);
+  }, [
+    placement,
+    point.id,
+    targetEnvId,
+    effectiveHostId,
+    sourceNics,
+    targetNetworkOptions,
+    networkMappings,
+    onNetworkMappingsChange,
+  ]);
 
   // A datastore chosen under a previous host/environment may no longer be
   // valid (not mounted on the newly-selected host) — fall back to Automatic
@@ -520,8 +529,7 @@ export function ChooseModeStep({
   useEffect(() => {
     if (!placement || !datastore) return;
     if (!targetDatastoreOptions.some((d) => d.name === datastore)) onDatastoreChange("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placement, targetEnvId, effectiveHostId]);
+  }, [placement, datastore, targetDatastoreOptions, onDatastoreChange]);
 
   const updateNetworkTarget = (nicId: string, target: string) =>
     onNetworkMappingsChange(networkMappings.map((m) => (m.nicId === nicId ? { ...m, target } : m)));
@@ -592,8 +600,7 @@ export function ChooseModeStep({
   // that isn't in it.
   useEffect(() => {
     onAutoPlacementChange({ hostId: autoHostId, datastore: autoDatastoreName ?? "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoHostId, autoDatastoreName]);
+  }, [autoHostId, autoDatastoreName, onAutoPlacementChange]);
 
   // "Automatic" on its own doesn't say what actually happens — show the
   // concrete value it resolves to wherever one is known.

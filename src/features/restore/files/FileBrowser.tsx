@@ -106,6 +106,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState<FlrRefusal | null>(null);
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "name", desc: false });
   const folderKey = `${volumeId}:${path}`;
   const loadingKey = useRef(folderKey);
 
@@ -147,6 +148,7 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
     setNextCursor(null);
     setSort({ key: "name", desc: false });
     void load(null);
+    // `load` also changes with the session's own state; only another folder is read anew.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folderKey]);
 
@@ -156,7 +158,6 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   useWhenFree(isBusy(listError), session, () => void load(entries.length && nextCursor ? nextCursor : null));
 
   /* The appliance sorts by name; other sorts only once the whole folder is here. */
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "name", desc: false });
   const complete = nextCursor === null;
   const sorted = useMemo(() => {
     if (sort.key === "name" && !sort.desc) return entries;
@@ -263,7 +264,6 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   useEffect(() => {
     endSearch();
     return () => search.current?.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folderKey]);
 
   /* ------------------------------ details, download ------------------------------ */

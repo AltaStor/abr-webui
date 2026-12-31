@@ -19,6 +19,7 @@ export function useRereadAfterRuns<T>(type: SessionType, queryKey: QueryKey, rea
     seen.current = ended;
     // The list says itself when it could not be read.
     if (enabled) void queryClient.fetchQuery({ queryKey, queryFn: read, staleTime: 0 }).catch(() => undefined);
+    // The key and the reader are written in the call and new each time; an ended run alone counts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended, enabled]);
 }

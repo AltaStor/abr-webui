@@ -77,6 +77,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
     setBusy(null);
     setError(null);
     setLost(null);
+    // `backup` is new with each render; only opening, or another repository, starts over.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, repo?.id]);
 
@@ -106,6 +107,7 @@ export function RebuildRepositoryDialog({ repo, open, onOpenChange }: RebuildRep
 
   useEffect(() => {
     if (open && running && busy === null && running !== followed.current) follow(running);
+    // `follow` is new with each render; a rebuild that runs is taken up once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, running, busy]);
 

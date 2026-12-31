@@ -11,7 +11,8 @@ import { useMinute } from "@/lib/useMinute";
 import { TimeStamp } from "@/components/TimeStamp";
 import type { Session } from "@/types";
 import { backupTypeLabel } from "@/lib/run-type";
-import { runKind, runKindIcon, TRIGGER_META } from "../lib";
+import { runKind, TRIGGER_META } from "../lib";
+import { RunKindIcon } from "./RunKindIcon";
 
 /** Grid template shared by the header and every row so columns line up. */
 export const ROW_GRID =
@@ -24,7 +25,6 @@ export function RunRow({ session: s, onOpen }: { session: Session; onOpen: (sess
   const running = s.status === "running";
   const trigger = TRIGGER_META[s.triggeredBy];
   const TriggerIcon = trigger.icon;
-  const KindIcon = runKindIcon(s);
   // What the run actually did. A feed that only says "Backup · Manual" makes a
   // full, an incremental and a merge look like the same row, and the answer was
   // one click away in the detail panel — so it belongs on the row itself.
@@ -76,7 +76,7 @@ export function RunRow({ session: s, onOpen }: { session: Session; onOpen: (sess
             className="flex h-7 w-7 shrink-0 items-center justify-center bg-muted/60"
             title={typeLabel ? `${runKind(s)} · ${typeLabel}` : runKind(s)}
           >
-            <KindIcon className="h-3.5 w-3.5 text-muted-foreground" />
+            <RunKindIcon session={s} className="h-3.5 w-3.5 text-muted-foreground" />
           </span>
           <div className="min-w-0">
             <span className="block truncate font-medium">{s.jobName}</span>

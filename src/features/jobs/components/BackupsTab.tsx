@@ -2,6 +2,7 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowDown, ArrowUp, Database, History, Info, Search } from "@/lib/icons";
@@ -67,6 +68,27 @@ interface VerifyRun {
  *  where they live — so a feed that never catches up must not leave a spinner
  *  turning for the rest of the session. */
 const VERIFY_FEED_GRACE_MS = 60_000;
+
+/** The verdict of a quick verify that found nothing wrong: it never says that
+ *  the backup is verified, nor that a point marked corrupt is good again. */
+function toastQuickResult(t: TFunction<"jobs">, vm: string, found: Session[]) {
+  const total = (of: (report: QuickVerifyReport) => number) =>
+    found.reduce((sum, s) => sum + (s.quickVerify ? of(s.quickVerify) : 0), 0);
+  const corrupt = total((report) => report.corruptPoints);
+  const skipped = total((report) => report.notCompared.length);
+  if (corrupt > 0) {
+    toast.warning(t("backupsTab.verify.quick.toast.stillCorrupt", { vm, count: corrupt }), {
+      description: t("backupsTab.verify.quick.toast.stillCorruptDesc"),
+    });
+    return;
+  }
+  toast.success(t("backupsTab.verify.quick.toast.valid", { vm }), {
+    description:
+      skipped > 0
+        ? t("backupsTab.verify.quick.toast.notComparedDesc", { count: skipped })
+        : t("backupsTab.verify.quick.toast.validDesc"),
+  });
+}
 
 /**
  * The estate's stored backups, as a tree: job → VM → restore points (full and
@@ -187,27 +209,6 @@ export function BackupsTab() {
     }));
   };
 
-  /** The verdict of a quick verify that found nothing wrong: it never says that
-   *  the backup is verified, nor that a point marked corrupt is good again. */
-  const toastQuickResult = (vm: string, found: Session[]) => {
-    const total = (of: (report: QuickVerifyReport) => number) =>
-      found.reduce((sum, s) => sum + (s.quickVerify ? of(s.quickVerify) : 0), 0);
-    const corrupt = total((report) => report.corruptPoints);
-    const skipped = total((report) => report.notCompared.length);
-    if (corrupt > 0) {
-      toast.warning(t("backupsTab.verify.quick.toast.stillCorrupt", { vm, count: corrupt }), {
-        description: t("backupsTab.verify.quick.toast.stillCorruptDesc"),
-      });
-      return;
-    }
-    toast.success(t("backupsTab.verify.quick.toast.valid", { vm }), {
-      description:
-        skipped > 0
-          ? t("backupsTab.verify.quick.toast.notComparedDesc", { count: skipped })
-          : t("backupsTab.verify.quick.toast.validDesc"),
-    });
-  };
-
   /* Follow the runs started above through the session feed and report each one
    * once it settles. Reading the outcome off the sessions rather than off the
    * start call is the only honest option: the appliance verifies asynchronously,
@@ -246,7 +247,7 @@ export function BackupsTab() {
         // Someone stopped it: there is no verdict to report.
         continue;
       } else if (found.some((s) => s.quickVerify)) {
-        toastQuickResult(run.vmName, found);
+        toastQuickResult(t, run.vmName, found);
       } else {
         toast.success(t("backupsTab.verify.toast.valid", { vm: run.vmName }));
       }

@@ -36,7 +36,8 @@ import { DiskAccessFacts } from "@/components/DiskAccessFacts";
 import { useWorldStore } from "@/store/world";
 import { ApiError, getSession } from "@/services/api.http";
 import type { LogLine, QuickVerifyReport, Session, VmRunResult } from "@/types";
-import { isConfigBackup, isInventoryBackup, isDelete, isRebuild, isRestore, movesNoVmData, runKind, runKindIcon, TRIGGER_META } from "../lib";
+import { isConfigBackup, isInventoryBackup, isDelete, isRebuild, isRestore, movesNoVmData, runKind, TRIGGER_META } from "../lib";
+import { RunKindIcon } from "./RunKindIcon";
 
 const VM_TONE: Record<VmRunResult["status"], string> = {
   success: "success",
@@ -187,7 +188,6 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
   const noByteTelemetry = noTransfer || isDelete(s);
   /** Acts on no VM: a configuration backup, or a rebuild from a repository. */
   const configRun = isConfigBackup(s) || isInventoryBackup(s) || isRebuild(s);
-  const KindIcon = runKindIcon(s);
   // Null for a run that writes no restore point (restore / verify / delete):
   // those carry the appliance's default "full" and printing it labelled a
   // deletion as a full backup.
@@ -241,7 +241,7 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
       <SheetHeader>
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-muted/60">
-            <KindIcon className="h-4 w-4 text-muted-foreground" />
+            <RunKindIcon session={s} className="h-4 w-4 text-muted-foreground" />
           </span>
           <div className="min-w-0 flex-1">
             <SheetTitle className="truncate">{s.jobName}</SheetTitle>

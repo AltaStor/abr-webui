@@ -114,7 +114,8 @@ The demo world, with invented data and no backup server, opens at
 | `npm run build` | Type-check (`tsc -b`) and build for production |
 | `npm run preview` | Serve the production build locally, same HTTPS/proxy setup as dev |
 | `npm run typecheck` | Type-check only, no emit |
-| `npm run lint` | Alias for `typecheck` |
+| `npm run lint` | ESLint: mistakes, such as an effect that leaves out what it reads. No warnings are let through |
+| `npm run audit:shipped` | Known holes of the packages that go into the console. Fails on a high or critical one; meant for a step of its own that reports, not for the build |
 | `npm test` | Tests of the store, the API client, the job form and the time formats (`src/**/*.test.ts`, Node's own test runner) |
 
 ## Project structure

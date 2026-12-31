@@ -2124,7 +2124,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
 
       const endpointUrl = config.endpointUrl?.trim();
       if (endpointUrl) {
-        let validEndpoint = false;
+        let validEndpoint: boolean;
         try {
           const parsed = new URL(endpointUrl);
           validEndpoint = parsed.protocol === "http:" || parsed.protocol === "https:";

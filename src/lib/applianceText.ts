@@ -21,7 +21,7 @@ const abr = (words: string) => `(?<![\\w.-])\`?abr ${words}\`?`;
 /** What can follow a command: its options with their values. A name without
  *  quotes ends at the next option or at the end of the clause. */
 const OPTIONS =
-  "(?:[ /]--(?:name (?:\"[^\"]*\"|[^\"\\s](?:(?! --|[.,;:)](?:\\s|$)).)*)|(?:id|job) (?:\"[^\"]*\"|[^\\s\"]*[^\\s\".,;:)])|[a-z-]+(?: (?:\"[^\"]*\"|<[^>]*>))?)\`?)*";
+  "(?:[ /]--(?:name (?:\"[^\"]*\"|[^\"\\s](?:(?! --|[.,;:)](?:\\s|$)).)*)|(?:id|job) (?:\"[^\"]*\"|[^\\s\"]*[^\\s\".,;:)])|[a-z-]+(?: (?:\"[^\"]*\"|<[^>]*>))?)`?)*";
 const ANY_COMMAND = `${abr(
   "(?:repo share (?:protect (?:on|off)|[a-z]+)|system clock confirm|notification events set|(?:auth|backup|inventory-backup|inventory|job|notification|repo|restore|session|system) [a-z-]+)",
 )}${OPTIONS}`;

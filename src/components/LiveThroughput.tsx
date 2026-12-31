@@ -49,7 +49,7 @@ export function LiveThroughput({ value, active, height = 48, tone = "info", clas
     let displayed = active ? value : 0;
     let yMax = MIN_SCALE;
     let cssW = wrap.clientWidth || 240;
-    let cssH = height;
+    const cssH = height;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let line = "hsl(214 92% 65%)";
     let raw = "214 92% 65%";

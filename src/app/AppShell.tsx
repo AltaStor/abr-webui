@@ -107,6 +107,7 @@ export function AppShell() {
       // does the demo world, whose code loads after this has run.
       navigate("/login", { replace: true, state: { from: `${location.pathname}${location.search}` } });
     } else if (mustChangePassword) navigate("/change-password", { replace: true });
+    // Not the address: it is read when the session ends, and moving about must not run this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, authStatus, mustChangePassword, navigate]);
 

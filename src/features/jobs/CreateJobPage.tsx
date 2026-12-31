@@ -429,8 +429,6 @@ function JobWizard({
   const [onServerTime, setOnServerTime] = useState(!storedZone);
   useEffect(() => {
     if (onServerTime) setTimezone(displayTimeZone());
-    // setTimezone is a fresh closure each render but only calls setForm.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onServerTime, serverZone]);
   /* The retries follow the mode's defaults until the operator sets their own,
    * so switching a new job to immediate gives it the appliance's 3 × 10 min. */
