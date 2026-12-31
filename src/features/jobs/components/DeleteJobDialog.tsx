@@ -14,30 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import i18n from "@/i18n";
-import type { JobDeleteOutcome } from "@/store/world";
-import type { BackupJob } from "@/types";
-
-/** The dialog's `replica` for a replication job; undefined for any other. */
-export function replicaOf(job: BackupJob | null | undefined): DeleteJobDialogProps["replica"] {
-  const r = job?.replication;
-  if (!r) return undefined;
-  return { name: r.replica.vmId ? (r.replica.vmName ?? r.replicaName) : null, target: r.targetEnvironment?.name ?? null };
-}
-
-/** The line under "Deleted …": what stayed. A replication job deleted with its
- *  replica gets the appliance's own account — what it removed, kept or could
- *  not delete is more than the console can say. */
-export function deletedDescription(job: BackupJob, outcome: JobDeleteOutcome): string {
-  if (outcome.message) return outcome.message;
-  if (job.type === "config-backup") return i18n.t("jobs:configBackup.delete.kept");
-  if (job.type === "inventory-backup") return i18n.t("inventoryBackups:delete.kept");
-  if (job.type !== "replication") return i18n.t("jobs:toast.pointsSafe");
-  const name = job.replication?.replica.vmId ? (job.replication.replica.vmName ?? job.replication.replicaName) : null;
-  return name
-    ? i18n.t("jobs:repl.delete.replicaKept", { name, target: job.replication?.targetEnvironment?.name ?? "" })
-    : i18n.t("jobs:repl.delete.noReplica");
-}
+import type { JobReplica } from "../delete-job";
 
 interface DeleteJobDialogProps {
   open: boolean;
@@ -50,8 +27,8 @@ interface DeleteJobDialogProps {
    *  still disables Delete. */
   runningCount?: number;
   /** One replication job: its replica VM and target, to offer deleting the
-   *  replica with it. The name is null while no run has created one. */
-  replica?: { name: string | null; target: string | null };
+   *  replica with it. */
+  replica?: JobReplica;
   /** One config-backup job: what stays are its configuration backups. */
   configBackup?: boolean;
   /** One inventory-backup job: what stays are its inventory backups. */

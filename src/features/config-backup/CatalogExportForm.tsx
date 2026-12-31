@@ -5,7 +5,8 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, DatabaseBackup, Download, Loader2, Lock } from "@/lib/icons";
 import { DateTime } from "@/components/DateTime";
-import { NO_PASSWORD, NewPasswordFields, newPasswordProblem } from "@/components/NewPasswordFields";
+import { NewPasswordFields } from "@/components/NewPasswordFields";
+import { NO_PASSWORD, newPasswordProblem } from "@/lib/new-password";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

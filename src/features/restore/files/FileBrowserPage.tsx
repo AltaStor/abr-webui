@@ -27,12 +27,12 @@ import { useWorldStore } from "@/store/world";
 import { restoreLink } from "../link";
 import type { FileSession, FileSessionStage } from "@/types/flr";
 import { FileBrowser } from "./FileBrowser";
-import { FILE_SESSIONS_KEY } from "./OpenFileSessions";
+import { FILE_SESSIONS_KEY } from "./useOpenFileSessions";
 import { closesAtLatest, fileSessionPath, flrRefusal, isOpen, osLabel, useFlr } from "./lib";
 
 const STAGES: FileSessionStage[] = ["disks", "launch", "inspect", "mount"];
 
-export const fileSessionKey = (id: string) => ["flr", "session", id] as const;
+const fileSessionKey = (id: string) => ["flr", "session", id] as const;
 
 export default function FileBrowserPage() {
   const { t } = useTranslation("restore");

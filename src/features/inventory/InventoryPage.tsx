@@ -47,7 +47,8 @@ import {
 } from "./components/ProtectionFilterChips";
 import { ProtectionCoverageStrip } from "./components/ProtectionCoverageStrip";
 import { POWER_META, osFamilyLabel } from "./components/vm-presentation";
-import { ResizeHandle, useResizablePanel } from "@/components/ResizablePanel";
+import { ResizeHandle } from "@/components/ResizablePanel";
+import { useResizablePanel } from "@/lib/useResizablePanel";
 import { EstateTree } from "./components/EstateTree";
 import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";

@@ -15,7 +15,8 @@ import { formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { InventoryBackup, InventoryBackupChange, InventoryBackupDiff, InventoryBackupRef } from "@/types";
-import { Failed, IDLE, type OpenCall, type Perform } from "./opening";
+import { Failed } from "./opening";
+import { IDLE, type OpenCall, type Perform } from "./useBackupOpener";
 
 const BEFORE = "before";
 

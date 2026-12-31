@@ -8,14 +8,9 @@ import { EmptyState } from "@/components/EmptyState";
 import { Gauge } from "@/lib/icons";
 import { formatDateTime, formatThroughput } from "@/lib/format";
 import { formatDate, formatTime } from "@/lib/time";
-import {
-  ChartTooltip,
-  areaCursor,
-  gridProps,
-  latestDot,
-  xAxisProps,
-  yAxisProps,
-} from "@/components/charts";
+import { areaCursor, gridProps, xAxisProps, yAxisProps } from "@/components/chart-props";
+import { latestDot } from "@/components/chart-shapes";
+import { ChartTooltip } from "@/components/charts";
 import { isOpen, type JobRun } from "@/lib/job-runs";
 import type { AccentKey } from "@/types";
 import { accentColor } from "../lib";

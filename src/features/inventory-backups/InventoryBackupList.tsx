@@ -8,6 +8,7 @@ import { DateTime } from "@/components/DateTime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/features/restore/files/lib";
+import { platformLabel } from "@/lib/inventory-backup";
 import { useCan } from "@/store/permissions";
 import type { InventoryBackup } from "@/types";
 import { InventoryBackupDialog } from "./InventoryBackupDialog";
@@ -136,10 +137,4 @@ function BackupSummary({ backup, byRepository }: { backup: InventoryBackup; byRe
       )}
     </div>
   );
-}
-
-/** "Proxmox VE 8.2.4". */
-export function platformLabel(backup: Pick<InventoryBackup, "platform" | "platformVersion">): string {
-  const name = backup.platform === "proxmox-ve" ? "Proxmox VE" : (backup.platform ?? "");
-  return [name, backup.platformVersion].filter(Boolean).join(" ");
 }

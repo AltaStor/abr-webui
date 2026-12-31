@@ -55,6 +55,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.1",
     "license-checker-rseidelsohn": "^4.4.2",
     "postcss": "^8.4.47",

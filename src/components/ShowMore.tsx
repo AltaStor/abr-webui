@@ -1,30 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import type { useFirstRows } from "@/lib/useFirstRows";
 import { cn } from "@/lib/utils";
 
-const PAGE = 50;
-
-/**
- * The first rows of a list that can be thousands long, for `ShowMore` to add
- * to. `of` says what list it is: another VM or search text starts again at the
- * first rows. The first `atLeast` rows are always there.
- */
-export function useFirstRows<T>(items: readonly T[], of = "", atLeast = 0) {
-  const [shown, setShown] = useState({ of, limit: PAGE });
-  const limit = Math.max(shown.of === of ? shown.limit : PAGE, atLeast);
-  const rows = useMemo(() => items.slice(0, limit), [items, limit]);
-  return {
-    rows,
-    total: items.length,
-    more: () => setShown({ of, limit: limit + PAGE }),
-  };
-}
-
-/** Under such a list: how much of it is shown, and the button for the next rows. */
+/** Under a list cut by `useFirstRows`: how much of it is shown, and the button for the next rows. */
 export function ShowMore({
   list: { rows, total, more },
   className,

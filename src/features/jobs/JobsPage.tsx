@@ -58,7 +58,7 @@ import type { BackupJob, JobType, SessionStatus } from "@/types";
 import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, jobPlatformLookup } from "@/lib/replication";
-import { replicaOf } from "./components/DeleteJobDialog";
+import { replicaOf } from "./delete-job";
 import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta, runsRefusedReason } from "./lib";
 import { useJobActions } from "./useJobActions";
 import { JobActionsMenu } from "./components/JobActionsMenu";

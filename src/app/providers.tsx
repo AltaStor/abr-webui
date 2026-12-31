@@ -8,7 +8,7 @@ import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { AlertTriangle } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
 import { ServerUnreachableGate } from "@/components/layout/ServerUnreachable";
 import { qk, queryClient } from "@/lib/query";
 import { startWorld, useWorldStore } from "@/store/world";

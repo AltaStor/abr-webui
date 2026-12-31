@@ -2,19 +2,11 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { Suspense } from "react";
-import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "./AppShell";
+import { LegacyBackupsRedirect } from "./LegacyBackupsRedirect";
 import { RouteError } from "./RouteError";
 import { lazyRoute } from "./lazyRoute";
-
-/** Redirect old standalone /backups bookmarks to the "Backups" tab now living
- *  on the Jobs page. */
-function LegacyBackupsRedirect() {
-  const { search } = useLocation();
-  const params = new URLSearchParams(search);
-  params.set("tab", "backups");
-  return <Navigate to={`/jobs?${params.toString()}`} replace />;
-}
 
 /* Each page, and the texts that it and its components use besides those of the
  * first load (src/i18n/index.ts). */

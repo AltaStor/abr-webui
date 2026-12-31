@@ -264,7 +264,7 @@ export function CopyModeChoice({
 /* --------------------------------------------------------- copy window -- */
 
 /** A new rule: weeknights, 22:00 to 06:00, on the given clock. */
-export function newCopyWindowRule(timezone: string): CopyWindowRule {
+function newCopyWindowRule(timezone: string): CopyWindowRule {
   return { daysOfWeek: [1, 2, 3, 4, 5], start: "22:00", end: "06:00", timezone };
 }
 
@@ -403,13 +403,6 @@ export function CopyWindowEditor({
       )}
     </div>
   );
-}
-
-/** The problem with a rule the appliance would refuse, or null. */
-export function copyWindowRuleProblem(rule: CopyWindowRule): "days" | "sameTime" | null {
-  if (!rule.daysOfWeek.length) return "days";
-  if (rule.start === rule.end && rule.start !== "00:00") return "sameTime";
-  return null;
 }
 
 /* ------------------------------------------------------------- retries -- */

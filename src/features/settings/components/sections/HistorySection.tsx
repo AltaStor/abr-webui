@@ -29,7 +29,7 @@ import { HISTORY_RANGES } from "@/lib/history-ranges";
 import { historyQueryKey, useHistorySettings } from "../../history";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";
-import { useSettingsDraft } from "./notificationParts";
+import { useSettingsDraft } from "../../useSettingsDraft";
 
 type LimitKey = keyof HistoryLimits;
 const LIMIT_KEYS: LimitKey[] = ["sessionDays", "sessionCount", "auditDays", "auditCount"];

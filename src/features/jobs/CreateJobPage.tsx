@@ -73,6 +73,7 @@ import {
   copySourcesEncrypted,
   copySourcesOnPlatform,
   copySourceVms,
+  copyWindowRuleProblem,
 } from "@/lib/backup-copy";
 import {
   copyModeLabel,
@@ -107,19 +108,14 @@ import { ProxmoxScopeNote } from "@/features/inventory/components/ProxmoxVmMarks
 import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel";
 import { EncryptionKeyField } from "./components/EncryptionKeyField";
 import { HelpHint, PresetChip, ToggleRow, WizardSkeleton } from "./components/FormBits";
-import {
-  DAY_KEYS,
-  FullScheduleEditor,
-  OtherZoneNote,
-  toFullSchedule,
-} from "./components/FullScheduleFields";
+import { FullScheduleEditor, OtherZoneNote } from "./components/FullScheduleFields";
+import { DAY_KEYS, toFullSchedule } from "./full-schedule";
 import {
   CopyModeChoice,
   CopyRetryFields,
   CopySourcesPicker,
   CopyVmPicker,
   CopyWindowEditor,
-  copyWindowRuleProblem,
 } from "./components/BackupCopyFields";
 import { qk } from "@/lib/query";
 import { runRefusedReason } from "@/lib/run-refused";
@@ -131,7 +127,8 @@ import {
   sourcePoints,
   jobPlatformLookup,
 } from "@/lib/replication";
-import { PlacementError, validateRestoredVmName } from "@/features/restore/components/ChooseModeStep";
+import { validateRestoredVmName } from "@/features/restore/vm-name";
+import { PlacementError } from "@/features/restore/components/ChooseModeStep";
 import { LockedSetting, NetworkMapFields, ReplicationSourcePicker, StartPointSelect } from "./components/ReplicationFields";
 
 const RETENTION_PRESETS = [7, 14, 30, 90];

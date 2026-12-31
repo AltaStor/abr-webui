@@ -7,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { AlertCircle, Clock, Database, KeyRound, Layers, Lock, Play } from "@/lib/icons";
 import { useInputBeforeSignIn, useKeepInput, useUnsavedInput } from "@/app/unsaved";
 import { PageHeader } from "@/components/PageHeader";
-import { NO_PASSWORD, NewPasswordFields, newPasswordProblem } from "@/components/NewPasswordFields";
+import { NewPasswordFields } from "@/components/NewPasswordFields";
+import { NO_PASSWORD, newPasswordProblem } from "@/lib/new-password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +30,8 @@ import type { BackupJob, ConfigBackupJobInput, ConfigBackupSettings, FullBackupS
 import { runRefusedReason } from "@/lib/run-refused";
 import { fullScheduleLabel, uniqueJobName } from "../lib";
 import { FormCard, ToggleRow } from "./FormBits";
-import { ScheduleWhenFields, fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./FullScheduleFields";
+import { ScheduleWhenFields } from "./FullScheduleFields";
+import { fullScheduleForm, toFullSchedule, type FullScheduleForm } from "../full-schedule";
 import { SummaryRow } from "./JobSummaryPanel";
 
 /** The intervals offered for a periodic schedule, in minutes. */

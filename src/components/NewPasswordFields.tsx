@@ -5,20 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { CONFIG_BACKUP_MIN_PASSWORD } from "@/lib/config-backup";
-
-export interface NewPassword {
-  password: string;
-  confirm: string;
-}
-
-export const NO_PASSWORD: NewPassword = { password: "", confirm: "" };
-
-/** Why the password of a catalog export cannot be used yet, or null: the
- *  appliance refuses a short one, and a mistyped one could never be read. */
-export function newPasswordProblem({ password, confirm }: NewPassword): "tooShort" | "mismatch" | null {
-  if (password.length < CONFIG_BACKUP_MIN_PASSWORD) return "tooShort";
-  return password === confirm ? null : "mismatch";
-}
+import { newPasswordProblem, type NewPassword } from "@/lib/new-password";
 
 /** A new password for a catalog export, typed twice. */
 export function NewPasswordFields({

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronRight, Copy, History } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ShowMore, useFirstRows } from "@/components/ShowMore";
+import { ShowMore } from "@/components/ShowMore";
+import { useFirstRows } from "@/lib/useFirstRows";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative, formatStorage } from "@/lib/format";
 import {

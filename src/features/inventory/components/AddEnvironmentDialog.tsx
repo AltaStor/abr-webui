@@ -41,13 +41,9 @@ import {
 import { apiErrorMessage, isCertificateRefusal } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentType, WinrmProtocol } from "@/types";
-import {
-  DEFAULT_WINRM_PROTOCOL,
-  WINRM_PORTS,
-  WinrmProtocolNote,
-  WinrmProtocolSelect,
-  portAfterProtocolChange,
-} from "./WinrmProtocolSelect";
+import { isValidEnvironmentAddress } from "../environment-address";
+import { DEFAULT_WINRM_PROTOCOL, WINRM_PORTS, portAfterProtocolChange } from "../winrm";
+import { WinrmProtocolNote, WinrmProtocolSelect } from "./WinrmProtocolSelect";
 
 /** The Proxmox VE API's port, and the one account a cluster is added with:
  *  the appliance accepts root's password only, used once to set the cluster up
@@ -98,25 +94,6 @@ const TYPE_OPTIONS: TypeOption[] = [
     usernamePlaceholder: PVE_ROOT_USER,
   },
 ];
-
-/** RFC-1123 FQDN check — two or more dot-separated labels, e.g.
- *  "vcenter.corp.local". A single label ("vcenter") is a bare hostname, not a
- *  fully-qualified one, so it's rejected here same as a URL or path would be. */
-const FQDN_PATTERN = /^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$/;
-
-/** Strict IPv4 check — each octet 0-255, so "999.999.999.999" doesn't slip
- *  through as if it were a hostname label. */
-const IPV4_OCTET = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])";
-const IPV4_PATTERN = new RegExp(`^${IPV4_OCTET}(\\.${IPV4_OCTET}){3}$`);
-
-export const HOSTNAME_MAX_LENGTH = 253;
-
-/** Accepts a fully-qualified hostname or an IPv4 address — rejects URLs,
- *  paths, single-label hostnames, and stray whitespace so a malformed
- *  Address doesn't reach the orchestrator. Shared with EditEnvironmentDialog. */
-export function isValidEnvironmentAddress(value: string): boolean {
-  return value.length <= HOSTNAME_MAX_LENGTH && (FQDN_PATTERN.test(value) || IPV4_PATTERN.test(value));
-}
 
 interface FormState {
   type: EnvironmentType;

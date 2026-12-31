@@ -20,7 +20,8 @@ import type { RestorePointJobVmGroup } from "@/lib/restore-points";
 import { utcTitle } from "@/lib/time";
 import { ObjectLockDeleteNote } from "@/components/ObjectLockBadge";
 import { DeleteConsequence } from "@/components/DeleteConsequence";
-import { DiskAwayNote, toastKeptData, useOnDiskAway } from "@/components/DiskAwayNote";
+import { DiskAwayNote } from "@/components/DiskAwayNote";
+import { toastKeptData, useOnDiskAway } from "@/components/disk-away";
 import type { RestorePointDeleteResult } from "@/store/world.types";
 
 export interface DeleteJobVmBackupsTarget {

@@ -26,10 +26,10 @@ import { RestoreEncryptionKey } from "./components/RestoreEncryptionKey";
 import {
   ChoiceCard,
   ChooseModeStep,
-  validateRestoredVmName,
   type NetworkMapping,
   type RestoreDestination,
 } from "./components/ChooseModeStep";
+import { validateRestoredVmName } from "./vm-name";
 import {
   classifyRestoreFailure,
   crossHypervisorRestoreBlocked,
@@ -42,7 +42,8 @@ import { pointIndex } from "@/lib/point-index";
 import { isRemovedSource, removedSourceVms } from "./removed-sources";
 import { useCan } from "@/store/permissions";
 import { fileSessionPath, flrRefusal, useFlr } from "./files/lib";
-import { FILE_SESSIONS_KEY, OpenFileSessions, useOpenFileSessions } from "./files/OpenFileSessions";
+import { OpenFileSessions } from "./files/OpenFileSessions";
+import { FILE_SESSIONS_KEY, useOpenFileSessions } from "./files/useOpenFileSessions";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function RestorePage() {

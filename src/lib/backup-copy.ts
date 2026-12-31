@@ -294,3 +294,10 @@ export function copySourcesOnPlatform(
     (p) => (!wanted.size || wanted.has(p.vmId)) && isOnPlatform(p.vmId, p.environmentId),
   );
 }
+
+/** The problem with a rule the appliance would refuse, or null. */
+export function copyWindowRuleProblem(rule: CopyWindowRule): "days" | "sameTime" | null {
+  if (!rule.daysOfWeek.length) return "days";
+  if (rule.start === rule.end && rule.start !== "00:00") return "sameTime";
+  return null;
+}

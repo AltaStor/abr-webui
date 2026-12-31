@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/sonner";
 import { apiErrorMessage } from "@/services/api.http";
 import { useWorldStore } from "@/store/world";
 import type { BackupJob } from "@/types";
-import { deletedDescription } from "./components/DeleteJobDialog";
+import { deletedDescription } from "./delete-job";
 import { runRefusedReason } from "@/lib/run-refused";
 import { jobScheduleLabel } from "./lib";
 

@@ -31,15 +31,12 @@ import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentEdit } from "@/store/world.types";
 import type { Environment, WinrmProtocol } from "@/types";
-import { isValidEnvironmentAddress, PVE_API_PORT, PveSetupNote } from "./AddEnvironmentDialog";
-import {
-  DEFAULT_WINRM_PROTOCOL,
-  WINRM_PORTS,
-  WinrmProtocolNote,
-  WinrmProtocolSelect,
-  portAfterProtocolChange,
-} from "./WinrmProtocolSelect";
-import { VsphereAccessFields, vsphereDraftOf, type VsphereAccessDraft } from "./VsphereAccessFields";
+import { isValidEnvironmentAddress } from "../environment-address";
+import { PVE_API_PORT, PveSetupNote } from "./AddEnvironmentDialog";
+import { DEFAULT_WINRM_PROTOCOL, WINRM_PORTS, portAfterProtocolChange } from "../winrm";
+import { WinrmProtocolNote, WinrmProtocolSelect } from "./WinrmProtocolSelect";
+import { vsphereDraftOf, type VsphereAccessDraft } from "../vsphere-draft";
+import { VsphereAccessFields } from "./VsphereAccessFields";
 
 interface EditEnvironmentDialogProps {
   environment: Environment | null;

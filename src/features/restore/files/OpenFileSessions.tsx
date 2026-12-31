@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,20 +19,7 @@ import { toast } from "@/components/ui/sonner";
 import { formatDateTime } from "@/lib/format";
 import type { FileSession } from "@/types/flr";
 import { closesAtLatest, fileSessionPath, flrRefusal, formatBytes, useFlr } from "./lib";
-
-export const FILE_SESSIONS_KEY = ["flr", "sessions"] as const;
-
-/** The open sessions, polled in the background (a poll is no request of the user's). */
-export function useOpenFileSessions(enabled = true) {
-  const flr = useFlr();
-  return useQuery({
-    queryKey: FILE_SESSIONS_KEY,
-    queryFn: () => flr.list({ background: true }),
-    enabled,
-    refetchInterval: 15_000,
-    retry: false, // the next poll asks again
-  });
-}
+import { FILE_SESSIONS_KEY, useOpenFileSessions } from "./useOpenFileSessions";
 
 /** "Download of var-log.tar.gz by alice, 4.2 GB so far", or what else holds the session. */
 export function BusyText({ busy }: { busy: NonNullable<FileSession["busy"]> }) {

@@ -9,16 +9,9 @@ import { IconBackup } from "@/lib/icons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatDay } from "@/lib/format";
-import {
-  ChartInspectionLegend,
-  ChartTooltip,
-  barCursor,
-  gridProps,
-  inspectionBarShape,
-  token,
-  xAxisProps,
-  yAxisProps,
-} from "@/components/charts";
+import { barCursor, gridProps, token, xAxisProps, yAxisProps } from "@/components/chart-props";
+import { inspectionBarShape } from "@/components/chart-shapes";
+import { ChartInspectionLegend, ChartTooltip } from "@/components/charts";
 import { DUR, EASE_BRAND } from "@/lib/motion";
 import type { ActivityPoint } from "@/types";
 import { countOf } from "@/lib/count";

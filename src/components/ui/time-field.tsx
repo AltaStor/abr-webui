@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Reads what people actually type — "9", "930", "9.30", "09:3", " 9 30 " —
  *  and returns canonical "HH:MM", or null when no reading makes sense. */
-export function parseTimeValue(raw: string): string | null {
+function parseTimeValue(raw: string): string | null {
   const s = raw.trim();
   if (!s) return null;
 

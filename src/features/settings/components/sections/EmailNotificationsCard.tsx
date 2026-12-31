@@ -29,7 +29,8 @@ import { SettingsSection } from "../SettingsSection";
 import { Field } from "../FormField";
 import { ChipList, Segmented } from "../controls";
 import { ADDRESS, DEFAULT_PORTS, draftOf, patchOf, problemsOf, type Draft } from "./emailForm";
-import { EnabledSwitch, EventSwitches, HistoryList, SecretField, useSettingsDraft } from "./notificationParts";
+import { useSettingsDraft } from "../../useSettingsDraft";
+import { EnabledSwitch, EventSwitches, HistoryList, SecretField } from "./notificationParts";
 
 /**
  * Settings → Notifications → E-mail: the SMTP server, how the appliance signs

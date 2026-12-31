@@ -4,32 +4,8 @@
 import { useTranslation } from "react-i18next";
 import { Trash2, XCircle } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
+import { pointStateTip, type PointState } from "@/lib/point-state";
 import { cn } from "@/lib/utils";
-import { formatDateTime } from "@/lib/format";
-import i18n from "@/i18n";
-import type { RestorePoint } from "@/types";
-
-type PointState = Pick<RestorePoint, "corruption" | "withheld">;
-
-/** Why the appliance does not restore this point; undefined when it does. */
-export function pointStateTip({ corruption, withheld }: PointState): string | undefined {
-  if (corruption) {
-    return [
-      i18n.t(`inventory:corrupt.${corruption.kind}Tip`),
-      corruption.foundAt && i18n.t("inventory:corrupt.foundAt", { when: formatDateTime(corruption.foundAt) }),
-      corruption.message,
-    ]
-      .filter(Boolean)
-      .join("\n");
-  }
-  if (!withheld) return undefined;
-  return [
-    i18n.t(`inventory:withheld.${withheld.state}.tip`),
-    withheld.purgeAfter && i18n.t("inventory:withheld.purgeAfter", { when: formatDateTime(withheld.purgeAfter) }),
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
 
 /** Says what keeps a listed restore point from being restored: marked corrupt
  *  by a verify (the mark stays until a full verify finds the data intact), its

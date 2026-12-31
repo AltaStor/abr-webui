@@ -3,6 +3,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { platformLabel } from "@/lib/inventory-backup";
 import { AlertTriangle, CheckCircle2, Cluster, Loader2, ShieldCheck, XCircle } from "@/lib/icons";
 import { DateTime } from "@/components/DateTime";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +15,8 @@ import { useWorldStore } from "@/store/world";
 import type { InventoryBackup, InventoryBackupCheck, InventoryBackupOpenedWith } from "@/types";
 import { BackupCompareTab } from "./BackupCompareTab";
 import { BackupFilesTab } from "./BackupFilesTab";
-import { platformLabel } from "./InventoryBackupList";
-import { Failed, IDLE, SecretPrompt, useBackupOpener, type OpenCall } from "./opening";
+import { Failed, SecretPrompt } from "./opening";
+import { IDLE, useBackupOpener, type OpenCall } from "./useBackupOpener";
 import { RestoreGuideTab } from "./RestoreGuideTab";
 
 /**

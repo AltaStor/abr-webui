@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { IconProtected } from "@/lib/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountUp } from "@/components/CountUp";
-import { token } from "@/components/charts";
+import { token } from "@/components/chart-props";
 import { DUR, EASE_BRAND } from "@/lib/motion";
 import { PROTECTION_META, toneFg } from "@/lib/status";
 import { cn } from "@/lib/utils";

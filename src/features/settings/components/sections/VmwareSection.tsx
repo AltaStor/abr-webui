@@ -38,7 +38,7 @@ import {
 } from "@/lib/vsphereLibrary";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";
-import { useSettingsDraft } from "./notificationParts";
+import { useSettingsDraft } from "../../useSettingsDraft";
 
 export function VmwareSection() {
   return (

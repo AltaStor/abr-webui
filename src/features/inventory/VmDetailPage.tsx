@@ -31,7 +31,7 @@ import {
 } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { useOnDiskAway } from "@/components/DiskAwayNote";
+import { useOnDiskAway } from "@/components/disk-away";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -46,7 +46,8 @@ import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage, formatDuration } from "@/lib/format";
 import { TimeStamp } from "@/components/TimeStamp";
-import { ShowMore, useFirstRows } from "@/components/ShowMore";
+import { ShowMore } from "@/components/ShowMore";
+import { useFirstRows } from "@/lib/useFirstRows";
 import { selfContainedNote } from "@/lib/restore-points";
 import { syntheticFullJobsForVm } from "@/lib/synthetic-full";
 import { hasRead } from "@/store/selectors";

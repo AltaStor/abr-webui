@@ -1,70 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-/* Opening an inventory backup (ABR-813): every action sends the secret the
- * user gave, or none first, when the server tries the passwords of its own
- * jobs. It asks on password_required and again on wrong_password. The secret
- * lives only in the open dialog's memory: never in storage, a URL or a query
- * key, and it is gone when the dialog closes. */
-import { useCallback, useEffect, useRef, useState } from "react";
+/* What the tabs of an open inventory backup share: the prompt for its secret
+ * (see useBackupOpener), a copy button and a failure in the server's words. */
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, KeyRound, Loader2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { toast } from "@/components/ui/sonner";
-import type { ConfigBackupOutcome } from "@/store/world.types";
-
-/** One action on a backup, as a tab shows it. */
-export type OpenCall<T> =
-  | { state: "idle" }
-  | { state: "loading" }
-  | { state: "done"; value: T }
-  | { state: "failed"; message: string; code: string | null };
-
-export const IDLE = { state: "idle" } as const;
-
-export type Perform = <T>(
-  send: (password: string | null) => Promise<ConfigBackupOutcome<T>>,
-  set: (call: OpenCall<T>) => void,
-) => void;
-
-type Asking = { code: "password_required" | "wrong_password"; retry: (password: string) => void };
-
-/** The secret of one open backup, and the prompt that asks for it. */
-export function useBackupOpener() {
-  const secret = useRef<string | null>(null);
-  const [asking, setAsking] = useState<Asking | null>(null);
-  // Forget it when the dialog goes.
-  useEffect(
-    () => () => {
-      secret.current = null;
-    },
-    [],
-  );
-
-  const perform: Perform = useCallback((send, set) => {
-    const attempt = async (password: string | null) => {
-      set({ state: "loading" });
-      const outcome = await send(password);
-      if (outcome.ok) {
-        secret.current = password;
-        setAsking(null);
-        set({ state: "done", value: outcome.value });
-        return;
-      }
-      if (outcome.code === "password_required" || outcome.code === "wrong_password") {
-        set({ state: "idle" });
-        setAsking({ code: outcome.code, retry: (next) => void attempt(next) });
-        return;
-      }
-      set({ state: "failed", message: outcome.message, code: outcome.code });
-    };
-    void attempt(secret.current);
-  }, []);
-
-  return { perform, asking, cancel: () => setAsking(null) };
-}
+import type { Asking } from "./useBackupOpener";
 
 /** Asks for the job's password or the recovery key, without a form a browser would offer to save. */
 export function SecretPrompt({ asking, onCancel }: { asking: Asking; onCancel: () => void }) {

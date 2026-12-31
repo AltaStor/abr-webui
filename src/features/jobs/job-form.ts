@@ -27,7 +27,7 @@ import {
   toFullSchedule,
   type FullScheduleDefaults,
   type FullScheduleForm,
-} from "./components/FullScheduleFields";
+} from "./full-schedule";
 
 /** "manual": a backup job with no regular schedule, which runs only when
  *  started (and on its full schedules), ABR-596. "stored": the schedule the job

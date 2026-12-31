@@ -19,7 +19,8 @@ import { useWorldStore } from "@/store/world";
 import { useCan } from "@/store/permissions";
 import type { VM } from "@/types";
 import { DateTime } from "@/components/DateTime";
-import { ShowMore, useFirstRows } from "@/components/ShowMore";
+import { ShowMore } from "@/components/ShowMore";
+import { useFirstRows } from "@/lib/useFirstRows";
 import { removedSourceEnvironmentName, removedSourceVms } from "../removed-sources";
 
 interface ChooseVmStepProps {

@@ -7,7 +7,7 @@ import { ArrowRight, type LucideIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { toneFg, type Tone } from "@/lib/status";
 import { CountUp } from "./CountUp";
-import { useInKpiBand } from "./KpiBand";
+import { useInKpiBand } from "./kpi-band-context";
 import { Skeleton } from "./ui/skeleton";
 
 interface KpiCardProps {

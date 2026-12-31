@@ -12,17 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { choiceOf } from "@/lib/vsphereLibrary";
 import type { EnvironmentVsphereAccess, VsphereApi, VsphereSettings, VsphereSettingSource } from "@/types";
-
-export interface VsphereAccessDraft {
-  api: VsphereApi | "inherit";
-  /** Empty inherits the server-wide library. */
-  library: string;
-}
-
-export const vsphereDraftOf = (access: EnvironmentVsphereAccess): VsphereAccessDraft => ({
-  api: access.apiSetting,
-  library: access.library ?? "",
-});
+import type { VsphereAccessDraft } from "../vsphere-draft";
 
 /** What a vSphere environment inherits: the server-wide values when the
  *  appliance's settings were read, else what the environment itself reports

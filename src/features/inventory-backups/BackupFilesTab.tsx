@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { InventoryBackup, InventoryBackupFiles, InventoryBackupMember } from "@/types";
 import { OpenedWith } from "./InventoryBackupDialog";
-import { Failed, IDLE, type OpenCall, type Perform } from "./opening";
+import { Failed } from "./opening";
+import { IDLE, type OpenCall, type Perform } from "./useBackupOpener";
 
 /**
  * The members of a backup as a tree, with what each is: its size, mode, owner

@@ -22,7 +22,8 @@ import { queryClient } from "@/lib/query";
 import { apiErrorCode, apiErrorMessage, importCatalogSnapshot } from "@/services/api.http";
 import { refreshWorld, useWorldStore } from "@/store/world";
 import type { CatalogImportResult, Repository } from "@/types";
-import { ConfigBackupPicker, useConfigBackupPick } from "./ConfigBackupPicker";
+import { ConfigBackupPicker } from "./ConfigBackupPicker";
+import { useConfigBackupPick } from "./useConfigBackupPick";
 
 /** The "archive file" source: a select item can't be "". */
 const FILE = "file";

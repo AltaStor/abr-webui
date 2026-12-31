@@ -30,7 +30,7 @@ import { SpecRow } from "./SpecRow";
 type SkipReason = "passThrough" | "vhdSet";
 
 /** Why a backup skips this disk, or null when it takes it. */
-export function hypervDiskSkipReason(disk: HyperVDisk): SkipReason | null {
+function hypervDiskSkipReason(disk: HyperVDisk): SkipReason | null {
   const path = (disk.path ?? "").toLowerCase();
   if (!path) return "passThrough";
   if (path.endsWith(".vhds") || disk.format?.toUpperCase() === "VHDSET") return "vhdSet";

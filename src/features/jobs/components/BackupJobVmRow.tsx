@@ -37,11 +37,13 @@ import { ConsistencyBadge } from "@/components/ConsistencyBadge";
 import { SessionLockBadge } from "@/components/SessionLockBadge";
 import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
-import { PointStateBadge, pointStateTip } from "@/components/PointStateBadge";
+import { PointStateBadge } from "@/components/PointStateBadge";
+import { pointStateTip } from "@/lib/point-state";
 import { PointEncryptionBadge, VmEncryptionBadge } from "./EncryptionBadge";
 import { utcTitle } from "@/lib/time";
 import { DateTime } from "@/components/DateTime";
-import { ShowMore, useFirstRows } from "@/components/ShowMore";
+import { ShowMore } from "@/components/ShowMore";
+import { useFirstRows } from "@/lib/useFirstRows";
 
 /** "full" reads all the stored data; "quick" reads none (ABR-1048). */
 export type VerifyKind = "full" | "quick";

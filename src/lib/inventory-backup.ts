@@ -8,7 +8,7 @@
  * an inventory-backup job, so that a lost node or cluster can be rebuilt.
  */
 import i18n from "@/i18n";
-import type { Environment, InventoryBackupMember, InventoryBackupSettings } from "@/types";
+import type { Environment, InventoryBackup, InventoryBackupMember, InventoryBackupSettings } from "@/types";
 
 /** The server's own minimum: the password is all that protects the cluster's keys in a backup. */
 export const INVENTORY_BACKUP_MIN_PASSWORD = 8;
@@ -19,6 +19,12 @@ export const INVENTORY_BACKUP_KEEP = { min: 1, max: 3650, default: 14 } as const
 /** The platforms whose inventories have inventory backups today. */
 export function hasInventoryBackups(environment: Pick<Environment, "hypervisor">): boolean {
   return environment.hypervisor === "proxmox";
+}
+
+/** "Proxmox VE 8.2.4". */
+export function platformLabel(backup: Pick<InventoryBackup, "platform" | "platformVersion">): string {
+  const name = backup.platform === "proxmox-ve" ? "Proxmox VE" : (backup.platform ?? "");
+  return [name, backup.platformVersion].filter(Boolean).join(" ");
 }
 
 /** "Migration Cluster to SMB share and 1 more": an inventory-backup job's scope in a line. */

@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
 import { useWorldStore } from "@/store/world";
 import type { InventoryBackup, InventoryBackupFailure, InventoryBackupGuide, InventoryBackupGuideStep } from "@/types";
 import { OpenedWith } from "./InventoryBackupDialog";
-import { CopyText, Failed, IDLE, type OpenCall, type Perform } from "./opening";
+import { CopyText, Failed } from "./opening";
+import { IDLE, type OpenCall, type Perform } from "./useBackupOpener";
 
 /* The failures come with their titles only inside a guide, so the first
  * choice offers the four the server writes guides for. */
