@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/sonner";
 import { formatDateTime, formatDuration } from "@/lib/format";
+import { serverNow } from "@/lib/server-now";
 import { useWorldStore } from "@/store/world";
 import { restoreLink } from "../link";
 import type { FileSession, FileSessionStage } from "@/types/flr";
@@ -196,9 +197,9 @@ export default function FileBrowserPage() {
 /** The stages of opening and the time so far. Opening may take minutes from S3 or without KVM. */
 function Opening({ session }: { session: FileSession }) {
   const { t } = useTranslation("restore");
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    const timer = window.setInterval(() => setNow(serverNow()), 1000);
     return () => window.clearInterval(timer);
   }, []);
   const current = session.stage ? STAGES.indexOf(session.stage) : 0;

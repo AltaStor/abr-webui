@@ -9,13 +9,14 @@ import {
   format,
   isSameDay,
   isSameMonth,
-  isToday,
   startOfMonth,
   startOfWeek,
 } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
+import { serverNow } from "@/lib/server-now";
+import { calendarDayOf } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { languageMeta } from "@/i18n/languages";
 
@@ -88,7 +89,7 @@ export function MonthCalendar({
           <Button variant="ghost" size="icon-sm" aria-label={t("calendar.nextMonth")} onClick={() => onMonthChange(addMonths(month, 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="ml-1 h-7 px-2 text-xs text-muted-foreground" onClick={() => onMonthChange(new Date())}>
+          <Button variant="ghost" size="sm" className="ml-1 h-7 px-2 text-xs text-muted-foreground" onClick={() => onMonthChange(calendarDayOf(serverNow()))}>
             {t("calendar.today")}
           </Button>
         </div>
@@ -109,7 +110,7 @@ export function MonthCalendar({
       <div className={cn("grid grid-cols-7 gap-1 pb-2", bare ? "px-0" : "px-2 sm:px-2.5")}>
         {days.map((day) => {
           const inMonth = isSameMonth(day, month);
-          const today = isToday(day);
+          const today = isSameDay(day, calendarDayOf(serverNow()));
           const isSelected = selected ? isSameDay(day, selected) : false;
           const ctx: DayContext = { inMonth, isToday: today, isSelected };
 

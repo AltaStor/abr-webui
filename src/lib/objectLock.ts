@@ -8,9 +8,10 @@
  * A lock that has ended is no lock: it says nothing.
  */
 import type { RestorePoint } from "@/types";
+import { serverNow } from "@/lib/server-now";
 
 /** When the point's lock ends, or null when it has none or it has ended. */
-export function activeLockUntil(point: Pick<RestorePoint, "lockedUntil">, now: number = Date.now()): string | null {
+export function activeLockUntil(point: Pick<RestorePoint, "lockedUntil">, now: number = serverNow()): string | null {
   const until = point.lockedUntil;
   if (!until) return null;
   const end = Date.parse(until);
@@ -20,7 +21,7 @@ export function activeLockUntil(point: Pick<RestorePoint, "lockedUntil">, now: n
 /** How many of the points are locked, and when the last of those locks ends. */
 export function lockSummary(
   points: readonly Pick<RestorePoint, "lockedUntil">[],
-  now: number = Date.now(),
+  now: number = serverNow(),
 ): { count: number; until: string } | null {
   let count = 0;
   let until: string | null = null;

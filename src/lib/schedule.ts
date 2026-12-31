@@ -3,6 +3,7 @@
 
 import { format } from "date-fns";
 import { dayKeyIn, formatWallClock, instantAt, isDisplayZone, scheduleZoneName, wallTime } from "@/lib/time";
+import { serverNow } from "@/lib/server-now";
 import type { FullBackupSchedule } from "@/types";
 
 /**
@@ -55,7 +56,7 @@ export interface ScheduleDays {
  * way the appliance reads a schedule (see `instantAt` for the DST hours); the
  * appliance's next run is the authority where it has one.
  */
-export function nextWallClockRun(atTime: string, zone: string, days: ScheduleDays, from: Date = new Date()): Date | null {
+export function nextWallClockRun(atTime: string, zone: string, days: ScheduleDays, from: Date = new Date(serverNow())): Date | null {
   const [h, m] = parseTime(atTime, "00:00");
   const start = wallTime(from, zone);
   // Two months covers the widest gap a monthly schedule can have.

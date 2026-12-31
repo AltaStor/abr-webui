@@ -140,6 +140,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
   after a few seconds, and the keyboard focus stays where it is, while the console reads new data.
 - The log of a run that was watched to its end shows its last lines, such as the error, and its beginning, as it does
   after a reload of the page. The lines of closed logs no longer stay in the browser's memory.
+- Times such as "5 minutes ago", the length of a running session, the next run, the copy window and whether a VM's last
+  backup is older than 24 hours are counted from the server's clock everywhere. On a computer whose clock was off, they
+  were off by as much.
 
 ### Changed
 - An S3 repository without an access key and secret key, as an earlier version could add one from the command line, is

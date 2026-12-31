@@ -7,16 +7,10 @@ import { startOfDay, startOfMonth } from "date-fns";
 import { ServerOff } from "@/lib/icons";
 import { MonthCalendar, type DayContext } from "@/components/calendar/MonthCalendar";
 import { dayKey, groupByDay } from "@/lib/schedule";
-import { dayKeyIn, formatCalendarDay } from "@/lib/time";
+import { calendarDayOf, formatCalendarDay } from "@/lib/time";
+import { serverNow } from "@/lib/server-now";
 import type { RestorePoint } from "@/types";
 import { RestorePointItem } from "./RestorePointItem";
-
-/** The display zone's calendar day of a moment, as a local `Date` at
- *  midnight: what the calendar's cells are. */
-function calendarDayOf(ms: number): Date {
-  const [y, m, d] = dayKeyIn(ms).split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
 
 interface Props {
   points: RestorePoint[];
@@ -41,8 +35,8 @@ export function RestorePointCalendar({ points, offlineRepoIds, onRestore, onDele
   // newest/oldest point are just outside retention, not a missed backup).
   const { coverStart, coverEnd, newestDay } = useMemo(() => {
     const times = points.map((p) => new Date(p.createdAt).getTime());
-    const min = times.length ? Math.min(...times) : Date.now();
-    const max = times.length ? Math.max(...times) : Date.now();
+    const min = times.length ? Math.min(...times) : serverNow();
+    const max = times.length ? Math.max(...times) : serverNow();
     return {
       coverStart: calendarDayOf(min).getTime(),
       coverEnd: calendarDayOf(max).getTime(),

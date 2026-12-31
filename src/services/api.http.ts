@@ -30,6 +30,7 @@ import {
   networkMapToWire,
   replicationScopeSummary,
 } from "@/lib/replication";
+import { noteServerTime, serverNow } from "@/lib/server-now";
 import { useWorldStore } from "@/store/world";
 import type {
   Alert,
@@ -280,20 +281,10 @@ const BACKGROUND_LIMIT_MS = 30_000;
 const CHANGE_LIMIT_MS = 60 * 60_000;
 
 /* ------------------------------- server clock -------------------------------- */
-let serverClockOffsetMs = 0;
-
-/** The appliance's clock now, as far as the last response's `Date` header
- *  says (1 s resolution). Session expiries are the appliance's times, so a
- *  countdown to one must not run on a browser clock that is minutes off. */
-export function serverNow(): number {
-  return Date.now() + serverClockOffsetMs;
-}
-
+/** The `Date` header of every answer, which has whole seconds: on average the
+ *  server was half a second further along than it says. */
 function noteServerClock(res: Response): void {
-  const date = Date.parse(res.headers.get("date") ?? "");
-  // The header truncates to the second: on average the server was half a
-  // second further along than it says.
-  if (Number.isFinite(date)) serverClockOffsetMs = date + 500 - Date.now();
+  noteServerTime(Date.parse(res.headers.get("date") ?? "") + 500);
 }
 
 const API_VERSION_HEADER = "x-abr-api-version";
@@ -346,7 +337,7 @@ async function requestFile(path: string, init: RequestInit, fallback: string): P
   const disposition = res.headers.get("content-disposition") ?? "";
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
   const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
-  let filename = fallback;
+  let filename: string;
   try {
     filename = encoded ? decodeURIComponent(encoded) : (plain ?? fallback);
   } catch {
@@ -515,7 +506,7 @@ function sessionStatusOf(state: string, hasProblems: boolean): SessionStatus {
 function durationSecOf(startedAt: string, finishedAt: string | null): number {
   if (!startedAt) return 0;
   const start = new Date(startedAt).getTime();
-  const end = finishedAt ? new Date(finishedAt).getTime() : Date.now();
+  const end = finishedAt ? new Date(finishedAt).getTime() : serverNow();
   return Number.isFinite(start) && Number.isFinite(end) ? Math.max(0, Math.round((end - start) / 1000)) : 0;
 }
 
@@ -1437,7 +1428,7 @@ function mapLogLines(logs: unknown): LogLine[] {
     const l = asDict(raw);
     return {
       id: `${str(l.timestamp) || i}-${i}`,
-      ts: str(l.timestamp) || new Date().toISOString(),
+      ts: str(l.timestamp) || new Date(serverNow()).toISOString(),
       level: logLevelOf(str(l.level)),
       message: str(l.message),
       vmName: str(l.vm_name) || undefined,
@@ -1563,7 +1554,7 @@ export function applyProtection(vms: VM[], points: RestorePoint[] | null): VM[] 
     const restorable = all.filter(isRestorable);
     const pts = restorable.length > 0 ? restorable : all;
     const latest = pts.reduce((a, b) => (new Date(a.createdAt) > new Date(b.createdAt) ? a : b));
-    const fresh = Date.now() - new Date(latest.createdAt).getTime() < DAY;
+    const fresh = serverNow() - new Date(latest.createdAt).getTime() < DAY;
     // A full restore point captures the VM's real data footprint — use the most
     // recent one as "used" so the size column isn't stuck at 0 in live mode.
     const latestFull = pts
@@ -2177,7 +2168,7 @@ export const getSessionLog = async (sessionId: string, read?: ReadOptions) => {
 export async function listAlerts(read?: ReadOptions): Promise<Alert[]> {
   const s = asDict(await request<Dict>("/dashboard/summary", read));
   const problems = Array.isArray(s.problem_areas) ? (s.problem_areas as Dict[]) : [];
-  const now = new Date().toISOString();
+  const now = new Date(serverNow()).toISOString();
   return problems.map((p) => ({
     id: str(p.id) || `alert-${Math.abs(hashString(str(p.message)))}`,
     severity: str(p.type) === "error" ? "critical" : "warning",
@@ -3703,7 +3694,7 @@ export async function checkForUpdates(read?: ReadOptions): Promise<UpdateCheckRe
     latest: null,
     upToDate: true,
     source: "orchestrator",
-    checkedAt: new Date().toISOString(),
+    checkedAt: new Date(serverNow()).toISOString(),
     note: "Update checks are not available yet",
   };
 }

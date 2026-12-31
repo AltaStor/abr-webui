@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { IDLE_WARNING_MS } from "@/app/useSessionKeepAlive";
 import { formatTime } from "@/lib/time";
 import { sessionDurationLabel } from "@/lib/session";
-import { serverNow, whoami } from "@/services/api.http";
+import { serverNow } from "@/lib/server-now";
+import { whoami } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
 

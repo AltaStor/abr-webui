@@ -14,6 +14,7 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { AUTO_TIME_ZONE, isValidTimeZone, preferredZoneName, setDisplayPreferences } from "@/lib/time";
+import { noteServerTime, serverNow } from "@/lib/server-now";
 
 const CACHE_KEY = "abr.serverTimeZone";
 
@@ -55,6 +56,7 @@ export const useServerClockStore = create<ServerClockState>((set) => ({
     const at = serverTime ? Date.parse(serverTime) : NaN;
     setDisplayPreferences({ timeZone: known ?? AUTO_TIME_ZONE });
     if (known) writeCache(known);
+    noteServerTime(at);
     set({ zone: known, skewMs: Number.isFinite(at) ? at - Date.now() : 0 });
   },
 }));
@@ -67,17 +69,17 @@ export const useServerClockStore = create<ServerClockState>((set) => ({
  */
 export function useServerNow(): number {
   const skewMs = useServerClockStore((s) => s.skewMs);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
     let timer = 0;
     const tick = () => {
-      const at = Date.now();
+      const at = serverNow();
       setNow(at);
       // Just past the next whole minute on the appliance's clock.
-      timer = window.setTimeout(tick, 60_000 - ((at + skewMs) % 60_000) + 50);
+      timer = window.setTimeout(tick, 60_000 - (at % 60_000) + 50);
     };
     tick();
     return () => window.clearTimeout(timer);
   }, [skewMs]);
-  return now + skewMs;
+  return now;
 }

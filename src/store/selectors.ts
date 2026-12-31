@@ -13,6 +13,7 @@ import type { WorldList, WorldState } from "@/store/world.types";
 import { instantAt, displayTimeZone, wallTime } from "@/lib/time";
 import { hasOutcome } from "@/lib/status";
 import { storageTotals } from "@/lib/storageTotals";
+import { serverNow } from "@/lib/server-now";
 
 const DAY = 86_400_000;
 
@@ -20,7 +21,7 @@ const DAY = 86_400_000;
  *  display zone's calendar days, which is what the chart labels them as. */
 function buildActivityTimeline(sessions: Session[], days = 14): ActivityPoint[] {
   const zone = displayTimeZone();
-  const today = wallTime(Date.now(), zone);
+  const today = wallTime(serverNow(), zone);
   const midnight = (daysBack: number) => {
     const d = new Date(Date.UTC(today.year, today.month - 1, today.day - daysBack));
     return instantAt({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: 0, minute: 0 }, zone);
@@ -81,7 +82,7 @@ export function computeDashboardSummary(world: World): DashboardSummary {
   const last24h = sessions.filter(
     (s) =>
       hasOutcome(s.status) &&
-      Date.now() - new Date(s.finishedAt ?? s.startedAt).getTime() < DAY,
+      serverNow() - new Date(s.finishedAt ?? s.startedAt).getTime() < DAY,
   );
   const success24h = last24h.filter((s) => s.status === "success").length;
   const failed24h = last24h.filter((s) => s.status === "failed").length;

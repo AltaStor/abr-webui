@@ -21,6 +21,7 @@ import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { nextFullBackupRun } from "@/lib/schedule";
 import { displayTimeZone, formatDateTime, isDisplayZone } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { serverNow } from "@/lib/server-now";
 import { REPO_TYPE_META } from "@/features/repositories/components/repoMeta";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
 import { hasRead } from "@/store/selectors";
@@ -144,7 +145,7 @@ function ConfigBackupForm({ existing }: { existing?: BackupJob }) {
       ? t("create.firstRun.manual")
       : (() => {
           // A new job's schedule is on server time, which is not written in it.
-          const next = nextFullBackupRun({ ...schedule, timezone: schedule.timezone || displayTimeZone() }, new Date());
+          const next = nextFullBackupRun({ ...schedule, timezone: schedule.timezone || displayTimeZone() }, new Date(serverNow()));
           return next ? formatDateTime(next, { weekday: true }) : t("common:generic.na");
         })();
 

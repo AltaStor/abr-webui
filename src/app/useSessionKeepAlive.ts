@@ -22,7 +22,7 @@
  */
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { serverNow } from "@/services/api.http";
+import { serverNow } from "@/lib/server-now";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
 

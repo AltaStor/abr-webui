@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/sonner";
 import { downloadBlob } from "@/lib/download";
 import { qk } from "@/lib/query";
+import { serverNow } from "@/lib/server-now";
 import { apiErrorMessage, getSupportBundle, listSystemLog, type SystemLogRow } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
@@ -110,7 +111,7 @@ export default function LogsPage() {
    * lines — the appliance's real log has no such source, and a tile pinned at
    * zero is worse than no tile. */
   const stats = useMemo<StatTile[]>(() => {
-    const dayAgo = Date.now() - 24 * 3_600_000;
+    const dayAgo = serverNow() - 24 * 3_600_000;
     const inDay = (iso: string) => new Date(iso).getTime() >= dayAgo;
 
     const errors24 = system.filter((e) => inDay(e.ts) && e.level === "error").length;

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceStrict } from "date-fns";
 import { formatDate as formatCalendarDay, formatDateTime as formatTimeStamp } from "@/lib/time";
+import { serverNow } from "@/lib/server-now";
 
 /**
  * A NON-BREAKING space, used everywhere below between a number and its unit.
@@ -98,15 +99,15 @@ export function formatDuration(totalSec: number): string {
 /** "4 hours". No seconds: these texts are drawn again once a minute (see
  *  `useMinute`). */
 function distanceToNow(date: Date): string {
-  return isNow(date) ? "under a minute" : formatDistanceToNowStrict(date);
+  return isNow(date) ? "under a minute" : formatDistanceStrict(date, serverNow());
 }
-const isNow = (date: Date): boolean => Math.abs(date.getTime() - Date.now()) < 60_000;
+const isNow = (date: Date): boolean => Math.abs(date.getTime() - serverNow()) < 60_000;
 
 /** "2 hours ago", "in 4 hours". Falls back gracefully for null. */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  if (date.getTime() > Date.now()) return `in ${distanceToNow(date)}`;
+  if (date.getTime() > serverNow()) return `in ${distanceToNow(date)}`;
   return isNow(date) ? "just now" : `${distanceToNow(date)} ago`;
 }
 
@@ -120,7 +121,7 @@ export function formatRelative(iso: string | null | undefined): string {
 export function formatCountdown(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  if (date.getTime() <= Date.now()) return formatRelative(iso);
+  if (date.getTime() <= serverNow()) return formatRelative(iso);
   return distanceToNow(date);
 }
 

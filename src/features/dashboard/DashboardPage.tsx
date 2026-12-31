@@ -22,12 +22,13 @@ import { ActivityTimeline } from "./components/ActivityTimeline";
 import { LiveActivityPanel } from "./components/LiveActivityPanel";
 import { StorageCard } from "./components/StorageCard";
 import { countOf } from "@/lib/count";
+import { serverNow } from "@/lib/server-now";
 import { getDashboard } from "./summary";
 
 /** Time-of-day greeting key in the `dashboard` namespace, by the display
  *  zone's clock. */
 function greetingKey() {
-  const h = wallTime(Date.now(), displayTimeZone()).hour;
+  const h = wallTime(serverNow(), displayTimeZone()).hour;
   if (h < 12) return "greeting.morning";
   if (h < 18) return "greeting.afternoon";
   return "greeting.evening";

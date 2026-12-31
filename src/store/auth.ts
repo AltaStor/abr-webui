@@ -31,7 +31,6 @@ import {
   login as loginHttp,
   logout as logoutHttp,
   type SecondFactor,
-  serverNow,
   setAuthToken,
   setSessionExpiryHandler,
   setUnauthorizedHandler,
@@ -45,6 +44,7 @@ import { roleRef, usePermissionsStore } from "@/store/permissions";
 import { demo } from "@/store/demo";
 import { idleTimeoutFromExpiry } from "@/lib/idle-timeout";
 import { queryClient } from "@/lib/query";
+import { serverNow } from "@/lib/server-now";
 
 const STORAGE_KEY = "basalt.session";
 const SIGN_OUT_KEY = "basalt.signOut";

@@ -21,6 +21,7 @@ import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { nextFullBackupRun } from "@/lib/schedule";
 import { displayTimeZone, formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { serverNow } from "@/lib/server-now";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
 import { hasRead } from "@/store/selectors";
 import { useCan } from "@/store/permissions";
@@ -153,7 +154,7 @@ function InventoryBackupForm({ existing }: { existing?: BackupJob }) {
     : !schedule
       ? tJobs("create.firstRun.manual")
       : (() => {
-          const next = nextFullBackupRun({ ...schedule, timezone: schedule.timezone || displayTimeZone() }, new Date());
+          const next = nextFullBackupRun({ ...schedule, timezone: schedule.timezone || displayTimeZone() }, new Date(serverNow()));
           return next ? formatDateTime(next, { weekday: true }) : tCommon("generic.na");
         })();
   const willHaveKey = existing ? (form.keyChoice === "keep" ? Boolean(stored?.recoveryKey) : form.keyChoice === "new") : form.recoveryKey;

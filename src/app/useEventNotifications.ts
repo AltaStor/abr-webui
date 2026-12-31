@@ -33,6 +33,7 @@ import { toast } from "@/components/ui/sonner";
 import { capacityLevel, type CapacityLevel } from "@/lib/capacity";
 import { countOf } from "@/lib/count";
 import { runsByJob, type JobRun } from "@/lib/job-runs";
+import { serverNow } from "@/lib/server-now";
 import { useSettingsStore } from "@/store/settings";
 import { useEventAlertsStore } from "@/store/notifications.local";
 import { useWorldStore } from "@/store/world";
@@ -121,7 +122,7 @@ export function useEventNotifications(): void {
     const raise = useEventAlertsStore.getState().raise;
 
     const firstPass = !seeded.current;
-    if (firstPass) baselineAt.current = Date.now();
+    if (firstPass) baselineAt.current = serverNow();
 
     /* ------------------------------ runs ------------------------------- */
     /* A run of several VMs ends once, not once for each of them. */
@@ -178,7 +179,7 @@ export function useEventNotifications(): void {
         category: "job",
         title,
         message: body,
-        createdAt: run.finishedAt ?? new Date().toISOString(),
+        createdAt: run.finishedAt ?? new Date(serverNow()).toISOString(),
         read: false,
         entityType: run.type === "restore" ? "session" : "job",
         entityId: run.type === "restore" ? run.sessions[0].id : run.jobId,
@@ -218,7 +219,7 @@ export function useEventNotifications(): void {
         category: "capacity",
         title,
         message: body,
-        createdAt: new Date().toISOString(),
+        createdAt: new Date(serverNow()).toISOString(),
         read: false,
         entityType: "repository",
         entityId: repo.id,

@@ -11,6 +11,7 @@
 import i18n from "@/i18n";
 import { currentZoneName, instantAt, wallTime } from "@/lib/time";
 import { findVm, isPointOf, jobNamesVm, type VmRef } from "@/lib/vm-ref";
+import { serverNow } from "@/lib/server-now";
 import type {
   BackupCopySettings,
   BackupJob,
@@ -146,7 +147,7 @@ export interface CopyWindowState {
  * opens on its days at `start` on its zone's clock and closes at `end`, the
  * next day when `end` is at or before `start`.
  */
-export function copyWindowState(rules: CopyWindowRule[], now: Date = new Date()): CopyWindowState {
+export function copyWindowState(rules: CopyWindowRule[], now: Date = new Date(serverNow())): CopyWindowState {
   if (!rules.length) return { open: true, opensAt: null, closesAt: null };
   const at = now.getTime();
   const intervals: [number, number][] = [];

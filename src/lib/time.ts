@@ -18,13 +18,13 @@
  * The date format (D MMM YYYY, DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD) and the time
  * format (24-hour, 12-hour) are the user's. The settings store and the server
  * clock store hand all of it to `setDisplayPreferences`; this module reads no
- * store and imports nothing at run time, so `node --test` runs it as it is
- * (time.test.ts).
+ * store.
  *
  * No date library here knows zones (date-fns 3 has no zone support), so the
  * zone arithmetic below runs on `Intl.DateTimeFormat`, which every supported
  * browser carries with the full IANA database.
  */
+import { serverNow } from "@/lib/server-now";
 import type { DateFormat, TimeFormat } from "@/types";
 
 export const UTC = "UTC";
@@ -232,7 +232,7 @@ export function utcOffsetLabel(minutes: number): string {
 }
 
 /** The label of `zone` at `at`: its offset then ("GMT+3"). */
-export function zoneLabel(zone: string, at: Date | number = Date.now()): string {
+export function zoneLabel(zone: string, at: Date | number = serverNow()): string {
   return offsetLabel(offsetMinutes(usable(zone), at));
 }
 
@@ -496,9 +496,16 @@ export function dayKeyIn(value: Date | number | string, zone: string = displayTi
   return `${w.year}-${String(w.month).padStart(2, "0")}-${String(w.day).padStart(2, "0")}`;
 }
 
+/** The calendar day `value` falls on, on server time, as a local `Date` at
+ *  midnight: what the cells of a calendar are. */
+export function calendarDayOf(value: Date | number | string): Date {
+  const [y, m, d] = dayKeyIn(value).split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
 /** Whole calendar days from `value`'s day to today's, on server time:
  *  0 today, 1 yesterday, negative in the future. */
-export function daysAgo(value: Date | number | string, now: Date | number = Date.now()): number {
+export function daysAgo(value: Date | number | string, now: Date | number = serverNow()): number {
   const day = (k: string) => {
     const [y, m, d] = k.split("-").map(Number);
     return Date.UTC(y, m - 1, d) / 86_400_000;

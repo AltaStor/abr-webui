@@ -22,6 +22,7 @@ import {
 } from "@/lib/icons";
 import type { Session, SessionStatus } from "@/types";
 import type { Tone } from "@/lib/status";
+import { serverNow } from "@/lib/server-now";
 import i18n from "@/i18n";
 
 /** Filter buckets shown in the segmented control. */
@@ -129,7 +130,7 @@ export const TRIGGER_META: Record<Session["triggeredBy"], { readonly label: stri
 
 /** ms since epoch for "now minus 24h". */
 export function since24h(): number {
-  return Date.now() - 24 * 3_600_000;
+  return serverNow() - 24 * 3_600_000;
 }
 
 /** Sessions started within the last 24 hours. */
