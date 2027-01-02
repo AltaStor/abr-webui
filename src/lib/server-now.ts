@@ -6,6 +6,12 @@
 let offsetMs = 0;
 let known = false;
 
+/** How far the server's clock may be ahead of `serverNow()`, which mostly comes
+ *  from the `Date` header of an answer: that has whole seconds, and the server
+ *  renews it about once a second. What has just happened there can therefore
+ *  lie a little ahead of `serverNow()`. */
+export const CLOCK_GRACE_MS = 5000;
+
 /** What time it is on the server (ms since the epoch). Every time the console
  *  shows or counts with comes from the server, so whatever is compared with
  *  "now" is compared with this: this computer's clock may be minutes off.

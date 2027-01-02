@@ -45,7 +45,7 @@ import { demo } from "@/store/demo";
 import { forgetIdleTimeout, idleTimeoutFromExpiry } from "@/lib/idle-timeout";
 import { dropInputOfOthers } from "@/lib/kept-input";
 import { queryClient } from "@/lib/query";
-import { serverNow } from "@/lib/server-now";
+import { CLOCK_GRACE_MS, serverNow } from "@/lib/server-now";
 
 const STORAGE_KEY = "basalt.session";
 const SIGN_OUT_KEY = "basalt.signOut";
@@ -80,10 +80,6 @@ export interface SignOutNotice {
   reason: SignOutReason;
   idleTimeoutSec: number | null;
 }
-
-/** How far the appliance's clock may be ahead of `serverNow()`: its `Date`
- *  header is whole seconds, and the server refreshes it once a second. */
-const CLOCK_GRACE_MS = 5000;
 
 /** Which of the two expiries a session ending now has passed. */
 function endReason(session: Pick<StoredSession, "expiresAt" | "absoluteExpiresAt">, now: number): SignOutReason {

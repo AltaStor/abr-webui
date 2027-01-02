@@ -148,6 +148,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Times such as "5 minutes ago", the length of a running session, the next run, the copy window and whether a VM's last
   backup is older than 24 hours are counted from the server's clock everywhere. On a computer whose clock was off, they
   were off by as much.
+- What has just ended on the server, such as the rescan of a repository, is "just now". It could read "in under a minute"
+  for up to a minute.
 - The console offers an action on a job only to a role the server lets do it: the jobs that back up the configuration of
   a cluster take the right to open inventory backups, and a change of a configuration backup job the right to export the
   configuration. Selecting such a job with others leaves it out of the action and says so. Before, the button was there

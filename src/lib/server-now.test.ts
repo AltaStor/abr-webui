@@ -38,6 +38,12 @@ describe("a browser clock ten minutes behind the server's", () => {
     assert.equal(since24h(), SERVER - 24 * 60 * MINUTE);
   });
 
+  test("what has just ended is not still to come", () => {
+    // The server's own time may be a little further on than the console thinks.
+    assert.equal(formatRelative(new Date(SERVER + 2_000).toISOString()), "just now");
+    assert.equal(formatRelative(new Date(SERVER + 30_000).toISOString()), "in under a minute");
+  });
+
   test("the next run and the copy window", () => {
     // 21:50 has passed on the server, though not here.
     assert.equal(nextWallClockRun("21:50", "UTC", {})?.toISOString(), "2027-01-01T21:50:00.000Z");

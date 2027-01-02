@@ -281,10 +281,11 @@ const BACKGROUND_LIMIT_MS = 30_000;
 const CHANGE_LIMIT_MS = 60 * 60_000;
 
 /* ------------------------------- server clock -------------------------------- */
-/** The `Date` header of every answer, which has whole seconds: on average the
- *  server was half a second further along than it says. */
+/** The `Date` header of every answer. It has whole seconds and the server renews
+ *  it about once a second, so the server is up to two seconds further along than
+ *  it says, one on average. */
 function noteServerClock(res: Response): void {
-  noteServerTime(Date.parse(res.headers.get("date") ?? "") + 500);
+  noteServerTime(Date.parse(res.headers.get("date") ?? "") + 1000);
 }
 
 const API_VERSION_HEADER = "x-abr-api-version";

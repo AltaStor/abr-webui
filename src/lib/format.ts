@@ -3,7 +3,7 @@
 
 import { formatDistanceStrict } from "date-fns";
 import { formatDate as formatCalendarDay, formatDateTime as formatTimeStamp } from "@/lib/time";
-import { serverNow } from "@/lib/server-now";
+import { CLOCK_GRACE_MS, serverNow } from "@/lib/server-now";
 
 /**
  * A NON-BREAKING space, used everywhere below between a number and its unit.
@@ -110,11 +110,13 @@ function distanceToNow(date: Date): string {
 }
 const isNow = (date: Date): boolean => Math.abs(date.getTime() - serverNow()) < 60_000;
 
-/** "2 hours ago", "in 4 hours". Falls back gracefully for null. */
+/** "2 hours ago", "in 4 hours". Falls back gracefully for null. A moment that
+ *  seems a few seconds ahead is "just now": it has just happened, and the
+ *  console's idea of the server's time is behind by that much. */
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const date = new Date(iso);
-  if (date.getTime() > serverNow()) return `in ${distanceToNow(date)}`;
+  if (date.getTime() > serverNow() + CLOCK_GRACE_MS) return `in ${distanceToNow(date)}`;
   return isNow(date) ? "just now" : `${distanceToNow(date)} ago`;
 }
 
