@@ -79,34 +79,19 @@ export function JobActionsMenu({
           </DropdownMenuItem>
         )}
         {onStopRun && (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              onStopRun();
-            }}
-          >
+          <DropdownMenuItem onSelect={onStopRun}>
             <XCircle className="h-4 w-4" />
             {t("common:cancelRun.action")}
           </DropdownMenuItem>
         )}
         {onEdit && (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              onEdit();
-            }}
-          >
+          <DropdownMenuItem onSelect={onEdit}>
             <Pencil className="h-4 w-4" />
             {t("common:actions.edit")}
           </DropdownMenuItem>
         )}
         {onToggleEnabled && (
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault();
-              onToggleEnabled(disabled);
-            }}
-          >
+          <DropdownMenuItem onSelect={() => onToggleEnabled(disabled)}>
             {/* Power, not Play/Pause: transport belongs to "Run now" / "Stop run"
                 above, and this menu used to draw Play for both of them. */}
             <Power className="h-4 w-4" />
@@ -116,14 +101,7 @@ export function JobActionsMenu({
         {onDelete && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              destructive
-              disabled={deleteBlocked}
-              onSelect={(e) => {
-                e.preventDefault();
-                if (!deleteBlocked) onDelete();
-              }}
-            >
+            <DropdownMenuItem destructive disabled={deleteBlocked} onSelect={onDelete}>
               <Trash2 className="h-4 w-4" />
               <span className="flex flex-col">
                 {t("common:actions.delete")}

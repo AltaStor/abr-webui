@@ -141,6 +141,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   everything anew.
 - An open row menu or tooltip in the tables of jobs, of a job's objects and of the inventory no longer closes by itself
   after a few seconds, and the keyboard focus stays where it is, while the console reads new data.
+- The menu of a job's row closes when Disable, Enable, Delete or Cancel run is chosen in it. It stayed open and took the
+  next click on the page.
 - The log of a run that was watched to its end shows its last lines, such as the error, and its beginning, as it does
   after a reload of the page. The lines of closed logs no longer stay in the browser's memory.
 - Times such as "5 minutes ago", the length of a running session, the next run, the copy window and whether a VM's last
